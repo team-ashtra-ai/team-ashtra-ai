@@ -12,3 +12,6 @@
 /assets/js/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
+
+/release.json
+  Cache-Control: no-store
