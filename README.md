@@ -1,3 +1,5 @@
+> **Current status — 17 December 2026:** This checkout is now registered in AI Company HQ for source analysis and advisory planning. Read [HQ onboarding](docs/HQ-ONBOARDING.md) for the current backlog and limits. Legacy form delivery, provider setup, public deployment and programme claims are not accepted as verified.
+
 # ASH-TRA Languages Brazil — Original Design Rebuild
 
 This package preserves the dark navy, blue-neon and coral ASH-TRA visual system, shared floating header, rounded navigation, typography, glass surfaces and atlas footer while replacing the old web-studio content with the language programme.
@@ -16,7 +18,7 @@ Then open `http://localhost:8080`.
 
 ## Forms
 
-The forms work immediately through email and WhatsApp fallbacks. To send silently through a secure endpoint, open `assets/js/site-config.js` and set `formEndpoint` to your approved form handler. Review privacy and spam protection before enabling it.
+The current source includes legacy email/WhatsApp and Formspree paths. Apply and Contact can match both form handlers; delivery is not end-to-end verified. Do not enable intake by setting only `formEndpoint`. Review the guarded five-form migration, source-specific consent, Turnstile and synthetic delivery acceptance in [HQ onboarding](docs/HQ-ONBOARDING.md).
 
 Current contact email in the site: **nativeielts@gmail.com**. Replace it with a tested domain mailbox if `contact@ash-tra.com` is created.
 
@@ -44,7 +46,7 @@ Variable cultural, transport, ticket, food, accommodation, third-party and stude
 
 ## Deployment
 
-Upload the contents of this folder—not the outer ZIP—to the web root. `_headers` and `_redirects` are compatible with Cloudflare Pages-style static deployment. Confirm DNS, HTTPS, form endpoint, analytics consent and email delivery before launch.
+Prepare a reviewed allowlisted static build rather than uploading this entire checkout, which includes development/cache artifacts. The HQ static builder now includes the Privacy route; validate all routes and assets in the resulting candidate before publishing. `_headers` and `_redirects` are compatible with Cloudflare Pages-style static deployment. Confirm DNS, HTTPS, form endpoint, analytics consent and email delivery before launch.
 
 ### SEO synchronization
 

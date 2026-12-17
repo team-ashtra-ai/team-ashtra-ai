@@ -8,6 +8,7 @@
     "check": "python3 docs/setup/check_site.py",
     "seo:build": "python3 scripts/seo_sync.py --local --no-submit",
     "seo:sync": "python3 scripts/seo_sync.py",
-    "postdeploy": "python3 scripts/seo_sync.py"
+    "postdeploy": "python3 scripts/seo_sync.py",
+    "test:forms": "node scripts/check_form_handlers.cjs"
   }
 }
