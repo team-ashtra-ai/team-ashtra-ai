@@ -1,3 +1,5 @@
+> **Latest verification:** Supabase now reports ACTIVE_HEALTHY; both school migrations and all eight RLS-enabled tables were checked. This supersedes the inactive observations below. Private credentials, Turnstile setup and delivery acceptance remain outstanding.
+
 # ASH-TRA in AI Company HQ
 
 Onboarded 17 December 2026 for local source analysis and advisory planning.

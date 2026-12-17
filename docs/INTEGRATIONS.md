@@ -37,8 +37,8 @@ supabase link --project-ref girhytnjqizlklfpynkk
 Before running, check the installed CLI version/help, existing configuration
 and authenticated account. Skip init when the checkout is already initialized.
 These commands were recorded, not executed: login is interactive, and the
-latest observed provider project state is INACTIVE. Initialization/linking
-alone does not restore it or configure the intake endpoint.
+latest rechecked provider project state is ACTIVE_HEALTHY. Initialization/linking
+alone does not configure the intake endpoint or private credentials.
 
 ## Email and repository operations
 
