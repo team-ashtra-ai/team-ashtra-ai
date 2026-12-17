@@ -5,7 +5,7 @@
 - Public brand: ASH-TRA Languages Brazil
 - Activity: Language teaching
 - Base: Londrina, Paraná, Brazil
-- Contact email used in site: nativeielts@gmail.com
+- Contact email used in site: ashtra.hq@gmail.com
 - WhatsApp: +55 43 99132-4028
 
 Meetings and activities are arranged in advance.

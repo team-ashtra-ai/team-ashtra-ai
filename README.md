@@ -20,7 +20,7 @@ Then open `http://localhost:8080`.
 
 The current source includes legacy email/WhatsApp and Formspree paths. Apply and Contact can match both form handlers; delivery is not end-to-end verified. Do not enable intake by setting only `formEndpoint`. Review the guarded five-form migration, source-specific consent, Turnstile and synthetic delivery acceptance in [HQ onboarding](docs/HQ-ONBOARDING.md).
 
-Current contact email in the site: **nativeielts@gmail.com**. Replace it with a tested domain mailbox if `contact@ash-tra.com` is created.
+Current contact email in the site: **ashtra.hq@gmail.com**. Replace it with a tested domain mailbox if `contact@ash-tra.com` is created.
 
 ## Before publishing
 
