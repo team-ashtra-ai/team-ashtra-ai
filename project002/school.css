@@ -123,3 +123,13 @@ footer nav{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{header,footer,button,.button,aside,.skip,.timer{display:none}.layout{display:block}body{color:#000;background:#fff}}
+#articles{margin-bottom:2rem}
+#articles+.layout,.layout:has(>.copy:empty:only-child){display:none}
+table{border-collapse:collapse;width:100%;font-size:clamp(.8rem,2vw,.99rem);font-variant-numeric:tabular-nums}
+caption{text-align:left;margin-bottom:1rem}
+td,th{text-align:right;padding:.65em .2em;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+#draft-review{border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem}
+#draft-review dt{font-weight:600}
+#draft-review dd{margin:0 0 .75em}
+@media(max-width:440px){.top #language{font-size:.79rem;padding:6px 9px}.top .schools{gap:15px}}

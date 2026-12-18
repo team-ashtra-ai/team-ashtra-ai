@@ -8,9 +8,16 @@ if (calc) {
   const box = calc.querySelector('input'), output = calc.querySelector('output');
   const money = n => 'US$' + n.toLocaleString(pt ? 'pt-BR':'en-US');
   const quote = calc.querySelector('a'), base = quote.href;
+  const focus = calc.querySelector('select');
+  if (focus && [...focus.options].some(o=>o.value===query.get('service'))) focus.value=query.get('service');
   function total() {
     const valid = box.validity.valid;
     quote.href = base;
+    picker.href = picker.pathname;
+    if (focus && focus.value) {
+      quote.href += '&service=' + encodeURIComponent(focus.value);
+      picker.href += '?service=' + encodeURIComponent(focus.value);
+    }
     if (!valid) {
       output.textContent = t('Choose a whole number within the range.', 'Escolha um número inteiro dentro do intervalo.');
       return;
@@ -21,10 +28,11 @@ if (calc) {
     output.textContent = hours + ' h · ' + money(tuition) + t(' tuition',' em aulas') +
       (fee ? '\n' + t('With document fee: ', 'Com taxa de documentação: ') + money(tuition+fee) : '');
     quote.href += '&units=' + box.value;
-    picker.href = picker.pathname + '?units=' + box.value;
+    picker.href += (focus && focus.value ? '&':'?') + 'units=' + box.value;
   }
   if (/^[0-9]{1,3}$/.test(query.get('units'))) box.value=query.get('units');
   box.addEventListener('input',total);
+  if(focus) focus.addEventListener('change',total);
   total();
 }
 const timer=document.querySelector('.timer');
@@ -63,7 +71,27 @@ if (form) {
   const submit=form.querySelector('[type=submit]');
   const school=document.documentElement.dataset.school;
   const key='ashtra.v1.'+school+location.pathname.replace(/^\/pt-br\//,'/');
-  const isLocal=location.hostname==='127.0.0.1' || location.hostname==='localhost';
+  const isLocal=location.hostname==='127.0.0.1' && form.dataset.transport==='synthetic';
+  const review=form.querySelector('#draft-review');
+  function invalidate(){
+    review.hidden=true;
+    review.querySelector('dl').replaceChildren();
+    status.textContent='';
+  }
+  function reviewDraft(){
+    invalidate();
+    for (const el of fields) {
+      if (!el.name || el.disabled || el.type==='checkbox' || !el.value.trim()) continue;
+      const key=document.createElement('dt');
+      const value=document.createElement('dd');
+      key.textContent=el.labels[0].firstChild.textContent;
+      value.textContent=el.tagName==='SELECT' ? el.selectedOptions[0].textContent : el.value;
+      review.querySelector('dl').append(key,value);
+    }
+    review.hidden=false;
+    status.textContent=t('Draft only. Nothing has been sent.','Apenas um rascunho. Nada foi enviado.');
+  }
+  form.addEventListener('input',invalidate);
   const options={
     'ielts-speaking':t('Target and exam date','Meta e data da prova'),
     'ielts-writing':t('Test version, target and date','Versão, meta e data da prova'),
@@ -90,7 +118,9 @@ if (form) {
     choose('intent',form.dataset.intent);
     if (form.dataset.intent==='contact') choose('intent',query.get('intent'));
     choose('service',query.get('service'));
-    if (field('intent').value==='quote' && /^[0-9]{1,3}$/.test(query.get('units')))
+    const units=Number(query.get('units'));
+    const allowed=school==='english'?units>=1&&units<=100:units>=12&&units<=50;
+    if (field('intent').value==='quote' && allowed && /^[0-9]{1,3}$/.test(query.get('units')))
       field('goal').value=t('Quote for ','Orçamento para ')+query.get('units')+(school==='english'?t(' hours',' horas'):t(' weeks',' semanas'));
     update();
   }
@@ -111,12 +141,15 @@ if (form) {
     try {sessionStorage.setItem(key,JSON.stringify({time:Date.now(),data:draft()}));}
     catch {if(!confirm(t('Storage unavailable. Leave this draft?','Armazenamento indisponível. Descartar o rascunho?'))) e.preventDefault();}
   });
-  form.addEventListener('change',e=>update(['service','documents'].includes(e.target.name)));
-  form.addEventListener('reset',()=>{drop();attempt=previous=null;status.textContent='';setTimeout(()=>{choose('intent',form.dataset.intent);update();},0);});
-  if (isLocal) { submit.disabled=false;status.textContent=''; }
+  form.addEventListener('change',e=>{invalidate();update(['service','documents'].includes(e.target.name));});
+  form.addEventListener('reset',()=>{invalidate();drop();attempt=previous=null;status.textContent='';setTimeout(()=>{choose('intent',form.dataset.intent);update();},0);});
+  submit.disabled=false;
+  status.textContent='';
+  if(isLocal) submit.textContent=t('Save locally for testing','Salvar no teste local');
   form.addEventListener('submit',async e=>{
     e.preventDefault();
-    if(busy||!isLocal||!form.reportValidity())return;
+    if(busy||!form.reportValidity())return;
+    if(!isLocal){reviewDraft();return;}
     const data={...draft(),locale:document.documentElement.lang,privacy:field('privacy').checked,
       accurate:field('accurate').checked};
     if(previous!==JSON.stringify(data)) {attempt=crypto.randomUUID();previous=JSON.stringify(data);}
@@ -139,3 +172,16 @@ if (form) {
     }
   });
 }
+
+// Make a week link work even when its term is collapsed.
+function revealSection() {
+  const anchor=location.hash.slice(1);
+  if (!anchor) return;
+  const target=document.getElementById(anchor);
+  if(!target) return;
+  if (picker && !calc && !form && /^([a-z0-9-]+)$/.test(anchor)) picker.hash=anchor;
+  const panel=target.closest('details');
+  if(panel) {panel.open=true;target.scrollIntoView();}
+}
+window.addEventListener('hashchange',revealSection);
+revealSection();

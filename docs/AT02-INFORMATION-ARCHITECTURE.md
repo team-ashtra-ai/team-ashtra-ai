@@ -1,14 +1,14 @@
 # AT02 — information architecture (candidate)
 
-2026-12-18. Proposed route contract, not deployed. AT01 local recovery remains open. Source: founder inventory in HQ, blob a861b046c6c1b96d0e37b451ddacb80a24e62833. All 235 IDs accounted for; classifications retained. Do not treat proposals as approved offers.
+2026-12-18. The implemented review build is under `project002/`. See [Phase A](PHASE-A.md) and [the complete crosswalk](phase-a/inventory.md) for current status. Unpublished local work still needs comparison. Source: founder inventory in HQ, blob a861b046c6c1b96d0e37b451ddacb80a24e62833. All 235 IDs accounted for; classifications retained. Do not treat proposals as approved offers.
 
 ## Routing rules
-English interface uses unprefixed paths; Brazilian Portuguese interface uses /pt-br/ followed by the same stable path (root becomes /pt-br/). School and locale are independent. This is a proposed convention; reconcile against the existing local candidate before implementation. Preserve all 79 legacy sitemap URLs in AT01; no redirects activated. Existing Portuguese routes /study/, /brazil/, /process/, /support/, /prices/, /faq/, /apply/, /consultation/, /payments/ and /blog/ remain accessible; new school navigation links to them rather than duplicating English content. Shared policies /privacy/, /terms/, /cookies/, /accessibility/ remain canonical. Translate equivalent pages before exposing locale links; no false hreflang or empty placeholders. Private states are not indexed.
+English interface uses unprefixed paths; Brazilian Portuguese interface uses /pt-br/ followed by the same stable path (root becomes /pt-br/). School and locale are independent. The build follows this convention. Compare the unpushed checkout before combining any changes. Preserve all 79 legacy sitemap URLs in AT01; no redirects activated. Existing Portuguese routes /study/, /brazil/, /process/, /support/, /prices/, /faq/, /apply/, /consultation/, /payments/ and /blog/ remain accessible; new school navigation links to them rather than duplicating English content. Shared policies /privacy/, /terms/, /cookies/, /accessibility/ remain canonical. The 50 English articles link to PT-BR exercises with explicit labels and no translation metadata. Private states are not indexed.
 
 ## Navigation
 Parent: Schools, About, Resources, Contact. English: Services (six), IELTS overview, About Ashlyn, Pricing, FAQ, Resources, Enquire. Portuguese: Programmes, Curriculum, Brazil, Admissions, Support, Pricing, FAQ, Resources, Apply. Footer: school links, policies, contact, accessibility and sitemap. Preserve legacy mission and values routes. Shared school chooser and independent locale selector on every public template.
 
-## Proposed destination pairs
+## Founder inventory destination pairs
 | ID | English | PT-BR |
 |---|---|---|
 | A01 | / | /pt-br/ |
@@ -18,7 +18,7 @@ Parent: Schools, About, Resources, Contact. English: Services (six), IELTS overv
 | P01 | /portuguese/ | /pt-br/portuguese/ |
 | P76 | /portuguese/resources/ | /pt-br/portuguese/resources/ |
 | E001 | /english/ | /pt-br/english/ |
-| E003 | /about-ashlyn/ | /pt-br/about-ashlyn/ |
+| E003 | /english/about-ashlyn/ | /pt-br/english/about-ashlyn/ |
 | E011 | /english/ielts/ | /pt-br/english/ielts/ |
 | E014 | /english/ielts-speaking/ | /pt-br/english/ielts-speaking/ |
 | E019 | /english/ielts-writing/ | /pt-br/english/ielts-writing/ |
@@ -280,5 +280,6 @@ Parent: Schools, About, Resources, Contact. English: Services (six), IELTS overv
 | E122 | English Learning Blog | Blog de inglês | Link · English editorial collection E109 |
 | E123 | Free English Learning Materials | Materiais gratuitos para aprender inglês | Verify · cleared free resources |
 
-## Acceptance remaining
-Reconcile route slugs with local 22-page candidate; map protected routes to actual templates and all sections to anchors; confirm unresolved offers, policies and permissions; validate route uniqueness, locale parity, navigation and redirects in an isolated build. Guides are editorial backlog, not mandatory launch pages. No production changes or runtime tests performed.
+## Implementation evidence
+
+See [the route list](phase-a/routes.md) for all pages, including protected and additional routes. The original 19 destination IDs describe a subset. [The complete register](phase-a/inventory.md) distinguishes implemented content, unapproved offers, private operations and permission holds.
