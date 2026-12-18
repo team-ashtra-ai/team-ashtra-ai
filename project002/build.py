@@ -30,9 +30,17 @@ SHORT = {'':'Home|Início','english/':'English School|Escola de Inglês','portug
 CATS = ['Imersão linguística','Vida estudantil','Cultura e identidade','Cidades e regiões','Alimentação e cotidiano',
         'História e patrimônio','Natureza e geografia','Integração no dia a dia','Festas e artes','Aprendizagem e futuro']
 ARTICLES = json.loads((ROOT/'docs/BLOG_ARTICLE_MANIFEST.json').read_text())['articles']
-EXERCISES = [line.split('|') for line in (HERE/'reading.txt').read_text().splitlines()]
+EXERCISES = {}
+for line in (HERE/'reading.txt').read_text().splitlines():
+    slug, title, phrase, task, example, note = line.split('|')
+    if slug in EXERCISES or not all((title,phrase,task,example,note)):
+        raise ValueError('Invalid reading activity: '+slug)
+    EXERCISES[slug]=(title,phrase,task,example,note)
+if set(EXERCISES)!={a['slug'] for a in ARTICLES}:
+    raise ValueError('Each article needs its own activity.')
 CATEGORIES = {}
-for article, exercise in zip(ARTICLES, EXERCISES, strict=True):
+for article in ARTICLES:
+    exercise=EXERCISES[article['slug']]
     path = 'blog/'+article['slug']+'/'
     cat = 'blog/category/'+article['category_slug']+'/'
     CATEGORIES.setdefault(cat,[]).append(path)
@@ -223,6 +231,9 @@ def render(p,lang,media_names):
             body+=f'<details id="part-{n}"><summary>{T(heading)}</summary><p>{T(text)}</p></details>'
         else:
             body+=f'<section id="part-{n}"><h2>{T(heading)}</h2><p>{T(text)}</p></section>'
+    if is_article and lang==PT:
+        _,_,_,example,note=EXERCISES[path.split('/')[1]]
+        body+='<section id="worked-example"><h2>Um exemplo na prática</h2><blockquote>'+esc(example)+'</blockquote><h3>Repare na língua</h3><p>'+esc(note)+'</p></section>'
     if is_article and lang==EN:
         body+='<article>'+article_copy(path)+'</article>'
     if p.kind in ('tree','home'):body+=tree()

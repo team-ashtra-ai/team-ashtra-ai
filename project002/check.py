@@ -107,6 +107,8 @@ def crawl(out, routes):
                         words(doc.xpath('//main//article/*')),(url,'Reading changed'))
             else:
                 require(doc.xpath('//main//a[@lang="en"]/@href')==[partner],url)
+                require(doc.xpath('//*[@id="worked-example"]/blockquote/text()') and
+                        doc.xpath('//*[@id="worked-example"]/p/text()'),url)
             counts['readings' if lang==EN else 'companion activities']+=1
         if url==route('prices/',lang):
             rows=doc.xpath('//tbody/tr')
