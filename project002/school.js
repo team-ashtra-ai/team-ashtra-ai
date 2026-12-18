@@ -1,0 +1,141 @@
+'use strict';
+const pt = document.documentElement.lang === 'pt-BR';
+const t = (a,b) => pt ? b : a;
+const picker = document.querySelector('#language');
+const calc = document.querySelector('#calculator');
+const query = new URLSearchParams(location.search);
+if (calc) {
+  const box = calc.querySelector('input'), output = calc.querySelector('output');
+  const money = n => 'US$' + n.toLocaleString(pt ? 'pt-BR':'en-US');
+  const quote = calc.querySelector('a'), base = quote.href;
+  function total() {
+    const valid = box.validity.valid;
+    quote.href = base;
+    if (!valid) {
+      output.textContent = t('Choose a whole number within the range.', 'Escolha um número inteiro dentro do intervalo.');
+      return;
+    }
+    const hours = box.valueAsNumber * Number(calc.dataset.week);
+    const tuition = hours * Number(calc.dataset.rate);
+    const fee = Number(calc.dataset.fee);
+    output.textContent = hours + ' h · ' + money(tuition) + t(' tuition',' em aulas') +
+      (fee ? '\n' + t('With document fee: ', 'Com taxa de documentação: ') + money(tuition+fee) : '');
+    quote.href += '&units=' + box.value;
+    picker.href = picker.pathname + '?units=' + box.value;
+  }
+  if (/^[0-9]{1,3}$/.test(query.get('units'))) box.value=query.get('units');
+  box.addEventListener('input',total);
+  total();
+}
+const timer=document.querySelector('.timer');
+if (timer) {
+  timer.hidden=false;
+  const display=timer.querySelector('output'), length=timer.querySelector('select');
+  const start=timer.querySelector('#start');
+  let remaining, until, interval;
+  function tick() {
+    if (interval) remaining=Math.max(0,Math.ceil((until-performance.now())/1000));
+    display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+    if (!remaining) stop();
+  }
+  function stop() {
+    clearInterval(interval);
+    interval=null;
+    start.textContent=remaining===0?t('Restart','Reiniciar'):t('Start','Iniciar');
+  }
+  function reset() { remaining=Number(length.value);stop();tick(); }
+  start.onclick=()=>{
+    if (interval) {tick();stop();return;}
+    if (!remaining) reset();
+    until=performance.now()+remaining*1000;
+    interval=setInterval(tick,200);
+    start.textContent=t('Pause','Pausar');
+  };
+  timer.querySelector('#reset').onclick=length.onchange=reset;
+  reset();
+}
+
+const form=document.querySelector('form');
+if (form) {
+  const fields=form.elements;
+  const field=n=>fields.namedItem(n);
+  const status=form.querySelector('[role=status]');
+  const submit=form.querySelector('[type=submit]');
+  const school=document.documentElement.dataset.school;
+  const key='ashtra.v1.'+school+location.pathname.replace(/^\/pt-br\//,'/');
+  const isLocal=location.hostname==='127.0.0.1' || location.hostname==='localhost';
+  const options={
+    'ielts-speaking':t('Target and exam date','Meta e data da prova'),
+    'ielts-writing':t('Test version, target and date','Versão, meta e data da prova'),
+    'interview-preparation':t('Interview context','Contexto da entrevista'),
+    'academic-writing':t('Study stage and writing goal','Etapa acadêmica e objetivo de escrita'),
+    'university-applications':t('Programme and deadline','Curso e prazo'),
+    'advanced-communication':t('Conversation or professional goal','Objetivo de conversação ou profissional')
+  };
+  const choose=(n,v)=>{ if([...field(n).options].some(o=>o.value===v)) field(n).value=v; };
+  let busy=false, attempt=null, previous=null;
+  function update(clear=false){
+    const detail=field('detail');
+    const label=school==='english' ? options[field('service').value] :
+      field('documents').value==='yes' ? t('Type of school document','Tipo de documento escolar') : '';
+    detail.parentNode.hidden=detail.disabled=!label;
+    if (!label || clear) detail.value='';
+    if (label) detail.parentNode.firstChild.textContent=label+t(' (optional)',' (opcional)');
+    const accurate=field('accurate');
+    accurate.required=field('intent').value==='application';
+    accurate.disabled=accurate.parentElement.hidden=!accurate.required;
+    if (!accurate.required) accurate.checked=false;
+  }
+  function initial() {
+    choose('intent',form.dataset.intent);
+    if (form.dataset.intent==='contact') choose('intent',query.get('intent'));
+    choose('service',query.get('service'));
+    if (field('intent').value==='quote' && /^[0-9]{1,3}$/.test(query.get('units')))
+      field('goal').value=t('Quote for ','Orçamento para ')+query.get('units')+(school==='english'?t(' hours',' horas'):t(' weeks',' semanas'));
+    update();
+  }
+  initial();
+  const names=['name','email','goal','window','intent','service','documents','detail'];
+  function draft(){return Object.fromEntries(names.filter(n=>field(n)&&!field(n).disabled).map(n=>[n,field(n).value]));}
+  function drop(){try{sessionStorage.removeItem(key);}catch{}}
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(key));
+    drop();
+    if (saved && Date.now()-saved.time<60000) {
+      for (const n of names) if(field(n)&&typeof saved.data[n]==='string') field(n).value=saved.data[n];
+      update();
+    }
+  } catch {}
+  picker.addEventListener('click',e=>{
+    if (busy) {e.preventDefault();return;}
+    try {sessionStorage.setItem(key,JSON.stringify({time:Date.now(),data:draft()}));}
+    catch {if(!confirm(t('Storage unavailable. Leave this draft?','Armazenamento indisponível. Descartar o rascunho?'))) e.preventDefault();}
+  });
+  form.addEventListener('change',e=>update(['service','documents'].includes(e.target.name)));
+  form.addEventListener('reset',()=>{drop();attempt=previous=null;status.textContent='';setTimeout(()=>{choose('intent',form.dataset.intent);update();},0);});
+  if (isLocal) { submit.disabled=false;status.textContent=''; }
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(busy||!isLocal||!form.reportValidity())return;
+    const data={...draft(),locale:document.documentElement.lang,privacy:field('privacy').checked,
+      accurate:field('accurate').checked};
+    if(previous!==JSON.stringify(data)) {attempt=crypto.randomUUID();previous=JSON.stringify(data);}
+    busy=true;
+    const controls=[...fields].filter(x=>!x.disabled);
+    controls.forEach(c=>c.disabled=true);
+    status.textContent=t('Saving…','Salvando…');
+    try {
+      const response=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...data,id:attempt}),signal:AbortSignal.timeout(10000)});
+      if (response.status===422){status.textContent=t('Check your details. Use an @example.org address.', 'Revise os dados e use um endereço @example.org.');return;}
+      const result=await response.json();
+      if(response.status!==202 || result.id!==attempt || result.stored!==true) throw Error();
+      form.reset();
+      status.textContent=t('Saved locally for testing. No email, appointment or enrolment has been confirmed.','Salvo localmente para teste. Nenhum e-mail, agendamento ou matrícula foi confirmado.');
+    } catch {
+      status.textContent=t('Could not confirm a save. Keep the same details and retry.','Não foi possível confirmar. Tente de novo com os mesmos dados.');
+    } finally {
+      busy=false;controls.forEach(c=>c.disabled=false);update();
+    }
+  });
+}

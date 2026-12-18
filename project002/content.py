@@ -1,0 +1,62 @@
+"""Editorial source. Each English string is paired with its Brazilian Portuguese edition."""
+from catalog import page, RATE, WEEK, CORE, MIN_WEEKS, MAX_WEEKS, DOCUMENTS, WINDOW, SERVICES, INBOX, PROVIDER
+
+EN, PT, ORG = 'english', 'portuguese', 'parent'
+E, P = 'english/', 'portuguese/'
+EC, PC = E+'contact/', P+'contact/'
+PRICE = f'US${RATE}'
+WEEKLY = f'US${RATE * WEEK}'
+FEE = f'US${DOCUMENTS}'
+HOURS = f'{CORE * WEEK}'
+RANGE = f'{MIN_WEEKS}–{MAX_WEEKS}'
+price_note = f'{PRICE} per 60 minutes|{PRICE} por 60 minutos'
+availability = (f'Monday to Friday, {WINDOW} São Paulo time, is the usual planning window. Tell us your time zone and two times that suit you. Wait for written confirmation before reserving the time.|De segunda a sexta, das {WINDOW} (horário de São Paulo), é a faixa de referência. Informe seu fuso e sugira dois horários. Aguarde a confirmação por escrito antes de reservar esse período.')
+fee_note = (f'If you need school documents, ask whether the one-time {FEE} administration fee applies. Confirm its scope and refund conditions in writing before work begins.|Se precisar de documentos escolares, confirme se haverá cobrança da taxa administrativa única de {FEE}. Peça por escrito o que ela cobre e as condições de reembolso antes do início do serviço.')
+boundary = ('The school can document genuine study, dates, hours and progress. For visa or residence questions, consult the relevant authority or an independent lawyer. Enrolment cannot guarantee an immigration decision.|A escola pode comprovar estudos realizados, datas, carga horária e progresso. Para questões de visto ou residência, consulte a autoridade competente ou um advogado independente. A matrícula não garante uma decisão migratória favorável.')
+page('', ORG, 'What would you like to learn?|O que você quer aprender?',
+     'Individual English tuition for adults and Brazilian Portuguese for life in Brazil.|Aulas individuais de inglês para adultos e português brasileiro para o dia a dia no Brasil.',
+     ('One teaching hour|Uma hora de aula', f'Both schools use the same rate of {PRICE} for 60 minutes of teaching. Compare the number of hours you need before choosing a course.|Nas duas escolas, cada aula de 60 minutos custa {PRICE}. Compare a carga horária das opções antes de escolher.'),
+     ('Where should I start?|Por onde começar?', 'Choose one situation you want to handle independently. It might be defending an idea in English or arranging a repair in Portuguese. Start with the exercise that comes closest.|Pense em uma situação que você quer resolver sem ajuda. Pode ser defender uma ideia em inglês ou combinar um conserto em português. Comece pelo exercício que mais se aproxima dela.'),
+     links=('about/','resources/','contact/'),kind='home')
+page('about/', ORG, 'About ASH-TRA|Sobre a ASH-TRA',
+     'Based in Londrina, Paraná, ASH-TRA brings two languages together through practical teaching and individual feedback.|Com sede em Londrina, no Paraná, a ASH-TRA reúne duas escolas de idiomas com ensino prático e orientação individual.',
+     ('Why two schools?|Por que duas escolas?', 'A student preparing for an interview in English and a newcomer trying to rent a flat in Brazil both need practice answering unexpected questions. Each school builds that practice around a different setting.|Quem se prepara para uma entrevista em inglês e quem acabou de chegar ao Brasil e procura um imóvel precisam saber responder a perguntas inesperadas. Cada escola trabalha essa habilidade no contexto do aluno.'),
+     ('Teaching with Ashlyn|Aulas com Ashlyn', 'Ashlyn founded ASH-TRA and teaches adults at the English School. Her lessons start with a sample of your own speaking or writing. Together you choose one change to try immediately.|Ashlyn fundou a ASH-TRA e dá aulas para adultos na Escola de Inglês. O ponto de partida é um trecho da sua fala ou escrita. Juntos, vocês escolhem um ajuste para testar na hora.'),
+     ('Education provider|Prestadora dos serviços educacionais', PROVIDER),
+     links=('english/about-ashlyn/','mission/','values/','contact/'))
+page('mission/',ORG,'Our approach|Como ensinamos',
+     'Our aim is for you to handle a conversation, a text or a decision in another language with less help each time.|Queremos que você consiga conversar, escrever e tomar decisões em outro idioma com cada vez mais autonomia.',
+     ('Start with a task|Comece com uma tarefa','Imagine that your train is cancelled. Ask for an alternative and check the arrival time. We listen for the words that helped you solve the problem and the ones you still need.|Imagine que sua viagem foi cancelada. Peça outra opção e confirme o horário de chegada. Observamos quais expressões ajudaram você a resolver o problema e quais ainda fazem falta.'),
+     ('Try it again|Tente de novo','Now the next service is full. Can you explain your priorities and negotiate a different route? Comparing both attempts gives you concrete evidence of what changed.|Agora a próxima saída está lotada. Você consegue explicar suas prioridades e negociar outro trajeto? Compare as duas tentativas para perceber o que mudou.'),
+     ('Beyond the lesson|Depois da aula','Our longer-term goal is for learners to choose their own practice material and judge when a message is clear to someone from a different background.|A longo prazo, queremos que cada aluno saiba escolher materiais de estudo e avaliar se sua mensagem ficou clara para alguém de outra cultura.'),
+     links=('resources/','values/'))
+page('values/',ORG,'Learning across cultures|Aprender entre culturas',
+     'A good lesson leaves room to ask what a phrase means, who uses it and when it might sound out of place.|Uma boa aula dá espaço para perguntar o que uma expressão significa, quem a usa e quando ela pode soar inadequada.',
+     ('Respect for difference|Respeito às diferenças','Compare two ways of declining an invitation. What sounds polite to a friend might feel distant to a relative. We explore tone and regional variation without expecting everyone to speak alike.|Compare duas maneiras de recusar um convite. O que soa educado entre amigos pode parecer distante na família. Exploramos o tom e as diferenças regionais sem exigir que todos falem igual.'),
+     ('Privacy and authorship|Privacidade e autoria','Use a fictional example if a topic is personal. Ask before recording anyone. Keep your own voice in applications and assessed work, and follow your institution’s rules.|Use uma situação fictícia quando o assunto for pessoal. Peça autorização antes de gravar alguém. Preserve sua voz em candidaturas e trabalhos avaliados e siga as regras da instituição.'),
+     ('Honest feedback|Feedback claro','Ask your teacher to point to a specific sentence, explain what the listener understood and let you try a different version.|Peça que o professor destaque uma frase, explique o que entendeu e dê espaço para você testar outra versão.'),
+     links=('about/','accessibility/','contact/'))
+page('resources/',ORG,'Learning resources|Materiais de estudo',
+     'Choose a short exercise for today or read a longer piece about studying and living in Brazil.|Escolha um exercício curto para hoje ou leia sobre os estudos e a vida no Brasil.',
+     ('How to practise|Como praticar','Set a timer for two minutes and answer a question aloud. Listen back once for meaning and once for the words you had to search for. Repeat with one small change.|Marque dois minutos e responda a uma pergunta em voz alta. Ouça uma vez para avaliar a ideia e outra para perceber onde faltaram palavras. Repita com uma pequena mudança.'),
+     links=(E+'resources/',P+'resources/','blog/'),kind='tree')
+page('contact/',ORG,'Contact ASH-TRA|Fale com a ASH-TRA',
+     'Choose a school for course questions or write to us directly about accessibility, an existing enrolment or another matter.|Escolha uma escola para tirar dúvidas sobre cursos ou escreva para tratar de acessibilidade, matrícula em andamento ou outros assuntos.',
+     ('What to include|O que informar','Tell us which language you are studying, what you want to do with it and your time zone. Please leave out passport numbers, medical details and payment information.|Conte qual idioma você estuda, o que pretende fazer com ele e seu fuso horário. Não informe números de documentos, dados médicos ou bancários.'),
+     links=(EC,PC,'consultation/','privacy/'),kind='contact')
+page('sitemap/',ORG,'Site directory|Mapa do site','Browse by school or topic.|Navegue por escola ou assunto.',kind='directory')
+page(E,EN,'English with Ashlyn|Inglês com Ashlyn',
+     'Individual lessons for adults who already use English and want to prepare for an exam, a university application or a demanding conversation.|Aulas individuais para adultos que já usam o inglês e querem se preparar para uma prova, uma candidatura acadêmica ou uma conversa difícil.',
+     ('A lesson in practice|Como é uma aula','Bring a question, draft or situation. Start with your own answer, work through precise feedback and try again. For online lessons, agree a time and connection details with Ashlyn in advance.|Traga uma pergunta, um rascunho ou uma situação. Responda do seu jeito, veja o que pode melhorar e tente outra vez. Para aulas online, combine o horário e o acesso com Ashlyn antes do encontro.'),
+     ('Is this a fit?|É para mim?', 'You should be able to discuss a familiar subject or write a short paragraph in English. If you are unsure, describe what you can already do. This school specialises in adult tuition beyond the beginner stage.|É importante conseguir conversar sobre um assunto familiar ou escrever um parágrafo curto em inglês. Na dúvida, conte o que você já consegue fazer. As aulas são para adultos que passaram da fase inicial.'),
+     links=(E+'ielts/',E+'about-ashlyn/',E+'pricing/',E+'faq/',EC),kind='english')
+page(E+'about-ashlyn/',EN,'Meet Ashlyn|Conheça a Ashlyn',
+     'ASH-TRA’s founder works with adults on the English they need for study, interviews and everyday professional communication.|A fundadora da ASH-TRA trabalha com o inglês que adultos precisam nos estudos, nas entrevistas e no dia a dia profissional.',
+     ('What feedback sounds like|Como funciona o feedback','If you say “I improved the system”, Ashlyn may ask what changed for the people who used it. Answering that question once in detail often gives you a stronger interview example than a list of adjectives.|Se você disser “I improved the system”, Ashlyn pode perguntar o que mudou para quem usava o sistema. Uma resposta concreta costuma render um exemplo melhor para a entrevista do que uma lista de adjetivos.'),
+     ('Before your first lesson|Antes da primeira aula','Choose a goal and one example of a difficulty. Keep assessed work private until you know what help is permitted. Agree the focus, lesson time and next step together.|Escolha um objetivo e um exemplo de dificuldade. Antes de compartilhar um trabalho avaliado, confira qual tipo de ajuda é permitido. Combine com Ashlyn o foco, o horário e o próximo passo.'),
+     links=(E,E+'resources/',EC))
+page(E+'ielts/',EN,'IELTS preparation|Preparação para o IELTS',
+     'Choose speaking practice, writing feedback or both. Tell Ashlyn which test you plan to take and when.|Escolha prática oral, feedback de escrita ou os dois. Diga à Ashlyn qual prova pretende fazer e quando.',
+     ('Academic or General Training?|Academic ou General Training?', 'Check which version your institution requires. For Academic Writing Task 1, practise selecting patterns in visual information. For General Training, practise writing a letter for a particular reader. Both versions include an essay.|Confirme qual versão sua instituição exige. Na primeira tarefa do Academic, pratique a seleção de tendências em informações visuais. No General Training, escreva uma carta pensando no destinatário. As duas versões incluem uma redação.'),
+     ('How many lessons will I need?|Quantas aulas vou precisar?', 'Start with a speaking sample or a timed paragraph. Review where you lose clarity and choose what to study between lessons. Feedback is for practice. Only the test provider issues official results.|Comece com uma resposta oral ou um parágrafo cronometrado. Veja onde falta clareza e escolha o que praticar entre aulas. O feedback serve para treino. Só a instituição examinadora emite resultados oficiais.'),
+     links=(E+'ielts-speaking/',E+'ielts-writing/',E+'resources/',EC))
