@@ -4,6 +4,7 @@
 **Branch:** `codex/project002-20261217`
 **Base:** `0cffbb3abd3d9433f2dfae4d666eee5771a4868c`
 **Worktree:** `/run/media/code/Storage1/GitHub/ashtra/team-ashtra-ai-project002`
+**Founder preview approval:** all current previews and drafts approved on 18 December 2026. The candidate remains local and has not been pushed or deployed.
 
 ## Authorization and boundaries
 
@@ -20,6 +21,7 @@ Founder approved transformation plan v2, then instructed that Project 002 contin
 - Added bilingual English-school FAQs covering audience, six specialist areas, rate, booking confirmation, IELTS scope, academic-work authorship and the absence of guaranteed outcomes.
 - Added a bilingual English resources directory grouping existing IELTS, academic, applications, interview and advanced communication service pages. The draft says standalone editorial guides remain in development; it does not imply a finished blog library.
 - Added shared English and PT-BR resource hubs at `/resources/` and `/pt-br/resources/`. They separate the two schools, link to existing destinations, and label the Brazil blog as English-language content.
+- Added school-specific Portuguese resource hubs at `/portuguese/resources/` and `/pt-br/portuguese/resources/`, linked from the shared resource directories. They identify the language of each existing programme/blog destination and do not imply unpublished practice guides.
 - Added `/english/about-ashlyn/` and `/pt-br/english/about-ashlyn/` as bilingual school-profile drafts. The pages explain the approved adult learner scope and link the six service areas. Biography, qualifications, portrait and testimonial details are deliberately omitted pending source verification and publication permission.
 - Added the PT-BR institutional About route at `/pt-br/about/`, paired to the existing `/about/` with reciprocal canonical/hreflang metadata and a page-specific language switch. It translates only the existing company and programme information. The founder approved the current preview copy; independent native-language review remains open for production release.
 - The 19/19-chunk PT-BR translation source remains in private scratch at `/home/code/.local/state/ai-company-hq/aider/project002-ptbr-study-20261217/work/draft.html`; its structural verifier passes for metadata, all 7 sections, 50 week cards, IDs, classes, links, assets and visible numeric tokens. Clear terminology and grammar issues were corrected after text review. The founder approved the preview and the translation is installed in the candidate. The source programme's hours, price, duration, timetable, capacity and documentation-fee/refund policy still need explicit fact confirmation before production release.
@@ -30,7 +32,7 @@ Founder approved transformation plan v2, then instructed that Project 002 contin
 
 ## Remaining work and gates
 
-1. Continue the Stage 1 route audit against the full 235-ID disposition. Parent/school entry, English services, About Ashlyn, English-school resources and the bilingual shared resource hubs now exist in the candidate; verify any remaining eligible destinations and collisions without turning the 235 mixed inventory entries into 235 pages.
+1. Continue the Stage 1 route audit against the full 235-ID disposition. Parent/school entry, English services, About Ashlyn, English-school resources, the shared resource hubs and Portuguese-school resource hubs now exist in the candidate; verify remaining eligible destinations and collisions without turning the 235 mixed inventory entries into 235 pages.
 2. Provider metadata, Edge Function source parity and migration-history version pairing are verified read-only. The two existing HQ SQL sources are now exact-copied into this candidate's standard `supabase/migrations/` path, and a remote CLI listing reports both local and remote versions as matching. This does not prove the SQL bodies match the deployed schema. Continue provider readiness work (billing, backups/restore, schema-equivalence and safe synthetic test path), then reconcile Portuguese programme facts before any form integration. No schema dump was attempted because CLI help says a remote dump may require `database_write`; the schema remains uninspected.
 3. Obtain independent native PT-BR review and confirm the exact Portuguese-school offer, timetable, capacity and fee/refund facts before production release. The founder approved the current previews/drafts on 18 December 2026.
 4. Add school-specific enquiry flows only after a safe synthetic intake environment is established.

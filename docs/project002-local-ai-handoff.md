@@ -6,7 +6,7 @@
 
 ## Resume safely
 
-All candidate edits are saved in the worktree and remain uncommitted. Preserve the existing dirty branch; do not reset, stash, switch branches, commit, push or deploy. The HQ documentation also has local uncommitted updates. Production data/configuration, Supabase writes, live messages, payments and deployment remain outside authorization.
+The approved candidate is saved on `codex/project002-20261217` in a local commit; it has not been pushed or deployed. Continue on this branch and preserve the worktree. Do not reset, stash, switch branches, push or deploy. The HQ transformation plan has a local uncommitted documentation update. Production data/configuration, Supabase writes, live messages and payments remain outside authorization.
 
 The local preview server serves the candidate from `127.0.0.1:4173`. Open [the candidate website](http://127.0.0.1:4173/) and refresh after edits. The complete programme translation has a separate [local-only draft preview](http://127.0.0.1:4173/draft-previews/pt-br-study/); its alias is excluded through `.git/info/exclude` and must not be committed. To restart the server after a shutdown, run this from the candidate directory:
 
@@ -20,6 +20,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 - English with Ashlyn at `/english/` and `/pt-br/english/`, six bilingual service areas, IELTS overview, pricing, FAQ, resources and About Ashlyn profile drafts.
 - Institutional About pair at `/about/` and `/pt-br/about/`.
 - Shared resources pair at `/resources/` and `/pt-br/resources/`, with links to existing destinations and explicit language availability.
+- Portuguese-school resource pair at `/portuguese/resources/` and `/pt-br/portuguese/resources/`, linked from the shared resources directories and explicit about the Brazil blog's English language.
 - Shared legacy navigation now links to `/resources/`; generated English-school pages link to About Ashlyn and the shared resources directory. The shared script cache key was bumped in 78 legacy HTML pages.
 - New candidate pages retain `noindex,follow`; sitemap and production configuration are unchanged.
 - The detailed Portuguese school page at `/study/` is 45 KB. The founder approved the translation preview on 18 December 2026, and the full 50-week PT-BR route is now integrated at `/pt-br/study/` in this noindex candidate.
