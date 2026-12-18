@@ -10,6 +10,7 @@ from lxml import html
 from build import ROOT, LANGS, ORIGIN, PAGES, SERVICES, EN, PT, build, route
 from catalog import estimate, INTENTS, INBOX
 from inventory import registers, media_register
+from testimonials import REVIEWS, FEATURED
 
 
 def require(condition, context):
@@ -21,8 +22,36 @@ def parse(path):
     return html.parse(str(path), html.HTMLParser(encoding='utf-8')).getroot()
 
 
+def check_reviews(doc, url, lang):
+    collection = route('english/reviews/', lang)
+    figures = doc.xpath('//figure[@data-review]')
+    path = url.removeprefix(route('', lang))
+    if url == collection:
+        expected = list(REVIEWS)
+        languages = doc.xpath('//*[@id="review-filters"]//option[@value!=""]/@value')
+        require(set(languages) == {r['language'] for r in REVIEWS.values()}, (url, 'languages'))
+        require(len(doc.xpath('//*[@id="review-list"]/figure[not(@hidden)]')) == len(expected),
+                (url, 'all reviews should be available without scripts'))
+    elif path in FEATURED:
+        expected = [FEATURED[path][lang]]
+        require(doc.xpath('//*[@id="student-reviews"]/a/@href') == [collection], (url, 'review link'))
+    else:
+        expected = []
+    require([node.get('data-review') for node in figures] == expected, (url, 'review selection'))
+    for node in figures:
+        record = REVIEWS[node.get('data-review')]
+        quote = node.find('blockquote')
+        require(quote.get('lang') == record['language'] and quote.text_content() == record['text']
+                and node.findtext('figcaption/bdi') == record['name']
+                and node.findtext('figcaption/span') == '★' * record['rating']
+                and not node.xpath('.//img | .//script | .//a'), (url, record['id']))
+
+
 def crawl(out, routes):
     records={r['route']:r for r in routes}
+    reviews = json.loads((ROOT/'project002/english-reviews.json').read_text(encoding='utf-8'))
+    require(len(reviews) == 309 and len(REVIEWS) == 306, 'Review the approved collection size')
+    require(all(route('english/reviews/', lang) in records for lang in LANGS), 'Missing review page')
     require(len(records)==len(routes)==len(PAGES)*2, 'Route collision')
     docs={key:parse(out/key.lstrip('/')/'index.html') for key in records}
     docs['/404.html']=parse(out/'404.html')
@@ -82,6 +111,7 @@ def crawl(out, routes):
         expected={lang:ORIGIN+url,records[partner]['language']:ORIGIN+partner,
                   'x-default':ORIGIN+(url if lang==EN else partner)}
         require(alts==(expected if r['equivalent'] else {}),(url,alts))
+        check_reviews(doc, url, lang)
         if r['kind']=='lesson':
             slug=url.strip('/').split('/')[-1]
             require(route('english/contact/?service='+slug,lang) in doc.xpath('//main//a/@href'),url)

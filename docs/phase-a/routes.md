@@ -86,6 +86,7 @@ Each path belongs to the private candidate. The parent column identifies the nav
 | /english/interview-preparation/ | english | en | Interview preparation | Adults using English | /english/ | /pt-br/english/interview-preparation/ | candidate |
 | /english/pricing/ | english | en | English lesson fees | Adults using English | /english/ | /pt-br/english/pricing/ | candidate |
 | /english/resources/ | english | en | English practice library | Adults using English | /english/ | /pt-br/english/resources/ | candidate |
+| /english/reviews/ | english | en | What students say about Ashlyn | Adults using English | /english/ | /pt-br/english/reviews/ | candidate |
 | /english/study-guide/ | english | en | Independent English practice | Adults using English | /english/ | /pt-br/english/study-guide/ | candidate |
 | /english/university-applications/ | english | en | University applications | Adults using English | /english/ | /pt-br/english/university-applications/ | candidate |
 | /faq/ | portuguese | en | Portuguese course questions | International Portuguese learners | /portuguese/ | /pt-br/faq/ | candidate |
@@ -181,6 +182,7 @@ Each path belongs to the private candidate. The parent column identifies the nav
 | /pt-br/english/interview-preparation/ | english | pt-BR | Preparação para entrevistas | Adults using English | /pt-br/english/ | /english/interview-preparation/ | candidate |
 | /pt-br/english/pricing/ | english | pt-BR | Valores das aulas de inglês | Adults using English | /pt-br/english/ | /english/pricing/ | candidate |
 | /pt-br/english/resources/ | english | pt-BR | Prática de inglês | Adults using English | /pt-br/english/ | /english/resources/ | candidate |
+| /pt-br/english/reviews/ | english | pt-BR | O que os alunos dizem sobre a Ashlyn | Adults using English | /pt-br/english/ | /english/reviews/ | candidate |
 | /pt-br/english/study-guide/ | english | pt-BR | Estudo autônomo de inglês | Adults using English | /pt-br/english/ | /english/study-guide/ | candidate |
 | /pt-br/english/university-applications/ | english | pt-BR | Candidaturas a universidades | Adults using English | /pt-br/english/ | /english/university-applications/ | candidate |
 | /pt-br/faq/ | portuguese | pt-BR | Dúvidas sobre o curso de português | International Portuguese learners | /pt-br/portuguese/ | /faq/ | candidate |

@@ -32,7 +32,8 @@ parent('4','english/about-ashlyn/')
 parent('5 8','about/#part-1')
 parent('6','values/')
 parent('7','mission/')
-parent('9 10 14 15 27',None)
+parent('9','#student-reviews')
+parent('10 14 15 27',None)
 parent('11','#explore')
 parent('12','schools/')
 parent('13','#part-1')
@@ -95,7 +96,8 @@ english('1 2','')
 english('3','about-ashlyn/')
 english('4','about-ashlyn/#part-5')
 english('5 10','#part-1')
-english('6 94-99 101 107 108',None)
+english('6','reviews/')
+english('94-99 101 107 108',None)
 english('7','#part-2')
 english('8 86 93','getting-started/')
 english('9 104','#services')
@@ -161,7 +163,8 @@ def inventory(out):
     for code,title,pt,kind,reason in rows:
         target=TARGETS[code]
         status='Candidate'
-        if code in ('A09','A10','P06','E006'):status='Withheld · consent required'
+        if code in ('A09','E006'):status='Approved · Ashlyn’s English lessons'
+        elif code in ('A10','P06'):status='Withheld · consent required'
         elif kind=='Later':status='Future scope'
         elif kind=='State':status='Bilingual recovery' if code=='A28' else 'Private or transactional state'
         elif target is None:status='Unconfirmed · no public claim'
@@ -286,7 +289,7 @@ def media_register():
         for i,brief in enumerate(briefs,1):
             kind='portrait' if 'portrait' in brief.lower() or 'teacher' in brief.lower() or slug=='about-ashlyn' else 'context'
             spec='4:5, 1200×1500, 160 KB, approved original' if kind=='portrait' else '3:2, 1600×1067, 230 KB, verify licence and releases'
-            if slug=='reviews':spec='Withheld with reviews pending consent'
+            if slug=='reviews':spec='Text reviews approved. Hold imagery for separate approval.'
             slots.append((dest+' '+str(i),f'assets/english/{slug}/{slug}-{kind}-{i:02}.webp',brief,spec))
     for i,slug in enumerate(SERVICES,1):
         slots.append(('/english/#services','assets/english/lessons/lessons-thumbnail-'+str(i).zfill(2)+'.webp',slug,'16:9, 640×360, 60 KB, optional after approval'))

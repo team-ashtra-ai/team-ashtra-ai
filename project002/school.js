@@ -173,6 +173,50 @@ if (form) {
   });
 }
 
+// Filter the original wording in this page only. Without JavaScript every entry is readable.
+const filters = document.querySelector('#review-filters');
+if (filters) {
+  const input = filters.querySelector('input'), language = filters.querySelector('select');
+  const output = filters.querySelector('output'), more = document.querySelector('#more-reviews');
+  const fold = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[‘’]/g,"'");
+  const rows = Array.from(document.querySelectorAll('#review-list figure'), node => ({
+    node, lang:node.querySelector('blockquote').lang,
+    words:fold(node.querySelector('bdi').textContent+' '+node.querySelector('blockquote').textContent)
+  }));
+  const step = 12;
+  let limit = step;
+  function show(extend=false) {
+    const terms = fold(input.value).trim().split(/\s+/);
+    const previous = limit;
+    limit = extend ? previous+step : step;
+    let count=0, firstNew;
+    for (const {node,lang,words} of rows) {
+      const match = (!language.value || language.value===lang) && terms.every(term=>words.includes(term));
+      node.hidden = !match || count>=limit;
+      if (match && extend && count===previous) firstNew=node;
+      if (match) count++;
+    }
+    more.hidden = count<=limit;
+    const label = count===1 ? t('review','avaliação') : t('reviews','avaliações');
+    const total = count>limit ? limit+t(' of ',' de ')+count : count;
+    output.textContent = count ? total+' '+label : t('No matching reviews.','Nenhuma avaliação encontrada.');
+    if (firstNew) {
+      firstNew.focus({preventScroll:true});
+      firstNew.scrollIntoView({block:'start'});
+    }
+  }
+  input.addEventListener('input',()=>show());
+  language.addEventListener('change',()=>show());
+  filters.querySelector('button').addEventListener('click',()=>{
+    input.value=language.value='';
+    show();
+    input.focus();
+  });
+  more.addEventListener('click',()=>show(true));
+  show();
+  filters.hidden=false;
+}
+
 // Make a week link work even when its term is collapsed.
 function revealSection() {
   const anchor=location.hash.slice(1);

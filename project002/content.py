@@ -50,6 +50,9 @@ page(E,EN,'English with Ashlyn|Inglês com Ashlyn',
      ('A lesson in practice|Como é uma aula','Bring a question, draft or situation. Start with your own answer, work through precise feedback and try again. For online lessons, agree a time and connection details with Ashlyn in advance.|Traga uma pergunta, um rascunho ou uma situação. Responda do seu jeito, veja o que pode melhorar e tente outra vez. Para aulas online, combine o horário e o acesso com Ashlyn antes do encontro.'),
      ('Is this a fit?|É para mim?', 'You should be able to discuss a familiar subject or write a short paragraph in English. If you are unsure, describe what you can already do. This school specialises in adult tuition beyond the beginner stage.|É importante conseguir conversar sobre um assunto familiar ou escrever um parágrafo curto em inglês. Na dúvida, conte o que você já consegue fazer. As aulas são para adultos que passaram da fase inicial.'),
      links=(E+'getting-started/',E+'ielts/',E+'about-ashlyn/',E+'pricing/',E+'faq/',EC),kind='english')
+page(E+'reviews/',EN,'What students say about Ashlyn|O que os alunos dizem sobre a Ashlyn',
+     'Read a selection of reviews from Ashlyn’s English students, in the languages they used to write them.|Leia uma seleção de avaliações dos alunos de inglês da Ashlyn, nos idiomas em que foram escritas.',
+     links=(E+'about-ashlyn/',E+'getting-started/',E+'pricing/',EC),kind='reviews')
 page(E+'about-ashlyn/',EN,'Meet Ashlyn Merrigan|Conheça Ashlyn Merrigan',
      'Founder of ASH-TRA and a native English speaker from Ireland, Ashlyn began teaching English in Dublin in 2012. Today she teaches adults online from Brazil.|Fundadora da ASH-TRA, Ashlyn é irlandesa e tem o inglês como língua materna. Começou a dar aulas em Dublin em 2012. Hoje vive no Brasil e ensina inglês online para adultos.',
      ('From Dublin to Brazil|De Dublin ao Brasil',

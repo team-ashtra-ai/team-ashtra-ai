@@ -6,7 +6,7 @@
 English interface uses unprefixed paths; Brazilian Portuguese interface uses /pt-br/ followed by the same stable path (root becomes /pt-br/). School and locale are independent. The build follows this convention. Compare the unpushed checkout before combining any changes. Preserve all 79 legacy sitemap URLs in AT01; no redirects activated. Existing Portuguese routes /study/, /brazil/, /process/, /support/, /prices/, /faq/, /apply/, /consultation/, /payments/ and /blog/ remain accessible; new school navigation links to them rather than duplicating English content. Shared policies /privacy/, /terms/, /cookies/, /accessibility/ remain canonical. The 50 English articles link to PT-BR exercises with explicit labels and no translation metadata. Private states are not indexed.
 
 ## Navigation
-Parent: Schools, About, Resources, Contact. English: Services (six), IELTS overview, About Ashlyn, Pricing, FAQ, Resources, Enquire. Portuguese: Programmes, Curriculum, Brazil, Admissions, Support, Pricing, FAQ, Resources, Apply. Footer: school links, policies, contact, accessibility and sitemap. Preserve legacy mission and values routes. Shared school chooser and independent locale selector on every public template.
+Parent: Schools, About, Resources, Contact. English: Services (six), IELTS overview, About Ashlyn, Reviews, Pricing, FAQ, Resources, Enquire. Portuguese: Programmes, Curriculum, Brazil, Admissions, Support, Pricing, FAQ, Resources, Apply. Footer: school links, policies, contact, accessibility and sitemap. Preserve legacy mission and values routes. Shared school chooser and independent locale selector on every public template.
 
 ## Founder inventory destination pairs
 | ID | English | PT-BR |

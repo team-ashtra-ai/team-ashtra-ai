@@ -12,7 +12,7 @@ Original IDs retain their planning categories. A related exercise covers part of
 | A06 | Mission, Vision & Values | Section | /values/ | /pt-br/values/ | Candidate |
 | A07 | Our Learning Approach | Section | /mission/ | /pt-br/mission/ | Candidate |
 | A08 | Why Choose ASH-TRA? | Section | /about/#part-1 | /pt-br/about/#part-1 | Candidate |
-| A09 | Student Reviews | Section | — | — | Withheld · consent required |
+| A09 | Student Reviews | Section | /#student-reviews | /pt-br/#student-reviews | Approved · Ashlyn’s English lessons |
 | A10 | Student Experiences | Verify | — | — | Withheld · consent required |
 | A11 | Find Your Learning Path | Section | /#explore | /pt-br/#explore | Candidate |
 | A12 | Compare Our Schools | Section | /schools/ | /pt-br/schools/ | Candidate |
@@ -121,7 +121,7 @@ Original IDs retain their planning categories. A related exercise covers part of
 | E003 | Meet Your English Tutor | Destination | /english/about-ashlyn/ | /pt-br/english/about-ashlyn/ | Candidate |
 | E004 | Why Learn English With Ashlyn? | Section | /english/about-ashlyn/#part-5 | /pt-br/english/about-ashlyn/#part-5 | Candidate |
 | E005 | Our English Teaching Approach | Section | /english/#part-1 | /pt-br/english/#part-1 | Candidate |
-| E006 | English Student Reviews | Verify | — | — | Withheld · consent required |
+| E006 | English Student Reviews | Verify | /english/reviews/ | /pt-br/english/reviews/ | Approved · Ashlyn’s English lessons |
 | E007 | Who Our English Lessons Are For | Section | /english/#part-2 | /pt-br/english/#part-2 | Candidate |
 | E008 | Your English Learning Journey | Section | /english/getting-started/ | /pt-br/english/getting-started/ | Candidate |
 | E009 | Explore English Services | Section | /english/#services | /pt-br/english/#services | Candidate |

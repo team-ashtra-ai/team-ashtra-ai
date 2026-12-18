@@ -11,16 +11,30 @@ Do not merge to `main`. Its Git integration can publish to production. The new c
 | Area | Evidence | Scope |
 | --- | --- | --- |
 | AT01 • Recovery | [Protected URLs](AT01-RECONCILIATION.md) | The 79 sitemap URLs all resolve in the new build. Eight existing redirect rules, the blog feed, 50 article bodies and referenced legacy fragments are retained. Only a local comparison can establish what remains unique to the unpublished worktree. |
-| AT02 • Information architecture | [235 original items](phase-a/inventory.md) · [206 routes](phase-a/routes.md) · [Classification](AT02-INFORMATION-ARCHITECTURE.md) | 28 parent, 84 Portuguese and 123 English inventory items. They include sections, guides, actions, states and possible future offers. The build emits routes.json with audience, purpose, parent, language, partner and status. |
+| AT02 • Information architecture | [235 original items](phase-a/inventory.md) · [208 routes](phase-a/routes.md) · [Classification](AT02-INFORMATION-ARCHITECTURE.md) | 28 parent, 84 Portuguese and 123 English inventory items. They include sections, guides, actions, states and possible future offers. The build emits routes.json with audience, purpose, parent, language, partner and status. |
 | AT03 • Shared foundation | [Builder](../project002/build.py) · [Styles](../project002/school.css) · [Interactions](../project002/school.js) | Responsive templates, school colours, independent language and school controls, breadcrumbs, footer, page directory, metadata, structured data, sitemap, bilingual recovery, calculators and draft forms. The timer starts on request. |
 | AT04 • Organisation | [Shared content](../project002/content.py) · [Decision guides](../project002/pathways.py) · [Policies](../project002/policies.py) | 13 paths per language. Start with the two school choices, compare goals and costs, explore the teaching approach or find a practice task, contact channel or policy. The founder profile is shared with English. |
-| AT05 • English School | [Lessons](../project002/lessons.py) | 15 paths per language. Individual online tuition for adults with some English. Six focuses cover IELTS Speaking, IELTS Writing, academic writing, university applications, interviews and advanced conversation. Workplace language sits within the relevant lessons. No children's or beginner course has been assumed. |
+| AT05 • English School | [Lessons](../project002/lessons.py) | 16 paths per language. Individual online tuition for adults with some English. Six focuses cover IELTS Speaking, IELTS Writing, academic writing, university applications, interviews and advanced conversation. Workplace language sits within the relevant lessons. No children's or beginner course has been assumed. |
 | AT06 • Portuguese School | [Programme](../project002/portuguese.py) · [Curriculum](../project002/curriculum.txt) · [Activities](../project002/reading.txt) | 75 paths per language including ten category directories and 50 article or exercise paths. Includes curriculum, entry discussion, classroom and cultural tasks, cost planning, admissions, eligibility enquiries, school documentation, support, and all 39 study lengths. |
-| AT07 • Media | [Originals](phase-a/media.md) · [143 placement records and briefs](phase-a/placements.md) | 198 tracked assets, 196 unique file contents. Eight selected inputs provide the four illustrative scenes and shared branding. Three widths per scene. Filenames were unreliable, so selection uses the depicted subjects. Private portraits and reviews are excluded. |
+| AT07 • Media | [Originals](phase-a/media.md) · [143 placement records and briefs](phase-a/placements.md) | 198 tracked assets, 196 unique file contents. Eight selected inputs provide the four illustrative scenes and shared branding. Three widths per scene. Filenames were unreliable, so selection uses the depicted subjects. Private portraits and the original review documents are excluded. |
 
-The 103 paths in each language consist of **53 equivalent page pairs** plus **50 original English articles paired with 50 Brazilian Portuguese activities**. The latter have their own objectives, worked examples and explanations. They link to each other as learning companions and carry no translation metadata. The original English readings are preserved, including some repeated passages that warrant editorial work in Phase B.
+The 104 paths in each language consist of **54 equivalent page pairs** plus **50 original English articles paired with 50 Brazilian Portuguese activities**. The latter have their own objectives, worked examples and explanations. They link to each other as learning companions and carry no translation metadata. The original English readings are preserved, including some repeated passages that warrant editorial work in Phase B.
 
-The directory and school pages are public-site candidates. The five transactional states in the inventory have no public success screen. Four review items require permission. Four unconfirmed programme or scheduling items have no public promise. Nine future options stay off the menu. A context link describes the scope a student can ask about. It does not establish availability. The separate email and document registers belong to Phase C.
+The directory and school pages are public-site candidates. The five transactional states in the inventory have no public success screen. A09 and E006 use the approved English lesson reviews. A10 (separate student stories) and P06 (Portuguese lessons) still require permission. Four unconfirmed programme or scheduling items have no public promise. Nine future options stay off the menu. A context link describes the scope a student can ask about. It does not establish availability. The separate email and document registers belong to Phase C.
+
+### Student reviews of Ashlyn’s English lessons
+
+On 18 December 2026 the founder confirmed student approval for website use of the supplied reviews. [The collection](../project002/english-reviews.json) retains the 309 HTML review IDs in source order. The names, stars and wording match the Word file entry by entry. The two files are editions of the same collection. The [renderer](../project002/testimonials.py) keeps the first occurrence of each identical name, language, rating and text combination. Three pairs repeat exactly, leaving 306 distinct reviews. A student can contribute more than one review.
+
+- Open `/english/reviews/` or `/pt-br/english/reviews/` in the isolated build. Both versions preserve all eight original languages. The interface language changes the controls. Search runs in the browser.
+- The organisation homepage, English School and Ashlyn’s profile each feature a complete review and link to the collection. Reviews written in Portuguese still describe English lessons.
+- Keep the originals, profile pictures, private review PDF and consent correspondence outside this repository. The approval recorded here covers the supplied review text, ratings and display names. Image use needs separate clearance.
+- For a withdrawal, find the source ID and check for matching repeats. Remove affected rows, replace any featured selection, update the count checks and rebuild both languages and any offline editions.
+
+| Supplied edition | SHA-256 |
+| --- | --- |
+| ASH-TRA-Student-Reviews.html | `fee826d88d615ed79314cbcb7ee93263d64d29d7033313e220bb257e659981dd` |
+| ASH-TRA-Student-Reviews.docx | `4e674eca53a6df1f1df28df406bb65ecdf8fba735a446eb589d07fcec26f8dce` |
 
 ### Later private areas
 
@@ -81,10 +95,10 @@ The test checks 320, 390, 768 and 1440 pixel widths, images, overflow, language 
 
 | Check | Observed result in cloud workspace |
 | --- | --- |
-| `npm run phase-a:check` | Both languages reachable independently. 9,658 references including 105 legacy fragment uses. 50 readings and 50 activity pairs, 50 curriculum weeks per language, 78 price table rows, eight draft form instances. All 235 inventory dispositions and source asset hashes checked. |
-| Actual loopback HTTP within that suite | All 206 routes, media, eight redirects, bilingual 404s and refusal of both school POSTs passed. |
-| JavaScript controls within that suite | 278 valid fee calculations plus invalid input, selected service, timer, anchor expansion, consent, draft display and transfer checks passed using instrumented controls. |
-| Offline edition within that suite | Generated document, bundled script syntax, link targets, 206 pages and five embedded images passed structural checks. |
+| `npm run phase-a:check` | Both languages reachable independently. 9,790 references including 105 legacy fragment uses. 50 readings and 50 activity pairs, 50 curriculum weeks per language, 78 price table rows, eight draft form instances. All 235 inventory dispositions and source asset hashes checked. |
+| Actual loopback HTTP within that suite | All 208 routes, media, eight redirects, bilingual 404s and refusal of both school POSTs passed. |
+| JavaScript controls within that suite | 278 valid fee calculations plus invalid input, selected service, timer, anchor expansion, review search and filtering, consent, draft display and transfer checks passed using instrumented controls. |
+| Offline edition within that suite | Generated document, bundled script syntax, link targets, 208 pages and five embedded images passed structural checks. |
 | `npm run check` and `npm run test:forms` | All 82 original HTML files resolved their local links and assets. Original form ownership regression passed. |
 | `python3 scripts/check_project002_inventory.py` and `python3 scripts/test_foundation_preview.py` | Planning counts, 19 declared pairs and four historical prototype tests passed. |
 

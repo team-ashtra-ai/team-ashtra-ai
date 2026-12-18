@@ -116,6 +116,41 @@ function fragment() {
   run({'#week-25':{closest:()=>panel,scrollIntoView(){scrolled=true;}}},'/study/#week-25');
   assert.ok(panel.open && scrolled);
 }
-(async()=>{fees();serviceQuote();timer();fragment();await forms();
-  console.log('Passed 278 fee cases, invalid ranges, timer, week links, draft review, language carry, consent and school isolation.');
+function reviews() {
+  for (const lang of ['en','pt-BR']) {
+    const input=element({value:'',focus(){this.focused=true;}});
+    const select=element({value:''}), output={}, clear=element({}), more=element({});
+    const controls=element({input,select,output,button:clear,hidden:true});
+    const rows=Array.from({length:15},(_,i)=>element({
+      bdi:{textContent:i===13?'Ana':'Jo'},
+      blockquote:{lang:i===13?'pt':'en',textContent:i===13?'Ótima aula!':'Writing'},
+      focus(){this.focused=true;},scrollIntoView(){this.scrolled=true;}
+    }));
+    run({'#review-filters':controls,'#more-reviews':more,
+      querySelectorAll:selector=>selector==='#review-list figure'?rows:[]},'/english/reviews/',lang,'english');
+    const visible=()=>rows.filter(row=>!row.hidden);
+    assert.equal(controls.hidden,false);
+    assert.equal(visible().length,12);
+    assert.equal(more.hidden,false);
+    more.listeners.click();
+    assert.equal(visible().length,15);
+    assert.ok(rows[12].focused && rows[12].scrolled && more.hidden);
+    input.value='otima ANA';
+    input.listeners.input();
+    assert.deepEqual(visible(),[rows[13]]);
+    assert.equal(output.textContent,lang==='en'?'1 review':'1 avaliação');
+    select.value='en';
+    select.listeners.change();
+    assert.equal(visible().length,0);
+    assert.ok(more.hidden);
+    clear.listeners.click();
+    assert.equal(visible().length,12);
+    assert.ok(input.focused && !more.hidden);
+    select.value='pt';
+    select.listeners.change();
+    assert.deepEqual(visible(),[rows[13]]);
+  }
+}
+(async()=>{fees();serviceQuote();timer();fragment();reviews();await forms();
+  console.log('Passed 278 fee cases, invalid ranges, timer, week links, student review filters, draft review, language carry, consent and school isolation.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -70,8 +70,8 @@ For new photography supply a horizontal master at least 1600×900 with natural l
 | /english/contact/ 1 | assets/english/contact/contact-portrait-01.webp | Friendly teacher portrait | 4:5, 1200×1500, 160 KB, approved original |
 | /english/faq/ 1 | assets/english/faq/faq-portrait-01.webp | Compact teacher detail | 4:5, 1200×1500, 160 KB, approved original |
 | /english/faq/ 2 | assets/english/faq/faq-context-02.webp | Contact invitation | 3:2, 1600×1067, 230 KB, verify licence and releases |
-| /english/reviews/ 1 | assets/english/reviews/reviews-portrait-01.webp | Teacher portrait | Withheld with reviews pending consent |
-| /english/reviews/ 2 | assets/english/reviews/reviews-context-02.webp | Compact invitation | Withheld with reviews pending consent |
+| /english/reviews/ 1 | assets/english/reviews/reviews-portrait-01.webp | Teacher portrait | Text reviews approved. Hold imagery for separate approval. |
+| /english/reviews/ 2 | assets/english/reviews/reviews-context-02.webp | Compact invitation | Text reviews approved. Hold imagery for separate approval. |
 | /english/#services | assets/english/lessons/lessons-thumbnail-01.webp | ielts-speaking | 16:9, 640×360, 60 KB, optional after approval |
 | /english/#services | assets/english/lessons/lessons-thumbnail-02.webp | ielts-writing | 16:9, 640×360, 60 KB, optional after approval |
 | /english/#services | assets/english/lessons/lessons-thumbnail-03.webp | academic-writing | 16:9, 640×360, 60 KB, optional after approval |

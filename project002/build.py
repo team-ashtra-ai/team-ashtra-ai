@@ -8,7 +8,7 @@ from xml.etree import ElementTree as ET
 from lxml import html
 from media import PRIMARY, CHOICES, export, picture
 from urllib.parse import urlsplit, parse_qs
-import lessons, portuguese, policies, pathways
+import lessons, portuguese, policies, pathways, testimonials
 from catalog import (PAGES, LANGS, SERVICES, INTENTS, INBOX, PROVIDER, RATE, WEEK,
                      MIN_WEEKS, MAX_WEEKS, DOCUMENTS, ORIGIN, page, tr)
 
@@ -17,12 +17,12 @@ ROOT = HERE.parent
 EN, PT = LANGS
 HUBS = {'parent':'','english':'english/','portuguese':'portuguese/'}
 NAV = {'parent': ['about/','mission/','values/','resources/','contact/'],
-       'english':['english/','english/ielts/','english/getting-started/','english/about-ashlyn/','english/pricing/','english/resources/','english/faq/','english/contact/'],
+       'english':['english/','english/ielts/','english/getting-started/','english/about-ashlyn/','english/reviews/','english/pricing/','english/resources/','english/faq/','english/contact/'],
        'portuguese':['study/','brazil/','process/','prices/','support/','portuguese/resources/','faq/','apply/']}
 NAMES = {'parent':'ASH-TRA','english':'ASH-TRA English School|Escola de Inglês ASH-TRA',
          'portuguese':'ASH-TRA Portuguese School|Escola de Português ASH-TRA'}
 SHORT = {'':'Home|Início','english/':'English School|Escola de Inglês','portuguese/':'Portuguese School|Escola de Português',
-         'english/getting-started/':'Start here|Como começar','english/pricing/':'Fees|Valores','english/resources/':'Resources|Recursos','english/faq/':'FAQ|Dúvidas','english/about-ashlyn/':'Ashlyn',
+         'english/getting-started/':'Start here|Como começar','english/pricing/':'Fees|Valores','english/resources/':'Resources|Recursos','english/faq/':'FAQ|Dúvidas','english/about-ashlyn/':'Ashlyn','english/reviews/':'Reviews|Avaliações',
          'english/contact/':'Enquire|Fale conosco','portuguese/contact/':'Enquire|Fale conosco','english/ielts/':'IELTS',
          'study/':'Programme|Programa','process/':'Admissions|Admissão','prices/':'Fees|Valores','support/':'Support|Apoio',
          'portuguese/resources/':'Resources|Recursos','brazil/':'Brazil|Brasil','apply/':'Apply|Inscrição','faq/':'FAQ|Dúvidas',
@@ -236,6 +236,10 @@ def render(p,lang,media_names):
         body+='<section id="worked-example"><h2>Um exemplo na prática</h2><blockquote>'+esc(example)+'</blockquote><h3>Repare na língua</h3><p>'+esc(note)+'</p></section>'
     if is_article and lang==EN:
         body+='<article>'+article_copy(path)+'</article>'
+    if p.kind=='reviews':
+        body+=testimonials.collection(T)
+    if path in testimonials.FEATURED:
+        body+=testimonials.featured(path,lang,T,link)
     if p.kind in ('tree','home'):body+=tree()
     if p.kind=='curriculum':
         body+='<section id="curriculum"><h2 id="weeks">'+T('Week by week|Semana a semana')+'</h2>'
