@@ -23,19 +23,37 @@ def route(brand, locale):
         raise ValueError("Unknown brand or locale")
     return ("/pt-br" if locale == "pt-BR" else "") + ROUTES[brand]
 
-def render(brand, locale):
+def render(brand, locale, page=None):
+    page = page or {}
+    slug = page.get("slug", "")
+    sections = "".join("<section><h2>"+html.escape(s["heading"])+"</h2><p>"+html.escape(s["body"])+"</p></section>" for s in page.get("sections", []))
+    heading = html.escape(page.get("title", BRANDS[brand][LOCALES.index(locale)]))
     i = LOCALES.index(locale)
     skip, schools, language, title, notice = LABELS[locale]
     name = BRANDS[brand][i]
     nav = "".join(f'<a href="{route(b, locale)}"'+(' aria-current="page"' if b == brand else '')+f'>{html.escape(names[i])}</a>' for b,names in BRANDS.items())
-    langs = "".join(f'<a href="{route(brand, l)}" lang="{l}"'+(' aria-current="page"' if l == locale else '')+f'>{label}</a>' for l,label in zip(LOCALES, ("English","Português")) )
+    langs = "".join(f'<a href="{route(brand, l)+slug}" lang="{l}"'+(' aria-current="page"' if l == locale else '')+f'>{label}</a>' for l,label in zip(LOCALES, ("English","Português")) )
     return f"""<!doctype html>
 <html lang="{locale}" data-brand="{brand}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{html.escape(name)} | {title}</title><link rel="stylesheet" href="/foundation.css"></head>
-<body><a class="skip" href="#main">{skip}</a><header><strong>{html.escape(name)}</strong><nav aria-label="{schools}">{nav}</nav><nav aria-label="{language}">{langs}</nav></header><main id="main"><h1>{html.escape(name)}</h1><p>{notice}</p></main><footer>ASH-TRA</footer></body></html>
+<body><a class="skip" href="#main">{skip}</a><header><strong>{html.escape(name)}</strong><nav aria-label="{schools}">{nav}</nav><nav aria-label="{language}">{langs}</nav></header><main id="main"><h1>{heading}</h1><p>{notice}</p>{sections}</main><footer>ASH-TRA</footer></body></html>
 """
 
-def build(out):
+def build(out, pages=()):
+    pages = list(pages)
+    seen = {route(b,l) for b in BRANDS for l in LOCALES}
+    for page in pages:
+        brand, slug = page["brand"], page["slug"]
+        if brand not in BRANDS or not slug or not slug.endswith("/") or any(not part or not part.isascii() or not all(ch in "abcdefghijklmnopqrstuvwxyz0123456789-" for ch in part) for part in slug[:-1].split("/")):
+            raise ValueError("Invalid page route")
+        for locale in LOCALES:
+            localized = page["locales"][locale]
+            if not localized["title"].strip() or not localized["sections"]:
+                raise ValueError("Missing localized content")
+            path = route(brand, locale) + slug
+            if path in seen:
+                raise ValueError("Duplicate page route")
+            seen.add(path)
     out = Path(out).resolve()
     if out == ROOT or ROOT in out.parents or out in ROOT.parents:
         raise ValueError("Preview output must be outside repository and its ancestors")
@@ -50,6 +68,13 @@ def build(out):
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(render(brand, locale), encoding="utf-8")
             manifest.append({"brand":brand,"locale":locale,"route":path})
+    for page in pages:
+        for locale in LOCALES:
+            path = route(page["brand"], locale) + page["slug"]
+            file = out / path.strip("/") / "index.html"
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(render(page["brand"], locale, dict(page["locales"][locale], slug=page["slug"])), encoding="utf-8")
+            manifest.append({"brand":page["brand"],"locale":locale,"route":path})
     (out/"foundation.css").write_text(CSS, encoding="utf-8")
     (out/"robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     (out/"routes.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -58,5 +83,6 @@ def build(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--pages", type=Path, help="Optional bilingual page registry JSON")
     args = parser.parse_args()
-    print(json.dumps(build(args.output), indent=2))
+    print(json.dumps(build(args.output, json.loads(args.pages.read_text(encoding="utf-8")) if args.pages else ()), indent=2))
