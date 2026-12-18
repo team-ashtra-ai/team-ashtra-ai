@@ -41,6 +41,23 @@ class FoundationTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 foundation.build(out)
 
+    def test_localized_content(self):
+        page = {"brand":"english","slug":"example/","locales":{
+            "en":{"title":"Example <safe>","sections":[{"heading":"Heading","body":"Body"}]},
+            "pt-BR":{"title":"Exemplo","sections":[{"heading":"Título","body":"Texto"}]}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/"preview"
+            self.assertEqual(len(foundation.build(out,[page])),8)
+            source = (out/"english/example/index.html").read_text()
+            self.assertIn("Example &lt;safe&gt;",source)
+            self.assertIn('href="/pt-br/english/example/"',source)
+            self.assertIn("Texto",(out/"pt-br/english/example/index.html").read_text())
+            for bad in [dict(page,slug="../"),dict(page,slug="/"),dict(page,slug="a//")]:
+                with self.assertRaises(ValueError):
+                    foundation.build(Path(tmp)/"bad",[bad])
+            with self.assertRaises(ValueError):
+                foundation.build(Path(tmp)/"duplicate",[page,page])
+
     def test_repository_output_rejected(self):
         with self.assertRaises(ValueError):
             foundation.build(foundation.ROOT/"preview")
