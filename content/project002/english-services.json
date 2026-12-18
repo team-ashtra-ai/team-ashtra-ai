@@ -1,0 +1,295 @@
+{
+  "status": "local-draft",
+  "translation_review": "pending-native-review",
+  "services": [
+    {
+      "slug": "ielts-speaking",
+      "title": {
+        "en": "IELTS Speaking Preparation",
+        "pt-BR": "Preparação para o IELTS Speaking"
+      },
+      "summary": {
+        "en": "Focused preparation for IELTS Speaking, including practice across Parts 1, 2 and 3.",
+        "pt-BR": "Preparação direcionada para o IELTS Speaking, com prática das Partes 1, 2 e 3."
+      },
+      "areas": {
+        "en": [
+          "IELTS Speaking Parts 1, 2 and 3",
+          "Mock speaking practice",
+          "Feedback and another practice attempt"
+        ],
+        "pt-BR": [
+          "Partes 1, 2 e 3 do IELTS Speaking",
+          "Prática de simulação da prova oral",
+          "Feedback e uma nova tentativa de prática"
+        ]
+      }
+    },
+    {
+      "slug": "ielts-writing",
+      "title": {
+        "en": "IELTS Writing Preparation",
+        "pt-BR": "Preparação para o IELTS Writing"
+      },
+      "summary": {
+        "en": "Preparation for IELTS Academic or General Training Writing, shaped around the relevant tasks.",
+        "pt-BR": "Preparação para o IELTS Writing Academic ou General Training, direcionada às tarefas relevantes."
+      },
+      "areas": {
+        "en": [
+          "Academic and General Training pathways",
+          "Writing Task 1 and Task 2",
+          "Feedback on drafts and revision practice"
+        ],
+        "pt-BR": [
+          "Modalidades Academic e General Training",
+          "Writing Task 1 e Task 2",
+          "Feedback sobre textos e prática de revisão"
+        ]
+      }
+    },
+    {
+      "slug": "academic-writing",
+      "title": {
+        "en": "Academic Writing",
+        "pt-BR": "Escrita acadêmica em inglês"
+      },
+      "summary": {
+        "en": "Support with planning, drafting and revising academic writing in English.",
+        "pt-BR": "Apoio no planejamento, na produção e na revisão de textos acadêmicos em inglês."
+      },
+      "areas": {
+        "en": [
+          "Writing for undergraduate and postgraduate study",
+          "Academic writing for international students",
+          "Feedback, revision and responsible use of AI in academic work"
+        ],
+        "pt-BR": [
+          "Escrita para estudos de graduação e pós-graduação",
+          "Escrita acadêmica para estudantes internacionais",
+          "Feedback, revisão e uso responsável de IA em trabalhos acadêmicos"
+        ]
+      }
+    },
+    {
+      "slug": "university-applications",
+      "title": {
+        "en": "University Application Support",
+        "pt-BR": "Apoio para candidaturas universitárias"
+      },
+      "summary": {
+        "en": "English-language support for written materials used in university applications.",
+        "pt-BR": "Apoio em inglês para materiais escritos usados em candidaturas universitárias."
+      },
+      "areas": {
+        "en": [
+          "Personal statements, motivation letters and statements of purpose",
+          "University application essays",
+          "Scholarship application writing"
+        ],
+        "pt-BR": [
+          "Personal statements, cartas de motivação e statements of purpose",
+          "Redações para candidaturas universitárias",
+          "Textos para candidaturas a bolsas de estudo"
+        ]
+      }
+    },
+    {
+      "slug": "interview-preparation",
+      "title": {
+        "en": "Job Interview Preparation",
+        "pt-BR": "Preparação para entrevistas de emprego"
+      },
+      "summary": {
+        "en": "Prepare English communication for job interviews through guided practice.",
+        "pt-BR": "Prepare sua comunicação em inglês para entrevistas de emprego por meio de prática orientada."
+      },
+      "areas": {
+        "en": [
+          "Behavioural interview preparation",
+          "Mock interview practice in English",
+          "University admissions interviews as a related interview goal"
+        ],
+        "pt-BR": [
+          "Preparação para entrevistas comportamentais",
+          "Simulações de entrevistas em inglês",
+          "Entrevistas de admissão universitária como objetivo relacionado"
+        ]
+      }
+    },
+    {
+      "slug": "advanced-communication",
+      "title": {
+        "en": "Advanced English Communication",
+        "pt-BR": "Comunicação avançada em inglês"
+      },
+      "summary": {
+        "en": "Advanced English communication for professional and international contexts.",
+        "pt-BR": "Comunicação avançada em inglês para contextos profissionais e internacionais."
+      },
+      "areas": {
+        "en": [
+          "Communication for meetings",
+          "English for presentations",
+          "Workplace conversation and advanced speaking practice"
+        ],
+        "pt-BR": [
+          "Comunicação para reuniões",
+          "Inglês para apresentações",
+          "Conversação no trabalho e prática avançada de expressão oral"
+        ]
+      }
+    }
+  ],
+  "ielts_overview": {
+    "title": {
+      "en": "IELTS Preparation",
+      "pt-BR": "Preparação para o IELTS"
+    },
+    "summary": {
+      "en": "Explore IELTS Speaking and Writing preparation for Academic or General Training goals.",
+      "pt-BR": "Conheça a preparação para IELTS Speaking e IELTS Writing, nas modalidades Academic ou General Training."
+    }
+  },
+  "faq": {
+    "title": {
+      "en": "English with Ashlyn FAQ",
+      "pt-BR": "Perguntas frequentes sobre o Inglês com Ashlyn"
+    },
+    "summary": {
+      "en": "Answers about specialist adult English support, lesson pricing, IELTS preparation and booking requests.",
+      "pt-BR": "Informações sobre inglês especializado para adultos, valores, preparação para o IELTS e pedidos de aula."
+    },
+    "items": [
+      {
+        "question": {
+          "en": "Who is English with Ashlyn for?",
+          "pt-BR": "Para quem é o Inglês com Ashlyn?"
+        },
+        "answer": {
+          "en": "It is for adults with a specific academic, professional or communication goal.",
+          "pt-BR": "É voltado a adultos com um objetivo acadêmico, profissional ou de comunicação definido."
+        }
+      },
+      {
+        "question": {
+          "en": "Which areas can I explore?",
+          "pt-BR": "Quais áreas posso conhecer?"
+        },
+        "answer": {
+          "en": "The current specialist areas are IELTS Speaking, IELTS Writing, Academic Writing, university application support, interview preparation and advanced English communication.",
+          "pt-BR": "As áreas especializadas atuais são IELTS Speaking, IELTS Writing, escrita acadêmica, apoio para candidaturas universitárias, preparação para entrevistas e comunicação avançada em inglês."
+        }
+      },
+      {
+        "question": {
+          "en": "How much is a lesson?",
+          "pt-BR": "Qual é o valor de uma aula?"
+        },
+        "answer": {
+          "en": "The approved rate is US$25 per 60-minute teaching hour. See the pricing page for simple arithmetic examples; they are not packages or discounts.",
+          "pt-BR": "O valor aprovado é US$25 por hora-aula de 60 minutos. A página de preços mostra exemplos simples de cálculo; eles não são pacotes nem descontos."
+        }
+      },
+      {
+        "question": {
+          "en": "Does an enquiry confirm a lesson time?",
+          "pt-BR": "Um pedido confirma o horário da aula?"
+        },
+        "answer": {
+          "en": "No. A requested time is confirmed only after the school checks availability and replies.",
+          "pt-BR": "Não. O horário solicitado só é confirmado depois que a escola verifica a disponibilidade e responde."
+        }
+      },
+      {
+        "question": {
+          "en": "Which IELTS areas are available?",
+          "pt-BR": "Quais áreas do IELTS estão disponíveis?"
+        },
+        "answer": {
+          "en": "The draft service areas cover Speaking Parts 1, 2 and 3, plus Writing Task 1 and Task 2 for Academic or General Training goals.",
+          "pt-BR": "As áreas de serviço em elaboração abrangem Speaking Parts 1, 2 e 3, além de Writing Task 1 e Task 2 para objetivos Academic ou General Training."
+        }
+      },
+      {
+        "question": {
+          "en": "Can you write an assignment for me?",
+          "pt-BR": "Vocês podem escrever um trabalho acadêmico para mim?"
+        },
+        "answer": {
+          "en": "No. Academic support focuses on learning, planning, drafting, feedback and revision. You remain responsible for the work's authorship and for following your institution's rules.",
+          "pt-BR": "Não. O apoio acadêmico é voltado à aprendizagem, ao planejamento, à produção, ao feedback e à revisão. Você continua responsável pela autoria do trabalho e por seguir as regras da sua instituição."
+        }
+      },
+      {
+        "question": {
+          "en": "Are a test score, university admission or job outcome guaranteed?",
+          "pt-BR": "Há garantia de nota em prova, ingresso na universidade ou resultado profissional?"
+        },
+        "answer": {
+          "en": "No. Lessons provide focused learning support; outcomes depend on your starting point, preparation and circumstances.",
+          "pt-BR": "Não. As aulas oferecem apoio direcionado à aprendizagem; os resultados dependem do seu nível inicial, da preparação e das circunstâncias."
+        }
+      }
+    ]
+  },
+  "resources": {
+    "title": {
+      "en": "English Learning Resources",
+      "pt-BR": "Recursos para aprender inglês"
+    },
+    "summary": {
+      "en": "Explore current service information for IELTS, academic writing, university applications, interviews and advanced communication.",
+      "pt-BR": "Conheça as informações atuais sobre IELTS, escrita acadêmica, candidaturas universitárias, entrevistas e comunicação avançada."
+    },
+    "intro": {
+      "en": "This draft library groups the current service guides by learning goal. Standalone editorial guides will be added after content review.",
+      "pt-BR": "Esta biblioteca em elaboração organiza as páginas atuais de serviço por objetivo de aprendizagem. Guias editoriais independentes serão adicionados após revisão do conteúdo."
+    },
+    "collections": [
+      {
+        "title": {
+          "en": "IELTS preparation",
+          "pt-BR": "Preparação para o IELTS"
+        },
+        "slugs": ["ielts", "ielts-speaking", "ielts-writing"]
+      },
+      {
+        "title": {
+          "en": "Academic English and university applications",
+          "pt-BR": "Inglês acadêmico e candidaturas universitárias"
+        },
+        "slugs": ["academic-writing", "university-applications"]
+      },
+      {
+        "title": {
+          "en": "Interviews and advanced communication",
+          "pt-BR": "Entrevistas e comunicação avançada"
+        },
+        "slugs": ["interview-preparation", "advanced-communication"]
+      }
+    ]
+  },
+  "about_ashlyn": {
+    "title": {
+      "en": "About English with Ashlyn",
+      "pt-BR": "Sobre o Inglês com Ashlyn"
+    },
+    "summary": {
+      "en": "Meet the English school within ASH-TRA and explore specialist adult English support.",
+      "pt-BR": "Conheça a escola de inglês da ASH-TRA e as áreas de apoio especializado para adultos."
+    },
+    "intro": {
+      "en": "English with Ashlyn is ASH-TRA's school for adults with a specific academic, professional or communication goal.",
+      "pt-BR": "O Inglês com Ashlyn é a escola da ASH-TRA voltada a adultos com um objetivo acadêmico, profissional ou de comunicação definido."
+    },
+    "profile_note": {
+      "en": "Personal biography, qualifications, portrait and testimonial details are still being verified for this draft and are not presented here.",
+      "pt-BR": "Os dados biográficos, as qualificações, o retrato e as informações sobre depoimentos ainda estão em verificação para este rascunho e não são apresentados aqui."
+    },
+    "areas_title": {
+      "en": "Specialist areas",
+      "pt-BR": "Áreas especializadas"
+    }
+  }
+}

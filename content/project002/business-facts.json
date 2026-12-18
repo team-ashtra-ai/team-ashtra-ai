@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "shared_rate": {
+    "status": "founder_decision",
+    "amount": 25,
+    "currency": "USD",
+    "duration_minutes": 60,
+    "applies_to": ["ashtra_portuguese", "english_with_ashlyn"],
+    "source": "integrations/ashtra/founder-pack/01-founder-decisions.md"
+  },
+  "availability": {
+    "status": "planning_baseline_only",
+    "timezone": "America/Sao_Paulo",
+    "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    "start": "07:00",
+    "end": "17:00",
+    "publish_only_after_capacity_check": true
+  },
+  "booking": {
+    "request_is_confirmation": false,
+    "human_confirmation_required": true
+  },
+  "portuguese_programme": {
+    "status": "founder_reconciliation_required",
+    "do_not_restate_unverified_terms_in_new_copy": true,
+    "site_claims_to_reconcile": [
+      "12–50 week selectable duration",
+      "15 scheduled hours per week",
+      "40-week core pathway and 10-week extension",
+      "Current Portuguese weekly tuition calculation (15 scheduled hours at the approved US$25 rate)",
+      "US$250 documentation/administration charge and its conditions/refund terms",
+      "accepted currencies, timetable, current intake and teaching capacity"
+    ]
+  }
+}

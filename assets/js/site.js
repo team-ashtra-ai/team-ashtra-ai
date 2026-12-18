@@ -29,7 +29,7 @@ const fallbackHeader=`<div class="registration-banner"><div class="registration-
     </button>
     <nav class="site-nav nav" id="main-navigation" aria-label="Primary navigation">
       <div class="site-nav__links">
-        <a href="/">Home</a><a href="/about/">About</a><a href="/study/">Study</a><a href="/process/">Process</a><a href="/prices/">Prices</a><a href="/brazil/">Brazil</a><a href="/blog/">Blog</a><a href="/contact/">Contact</a>
+        <a href="/">Home</a><a href="/study/">Portuguese in Brazil</a><a href="/english/">English with Ashlyn</a><a href="/about/">About</a><a href="/resources/">Resources</a><a href="/contact/">Contact</a><a href="/pt-br/study/" lang="pt-BR" title="Portuguese overview; the complete programme page is currently available in English">PT-BR</a>
       </div>
       <div class="site-nav__cta header-actions"><a class="button button--primary" href="/apply/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg><span>Apply to Study</span></a></div>
     </nav>
@@ -50,8 +50,8 @@ const fallbackFooter=`<footer class="site-footer footer">
   </div>
 </footer>`;
 async function inject(sel,url,fallback){const node=document.querySelector(sel);if(!node)return;try{const r=await fetch(url);if(!r.ok)throw new Error();node.innerHTML=await r.text()}catch(e){node.innerHTML=fallback}}
-Promise.all([inject('[data-site-header]','/partials/site-header/',fallbackHeader),inject('[data-site-footer]','/partials/site-footer/',fallbackFooter)]).then(()=>{
- const path=location.pathname.replace(/index\.html$/,'');document.querySelectorAll('.site-nav__links a').forEach(a=>{const href=a.getAttribute('href');const active=href==='/'?path==='/':(path===href||path.startsWith(href));if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+Promise.all([inject('[data-site-header]','/partials/site-header/?v=project002-20261218-v3',fallbackHeader),inject('[data-site-footer]','/partials/site-footer/',fallbackFooter)]).then(()=>{
+ const path=location.pathname.replace(/index\.html$/,'');const localeLink=document.querySelector('.site-nav__links a[lang="pt-BR"]');if(path==='/about/'&&localeLink){localeLink.href='/pt-br/about/';localeLink.title='Leia a página institucional em português brasileiro'}document.querySelectorAll('.site-nav__links a').forEach(a=>{const href=a.getAttribute('href');const active=href==='/'?path==='/':(path===href||path.startsWith(href));if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  const mb=document.querySelector('.menu-button'),nav=document.querySelector('.nav');if(mb&&nav)mb.addEventListener('click',()=>{const open=nav.classList.toggle('is-open');mb.setAttribute('aria-expanded',String(open))});
  document.querySelectorAll('[data-year]').forEach(n=>n.textContent=new Date().getFullYear());
 });

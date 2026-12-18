@@ -7,6 +7,7 @@
     "start": "python3 -m http.server 8080",
     "check": "python3 docs/setup/check_site.py",
     "seo:build": "python3 scripts/seo_sync.py --local --no-submit",
+    "build:project002-services": "python3 scripts/render_project002_services.py",
     "seo:sync": "python3 scripts/seo_sync.py",
     "postdeploy": "python3 scripts/seo_sync.py",
     "test:forms": "node scripts/check_form_handlers.cjs"

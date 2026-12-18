@@ -1,0 +1,28 @@
+{
+  "format": "ashtra.migration-source-map.v1",
+  "recorded_at_utc": "2026-12-17T20:39:19Z",
+  "remote_project_ref": "girhytnjqizlklfpynkk",
+  "verification": {
+    "tool": "Supabase CLI 3.7.0",
+    "operation": "migration list --remote (read-only history listing)",
+    "local_and_remote_versions_match": true,
+    "remote_sql_body_equivalence": "NOT_VERIFIED",
+    "schema_dump_performed": false,
+    "migration_applied_or_pushed": false,
+    "database_rows_read": false
+  },
+  "migrations": [
+    {
+      "version": "20261122165528",
+      "candidate_file": "20261122165528_ashtra_school_schema.sql",
+      "copied_from": "ai-company-hq/integrations/ashtra/supabase/001_ashtra_school_schema.sql",
+      "sha256": "95e48cdd8035cd014b66126077f90563087943a5f80cc2e64f042f417dbc85cf"
+    },
+    {
+      "version": "20261122171345",
+      "candidate_file": "20261122171345_ashtra_academic_safeguards.sql",
+      "copied_from": "ai-company-hq/integrations/ashtra/supabase/002_ashtra_academic_safeguards.sql",
+      "sha256": "436f8a47e3e2115e59f9e128fe79d5f23c6ce42488ae1e74ca539050fd4a803c"
+    }
+  ]
+}
