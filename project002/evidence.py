@@ -4,6 +4,7 @@ Usage: python project002/evidence.py browser-report.json production-report.json
 from atlas import TEXT,MEDIA,PORTAL,campus,file
 from inventory228 import HERE,ROOT,SPEC,path,local,public,register
 from test_registry import verify
+from workshops import SEMINARS
 from lxml import html
 import json,sys,re
 from pathlib import Path
@@ -11,19 +12,21 @@ from pathlib import Path
 GAPS={}
 def needs(ids,issue):
     for i in ids:GAPS.setdefault(i,[]).append(issue)
-needs([8],'Direct consultation handoff pending')
 needs([14,15,16,17,18,31,32,33,85],'Independent credentials, listings or policy evidence')
 needs([33],'Approved founder photograph unavailable in tracked media')
 needs([19,20,21,22,23,26,27,84,120],'Outcome, source or programme-specific evidence unavailable')
 needs([25,125,135,141,153,154,155,156,157,158,172,173,174,175,176,206],'Live intake disabled pending Turnstile setup')
 needs([40,42,61,74,75,96,108,110,111,132,133,136],'No confirmed listing or terms')
-needs([65,66,68,69,70,71,72,73,74,75,96,117,118,169],'Full assessment or exam materials review')
+needs([68,69,70,71,72,73,74,75,96,117,169],'Full assessment or exam materials review')
 needs([72],'Secure file upload unavailable')
-needs([100,101,102,103,104,105,107,108,109,110,111,148,159,160,161,162,163,164,165,166,168,170],'Archive, filters, media or content depth')
+needs([100,101,102,107,108,109,110,111,170],'Archive, filters, media or content depth')
 needs([115],'Short practice only, no formal placement decision')
 needs([122],'No public verification RPC, authorised check only')
 needs([128,129,130,134,157,158,203],'Private calendar, staff scheduling only')
 needs([126,138,153,154,155,156,194,195,205],'Staff review and controlled issuance')
+needs([162,165],'Audio depends on browser voices, spoken output not verified')
+needs([152],'Private workflow tested with intercepted provider only')
+needs([149,150],'Live authenticated review unavailable')
 needs([173,174],'Private escalation via support, no separate rating or complaints workflow')
 needs([177,179,196,197,200,201,202],'Stripe testing disabled, no financial action')
 needs(range(180,210),'Live signed-in workflow unverified')
@@ -66,6 +69,11 @@ REVIEW={
 222:['Bilingual search','Search input','Title-weighted ordering','Query matching and more results','Clear or change query','Direct links'],
 223:['Language selection','Both editions','Local storage preference','Equivalent links','Language controls'],
 224:['Missing page','Search and Atlas','Generic error content','Home link']}
+for row in (HERE/'review.txt').read_text().splitlines():
+    number,*fields=row.split('|')
+    assert int(number) not in REVIEW
+    REVIEW[int(number)]=fields
+
 def build(browser,live):
     assert not browser['errors'] and not browser['axe']
     photos=verify()
@@ -86,17 +94,12 @@ def build(browser,live):
         if gate:online=online and live.get('/campus/')=='pass'
         if i==224:online=online and live.get('/ashtra-release-check-missing/')=='pass'
         gaps=GAPS.get(i,[]).copy()
+        for note in REVIEW[i]:
+            if note.startswith('!') and note[1:] not in gaps:gaps.append(note[1:])
         if not online:gaps.append('Verify production response')
         if len(widths)!=8:gaps.append('Pending viewport tests')
-        evidence={}
-        if i in REVIEW:
-            assert len(REVIEW[i])==len(p['requirements']),(i,len(REVIEW[i]),len(p['requirements']))
-            evidence=dict(zip(p['requirements'],REVIEW[i]))
-        elif gate:
-            gaps.append('Check each private action')
-        else:
-            gaps.append('Individual section sign-off')
-            evidence[next(iter(p['requirements']))]='main h1 and opening copy'
+        assert len(REVIEW[i])==len(p['requirements']), i
+        evidence={k:v for k,v in zip(p['requirements'],REVIEW[i]) if not v.startswith('!')}
         checked=i in REVIEW and not gaps
         if gate:
             component='Campus · '+PORTAL[i-180]
@@ -107,11 +110,13 @@ def build(browser,live):
         else:
             component='Retained bilingual export'
             source='project002/public_site.py'
-        function={36:'Catalogue filters',115:'Local quiz',127:'Checklist',134:'Request planner',168:'Exercises',221:'Atlas search',222:'Ranked search',223:'Language storage',224:'404 and search'}.get(i,component)
+        function={160:'Graded grammar',161:'Vocabulary exercises',165:'Synthetic playback and transcript',166:'Graded reading',118:'Exam and skill filters',103:'Filtered resource library',36:'Catalogue filters',115:'Local quiz',127:'Checklist',134:'Request planner',168:'Exercises',221:'Atlas search',222:'Ranked search',223:'Language storage',224:'404 and search'}.get(i,component)
         if i in (125,135):function='Email draft'
         if i in (12,131):function='Local tuition calculation'
         if i in (106,143,167):function='Text download'
-        evidence_by_id={k:evidence.get(k,'Pending · '+component) for k in p['requirements']}
+        if i in (160,161,165,166,168):source+=' + project002/practice.txt'
+        if i in SEMINARS:source+=' + project002/seminars.txt'
+        evidence_by_id={k:('Pending · '+v[1:] if v.startswith('!') else v) for k,v in zip(p['requirements'],REVIEW[i])}
         records[i]=dict(canonical=campus(i,False) if gate else u,ptBR=campus(i,True) if gate else urls[1],
           implementationSource=source,implemented=evidence,sectionReview=evidence_by_id,
           editorial='reviewed' if checked else 'workflow' if gate else 'partial review',

@@ -25,10 +25,11 @@ def register(records):
         entries.append(row)
     total=sum(r['verified'] for r in entries)
     (HERE/'register.json').write_text('[\n'+',\n'.join(json.dumps(r,ensure_ascii=False) for r in entries)+'\n]\n')
-    text=['# ASH-TRA · delivery register','',f'{total}/228 fully verified ({total/2.28:.1f}%). 1,200 original requirements. See [individual evidence](register.json) and [original brief](brief.md). A mapped route alone earns no completion credit.','',
+    text=['# ASH-TRA · delivery register','',f'{total}/228 signed off in this review ({total/2.28:.1f}%). 1,200 original requirements. See [individual evidence](register.json) and [original brief](brief.md). A mapped route alone earns no completion credit. The page count requires every section to have evidence and no recorded blocker. Individual mappings describe implementation, not necessarily an end-to-end test. See [release notes](RELEASE-ATLAS.md) for testing limits.','',
     '| ID | Brief | Destination | Editorial | Mapped | Verification gaps | Publication |','|---|---|---|---|---|---|---|']
     for r in entries:
         text.append(f"| {r['number']:03} | {r['title']} | {r['canonical']} | {r['editorial']} | {len(r['implemented'])}/{len(r['requirements'])} | {', '.join(r['blockers'])} | {r['publication']} |")
+    text.insert(3,f"\n{sum(len(r['implemented']) for r in entries)} / 1,200 section requirements mapped to implementation. {sum(r['publication'] in ('live','redirect live') for r in entries)} / 228 destinations checked on the live domain. The status ‘redirect live’ verifies routing only.")
     (HERE/'PROGRESS.md').write_text('\n'.join(text)+'\n')
 if __name__=='__main__':
     import sys
