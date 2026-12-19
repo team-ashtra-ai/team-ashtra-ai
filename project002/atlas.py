@@ -58,7 +58,13 @@ def publication(out,rows,release):
             if i!=33:rules+=f"{local(SPEC[i]['requested'],pt)} {local(path(i),pt)} 301\n"
         for i in range(180,210):
             rules+=f'{local(path(i),pt)} {campus(i,pt)} 302\n'
-    (out/'_redirects').write_text(rules)
+    # Cloudflare treats rules after the first wildcard as dynamic. Put exact
+    # redirects first so private handoffs never exhaust the dynamic quota.
+    lines=[row for row in rules.splitlines() if row.startswith('/')]
+    static=[row for row in lines if not re.search(r'[:*]',row.split()[0])]
+    dynamic=[row for row in lines if row not in static]
+    assert len(static)<=2000 and len(dynamic)<=100
+    (out/'_redirects').write_text('\n'.join(static+dynamic)+'\n')
     (out/'_headers').write_text((out/'_headers').read_text().replace('  ! Content-Security-Policy','  X-Robots-Tag: noindex, nofollow\n  ! Content-Security-Policy'))
     urls=set()
     for pt in [False,True]:
