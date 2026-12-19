@@ -25,7 +25,7 @@ For new photography supply a horizontal master at least 1600×900 with natural l
 | All pages · sharing | assets/brand/social-preview.png | Shared dark mark | Existing 1200×630 PNG, verify attribution |
 | English school identity | assets/english/home/home-mark-01.webp | Wordmark in green, no national flags | Shared mark until artwork approved, 512×512 |
 | Portuguese school identity | assets/portuguese/home/home-mark-01.webp | Wordmark in blue, no national flags | Shared mark until artwork approved, 512×512 |
-| All pages · buttons, backgrounds, footers | — | Live text, plain surfaces and typographic arrows | CSS only. Legacy icons retained for provenance review |
+| All pages · controls and wayfinding | project002/design/icons.json | Lucide, decorative beside text | Local SVG paths with licence. Legacy icons excluded |
 | Parent and schools · email | assets/shared/communications/communications-mark-01.webp | Shared mark on white | Later template integration, 320×100, 30 KB |
 | Parent and schools · documents | assets/shared/documents/documents-mark-01.webp | Shared mark for print | Later document integration, approved vector master required |
 | english share card | assets/english/home/home-share-01.webp | School title and approved mark | Shared fallback until approved, 1200×630, 180 KB |

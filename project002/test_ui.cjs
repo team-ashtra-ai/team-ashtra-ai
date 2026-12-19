@@ -120,8 +120,10 @@ function reviews() {
   for (const lang of ['en','pt-BR']) {
     const input=element({value:'',focus(){this.focused=true;}});
     const select=element({value:''}), output={}, clear=element({}), more=element({});
-    const controls=element({input,select,output,button:clear,hidden:true});
+    const topic=element({value:''});
+    const controls=element({input,'#review-topic':topic,'#review-language':select,output,button:clear,hidden:true});
     const rows=Array.from({length:15},(_,i)=>element({
+      dataset:{topics:i===13?'speaking':'writing'},
       bdi:{textContent:i===13?'Ana':'Jo'},
       blockquote:{lang:i===13?'pt':'en',textContent:i===13?'Ótima aula!':'Writing'},
       focus(){this.focused=true;},scrollIntoView(){this.scrolled=true;}
@@ -146,6 +148,11 @@ function reviews() {
     clear.listeners.click();
     assert.equal(visible().length,12);
     assert.ok(input.focused && !more.hidden);
+    topic.value='speaking';
+    topic.listeners.change();
+    assert.deepEqual(visible(),[rows[13]]);
+    clear.listeners.click();
+    assert.equal(topic.value,'');
     select.value='pt';
     select.listeners.change();
     assert.deepEqual(visible(),[rows[13]]);

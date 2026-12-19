@@ -10,6 +10,17 @@ from build import build, ROOT, ORIGIN
 from check import crawl, parse, require
 
 
+def embedded_styles(out):
+    css=(out/'school.css').read_text()
+    for variant in ['body','strong','display']:
+        filename=variant+'.woff'
+        encoded=b64encode((out/'media'/filename).read_bytes()).decode()
+        css=css.replace('/media/'+filename,'data:font/woff;base64,'+encoded)
+    licenses='\n'.join((out/'media'/f).read_text() for f in ('lucide-LICENSE.txt','manrope-OFL.txt','cormorant-garamond-OFL.txt'))
+    css='/* '+licenses.replace('*/','* /')+' */\n'+css
+    return css
+
+
 def pack(out,routes):
     pages={}
     images={}
@@ -39,17 +50,17 @@ def pack(out,routes):
         for form in body.xpath('.//form'):
             form.attrib.pop('action',None)
             form.set('autocomplete','off')
-        pages[key]=[route['language'],route['school'],doc.findtext('head/title'),
+        pages[key]=[route['language'],route['school'],doc.findtext('head/title'),doc.get('data-page'),
                     ''.join(html.tostring(node,encoding='unicode') for node in body)]
     def data(value):
         return json.dumps(value,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
-    css=(out/'school.css').read_text()
+    css=embedded_styles(out)
     js=(out/'school.js').read_text()
     require('</script' not in js and '</style' not in css,'Unexpected embedded markup')
     return ('''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>ASH-TRA · Offline review</title><style>'''+css+'''
 .review-strip{background:#142c38;color:white;display:flex;flex-wrap:wrap;justify-content:center;gap:5px 20px;padding:6px 12px;font:.8rem/1.5 system-ui}
 .review-strip a{color:white}</style></head><body><noscript>Open this file in a browser with JavaScript enabled. Abra este arquivo em um navegador com JavaScript ativado.</noscript>
@@ -66,9 +77,10 @@ function navigate(){
   dispose();
   const virtual=new URL(location.hash.slice(1)||'/','https://offline.invalid/');
   const key=Object.hasOwn(pages,virtual.pathname)?virtual.pathname:'/';
-  const [lang,school,title,content]=pages[key];
+  const [lang,school,title,kind,content]=pages[key];
   document.documentElement.lang=lang;
   document.documentElement.dataset.school=school;
+  document.documentElement.dataset.page=kind;
   document.title=title;
   const pt=lang==='pt-BR';
   document.body.innerHTML='<div class="review-strip"><span>ASH-TRA · '+(pt?'Prévia offline':'Offline review')+

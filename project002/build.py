@@ -8,7 +8,10 @@ from xml.etree import ElementTree as ET
 from lxml import html
 from media import PRIMARY, CHOICES, export, picture
 from urllib.parse import urlsplit, parse_qs
-import lessons, portuguese, policies, pathways, testimonials
+import lessons, portuguese, policies, pathways
+import testimonials
+from presentation import (icon, school_directory, quick_facts,
+                          lesson_example, REVIEW_PATH, export_design)
 from catalog import (PAGES, LANGS, SERVICES, INTENTS, INBOX, PROVIDER, RATE, WEEK,
                      MIN_WEEKS, MAX_WEEKS, DOCUMENTS, ORIGIN, page, tr)
 
@@ -17,12 +20,12 @@ ROOT = HERE.parent
 EN, PT = LANGS
 HUBS = {'parent':'','english':'english/','portuguese':'portuguese/'}
 NAV = {'parent': ['about/','mission/','values/','resources/','contact/'],
-       'english':['english/','english/ielts/','english/getting-started/','english/about-ashlyn/','english/reviews/','english/pricing/','english/resources/','english/faq/','english/contact/'],
+       'english':['english/','english/ielts/','english/getting-started/','english/about-ashlyn/',REVIEW_PATH,'english/pricing/','english/resources/','english/faq/','english/contact/'],
        'portuguese':['study/','brazil/','process/','prices/','support/','portuguese/resources/','faq/','apply/']}
 NAMES = {'parent':'ASH-TRA','english':'ASH-TRA English School|Escola de Inglês ASH-TRA',
          'portuguese':'ASH-TRA Portuguese School|Escola de Português ASH-TRA'}
-SHORT = {'':'Home|Início','english/':'English School|Escola de Inglês','portuguese/':'Portuguese School|Escola de Português',
-         'english/getting-started/':'Start here|Como começar','english/pricing/':'Fees|Valores','english/resources/':'Resources|Recursos','english/faq/':'FAQ|Dúvidas','english/about-ashlyn/':'Ashlyn','english/reviews/':'Reviews|Avaliações',
+SHORT = {REVIEW_PATH:'Reviews|Depoimentos','':'Home|Início','english/':'English School|Escola de Inglês','portuguese/':'Portuguese School|Escola de Português',
+         'english/getting-started/':'Start here|Como começar','english/pricing/':'Fees|Valores','english/resources/':'Resources|Recursos','english/faq/':'FAQ|Dúvidas','english/about-ashlyn/':'Ashlyn',
          'english/contact/':'Enquire|Fale conosco','portuguese/contact/':'Enquire|Fale conosco','english/ielts/':'IELTS',
          'study/':'Programme|Programa','process/':'Admissions|Admissão','prices/':'Fees|Valores','support/':'Support|Apoio',
          'portuguese/resources/':'Resources|Recursos','brazil/':'Brazil|Brasil','apply/':'Apply|Inscrição','faq/':'FAQ|Dúvidas',
@@ -38,22 +41,31 @@ for line in (HERE/'reading.txt').read_text().splitlines():
     EXERCISES[slug]=(title,phrase,task,example,note)
 if set(EXERCISES)!={a['slug'] for a in ARTICLES}:
     raise ValueError('Each article needs its own activity.')
+NOTES={}
+for line in (HERE/'fieldnotes.txt').read_text().splitlines():
+    slug,title,lead,heading,lesson,task=line.split('|')
+    if slug in NOTES or not all((title,lead,heading,lesson,task)):
+        raise ValueError(slug)
+    NOTES[slug]=title,lead,heading,lesson,task
+if set(NOTES)!=set(EXERCISES):
+    raise ValueError('Every reading must pair with one Portuguese activity.')
 CATEGORIES = {}
 for article in ARTICLES:
     exercise=EXERCISES[article['slug']]
     path = 'blog/'+article['slug']+'/'
     cat = 'blog/category/'+article['category_slug']+'/'
     CATEGORIES.setdefault(cat,[]).append(path)
-    page(path, 'portuguese', article['title']+'|'+exercise[0], article['description']+'|'+exercise[2],
-         ('Try saying this|Experimente dizer',exercise[1]), links=(cat,'portuguese/resources/','study/'),
+    title,lead,*_=NOTES[article['slug']]
+    page(path, 'portuguese', title+'|'+exercise[0], lead+'|'+exercise[2],
+         ('A phrase to try|Experimente dizer',exercise[1]), links=(cat,'portuguese/resources/','study/'),
          audience='Readers of the Brazil blog and Portuguese learners',kind='article')
 for (cat,paths), title in zip(CATEGORIES.items(),CATS,strict=True):
     name = next(a['category'] for a in ARTICLES if cat.endswith('/'+a['category_slug']+'/'))
     page(cat,'portuguese',name+'|'+title,
-         'Read the English articles and try a Portuguese phrase from each topic.|Escolha uma atividade em português. Cada atividade dá acesso ao artigo original em inglês.',
+         'Choose one of five situations and try the Portuguese phrase aloud. Follow the activity link to practise in Portuguese.|Escolha uma das cinco situações e pratique a frase em voz alta. Para ler a explicação em inglês, use o link no fim da atividade.',
          links=tuple(paths)+('blog/',),kind='category')
-page('blog/','portuguese','Brazil study blog|Português na prática',
-     'Explore fifty articles about everyday language, culture and study in Brazil.|Pratique com 50 atividades ligadas à vida no Brasil. Os artigos completos estão disponíveis em inglês.',
+page('blog/','portuguese','Portuguese in daily life|Português na prática',
+     'Pick a situation you might encounter in Brazil. Each short reading explains a phrase you can try in the Portuguese activity.|Escolha uma situação do dia a dia no Brasil. Cada uma das 50 atividades traz uma expressão, um exemplo e uma explicação. Há também uma leitura em inglês sobre o tema.',
      links=tuple(CATEGORIES),kind='blog')
 
 
@@ -90,22 +102,13 @@ WEEKS = get_weeks()
 
 
 def article_copy(path):
-    # Keep the original reading, never its embedded scripts, live CTAs or old site chrome.
-    dom = html.parse(str(ROOT/path/'index.html'),html.HTMLParser(encoding='utf-8'))
-    body = dom.xpath('//div[@class="article-copy"]')[0]
-    parts = []
-    for item in body:
-        if item.tag=="aside":
-            parts.append("<blockquote>"+esc(" ".join(clean(c) for c in item))+"</blockquote>")
-            continue
-        if item.tag not in {'p','h2','h3','blockquote','ul','ol'}:
-            raise ValueError((path,item.tag))
-        if item.tag in {'ul','ol'}:
-            s = ''.join('<li>'+esc(clean(li))+'</li>' for li in item.findall('li'))
-        else:
-            s = esc(clean(item))
-        parts.append(f'<{item.tag}>{s}</{item.tag}>')
-    return ''.join(parts)
+    slug=path.split('/')[1]
+    _,_,heading,lesson,task=NOTES[slug]
+    example=EXERCISES[slug][3]
+    return (f'<article><h2>{esc(heading)}</h2><p>{esc(lesson)}</p>'
+            f'<blockquote lang="pt-BR">{esc(example)}</blockquote><h2>Try it yourself</h2>'
+            f'<p>{esc(task)}</p><a class="text-link" lang="pt-BR" href="/pt-br/{path}">'
+            'Fazer a atividade em português'+icon('ArrowRight',18)+'</a></article>')
 
 
 def render(p,lang,media_names):
@@ -131,15 +134,21 @@ def render(p,lang,media_names):
             intent='Ask about '+tr(names,EN)+'|Consultar aulas de '+tr(names,PT)
         text=label or intent or (SHORT.get(target) if short else None) or PAGES[target].title
         active=' aria-current="page"' if dest==path else ''
-        return f'<a class="{css}" href="{esc(local(dest))}"{active}>{T(text)}</a>'
+        arrow=icon('ArrowRight',20) if css=='button' else ''
+        return f'<a class="{css}" href="{esc(local(dest))}"{active}>{T(text)}{arrow}</a>'
     def items(paths):
         return ''.join(link(item,short=True) for item in paths)
     def school_choices():
+        options=[
+            ('english','Individual lessons with Ashlyn for IELTS, academic writing and interviews.|Aulas individuais com Ashlyn para o IELTS, escrita acadêmica e entrevistas.'),
+            ('portuguese','Brazilian Portuguese for everyday conversations, work and study in Brazil.|Português brasileiro para conversar, trabalhar e estudar no Brasil.')]
         result=''
-        for s,desc in [('english','Prepare for IELTS, interviews and academic writing with Ashlyn.|Prepare-se para o IELTS, entrevistas e escrita acadêmica com Ashlyn.'),
-                           ('portuguese','Study Brazilian Portuguese through daily life, language and culture.|Estude português brasileiro com situações do cotidiano e cultura.')]:
-            label=T(SHORT[HUBS[s]])
-            result+=f'<a class="choice {s}" href="{local(HUBS[s])}">{picture(CHOICES[s][0],media_names)}<div><h2>{label} <span aria-hidden="true">↗</span></h2><p>{T(desc)}</p></div></a>'
+        for key,copy in options:
+            label=T(SHORT[HUBS[key]])
+            result+=(f'<a class="choice {key}" href="{local(HUBS[key])}">'
+                     f'<div class="scene">{picture(CHOICES[key][0],media_names)}</div>'
+                     f'<div class="caption"><h2>{label}</h2><p>{T(copy)}</p>'
+                     f'<span class="round">{icon("ArrowRight",24)}</span></div></a>')
         return '<div class="choices" id="schools">'+result+'</div>'
     def tree():
         s=''
@@ -164,21 +173,23 @@ def render(p,lang,media_names):
     safe_schema=json.dumps(schema).replace("<",r"\u003c")
     meta_title=title+' · '+label
     if p.kind=='home': meta_title=T('English and Brazilian Portuguese courses|Aulas de inglês e português brasileiro')+' · ASH-TRA'
-    body=f'''<!doctype html><html lang="{lang}" data-school="{school}"><head><meta charset="utf-8">
+    body=f'''<!doctype html><html lang="{lang}" data-school="{school}" data-page="{p.kind}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>{meta_title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{ORIGIN}{url}">
 {heads}<meta property="og:title" content="{meta_title}"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="{ORIGIN}/media/social-preview.png"><meta property="og:url" content="{ORIGIN}{url}"><meta property="og:type" content="{'article' if is_article and lang==EN else 'website'}">
 <link rel="icon" href="/media/favicon-32.png"><link rel="apple-touch-icon" href="/media/apple-touch-icon.png">
-<link rel="stylesheet" href="/school.css"><script type="application/ld+json">{safe_schema}</script><script defer src="/school.js"></script></head>
+<link rel="preload" href="/media/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/school.css"><script type="application/ld+json">{safe_schema}</script><script defer src="/school.js"></script></head>
 <body><a class="skip" href="#main">{T('Skip to content|Pular para o conteúdo')}</a>
-<header><div class="wrap top"><a class="logo" href="{local('')}"><img src="/media/brand.webp" alt="" height="54" width="54">ASH-TRA</a>
+<header><div class="wrap top"><a class="logo" href="{local('')}"><img src="/media/brand.webp" alt="" height="54" width="54"><span>ASH-TRA</span></a>
 <nav aria-label="{T('Schools|Escolas')}" class="schools">{items(['english/','portuguese/'])}</nav>
 <nav aria-label="{T('Organisation|Institucional')}" class="org">{items(['about/','resources/','contact/'])}</nav>
-<a id="language" lang="{other}" href="{route(path,other)}">{switch}</a></div>'''
+<a id="language" lang="{other}" href="{route(path,other)}">{icon("Globe",17)}{switch}</a></div>'''
     if school!='parent':
         body+=f'<nav class="sub" aria-label="{label}"><div class="wrap">{items(NAV[school])}</div></nav>'
-    body+='</header><main id="main" class="wrap">'
+    if school!='parent':
+        body+='<details class="school-menu"><summary>'+icon('Menu',18)+label+'</summary><nav class="wrap" aria-label="'+label+'">'+items(NAV[school])+'</nav></details>'
+    body+='</header><main tabindex="-1" id="main" class="wrap">'
     if path:
         crumbs=link('',short=True)
         if path!=HUBS[school] and school!='parent':crumbs+=' / '+link(HUBS[school],short=True)
@@ -187,21 +198,32 @@ def render(p,lang,media_names):
     if is_article:
         body+=f'<p class="collection">{link(p.links[0])}</p>'
     if p.kind=='home':
-        body+=f'<section class="home"><h1>{title}</h1><p class="intro">{desc}</p>{school_choices()}</section>'
+        strap=T('International language education|Ensino internacional de idiomas')
+        body+=f'<section class="home"><p class="eyebrow">{strap}</p><h1>{title}</h1><p class="intro">{desc}</p>{school_choices()}</section>'
     else:
         photo=PRIMARY[path][0] if path in PRIMARY else None
         hero=f'<div><p class="eyebrow">{label}</p><h1>{title}</h1><p class="intro">{desc}</p>'
         if p.kind in ('lesson','english','portuguese'):
             cta= p.links[0] if p.kind=='lesson' else HUBS[school]+'contact/'
-            hero+=link(cta,'Ask about lessons|Consultar aulas','button')
-        body+='<section class="hero '+('illustrated' if photo else '')+'">'+hero+'</div>'+(picture(photo,media_names) if photo else '')+'</section>'
-    if p.kind=='english':
-        body+='<div id="services" class="services">'+''.join(link('english/'+s+'/',css='service') for s in SERVICES)+'</div>'
+            hero+=link(cta,'Enquire about lessons|Fale com a escola','button')
+        art='<div class="scene">'+picture(photo,media_names)+'</div>' if photo else ''
+        if p.kind=='reviews':art='<div class="arch" aria-hidden="true">“</div>'
+        body+='<section class="hero '+('illustrated' if photo else '')+'">'+hero+'</div>'+art+'</section>'
+    if p.kind in ('english','portuguese'):
+        body+=quick_facts(school,T,link)+school_directory(school,local,T)
+    if p.kind=='reviews':
+        body+=testimonials.collection(T)
     if p.kind=='contact':body+='<div id="contact-form" class="services">'+link('english/contact/',css='service')+link('portuguese/contact/',css='service')+'</div>'
-    if p.kind in ('contact','form','calculator','faq','lesson','directory') or path in ('privacy/','accessibility/'):
-        body+=f'<p class="email">{T("School inbox|E-mail da escola")} · <a href="mailto:{INBOX}">{INBOX}</a></p>'
+    if p.kind in ('contact','form','directory') or path in ('privacy/','accessibility/'):
+        body+=f'<p class="email">{icon("Mail",18)}{T("Email the school|E-mail da escola")} · <a href="mailto:{INBOX}">{INBOX}</a></p>'
     if p.kind in ('category','blog'):
-        body+='<section id="articles" class="services">'+''.join(link(dest,css='service') for dest in p.links)+'</section>'
+        body+='<section id="articles" class="services">'
+        for index,dest in enumerate(p.links,1):
+            if dest=='blog/':continue
+            sub=T(PAGES[dest].intro) if p.kind=='category' else T('5 readings|5 atividades')
+            body+=(f'<a class="service" href="{local(dest)}"><span class="index">{index:02}</span>'
+                   f'<span><strong>{T(PAGES[dest].title)}</strong><span>{sub}</span></span>{icon("ArrowUpRight",19)}</a>')
+        body+='</section>'
     if p.kind=='blog':
         body+='<p>'+link('portuguese/resources/')+'</p>'
         if lang==EN:body+='<a href="/blog/feed.xml">RSS</a>'
@@ -219,27 +241,26 @@ def render(p,lang,media_names):
             body+=price_table(lang,T)
     if p.kind=='form':
         body+=form(path,school,T,link)
-    if is_article and lang==PT:
-        body+='<p class="notice">Atividade complementar em português. <a href="/'+path+'" lang="en">Read the full article in English</a>.</p>'
+
     if p.kind=='directory':
         for identity in HUBS:
             body+='<h2>'+T(NAMES[identity])+'</h2><div class="linklist">'+''.join(link(k) for k,v in PAGES.items() if k!=path and v.school==identity and v.kind!='article')+'</div>'
     for n,(heading,text) in enumerate(p.sections,1):
         aliases={('study/',4):'formats',('study/',6):'culture',('brazil/',3):'londrina'}
         if (path,n) in aliases:body+=f'<div id="{aliases[path,n]}"></div>'
-        if p.kind in ('faq','practice'):
+        if is_article:
+            body+=f'<section class="phrase" id="part-{n}"><h2>{T(heading)}</h2><p lang="pt-BR">{T(text)}</p></section>'
+        elif p.kind in ('faq','practice'):
             body+=f'<details id="part-{n}"><summary>{T(heading)}</summary><p>{T(text)}</p></details>'
         else:
             body+=f'<section id="part-{n}"><h2>{T(heading)}</h2><p>{T(text)}</p></section>'
+    if p.kind=='lesson':
+        body+=lesson_example(path.split('/')[1],T)
     if is_article and lang==PT:
         _,_,_,example,note=EXERCISES[path.split('/')[1]]
-        body+='<section id="worked-example"><h2>Um exemplo na prática</h2><blockquote>'+esc(example)+'</blockquote><h3>Repare na língua</h3><p>'+esc(note)+'</p></section>'
+        body+='<section id="worked-example"><h2>Um exemplo na prática</h2><blockquote>'+esc(example)+'</blockquote><h3>Repare na língua</h3><p>'+esc(note)+'</p><a class="text-link" href="/'+path+'" lang="en">Read the article in English'+icon("ArrowRight",18)+'</a></section>'
     if is_article and lang==EN:
         body+='<article>'+article_copy(path)+'</article>'
-    if p.kind=='reviews':
-        body+=testimonials.collection(T)
-    if path in testimonials.FEATURED:
-        body+=testimonials.featured(path,lang,T,link)
     if p.kind in ('tree','home'):body+=tree()
     if p.kind=='curriculum':
         body+='<section id="curriculum"><h2 id="weeks">'+T('Week by week|Semana a semana')+'</h2>'
@@ -262,9 +283,15 @@ def render(p,lang,media_names):
     body+='</div>'
     if p.links and p.kind not in ('category','blog'):
         body+=f'<aside><h2>{T("Explore further|Veja também")}</h2><div class="linklist">'+''.join(link(k) for k in p.links)+'</div></aside>'
-    body+='</div></main>'
-    body+=f'''<footer><div class="wrap"><div><strong>ASH-TRA</strong><p>{PROVIDER}</p><a href="mailto:{INBOX}">{INBOX}</a></div>
-<nav aria-label="{T('Site information|Informações do site')}">{items(['','english/','portuguese/','schools/','about/','mission/','values/','questions/','contact/','sitemap/','privacy/','terms/','cookies/','accessibility/'])}</nav></div></footer></body></html>'''
+    body+='</div>'
+    if path in testimonials.FEATURED:
+        body+=testimonials.featured(path,lang,T,link)
+    body+='</main>'
+    body+=f'''<footer><div class="wrap footer-grid"><div><a class="logo" href="{local('')}"><img src="/media/brand.webp" alt="" width="48" height="48">ASH-TRA</a><p>{T("International language education|Ensino internacional de idiomas")}</p><a class="inbox" href="mailto:{INBOX}">{INBOX}</a></div>
+<nav aria-label="{T('Organisation links|Links institucionais')}"><strong>ASH-TRA</strong>{items(['about/','mission/','values/','schools/','questions/','contact/'])}</nav>
+<nav aria-label="{T('Study links|Links de estudo')}"><strong>{T('Study|Estude')}</strong>{items(['english/','portuguese/','resources/',REVIEW_PATH,'blog/'])}</nav>
+<nav aria-label="{T('Site information|Informações do site')}"><strong>{T('Information|Informações')}</strong>{items(['sitemap/','privacy/','terms/','cookies/','accessibility/'])}</nav></div>
+<div class="wrap end"><span>{PROVIDER}</span><a href="#main">{T('Back to content|Voltar ao conteúdo')}{icon('ArrowUp',16)}</a></div></footer></body></html>'''
     return body
 
 
@@ -323,7 +350,7 @@ def form(path,school,T,link):
                        [('unsure','Unsure|Não sei'),('no','No|Não'),('yes','Yes|Sim')])
     markup+=field('detail','Details|Detalhes',200,'disabled')
     markup+=field('window','Preferred dates, time and time zone (optional)|Datas, horário e fuso de preferência (opcional)',100)
-    markup+=f'''<label>{T("What do you want to work on?|O que você gostaria de praticar?")}<textarea name="goal" required minlength="3" maxlength="1000" rows="4"></textarea></label>
+    markup+=f'''<label>{T("Tell us about your goal or question|Conte qual é o seu objetivo ou a sua dúvida")}<textarea name="goal" required minlength="3" maxlength="1000" rows="4"></textarea></label>
 <p>{T("Do not include identification numbers, payment data, health information or private documents.|Não inclua números de documentos, dados de pagamento, informações de saúde ou documentos pessoais.")}</p>
 {link("privacy/")}
 <label class="check"><input type="checkbox" name="privacy" required>{T("I agree to the use of these details to handle this request.|Concordo com o uso desses dados para tratar desta solicitação.")}</label>
@@ -339,11 +366,18 @@ def build(out):
         raise ValueError('Use a new folder outside the repository or inside .pages-dist')
     out.mkdir(parents=True,exist_ok=False)
     media_names=export(out/'media')
+    export_design(out/'media')
     for file in ['school.css','school.js']:
         shutil.copyfile(HERE/file,out/file)
     shutil.copyfile(ROOT/'_redirects',out/'_redirects')
     (out/'blog').mkdir()
-    shutil.copyfile(ROOT/'blog/feed.xml',out/'blog/feed.xml')
+    feed=ET.parse(ROOT/'blog/feed.xml')
+    for item in feed.findall('.//item'):
+        slug=item.findtext('link').rstrip('/').split('/')[-1]
+        item.find('title').text=NOTES[slug][0]
+        summary=item.find('description')
+        if summary is not None:summary.text=NOTES[slug][1]
+    feed.write(out/'blog/feed.xml',encoding='utf-8',xml_declaration=True)
     (out/'_headers').write_text("""/*
   X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff

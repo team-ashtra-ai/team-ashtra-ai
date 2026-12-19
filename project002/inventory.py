@@ -199,10 +199,10 @@ def table(title, intro, headers, rows):
 def registers(out,routes):
     rows=list(inventory(out))
     print('Inventory:',dict(Counter(r[-1] for r in rows)))
-    yield 'inventory.md',table('Phase A inventory',
+    yield 'inventory.md',table('Website inventory',
         'Original IDs retain their planning categories. A related exercise covers part of a topic. A context link explains limits or the enquiry path for an unconfirmed offer. See AT02 for the Portuguese working titles. The article paths pair English readings with Portuguese activities.',
         ['ID','Original subject','Type','EN','PT-BR','Disposition'],rows)
-    yield 'routes.md',table('Phase A route register',
+    yield 'routes.md',table('Website route register',
         'Each path belongs to the private candidate. The parent column identifies the navigation hierarchy. The root is its own parent. Language pairs share a purpose except where the partner is marked as a study companion. The machine-readable routes.json also includes the full introduction.',
         ['Path','School','Language','Purpose','Audience','Parent','Other language','Review status'],
         [(r['route'],r['school'],r['language'],r['title'],r['audience'],r['parent'],r['equivalent'] or r['companion'],r['status'] if r['equivalent'] else 'Companion exercise' if r['language']==PT else 'Original reading') for r in sorted(routes,key=lambda r:r['route'])])
@@ -260,7 +260,7 @@ def media_register():
         ('All pages · sharing','assets/brand/social-preview.png','Shared dark mark','Existing 1200×630 PNG, verify attribution'),
         ('English school identity','assets/english/home/home-mark-01.webp','Wordmark in green, no national flags','Shared mark until artwork approved, 512×512'),
         ('Portuguese school identity','assets/portuguese/home/home-mark-01.webp','Wordmark in blue, no national flags','Shared mark until artwork approved, 512×512'),
-        ('All pages · buttons, backgrounds, footers','—','Live text, plain surfaces and typographic arrows','CSS only. Legacy icons retained for provenance review'),
+        ('All pages · controls and wayfinding','project002/design/icons.json','Lucide, decorative beside text','Local SVG paths with licence. Legacy icons excluded'),
         ('Parent and schools · email','assets/shared/communications/communications-mark-01.webp','Shared mark on white','Later template integration, 320×100, 30 KB'),
         ('Parent and schools · documents','assets/shared/documents/documents-mark-01.webp','Shared mark for print','Later document integration, approved vector master required')])
     for school in ('english','portuguese'):

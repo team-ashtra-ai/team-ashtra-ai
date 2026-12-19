@@ -1,4 +1,4 @@
-# Phase A inventory
+# Website inventory
 
 Original IDs retain their planning categories. A related exercise covers part of a topic. A context link explains limits or the enquiry path for an unconfirmed offer. See AT02 for the Portuguese working titles. The article paths pair English readings with Portuguese activities.
 

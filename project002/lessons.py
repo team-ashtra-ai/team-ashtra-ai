@@ -3,14 +3,14 @@ from content import *
 # Individual, authored examples. Questions are original practice prompts.
 LESSONS = [
 ('IELTS Speaking|IELTS Speaking',
- 'Practise answering a question you have never seen before, then improve the same answer with Ashlyn.|Treine com uma pergunta inédita e melhore a resposta com a orientação da Ashlyn.',
+ 'Answer a new question aloud, then try again with feedback on pace, pronunciation and how you organise your ideas.|Responda a uma pergunta em voz alta. Tente de novo com orientações sobre ritmo, pronúncia e organização das ideias.',
  'Three speaking tasks|Três práticas de fala',
  'Part 1 · What do you like about your neighbourhood? Part 2 · Describe a place you return to. Say where it is, what you do there and why you go back. Part 3 · How can cities make shared spaces welcoming to different age groups?|Responda em inglês. Parte 1 · What do you like about your neighbourhood? Parte 2 · Describe a place you return to. Say where it is, what you do there and why you go back. Parte 3 · How can cities make shared spaces welcoming to different age groups?',
  'From a short reply to a clear idea|De uma resposta curta a uma ideia clara',
  '“It’s nice” leaves the listener guessing. Try “I can walk to the market, so I often bump into neighbours on Saturdays.” Explain one detail before adding a second. In a mock interview, notice where a pause breaks the connection between ideas.|“It’s nice” deixa o ouvinte sem contexto. Experimente “I can walk to the market, so I often bump into neighbours on Saturdays.” Desenvolva um detalhe antes de acrescentar outro. No simulado, observe se as pausas interrompem a ligação entre ideias.',
  'Use one minute to plan Part 2. Speak for up to two minutes. Repeat with fewer notes and listen for flow, word choice, grammar and pronunciation. No audio is recorded here.|Planeje a Parte 2 por um minuto. Fale por até dois. Repita com menos anotações e observe fluência, vocabulário, gramática e pronúncia. Esta página não grava áudio.'),
 ('IELTS Writing|IELTS Writing',
- 'Work on the response you would actually write under time pressure, from your first outline to your revision.|Trabalhe com o texto que você conseguiria escrever no tempo da prova, do planejamento à revisão.',
+ 'Plan a response under time pressure and revise one paragraph with Ashlyn. See where a stronger example would help.|Planeje sua resposta no tempo da prova e revise um parágrafo com a Ashlyn. Veja onde um exemplo mais preciso fortalece o argumento.',
  'Task 1 · Choose the right focus|Tarefa 1 · Escolha o foco',
  'Imagine library visits rose from 100 to 150 while loans stayed at 60. “Everything increased” misses the contrast. Try “Visits rose by half, while borrowing remained unchanged.” For General Training, write to a librarian about a missing reservation. State the problem and ask for a specific remedy.|Imagine que as visitas à biblioteca passaram de 100 para 150 e os empréstimos ficaram em 60. “Everything increased” ignora o contraste. Tente “Visits rose by half, while borrowing remained unchanged.” Para o General Training, escreva à biblioteca sobre uma reserva perdida. Explique o problema e peça uma solução específica.',
  'Task 2 · Test the argument|Tarefa 2 · Teste o argumento',
@@ -50,13 +50,13 @@ for slug, (title, intro, h, activity, h2, revision, practice) in zip(SERVICES, L
          (price_note, 'Request an individual online lesson. Include your goal and any deadline so Ashlyn can check the fit and available times.|Solicite uma aula individual online. Informe seu objetivo e eventuais prazos para que Ashlyn possa avaliar a proposta e os horários.'),
          links=(EC+'?service='+slug,E+'pricing/?service='+slug,E+'resources/',E+'about-ashlyn/'),kind='lesson')
 page(E+'resources/',EN,'English practice library|Prática de inglês',
-     'Pick a task and try it aloud or on paper before reading the worked example.|Escolha uma tarefa e tente resolvê-la em voz alta ou por escrito antes de ler o exemplo comentado.',
+     'Choose one of the six tasks below. Try it aloud or on paper, then open the related lesson to compare your answer with an example.|Escolha uma das seis atividades e tente resolvê-la em voz alta ou por escrito. Depois, abra a aula correspondente e compare sua resposta com o exemplo.',
      *[(row[0],row[-1]) for row in LESSONS],links=(E+'study-guide/',)+tuple(E+s+'/' for s in SERVICES),kind='practice')
 page(E+'pricing/',EN,'English lesson fees|Valores das aulas de inglês',price_note,
      ('Planning individual lessons|Planeje suas aulas',f'One hour costs {PRICE}. Two hours cost US${2*RATE}. The calculator uses the same hourly rate throughout. Confirm lesson dates, payment and cancellation terms before committing.|Uma hora custa {PRICE}. Duas horas custam US${2*RATE}. A calculadora usa o mesmo valor por hora. Confirme as datas, o pagamento e as regras de cancelamento antes de contratar.'),
      ('When can we meet?|Quando podemos marcar?',availability),links=(EC+'?intent=quote',EC+'?intent=lesson','terms/'),kind='calculator')
-page(E+'faq/',EN,'English lesson questions|Dúvidas sobre as aulas de inglês',
-     'Check the level, format and kind of support before requesting a lesson.|Confira o nível, o formato e o tipo de orientação antes de pedir uma aula.',
+page(E+'faq/',EN,'Questions about English lessons|Dúvidas sobre as aulas de inglês',
+     'Ashlyn works with adults who already speak or write some English. You can bring a draft, a test question or a situation from work.|A Ashlyn dá aulas para adultos que já falam ou escrevem um pouco em inglês. Você pode trazer um rascunho, uma questão de prova ou uma situação do trabalho.',
      ('Do you teach beginners or children?|Há aulas para iniciantes ou crianças?','The six services are for adults who already speak or write some English. Describe your experience if you are unsure where to start.|As seis opções atendem adultos que já falam ou escrevem um pouco em inglês. Se tiver dúvidas sobre o nível, conte sua experiência.'),
      ('Can I work on business English?|Posso trabalhar inglês para negócios?', 'Choose advanced conversation for meetings, presentations and workplace discussions, or interview preparation for a specific selection process.|Escolha conversação avançada para reuniões, apresentações e conversas no trabalho ou preparação para entrevistas se tiver um processo seletivo em vista.'),
      ('Can you guarantee a result?|Existe garantia de resultado?', 'We can work on specific skills and track revisions. Test providers, universities and employers make their own decisions.|Podemos desenvolver habilidades específicas e acompanhar revisões. A nota e as decisões de admissão ou contratação dependem das instituições responsáveis.'),
@@ -64,6 +64,6 @@ page(E+'faq/',EN,'English lesson questions|Dúvidas sobre as aulas de inglês',
      ('What materials do I need?|Que material preciso ter?', 'Start with a question, a short draft or a situation to practise. Remove names and confidential details. Check what you can share under your institution’s rules. You can also use an example from the practice library.|Comece com uma pergunta, um rascunho curto ou uma situação para praticar. Retire nomes e dados confidenciais. Confira o que a instituição permite compartilhar. Você também pode usar um exemplo da seção de prática.'),
      ('Can I get feedback on an application?|Posso receber orientação para uma candidatura?', 'Yes. Bring the prompt and your draft. Ashlyn can discuss your argument and language while you remain responsible for the content and the final text.|Sim. Traga a proposta e seu rascunho. Ashlyn pode discutir a argumentação e a linguagem com você. O conteúdo e a versão final são de sua autoria.'),
      ('When is my time reserved?|Quando meu horário fica reservado?',availability),links=(E+'getting-started/',E+'pricing/',EC),kind='faq')
-page(EC,EN,'Plan an English lesson|Planeje sua aula de inglês',
+page(EC,EN,'Plan a lesson with Ashlyn|Planeje uma aula com a Ashlyn',
      'Choose a focus or ask Ashlyn to help you decide. You can leave the exam date or level open.|Escolha um objetivo ou peça ajuda à Ashlyn para decidir. Você pode deixar a data da prova ou o nível em aberto.',
      links=(E+'getting-started/',E+'pricing/',E+'faq/'),kind='form')

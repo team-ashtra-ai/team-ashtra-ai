@@ -1,6 +1,9 @@
 """Build in a clean directory and check the generated site and committed registers."""
 import argparse
 import json
+import hashlib
+from presentation import DESIGN
+from build import NOTES, EXERCISES
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -28,7 +31,7 @@ def check_reviews(doc, url, lang):
     path = url.removeprefix(route('', lang))
     if url == collection:
         expected = list(REVIEWS)
-        languages = doc.xpath('//*[@id="review-filters"]//option[@value!=""]/@value')
+        languages = doc.xpath('//*[@id="review-language"]/option[@value!=""]/@value')
         require(set(languages) == {r['language'] for r in REVIEWS.values()}, (url, 'languages'))
         require(len(doc.xpath('//*[@id="review-list"]/figure[not(@hidden)]')) == len(expected),
                 (url, 'all reviews should be available without scripts'))
@@ -50,6 +53,12 @@ def check_reviews(doc, url, lang):
 def crawl(out, routes):
     records={r['route']:r for r in routes}
     reviews = json.loads((ROOT/'project002/english-reviews.json').read_text(encoding='utf-8'))
+    raw=(ROOT/'project002/english-reviews.json').read_bytes()
+    require(hashlib.sha256(raw).hexdigest()=='9a989b4f854b99badca689ede4ebca85256f6cb1d557671ced64cd18c33fb007','Reconcile updated reviews against the approved source')
+    require(len(records)==208,'Route count changed')
+    require(all(len(set(row[i] for row in NOTES.values()))==50 for i in range(5)),'Repeated reading material')
+    for name in ('body','display','strong'):
+        require((out/'media'/(name+'.woff')).read_bytes().startswith(b'wOFF'),name)
     require(len(reviews) == 309 and len(REVIEWS) == 306, 'Review the approved collection size')
     require(all(route('english/reviews/', lang) in records for lang in LANGS), 'Missing review page')
     require(len(records)==len(routes)==len(PAGES)*2, 'Route collision')
@@ -112,6 +121,11 @@ def crawl(out, routes):
                   'x-default':ORIGIN+(url if lang==EN else partner)}
         require(alts==(expected if r['equivalent'] else {}),(url,alts))
         check_reviews(doc, url, lang)
+        if r['kind']=='reviews':
+            counts['original-language reviews']+=len(REVIEWS)
+            require(not doc.xpath('//main//img | //main//form'),url)
+        if doc.xpath('//*[@id="student-reviews"]'):counts['featured placements']+=1
+        if r['kind']=='lesson':require(doc.xpath('//section[@class="example"]/details/blockquote[@lang="en"]'),url)
         if r['kind']=='lesson':
             slug=url.strip('/').split('/')[-1]
             require(route('english/contact/?service='+slug,lang) in doc.xpath('//main//a/@href'),url)
@@ -130,11 +144,16 @@ def crawl(out, routes):
             counts['weeks']+=50
         if r['kind']=='article':
             if lang==EN:
+                slug=url.split("/")[-2]
+                # The revised edition replaces the legacy generic passages. Retain the original source.
                 original=parse(ROOT/url.lstrip('/')/'index.html')
-                def words(nodes):
-                    return "".join("".join(n.text_content().split()) for n in nodes)
-                require(words(original.xpath('//div[@class="article-copy"]/*'))==
-                        words(doc.xpath('//main//article/*')),(url,'Reading changed'))
+                require(original.xpath('//div[@class="article-copy"]'),(url,'Source lost'))
+                title,lead,heading,lesson,task=NOTES[slug]
+                require(doc.xpath('//h1/text()')==[title] and r['purpose']==lead,url)
+                require(doc.xpath('//article/h2/text()')==[heading,'Try it yourself'],url)
+                require(doc.xpath('//article/p/text()')==[lesson,task],url)
+                require(doc.xpath('//article/blockquote[@lang="pt-BR"]/text()')==[EXERCISES[slug][3]],url)
+                require(doc.xpath('//main//a[@lang="pt-BR"]/@href')==[partner],url)
             else:
                 require(doc.xpath('//main//a[@lang="en"]/@href')==[partner],url)
                 require(doc.xpath('//*[@id="worked-example"]/blockquote/text()') and
@@ -177,6 +196,9 @@ def crawl(out, routes):
                 counts['legacy fragment links']+=1
     allowed={'/school.css','/school.js','/robots.txt','/routes.json','/404.html','/_headers','/_redirects','/sitemap.xml','/blog/feed.xml'}
     allowed.update(u+'index.html' for u in records)
+    for asset in ('body.woff','strong.woff','display.woff','manrope-OFL.txt','cormorant-garamond-OFL.txt','lucide-LICENSE.txt'):
+        allowed.add('/media/'+asset)
+        require((out/'media'/asset).read_bytes()==(DESIGN/asset).read_bytes(),asset)
     extra={p for p in files-allowed if not (p.startswith('/media/') and Path(p).suffix in ('.webp','.png'))}
     require(not extra,extra)
     require('Disallow: /' in (out/'robots.txt').read_text() and 'noindex' in (out/'_headers').read_text(),'Missing isolation')
@@ -199,7 +221,7 @@ def main():
                 file.parent.mkdir(parents=True,exist_ok=True)
                 file.write_text(data,encoding='utf-8')
             require(file.read_text(encoding='utf-8')==data,'Stale register: '+name)
-    print('Phase A route, media and inventory checks passed.')
+    print('Website route, copy, media, review and inventory checks passed.')
 
 
 if __name__=='__main__':

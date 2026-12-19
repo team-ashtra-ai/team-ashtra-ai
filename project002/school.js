@@ -176,11 +176,12 @@ if (form) {
 // Filter the original wording in this page only. Without JavaScript every entry is readable.
 const filters = document.querySelector('#review-filters');
 if (filters) {
-  const input = filters.querySelector('input'), language = filters.querySelector('select');
+  const input = filters.querySelector('input'), language = filters.querySelector('#review-language');
+  const topic = filters.querySelector('#review-topic');
   const output = filters.querySelector('output'), more = document.querySelector('#more-reviews');
   const fold = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[‘’]/g,"'");
   const rows = Array.from(document.querySelectorAll('#review-list figure'), node => ({
-    node, lang:node.querySelector('blockquote').lang,
+    node, lang:node.querySelector('blockquote').lang, topics:node.dataset.topics.split(' '),
     words:fold(node.querySelector('bdi').textContent+' '+node.querySelector('blockquote').textContent)
   }));
   const step = 12;
@@ -190,8 +191,8 @@ if (filters) {
     const previous = limit;
     limit = extend ? previous+step : step;
     let count=0, firstNew;
-    for (const {node,lang,words} of rows) {
-      const match = (!language.value || language.value===lang) && terms.every(term=>words.includes(term));
+    for (const {node,lang,words,topics} of rows) {
+      const match = (!language.value || language.value===lang) && (!topic.value || topics.includes(topic.value)) && terms.every(term=>words.includes(term));
       node.hidden = !match || count>=limit;
       if (match && extend && count===previous) firstNew=node;
       if (match) count++;
@@ -207,8 +208,9 @@ if (filters) {
   }
   input.addEventListener('input',()=>show());
   language.addEventListener('change',()=>show());
+  topic.addEventListener('change',()=>show());
   filters.querySelector('button').addEventListener('click',()=>{
-    input.value=language.value='';
+    input.value=language.value=topic.value='';
     show();
     input.focus();
   });
