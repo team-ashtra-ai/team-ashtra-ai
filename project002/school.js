@@ -39,19 +39,19 @@ const timer=document.querySelector('.timer');
 if (timer) {
   timer.hidden=false;
   const display=timer.querySelector('output'), length=timer.querySelector('select');
-  const start=timer.querySelector('#start');
+  const start=timer.querySelector('#start'), announcement=timer.querySelector('[role=status]');
   let remaining, until, interval;
   function tick() {
     if (interval) remaining=Math.max(0,Math.ceil((until-performance.now())/1000));
     display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
-    if (!remaining) stop();
+    if (!remaining) {stop();announcement.textContent=t('Time is up.','Tempo esgotado.');}
   }
   function stop() {
     clearInterval(interval);
     interval=null;
     start.textContent=remaining===0?t('Restart','Reiniciar'):t('Start','Iniciar');
   }
-  function reset() { remaining=Number(length.value);stop();tick(); }
+  function reset() { announcement.textContent='';remaining=Number(length.value);stop();tick(); }
   start.onclick=()=>{
     if (interval) {tick();stop();return;}
     if (!remaining) reset();

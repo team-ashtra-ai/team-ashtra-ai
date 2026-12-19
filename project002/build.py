@@ -59,10 +59,22 @@ for article in ARTICLES:
     page(path, 'portuguese', title+'|'+exercise[0], lead+'|'+exercise[2],
          ('A phrase to try|Experimente dizer',exercise[1]), links=(cat,'portuguese/resources/','study/'),
          audience='Readers of the Brazil blog and Portuguese learners',kind='article')
-for (cat,paths), title in zip(CATEGORIES.items(),CATS,strict=True):
+CATEGORY_COPY=[
+    'Practise ordering at a bakery, following fast speech and asking about local celebrations in Brazilian Portuguese.|Treine como fazer um pedido na padaria, acompanhar uma conversa rápida e perguntar sobre festas locais.',
+    'Plan a study week, find a classmate to practise with and turn a Brazilian event poster into a language task.|Organize a semana de estudos, combine uma prática com colegas e use um cartaz de evento como atividade de português.',
+    'Ask about regional expressions, accept an invitation and talk about customs without making assumptions.|Pergunte sobre expressões regionais, aceite um convite e converse sobre costumes sem generalizar.',
+    'Ask for directions in Londrina, plan a trip through Paraná and compare life in a capital and a smaller town.|Peça informações em Londrina, planeje uma viagem pelo Paraná e compare a vida na capital e no interior.',
+    'Read a lunch menu, order coffee in Paraná and check what is included in the rent.|Leia o cardápio do almoço, peça um café no Paraná e confirme o que está incluído no aluguel.',
+    'Read museum labels, compare accounts of a tradition and describe how a Brazilian street has changed.|Leia legendas de museu, compare relatos sobre uma tradição e descreva as mudanças em uma rua brasileira.',
+    'Describe a landscape, ask about a river crossing and read signs before a walk in the Atlantic Forest.|Descreva uma paisagem, pergunte sobre a travessia de um rio e leia placas antes de uma trilha na Mata Atlântica.',
+    'Confirm an appointment by phone, give an address clearly and explain a mistake in an order.|Confirme um horário por telefone, informe um endereço com clareza e explique um erro no pedido.',
+    'Read a Carnival announcement, explain a festa junina game and compare two versions of a Brazilian song.|Leia o anúncio de um bloco, explique uma brincadeira de festa junina e compare versões de uma música brasileira.',
+    'Set a language goal for work, offer help in a community group and check an agreement with a school.|Defina uma meta de português para o trabalho, ofereça ajuda em um grupo e confirme o que foi combinado com a escola.'
+]
+for (cat,paths), title,copy in zip(CATEGORIES.items(),CATS,CATEGORY_COPY,strict=True):
     name = next(a['category'] for a in ARTICLES if cat.endswith('/'+a['category_slug']+'/'))
     page(cat,'portuguese',name+'|'+title,
-         'Choose one of five situations and try the Portuguese phrase aloud. Follow the activity link to practise in Portuguese.|Escolha uma das cinco situações e pratique a frase em voz alta. Para ler a explicação em inglês, use o link no fim da atividade.',
+         copy,
          links=tuple(paths)+('blog/',),kind='category')
 page('blog/','portuguese','Portuguese in daily life|Português na prática',
      'Pick a situation you might encounter in Brazil. Each short reading explains a phrase you can try in the Portuguese activity.|Escolha uma situação do dia a dia no Brasil. Cada uma das 50 atividades traz uma expressão, um exemplo e uma explicação. Há também uma leitura em inglês sobre o tema.',
@@ -146,7 +158,7 @@ def render(p,lang,media_names):
         for key,copy in options:
             label=T(SHORT[HUBS[key]])
             result+=(f'<a class="choice {key}" href="{local(HUBS[key])}">'
-                     f'<div class="scene">{picture(CHOICES[key][0],media_names)}</div>'
+                     f'<div class="scene">{picture(CHOICES[key][0],media_names,priority=key=="english")}</div>'
                      f'<div class="caption"><h2>{label}</h2><p>{T(copy)}</p>'
                      f'<span class="round">{icon("ArrowRight",24)}</span></div></a>')
         return '<div class="choices" id="schools">'+result+'</div>'
@@ -168,8 +180,30 @@ def render(p,lang,media_names):
         heads+=f'<link rel="alternate" hreflang="x-default" href="{ORIGIN}/{path}">'
     if path.startswith('blog/') and lang==EN:
         heads+='<link rel="alternate" type="application/rss+xml" title="Brazil study blog" href="/blog/feed.xml">'
-    schema={'@context':'https://schema.org','@type':'Article' if is_article and lang==EN else 'WebPage','name':tr(p.title,lang),
-            'url':ORIGIN+url,'inLanguage':lang,'publisher':{'@type':'EducationalOrganization','name':'ASH-TRA','url':ORIGIN+'/'}}
+    trail=[]
+    if path:
+        trail.append('')
+        if path!=HUBS[school] and school!='parent':trail.append(HUBS[school])
+        if path.startswith('blog/') and path!='blog/':trail.append('blog/')
+        if is_article:trail.append(p.links[0])
+    schema={'@context':'https://schema.org','@type':'WebPage','name':tr(p.title,lang),
+            'description':tr(p.intro,lang),'url':ORIGIN+url,'inLanguage':lang,
+            'isPartOf':{'@type':'WebSite','name':'ASH-TRA','url':ORIGIN+'/'},
+            'publisher':{'@type':'EducationalOrganization','name':'ASH-TRA','url':ORIGIN+'/'}}
+    if trail:
+        schema['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[
+            {'@type':'ListItem','position':n,'name':tr(SHORT[''] if not dest else PAGES[dest].title,lang),
+             'item':ORIGIN+local(dest)} for n,dest in enumerate(trail+[path],1)]}
+    if is_article and lang==EN:
+        schema.update({'@type':'Article','headline':schema['name'],'mainEntityOfPage':ORIGIN+url})
+    elif is_article:
+        schema.update({'@type':'LearningResource','learningResourceType':'Atividade de português'})
+    elif p.kind in ('blog','category','directory'):schema['@type']='CollectionPage'
+    elif p.kind=='lesson' or path=='study/':
+        schema['mainEntity']={'@type':'Course','name':schema['name'],'description':schema['description'],
+            'provider':{'@type':'EducationalOrganization','name':tr(NAMES[school],lang),'url':ORIGIN+local(HUBS[school])}}
+    locale='pt_BR' if lang==PT else 'en_GB'
+    social_alt=T('ASH-TRA emblem with a profile, stars and golden circuits|Símbolo da ASH-TRA com um rosto de perfil, estrelas e circuitos dourados')
     safe_schema=json.dumps(schema).replace("<",r"\u003c")
     meta_title=title+' · '+label
     if p.kind=='home': meta_title=T('English and Brazilian Portuguese courses|Aulas de inglês e português brasileiro')+' · ASH-TRA'
@@ -178,6 +212,10 @@ def render(p,lang,media_names):
 <title>{meta_title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{ORIGIN}{url}">
 {heads}<meta property="og:title" content="{meta_title}"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="{ORIGIN}/media/social-preview.png"><meta property="og:url" content="{ORIGIN}{url}"><meta property="og:type" content="{'article' if is_article and lang==EN else 'website'}">
+<meta property="og:site_name" content="ASH-TRA"><meta property="og:locale" content="{locale}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{social_alt}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{meta_title}"><meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{ORIGIN}/media/social-preview.png"><meta name="twitter:image:alt" content="{social_alt}">
 <link rel="icon" href="/media/favicon-32.png"><link rel="apple-touch-icon" href="/media/apple-touch-icon.png">
 <link rel="preload" href="/media/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/school.css"><script type="application/ld+json">{safe_schema}</script><script defer src="/school.js"></script></head>
 <body><a class="skip" href="#main">{T('Skip to content|Pular para o conteúdo')}</a>
@@ -191,10 +229,8 @@ def render(p,lang,media_names):
         body+='<details class="school-menu"><summary>'+icon('Menu',18)+label+'</summary><nav class="wrap" aria-label="'+label+'">'+items(NAV[school])+'</nav></details>'
     body+='</header><main tabindex="-1" id="main" class="wrap">'
     if path:
-        crumbs=link('',short=True)
-        if path!=HUBS[school] and school!='parent':crumbs+=' / '+link(HUBS[school],short=True)
-        if path.startswith('blog/') and path!='blog/':crumbs+=' / '+link('blog/')
-        body+=f'<nav class="crumb" aria-label="{T("Breadcrumb|Caminho")}">{crumbs} / {title}</nav>'
+        crumbs=' / '.join(link(dest,short=dest in SHORT) for dest in trail)
+        body+=f'<nav class="crumb" aria-label="{T("Breadcrumb|Caminho")}">{crumbs} / <span aria-current="page">{title}</span></nav>'
     if is_article:
         body+=f'<p class="collection">{link(p.links[0])}</p>'
     if p.kind=='home':
@@ -206,7 +242,7 @@ def render(p,lang,media_names):
         if p.kind in ('lesson','english','portuguese'):
             cta= p.links[0] if p.kind=='lesson' else HUBS[school]+'contact/'
             hero+=link(cta,'Enquire about lessons|Fale com a escola','button')
-        art='<div class="scene">'+picture(photo,media_names)+'</div>' if photo else ''
+        art='<div class="scene">'+picture(photo,media_names,priority=True)+'</div>' if photo else ''
         if p.kind=='reviews':art='<div class="arch" aria-hidden="true">“</div>'
         body+='<section class="hero '+('illustrated' if photo else '')+'">'+hero+'</div>'+art+'</section>'
     if p.kind in ('english','portuguese'):
@@ -279,7 +315,7 @@ def render(p,lang,media_names):
     if path in ('english/ielts-speaking/','english/interview-preparation/','english/resources/'):
         body+=f'''<section class="timer" hidden><h2>{T('Speaking timer|Cronômetro de fala')}</h2>
 <select aria-label="{T('Duration|Duração')}"><option value="60">1 min</option><option value="120">2 min</option></select>
-<output role="timer">01:00</output><button type="button" id="start">{T('Start|Iniciar')}</button><button id="reset" type="button">{T('Reset|Zerar')}</button></section>'''
+<output role="timer" aria-live="off">01:00</output><span class="visually-hidden" role="status"></span><button type="button" id="start">{T('Start|Iniciar')}</button><button id="reset" type="button">{T('Reset|Zerar')}</button></section>'''
     body+='</div>'
     if p.links and p.kind not in ('category','blog'):
         body+=f'<aside><h2>{T("Explore further|Veja também")}</h2><div class="linklist">'+''.join(link(k) for k in p.links)+'</div></aside>'
@@ -372,8 +408,11 @@ def build(out):
     shutil.copyfile(ROOT/'_redirects',out/'_redirects')
     (out/'blog').mkdir()
     feed=ET.parse(ROOT/'blog/feed.xml')
+    for stale in feed.findall('./channel/lastBuildDate'):feed.getroot().find('channel').remove(stale)
     for item in feed.findall('.//item'):
         slug=item.findtext('link').rstrip('/').split('/')[-1]
+        # The old publication date belongs to the previous article at this URL.
+        for date in item.findall('pubDate'):item.remove(date)
         item.find('title').text=NOTES[slug][0]
         summary=item.find('description')
         if summary is not None:summary.text=NOTES[slug][1]
@@ -382,8 +421,13 @@ def build(out):
   X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: DENY
+  Cache-Control: no-cache
   Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+/media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, must-revalidate
 """)
     (out/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
     routes=[]
@@ -405,8 +449,15 @@ def build(out):
     urls={ORIGIN+r['route'] for r in routes}
     if len(original)!=79 or not original<=urls:raise ValueError(original-urls)
     sitemap=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
-    for u in sorted(urls):
-        ET.SubElement(ET.SubElement(sitemap,'url'),'loc').text=u
+    ET.register_namespace('xhtml','http://www.w3.org/1999/xhtml')
+    for record in sorted(routes,key=lambda r:r['route']):
+        node=ET.SubElement(sitemap,'url')
+        ET.SubElement(node,'loc').text=ORIGIN+record['route']
+        if record['equivalent']:
+            variants={record['language']:record['route'],(EN if record['language']==PT else PT):record['equivalent']}
+            variants['x-default']=variants[EN]
+            for language,target in variants.items():
+                ET.SubElement(node,'{http://www.w3.org/1999/xhtml}link',rel='alternate',hreflang=language,href=ORIGIN+target)
     ET.ElementTree(sitemap).write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     print(f'{len(routes)} review routes including all {len(original)} protected URLs. No indexing or deployment.')
     return routes

@@ -1,4 +1,4 @@
-"""Optional real Chromium browser pass. Requires Playwright and its Chromium binary."""
+"""Optional cross-engine pass. Requires Playwright and the selected browsers."""
 import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -33,6 +33,11 @@ def browser_check(browser,origin,routes,full):
         for path in paths:
             page.goto(origin+path)
             expect(page.locator('main h1')).to_be_visible()
+            page.evaluate('document.fonts.ready')
+            for img in page.locator('img[loading=lazy]').all():
+                img.scroll_into_view_if_needed()
+                img.evaluate('node => node.decode()')
+            page.evaluate('window.scrollTo(0,0)')
             require(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,path,'horizontal overflow'))
             require(page.evaluate('Array.from(document.images).every(h=>h.complete && h.naturalWidth>0)'),(width,path,'image'))
             if path in ('/','/pt-br/'):
@@ -92,6 +97,7 @@ def browser_check(browser,origin,routes,full):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--all',action='store_true',help='Visit every route at each size.')
+    parser.add_argument('--engine',choices=('chromium','firefox','webkit','all'),default='chromium')
     args=parser.parse_args()
     with TemporaryDirectory() as temp:
         out=Path(temp)/'site'
@@ -100,8 +106,10 @@ if __name__=='__main__':
             worker=Thread(target=httpd.serve_forever,daemon=True)
             worker.start()
             try:
-                with pw.chromium.launch() as browser:
-                    browser_check(browser,'http://127.0.0.1:'+str(httpd.server_port),routes,args.all)
+                for engine in (('chromium','firefox','webkit') if args.engine=='all' else (args.engine,)):
+                    print('Running',engine)
+                    with getattr(pw,engine).launch() as browser:
+                        browser_check(browser,'http://127.0.0.1:'+str(httpd.server_port),routes,args.all)
             finally:
                 httpd.shutdown()
                 worker.join()

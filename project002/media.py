@@ -60,9 +60,10 @@ def export(out):
     return {slot:seen[resolve(slot,f)] for slot,f in [*PRIMARY.values(),*CHOICES.values()]}
 
 
-def picture(slot,names):
+def picture(slot,names,priority=False):
     name=names[slot]
     srcset=', '.join(f'/media/{name}-{w}.webp {w}w' for w in WIDTHS)
-    return (f'<img class="photo" src="/media/{name}-960.webp" srcset="{srcset}" '
+    hint='fetchpriority="high"' if priority else 'loading="lazy"'
+    return (f'<img {hint} class="photo" src="/media/{name}-960.webp" srcset="{srcset}" '
             'sizes="(max-width:760px) 92vw, (min-width:1300px) 580px, 45vw" '
             'width="960" height="540" decoding="async" alt="">')

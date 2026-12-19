@@ -54,14 +54,14 @@ function serviceQuote() {
 function timer() {
   let now=0, tick;
   const start={},reset={},select={value:'60'},output={};
-  const timer=element({'#start':start,'#reset':reset,select,output});
+  const timer=element({'[role=status]':{},'#start':start,'#reset':reset,select,output});
   run({'.timer':timer},'/english/resources/','en','english',{
     performance:{now:()=>now},setInterval:f=>{tick=f;return 1;},clearInterval:()=>{tick=null;}
   });
   assert.equal(output.textContent,'01:00');
   start.onclick(); now+=14500;tick();assert.equal(output.textContent,'00:46');
   start.onclick();assert.equal(tick,null);now+=50000;start.onclick();now+=46000;tick();
-  assert.equal(output.textContent,'00:00');assert.equal(tick,null);
+  assert.equal(output.textContent,'00:00');assert.equal(timer['[role=status]'].textContent,'Time is up.');assert.equal(tick,null);
   select.value='120';select.onchange();assert.equal(output.textContent,'02:00');
 }
 function formPage(lang,school,path,intent='contact',transport,overrides={}) {
