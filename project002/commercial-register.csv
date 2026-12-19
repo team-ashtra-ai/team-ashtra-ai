@@ -1,0 +1,255 @@
+id,category,event,workflow,template
+EM-001,Lead,Enquiry received,transactional,bilingual
+EM-002,Lead,Portuguese enquiry received,transactional,bilingual
+EM-003,Lead,English enquiry received,transactional,bilingual
+EM-004,Lead,Qualification requested,transactional,bilingual
+EM-005,Lead,Information missing,transactional,bilingual
+EM-006,Lead,Service recommendation,transactional,bilingual
+EM-007,Lead,Intro call offered,transactional,bilingual
+EM-008,Lead,Intro call confirmed,transactional,bilingual
+EM-009,Lead,Intro call reminder,transactional,bilingual
+EM-010,Lead,Intro call cancelled,transactional,bilingual
+EM-011,Lead,Intro call rescheduled,transactional,bilingual
+EM-012,Lead,Follow-up 1,transactional,deferred
+EM-013,Lead,Follow-up 2,transactional,deferred
+EM-014,Lead,Lead closed,transactional,bilingual
+EM-015,Lead,Waitlist joined,transactional,deferred
+EM-016,Application,Application received,transactional,bilingual
+EM-017,Application,Draft saved,transactional,deferred
+EM-018,Application,Incomplete application reminder,transactional,deferred
+EM-019,Application,Documents requested,transactional,bilingual
+EM-020,Application,Documents received,transactional,bilingual
+EM-021,Application,Document rejected,transactional,bilingual
+EM-022,Application,Assessment requested,transactional,bilingual
+EM-023,Application,Assessment scheduled,transactional,deferred
+EM-024,Application,Assessment reminder,transactional,deferred
+EM-025,Application,Assessment feedback ready,transactional,bilingual
+EM-026,Application,Application under review,transactional,bilingual
+EM-027,Application,Conditional offer,transactional,bilingual
+EM-028,Application,Admission approved,transactional,bilingual
+EM-029,Application,Admission declined,transactional,bilingual
+EM-030,Application,Offer expiring,transactional,bilingual
+EM-031,Application,Offer expired,transactional,bilingual
+EM-032,Application,Application withdrawn,transactional,bilingual
+EM-033,Application,Enrolment confirmed,transactional,bilingual
+EM-034,Agreement,Agreement ready,transactional,bilingual
+EM-035,Agreement,Signature requested,transactional,deferred
+EM-036,Agreement,Signature reminder,transactional,deferred
+EM-037,Agreement,Agreement signed,transactional,bilingual
+EM-038,Agreement,Amendment proposed,transactional,deferred
+EM-039,Agreement,Amendment signed,transactional,deferred
+EM-040,Agreement,Agreement cancelled,transactional,deferred
+EM-041,Agreement,Welcome,transactional,bilingual
+EM-042,Agreement,Account activation,transactional,deferred
+EM-043,Agreement,Portal invitation,transactional,deferred
+EM-044,Agreement,Orientation reminder,transactional,deferred
+EM-045,Agreement,Onboarding complete,transactional,deferred
+EM-046,Finance,Quote ready,transactional,bilingual
+EM-047,Finance,Payment request,transactional,bilingual
+EM-048,Finance,Payment link,transactional,deferred
+EM-049,Finance,Payment due soon,transactional,bilingual
+EM-050,Finance,Payment due today,transactional,deferred
+EM-051,Finance,Payment overdue,transactional,deferred
+EM-052,Finance,Payment failed,transactional,bilingual
+EM-053,Finance,Payment expired,transactional,deferred
+EM-054,Finance,Payment received,transactional,bilingual
+EM-055,Finance,Partial payment received,transactional,bilingual
+EM-056,Finance,Receipt ready,transactional,bilingual
+EM-057,Finance,Invoice ready,transactional,bilingual
+EM-058,Finance,Fiscal invoice available,transactional,deferred
+EM-059,Finance,Instalment schedule,transactional,deferred
+EM-060,Finance,Instalment reminder,transactional,deferred
+EM-061,Finance,Credit applied,transactional,deferred
+EM-062,Finance,Balance statement,transactional,deferred
+EM-063,Finance,Refund requested,transactional,bilingual
+EM-064,Finance,Refund approved,transactional,bilingual
+EM-065,Finance,Refund completed,transactional,bilingual
+EM-066,Finance,Dispute opened,transactional,deferred
+EM-067,Finance,Dispute resolved,transactional,deferred
+EM-068,Finance,Payment method update,transactional,deferred
+EM-069,Finance,Package purchased,transactional,deferred
+EM-070,Finance,Package balance low,transactional,deferred
+EM-071,Scheduling,Lesson requested,transactional,bilingual
+EM-072,Scheduling,Lesson confirmed,transactional,bilingual
+EM-073,Scheduling,Calendar invitation,transactional,deferred
+EM-074,Scheduling,Lesson reminder 24h,transactional,bilingual
+EM-075,Scheduling,Lesson reminder 1h,transactional,deferred
+EM-076,Scheduling,Lesson rescheduled,transactional,bilingual
+EM-077,Scheduling,Reschedule requested,transactional,bilingual
+EM-078,Scheduling,Lesson cancelled,transactional,bilingual
+EM-079,Scheduling,Teacher cancellation,transactional,bilingual
+EM-080,Scheduling,Student cancellation,transactional,deferred
+EM-081,Scheduling,Recurring schedule confirmed,transactional,deferred
+EM-082,Scheduling,Recurring schedule changed,transactional,deferred
+EM-083,Scheduling,Holiday notice,transactional,deferred
+EM-084,Scheduling,Teacher unavailable,transactional,deferred
+EM-085,Scheduling,Waitlist slot available,transactional,deferred
+EM-086,Scheduling,No-show notice,transactional,deferred
+EM-087,Scheduling,Attendance correction,transactional,deferred
+EM-088,Scheduling,Lesson completed,transactional,deferred
+EM-089,Learning,Learning plan ready,transactional,bilingual
+EM-090,Learning,Placement feedback,transactional,deferred
+EM-091,Learning,Lesson feedback,transactional,bilingual
+EM-092,Learning,Assignment assigned,transactional,bilingual
+EM-093,Learning,Assignment reminder,transactional,bilingual
+EM-094,Learning,Assignment feedback,transactional,deferred
+EM-095,Learning,Resource shared,transactional,bilingual
+EM-096,Learning,Progress report ready,transactional,bilingual
+EM-097,Learning,Attendance summary,transactional,bilingual
+EM-098,Learning,Attendance concern,transactional,deferred
+EM-099,Learning,Milestone reached,transactional,deferred
+EM-100,Learning,Programme change,transactional,bilingual
+EM-101,Learning,Programme paused,transactional,bilingual
+EM-102,Learning,Programme resumed,transactional,bilingual
+EM-103,Learning,Completion approaching,transactional,deferred
+EM-104,Learning,Programme completed,transactional,bilingual
+EM-105,Document,Document request received,transactional,bilingual
+EM-106,Document,Document information missing,transactional,bilingual
+EM-107,Document,Document under review,transactional,deferred
+EM-108,Document,Document approved,transactional,deferred
+EM-109,Document,Document issued,transactional,bilingual
+EM-110,Document,Secure download ready,transactional,deferred
+EM-111,Document,Download expiring,transactional,deferred
+EM-112,Document,Correction received,transactional,bilingual
+EM-113,Document,Corrected document ready,transactional,deferred
+EM-114,Document,Replacement issued,transactional,deferred
+EM-115,Document,Document revoked,transactional,deferred
+EM-116,Document,Verification response,transactional,deferred
+EM-117,Support,Support received,transactional,bilingual
+EM-118,Support,Support assigned,transactional,deferred
+EM-119,Support,Support update,transactional,bilingual
+EM-120,Support,Support information requested,transactional,deferred
+EM-121,Support,Support resolved,transactional,bilingual
+EM-122,Support,Support reopened,transactional,deferred
+EM-123,Support,Support feedback,transactional,deferred
+EM-124,Support,Complaint received,transactional,bilingual
+EM-125,Support,Complaint resolution,transactional,deferred
+EM-126,Retention,Renewal invitation,"optional campaign, opt-in required",deferred
+EM-127,Retention,Renewal reminder,"optional campaign, opt-in required",deferred
+EM-128,Retention,Package exhausted,transactional,bilingual
+EM-129,Retention,Continuing study offer,"optional campaign, opt-in required",deferred
+EM-130,Retention,Satisfaction survey,"optional campaign, opt-in required",deferred
+EM-131,Retention,Testimonial request,"optional campaign, opt-in required",deferred
+EM-132,Retention,Referral invitation,"optional campaign, opt-in required",deferred
+EM-133,Retention,Referral thank you,"optional campaign, opt-in required",deferred
+EM-134,Retention,Inactive student check-in,"optional campaign, opt-in required",deferred
+EM-135,Retention,Reactivation invitation,"optional campaign, opt-in required",deferred
+EM-136,Marketing,Newsletter welcome,"optional campaign, opt-in required",deferred
+EM-137,Marketing,Newsletter parent,"optional campaign, opt-in required",bilingual
+EM-138,Marketing,Newsletter Portuguese,"optional campaign, opt-in required",bilingual
+EM-139,Marketing,Newsletter English,"optional campaign, opt-in required",bilingual
+EM-140,Marketing,IELTS tips,"optional campaign, opt-in required",deferred
+EM-141,Marketing,Academic writing tips,"optional campaign, opt-in required",deferred
+EM-142,Marketing,Brazil culture tips,"optional campaign, opt-in required",deferred
+EM-143,Marketing,Interview tips,"optional campaign, opt-in required",deferred
+EM-144,Marketing,Resource launch,"optional campaign, opt-in required",deferred
+EM-145,Marketing,Event announcement,"optional campaign, opt-in required",deferred
+EM-146,Marketing,Lead nurture 1,"optional campaign, opt-in required",deferred
+EM-147,Marketing,Lead nurture 2,"optional campaign, opt-in required",deferred
+EM-148,Marketing,Lead nurture 3,"optional campaign, opt-in required",deferred
+EM-149,Marketing,Abandoned application marketing,"optional campaign, opt-in required",deferred
+EM-150,Marketing,Abandoned payment marketing,"optional campaign, opt-in required",deferred
+EM-151,Marketing,Seasonal campaign,"optional campaign, opt-in required",deferred
+EM-152,Marketing,Partner announcement,"optional campaign, opt-in required",deferred
+EM-153,Marketing,Promotion announcement,"optional campaign, opt-in required",deferred
+EM-154,Marketing,Re-engagement,"optional campaign, opt-in required",deferred
+EM-155,Marketing,Preference confirmation,transactional,bilingual
+EM-156,Account,Email verification,identity and privacy,deferred
+EM-157,Account,Password reset,identity and privacy,deferred
+EM-158,Account,Password changed,identity and privacy,deferred
+EM-159,Account,Email changed,identity and privacy,deferred
+EM-160,Account,Security alert,identity and privacy,deferred
+EM-161,Account,Privacy request received,identity and privacy,bilingual
+EM-162,Account,Privacy request completed,identity and privacy,deferred
+EM-163,Account,Account closure requested,identity and privacy,deferred
+EM-164,Account,Account closed,identity and privacy,deferred
+EM-165,Account,Consent updated,identity and privacy,deferred
+EM-166,Internal,New lead,internal operations,bilingual
+EM-167,Internal,New application,internal operations,bilingual
+EM-168,Internal,Admission review,internal operations,bilingual
+EM-169,Internal,Missing documents,internal operations,deferred
+EM-170,Internal,Agreement pending,internal operations,deferred
+EM-171,Internal,Payment exception,internal operations,bilingual
+EM-172,Internal,Reconciliation mismatch,internal operations,deferred
+EM-173,Internal,Refund review,internal operations,bilingual
+EM-174,Internal,Dispute alert,internal operations,deferred
+EM-175,Internal,Scheduling conflict,internal operations,bilingual
+EM-176,Internal,Teacher absence,internal operations,deferred
+EM-177,Internal,Attendance concern,internal operations,deferred
+EM-178,Internal,Progress review,internal operations,deferred
+EM-179,Internal,Document approval,internal operations,bilingual
+EM-180,Internal,Document correction,internal operations,deferred
+EM-181,Internal,Support escalation,internal operations,bilingual
+EM-182,Internal,Complaint escalation,internal operations,deferred
+EM-183,Internal,Privacy request,internal operations,deferred
+EM-184,Internal,Security incident,internal operations,deferred
+EM-185,Internal,Email bounce,internal operations,bilingual
+EM-186,Internal,Email complaint,internal operations,bilingual
+EM-187,Internal,Webhook failure,internal operations,deferred
+EM-188,Internal,Automation failure,internal operations,deferred
+EM-189,Internal,Backup failure,internal operations,deferred
+EM-190,Internal,Daily operations digest,internal operations,deferred
+EM-191,Internal,Weekly business digest,internal operations,deferred
+DOC-001,Commercial,Quotation,document review,bilingual
+DOC-002,Commercial,Service proposal,document review,bilingual
+DOC-003,Commercial,Programme offer,document review,bilingual
+DOC-004,Commercial,Service agreement,document review,bilingual
+DOC-005,Commercial,Package agreement,document review,bilingual
+DOC-006,Commercial,Payment schedule,document review,bilingual
+DOC-007,Commercial,Agreement amendment,document review,bilingual
+DOC-008,Commercial,Partnership proposal,document review,bilingual
+DOC-009,Commercial,Organisation agreement,document review,bilingual
+DOC-010,Commercial,Cancellation agreement,document review,bilingual
+DOC-011,Admission,Application acknowledgement,document review,bilingual
+DOC-012,Admission,Conditional admission,document review,bilingual
+DOC-013,Admission,Admission letter,document review,bilingual
+DOC-014,Admission,Enrolment confirmation,document review,bilingual
+DOC-015,Admission,Proof of enrolment,document review,bilingual
+DOC-016,Admission,Programme description,document review,bilingual
+DOC-017,Admission,Study plan,document review,bilingual
+DOC-018,Admission,Study schedule,document review,bilingual
+DOC-019,Admission,Institutional declaration,document review,bilingual
+DOC-020,Admission,Admission correction,document review,bilingual
+DOC-021,Admission,Enrolment cancellation,document review,bilingual
+DOC-022,Admission,Student information summary,document review,bilingual
+DOC-023,Finance,Payment request,document review,bilingual
+DOC-024,Finance,Pro forma invoice,document review,bilingual
+DOC-025,Finance,Commercial invoice,document review,bilingual
+DOC-026,Finance,Receipt,document review,bilingual
+DOC-027,Finance,Tuition statement,document review,bilingual
+DOC-028,Finance,Balance statement,document review,bilingual
+DOC-029,Finance,Payment confirmation,document review,bilingual
+DOC-030,Finance,Refund confirmation,document review,bilingual
+DOC-031,Finance,Credit note,document review,bilingual
+DOC-032,Finance,Reconciliation report,document review,bilingual
+DOC-033,Finance,Expense report,document review,bilingual
+DOC-034,Finance,Fiscal invoice reference,fiscal provider reference only,bilingual
+DOC-035,Education,Learning plan,document review,bilingual
+DOC-036,Education,Placement report,document review,bilingual
+DOC-037,Education,Assessment report,document review,bilingual
+DOC-038,Education,Progress report,document review,bilingual
+DOC-039,Education,Attendance report,document review,bilingual
+DOC-040,Education,Attendance declaration,document review,bilingual
+DOC-041,Education,Lesson summary,document review,bilingual
+DOC-042,Education,Transcript,document review,bilingual
+DOC-043,Education,Completion record,document review,bilingual
+DOC-044,Education,Attendance certificate,document review,bilingual
+DOC-045,Education,Completion certificate,document review,bilingual
+DOC-046,Education,Participation certificate,document review,bilingual
+DOC-047,Education,Programme change record,document review,bilingual
+DOC-048,Education,Academic feedback report,document review,bilingual
+DOC-049,Education,Study interruption record,document review,bilingual
+DOC-050,Administration,Consent record,document review,bilingual
+DOC-051,Administration,Privacy request acknowledgement,document review,bilingual
+DOC-052,Administration,Data access response,document review,bilingual
+DOC-053,Administration,Correction record,document review,bilingual
+DOC-054,Administration,Replacement record,document review,bilingual
+DOC-055,Administration,Revocation record,document review,bilingual
+DOC-056,Administration,Approval record,document review,bilingual
+DOC-057,Administration,Support case summary,document review,bilingual
+DOC-058,Administration,Incident report,document review,bilingual
+DOC-059,Administration,Audit report,document review,bilingual
+DOC-060,Administration,Operational report,document review,bilingual
+DOC-061,Administration,Risk register export,document review,bilingual
+DOC-062,Administration,Document verification record,document review,bilingual
+DOC-063,Administration,Retention review,document review,bilingual

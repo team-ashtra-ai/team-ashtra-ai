@@ -72,6 +72,8 @@ if (form) {
   const school=document.documentElement.dataset.school;
   const key='ashtra.v1.'+school+location.pathname.replace(/^\/pt-br\//,'/');
   const isLocal=location.hostname==='127.0.0.1' && form.dataset.transport==='synthetic';
+  const connected=form.dataset.transport==='hq';
+  const permitted=['https://ash-tra.com','https://www.ash-tra.com'].includes(location.origin);
   const review=form.querySelector('#draft-review');
   function invalidate(){
     review.hidden=true;
@@ -145,11 +147,24 @@ if (form) {
   form.addEventListener('reset',()=>{invalidate();drop();attempt=previous=null;status.textContent='';setTimeout(()=>{choose('intent',form.dataset.intent);update();},0);});
   submit.disabled=false;
   status.textContent='';
+  if(connected) {
+    submit.textContent=t('Send request','Enviar pedido');
+    if(!permitted) {
+      submit.disabled=true;
+      status.textContent=t('Sending is disabled on this domain.','Envio desativado neste domínio.');
+    }
+  }
   if(isLocal) submit.textContent=t('Save locally for testing','Salvar no teste local');
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(busy||!form.reportValidity())return;
-    if(!isLocal){reviewDraft();return;}
+    if(!isLocal && !connected){reviewDraft();return;}
+    if(connected && !permitted)return;
+    const proof=connected && field('cf-turnstile-response')?.value;
+    if(connected && !proof) {
+      status.textContent=t('Complete the security check or contact us by email.','Conclua a verificação ou entre em contato por e-mail.');
+      return;
+    }
     const data={...draft(),locale:document.documentElement.lang,privacy:field('privacy').checked,
       accurate:field('accurate').checked};
     if(previous!==JSON.stringify(data)) {attempt=crypto.randomUUID();previous=JSON.stringify(data);}
@@ -158,6 +173,18 @@ if (form) {
     controls.forEach(c=>c.disabled=true);
     status.textContent=t('Saving…','Salvando…');
     try {
+      if(connected) {
+        const code=await submitToSchool(school,{...data,id:attempt},proof);
+        if(code===202){
+          const ref=attempt;
+          form.reset();
+          status.textContent=t('Request received for review. No booking or admission is confirmed. Reference ','Pedido recebido para análise. Aguarde a confirmação de horário ou admissão. Referência ')+ref;
+        } else {
+          status.textContent=code===403 ? t('Repeat the security check.','Repita a verificação.') :
+            t('Check your details and shorten your message.','Revise os dados e reduza a mensagem.');
+        }
+        return;
+      }
       const response=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({...data,id:attempt}),signal:AbortSignal.timeout(10000)});
       if (response.status===422){status.textContent=t('Check your details. Use an @example.org address.', 'Revise os dados e use um endereço @example.org.');return;}
@@ -169,6 +196,7 @@ if (form) {
       status.textContent=t('Could not confirm a save. Keep the same details and retry.','Não foi possível confirmar. Tente de novo com os mesmos dados.');
     } finally {
       busy=false;controls.forEach(c=>c.disabled=false);update();
+      if(connected) window.turnstile?.reset();
     }
   });
 }

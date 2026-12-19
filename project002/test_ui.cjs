@@ -64,12 +64,13 @@ function timer() {
   assert.equal(output.textContent,'00:00');assert.equal(tick,null);
   select.value='120';select.onchange();assert.equal(output.textContent,'02:00');
 }
-function formPage(lang,school,path,intent='contact') {
+function formPage(lang,school,path,intent='contact',transport,overrides={}) {
   const dd=[];
   const dl={replaceChildren(){dd.length=0;},append(k,v){dd.push(v.textContent);}};
   const review=element({dl,hidden:true});
   const fields=['name','email','intent','goal','service','detail','privacy','accurate','window'];
   if(school==='portuguese')fields.push('documents');
+  if(transport==='hq')fields.push('cf-turnstile-response');
   const elements=fields.map(name=>{
     const label={firstChild:{textContent:name}};
     const options=({intent:['contact','application','quote'],service:['help','ielts-speaking'],documents:['unsure','yes']})[name];
@@ -80,14 +81,32 @@ function formPage(lang,school,path,intent='contact') {
   });
   const get=elements.namedItem=n=>elements.find(x=>x.name===n);
   const status={};
-  const form=element({dataset:{intent},elements,'[role=status]':status,'[type=submit]':{disabled:true},
+  const form=element({dataset:{intent,transport},elements,reset(){this.listeners.reset();},'[role=status]':status,'[type=submit]':{disabled:true},
     '#draft-review':review,reportValidity:()=>get('privacy').checked &&
       (!get('accurate').required || get('accurate').checked)});
-  const {picker}=run({form},path,lang,school);
+  const {picker}=run({form},path,lang,school,overrides);
   assert.equal(form['[type=submit]'].disabled,false);
   return {picker,get,form,status,dd,review,submit:()=>form.listeners.submit({preventDefault(){}})};
 }
 async function forms() {
+  const attempts=[];
+  const online=formPage('en','english','https://ash-tra.com/english/contact/','contact','hq',{
+    crypto,submitToSchool:async(s,d,proof)=>{
+      attempts.push(d.id);
+      if(attempts.length===1)throw Error('lost response');
+      return 202;
+    }
+  });
+  online.get('privacy').checked=true;
+  await online.submit();
+  assert.equal(attempts.length,0);
+  online.get('cf-turnstile-response').value='example';
+  await online.submit();
+  assert.match(online.status.textContent,/retry/);
+  await online.submit();
+  assert.equal(attempts.length,2);
+  assert.equal(attempts[0],attempts[1]);
+  assert.ok(online.status.textContent.includes(attempts[1]));
   const en=formPage('en','english','/english/contact/?service=ielts-speaking');
   assert.equal(en.get('detail').disabled,false);
   en.get('goal').value='<b>practice</b>';
