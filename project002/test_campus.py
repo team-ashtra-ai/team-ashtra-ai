@@ -22,6 +22,19 @@ with sync_playwright() as w:
   if r.request.method=='OPTIONS':r.fulfill(status=204,headers=cors);return
   if u.path=='/auth/v1/token':d={'access_token':'mock','expires_in':900}
   elif u.path=='/auth/v1/logout':d={}
+  elif u.path=='/functions/v1/ashtra-stripe-test':
+   assert role=='learner' and r.request.post_data_json=={'lead':'one','trial':'test'}
+   d={'url':'https://checkout.stripe.com.example.invalid/blocked'}
+  elif u.path=='/rest/v1/rpc/ashtra_billing':
+   j=r.request.post_data_json
+   action=j['p_action']
+   assert j['p_lead']=='one'
+   if action=='create':
+    assert role=='staff' and j['p_id']=='course' and j['p_cents']==5050 and j['p_request']
+   if action=='cancel':assert role=='staff' and j['p_id']=='test'
+   pending=action=='create' or role=='learner'
+   trials=[{'id':'test','amount':5050,'paid':0,'refunded':0,'status':'pending'}] if pending else None
+   d={'enabled':True,'courses':[{'id':'course','title':'Example','total':10000,'trials':trials}]} if width!=820 else {'enabled':False}
   else:
    j=r.request.post_data_json
    if j['p_action']=='list':d={'role':role,'people':[{'name':'Example','id':'one','programme':'english_with_ashlyn/help'}]}
@@ -39,6 +52,19 @@ with sync_playwright() as w:
    assert p.locator('#tabs button').count()==(6 if role=='staff' else 5)
    for button in p.locator('#tabs button').all()[:-1]:
     button.click()
+    if p.query_selector('#billing'):
+     if width==820:
+      p.wait_for_load_state('networkidle')
+      assert not p.inner_text('#billing')
+     elif role=='staff':
+      p.fill('#billing input','50.50')
+      p.click('#billing button')
+      p.click('#billing form[data-action=cancel] button')
+      p.wait_for_selector('#billing input')
+     else:
+      p.click('#billing button')
+      p.wait_for_selector('#notice:not(:empty)')
+      assert p.url.startswith('https://ash-tra.com/')
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
    p.click('#logout')
    assert not p.inner_text('#view') and not errors,errors

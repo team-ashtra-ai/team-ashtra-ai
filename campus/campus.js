@@ -115,6 +115,70 @@ function course(c){
  }
  return h+'</article>';
 }
+const billingPath='/rest/v1/rpc/ashtra_billing';
+const usd=cents=>new Intl.NumberFormat(pt?'pt-BR':'en-IE',{style:'currency',currency:'USD',currencyDisplay:'code'}).format(cents/100);
+async function billing(panel,lead){
+ const current=()=>panel.isConnected&&caseId===lead;
+ const labels={
+  pending:t('Pending','Pendente'),open:t('In progress','Em andamento'),failed:t('Failed','Falhou'),
+  expired:t('Expired','Expirado'),cancelled:t('Cancelled','Cancelado'),paid:t('Paid','Pago'),
+  partial_refund:t('Partially refunded','Reembolso parcial'),refunded:t('Refunded','Reembolsado')
+ };
+ function draw(data){
+  if(!current())return;
+  if(!data.enabled||!data.courses.length){panel.replaceChildren();return}
+  let html=title(t('Stripe · Test mode','Stripe · Modo de teste'))+
+   '<p>'+t('Simulation only. Use test cards only. No tuition will be paid. Sign in again after checkout to check the result.',
+   'Simulação. Use apenas cartões de teste. O pagamento não terá efeito real. Entre de novo após o teste para conferir o resultado.')+'</p>';
+  for(const c of data.courses){
+   let balance=c.total,busy=false;
+   html+='<article><h3>'+esc(c.title)+'</h3>';
+   for(const x of c.trials||[]){
+    balance-=x.paid-x.refunded;
+    html+='<p>'+esc(labels[x.status])+' · '+usd(x.amount)+'<br>'+t('Paid','Pago')+' '+usd(x.paid)+' · '+t('Refunded','Reembolsado')+' '+usd(x.refunded)+'</p>';
+    if(['pending','open','failed'].includes(x.status)){
+     busy=true;
+     if(record.staff&&x.status==='pending')html+=form('cancel',x.id,'',t('Cancel test instalment','Cancelar parcela de teste'));
+     if(!record.staff)html+=form('checkout',x.id,'',t('Open Stripe test checkout','Abrir pagamento de teste no Stripe'));
+    }
+   }
+   html+='<p>'+t('Test balance','Saldo de teste')+' · '+usd(balance)+'</p>';
+   if(record.staff&&!busy&&balance>=50)html+=form('create',c.id,
+    field('dollars',t('Test instalment in USD','Parcela de teste em USD'),'number','min="0.50" step="0.01" max="'+(balance/100).toFixed(2)+'"'),
+    t('Prepare test instalment','Preparar parcela de teste'));
+   html+='</article>';
+  }
+  panel.innerHTML=html;
+ }
+ panel.onsubmit=async event=>{
+  event.preventDefault();event.stopPropagation();
+  const f=event.target,{action,id}=f.dataset;
+  if(!current()||panel.hasAttribute('aria-busy'))return;
+  panel.setAttribute('aria-busy','true');f.querySelector('button').disabled=true;
+  try{
+   if(action==='checkout'){
+    const result=await post('/functions/v1/ashtra-stripe-test',{lead,trial:id});
+    const destination=new URL(result.url);
+    if(destination.origin!=='https://checkout.stripe.com')throw Error('checkout');
+    if(current())location.assign(destination.href);
+    return;
+   }
+   const body={p_action:action,p_lead:lead,p_id:id};
+   if(action==='create'){
+    body.p_cents=Math.round(f.elements.dollars.valueAsNumber*100);
+    if(f.dataset.amount!==String(body.p_cents)){
+     f.dataset.amount=body.p_cents;f.dataset.request=crypto.randomUUID();
+    }
+    body.p_request=f.dataset.request;
+   }
+   draw(await post(billingPath,body));
+   if(current())say(t('Test record updated.','Registro de teste atualizado.'));
+  }catch{if(current())failure()}
+  finally{panel.removeAttribute('aria-busy');f.querySelector('button').disabled=false}
+ };
+ try{draw(await post(billingPath,{p_action:'view',p_lead:lead}))}
+ catch{if(current())panel.textContent=t('Billing unavailable.','Pagamentos indisponíveis.')}
+}
 function render(){
  const current=roster.people.find(x=>x.id===caseId);
  document.body.className=current?.programme?.startsWith('english_')?'english':'portuguese';
@@ -138,9 +202,10 @@ function render(){
  }
  if(!record.courses?.length)h+='<p>'+t('No active course yet.','Ainda não há curso ativo.')+'</p>';
  for(const c of record.courses||[])h+=course(c);
- if(tab==='records')h+='<button type="button" id="print">'+t('Print summary','Imprimir resumo')+'</button>';
+ if(tab==='records')h+='<button type="button" id="print">'+t('Print summary','Imprimir resumo')+'</button><section id="billing"></section>';
  }
  el('view').innerHTML=h;el('view').tabIndex=-1;
+ if(el('billing'))billing(el('billing'),caseId);
  if(el('print'))el('print').onclick=()=>window.print();
 }
 el('view').onsubmit=async e=>{

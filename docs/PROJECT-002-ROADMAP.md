@@ -1,12 +1,12 @@
 # ASH-TRA Project 002 · Public release and remaining milestones
 
-19 December 2026 · Website release project002-public-20261219-5
+19 December 2026 · Website release project002-public-20261219-6
 
 ## Current public and operational status
 
 The [staff calendar and admissions guide](phase3/README.md) covers requests, confirmed appointments, rescheduling, cancellations, tuition offers, admission decisions and approval-only messages. The private Supabase migration has been applied. The website is in email-draft mode pending the public Turnstile key and authorised end-to-end acceptance. No automatic sending is active.
 
-Phase 2 now includes responsive school wordmarks, six bilingual close-reading exercises, 32 photographic feature pages, six bilingual sharing cards, the searchable Atlas and a restrained photographic entrance. Founder portraits, full content review, commercial decisions and final sign-off remain open. Phase 3 still needs connected intake acceptance and verified delivery. [Phase 4 campus](phase4/README.md) adds role-scoped staff and learner views. Live account provisioning and recovery, document sign-off and backup restoration are still outstanding. Phases 5 and 6 remain separate.
+Phase 2 now includes responsive school wordmarks, six bilingual close-reading exercises, 32 photographic feature pages, six bilingual sharing cards, the searchable Atlas and a restrained photographic entrance. Founder portraits, full content review, commercial decisions and final sign-off remain open. Phase 3 still needs connected intake acceptance and verified delivery. [Phase 4 campus](phase4/README.md) adds role-scoped staff and learner views. Live account provisioning and recovery, document sign-off and backup restoration are still outstanding. [Phase 5](phase5/README.md) adds an isolated Stripe test ledger, an Edge Function and gated Campus controls. The switch is off. Stripe credentials, provider tests, commercial decisions, receipts and live financial operations remain outstanding. Phase 6 covers HQ operations.
 
 ## Phase 2 editorial update
 
