@@ -15,6 +15,31 @@ def scene(name,lazy=False):
     load='loading="lazy"' if lazy else 'fetchpriority="high"'
     return f'<picture><source media="(max-width: 700px)" srcset="/media/edition/{name}-m.webp"><img {load} class="photo" src="/media/edition/{name}.webp" alt=""></picture>'
 
+# Each pair is a full-size photograph and an independently cropped small view.
+FEATURES={
+ 'lake':('Glendalough, Wicklow','Britishfinance','Glendalough_Upper_Lake,_Wicklow_Ireland.jpg','by-sa'),
+ 'longroom':('Long Room, Trinity College Dublin','Diliff','Long_Room_Interior,_Trinity_College_Dublin,_Ireland_-_Diliff.jpg','by-sa'),
+ 'gabinete':('Real Gabinete Português de Leitura, Rio de Janeiro','Donatas Dabravolskas','Real_Gabinete_Português_de_Leitura_07.jpg','by-sa'),
+ 'rio':('Real Gabinete Português de Leitura, Rio de Janeiro','Donatas Dabravolskas','Real_Gabinete_Português_de_Leitura_10.jpg','by-sa'),
+ 'brasilia':('Catedral Metropolitana de Brasília','Tissiana de A. de Souza','Catedral_Metropolitana_de_Brasilia.jpg','by-sa'),
+ 'paraty':('Paraty, Rio de Janeiro','Kamila Penha Pereira de Novaes','Ruas_de_Paraty.jpg','by-sa')}
+SPREADS={
+ 'about/':('rio','split'), 'values/':('lake','wide'), 'mission/':('gabinete','reverse'),
+ 'resources/':('rio','wide'), 'english/about-ashlyn/':('longroom','split'),
+ 'english/ielts/':('lake','wide'), 'english/resources/':('longroom','reverse'),
+ 'english/academic-writing/':('longroom','split'), 'english/university-applications/':('longroom','wide'),
+ 'english/advanced-communication/':('lake','reverse'), 'english/getting-started/':('lake','split'),
+ 'study/':('gabinete','split'), 'brazil/':('brasilia','reverse'), 'blog/':('paraty','wide'),
+ 'portuguese/resources/':('rio','reverse'), 'portuguese/learning-path/':('paraty','split')}
+def spread(s,photo,layout):
+    location,author,*_=FEATURES[photo]
+    caption=f'<figcaption>{location} · © {author}</figcaption>'
+    figure=f'<figure>{scene(photo).replace("/media/edition/","/media/features/")}{caption}</figure>'
+    hero=re.compile(r'<section class="hero [^"]*">(<div>.*?</div>).*?</section>',re.S)
+    result,count=hero.subn(lambda m:f'<section class="spread {layout}">{m[1]}{figure}</section>',s,count=1)
+    if count!=1:raise ValueError(photo)
+    return result
+
 def edition(out,rows):
     index={}
     for row in rows:
@@ -36,7 +61,12 @@ def edition(out,rows):
         atlas=T('Site Atlas','Atlas do site')
         icon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/></svg>'
         s=s.replace('<a id="language"',f'<a class="atlas-link" href="{root}sitemap/">{icon}{atlas}</a><a id="language"')
-        s=s.replace('</header>',f'<details class="edition-menu"><summary>{T("Menu","Menu")}</summary><nav aria-label="Menu">'+''.join(f'<a href="{root}{dest}">{label}</a>' for dest,label in [('',T('Home','Início')),('english/',T('English School','Escola de Inglês')),('english/pricing/',T('English fees','Valores de inglês')),('portuguese/',T('Portuguese School','Escola de Português')),('prices/',T('Portuguese tuition','Valores de português')),('resources/',T('Resources','Recursos')),('sitemap/',atlas),('contact/',T('Contact','Contato'))])+'</nav></details></header>')
+        switch=T('PT-BR · Português do Brasil','EN · English')
+        if kind=='article':
+            switch=T('PT-BR · Atividade em português','EN · Article in English')
+        s=re.sub(r'(<a id="language" [^>]+)>.*?</a>',
+                 lambda m:f'{m[1]} aria-label="{switch}" title="{switch}">{switch.split()[0]}</a>',s,count=1)
+        s=s.replace('</header>' ,f'<details class="edition-menu"><summary>{T("Menu","Menu")}</summary><nav aria-label="Menu">'+''.join(f'<a href="{root}{dest}">{label}</a>' for dest,label in [('',T('Home','Início')),('english/',T('English School','Escola de Inglês')),('english/pricing/',T('English fees','Valores de inglês')),('portuguese/',T('Portuguese School','Escola de Português')),('prices/',T('Portuguese tuition','Valores de português')),('resources/',T('Resources','Recursos')),('sitemap/',atlas),('contact/',T('Contact','Contato'))])+'</nav></details></header>')
         if path in ('','english/','portuguese/'):
             s=re.sub('<nav class="crumb".*?</nav>','',s,flags=re.S)
             if not path:
@@ -68,6 +98,7 @@ def edition(out,rows):
         images=iter(['moher','lencois'] if not path else ['mantiqueira' if brand=='portuguese' else name]*10)
         s=re.sub('<img (?![^>]*edition)[^>]*class="photo"[^>]*>',lambda m:scene(next(images),True),s)
         if path=='sitemap/':
+            s=s.replace('<h1>Site directory</h1>',f'<h1>{atlas}</h1>')
             controls=f'<div id="atlas-tools" hidden><label>{T("Search pages","Buscar páginas")}<input type="search"></label>'
             for key,label,options in [('school',T('School','Escola'),{'parent':'ASH-TRA','english':T('English','Inglês'),'portuguese':T('Portuguese','Português')}),('topic',T('Section','Seção'),{'read':T('Reading','Leitura'),'study':T('Courses and information','Cursos e informações'),'help':T('Contact and costs','Contato e valores')})]:
                 controls+=f'<label>{label}<select id="atlas-{key}"><option value="">{T("All","Todas")}</option>'+''.join(f'<option value="{k}">{v}</option>' for k,v in options.items())+'</select></label>'
@@ -76,10 +107,32 @@ def edition(out,rows):
             for dest,(b,k,n,d) in sorted(index.items()):
                 if dest.startswith('/pt-br/')!=pt:continue
                 topic='read' if '/blog/' in dest else 'help' if re.search('/(contact|apply|prices|pricing|consultation)/',dest) else 'study'
-                items+=f'<a data-school-id="{b}" data-topic="{topic}" href="{dest}"><strong>{n}</strong><span>{d}</span></a>'
+                label={'parent':'ASH-TRA','english':T('English School','Escola de Inglês'),'portuguese':T('Portuguese School','Escola de Português')}[b]
+                items+=f'<a data-school-id="{b}" data-topic="{topic}" href="{dest}"><small>{label}</small> <strong>{n}</strong> <span>{d}</span></a>'
             s=re.sub('(<div class="copy" id="details">).*?(?=</div></div></main>)',lambda m:m[1]+controls+'<div id="atlas-list">'+items+'</div>',s,flags=re.S)
             assert 'atlas-list' in s
-        credits=''.join(f'<p>{place} · © {author} · <a href="https://commons.wikimedia.org/wiki/File:{src}">{T("Source","Fonte")}</a> · <a href="https://creativecommons.org/licenses/{lic}/4.0/">CC {lic.upper()} 4.0</a></p>' for place,author,src,lic in PHOTOS.values())
+        share=f'/media/features/{brand}-{"pt" if pt else "en"}.jpg'
+        alt={'english':T('English with Ashlyn, Cliffs of Moher','Inglês com Ashlyn, falésias de Moher'),
+             'parent':T('ASH-TRA, mountains of Madeira','ASH-TRA, montanhas da Madeira'),
+             'portuguese':T('Brazilian Portuguese, Lençóis Maranhenses','Português brasileiro, Lençóis Maranhenses')}[brand]
+        s=s.replace('/media/social-preview.png',share)
+        s=re.sub('((?:og|twitter):image:alt" content=")[^"]*"',lambda m:m[1]+alt+'"',s)
+        sources={name:PHOTOS[name]}
+        if path in SPREADS:
+            photo,layout=SPREADS[path]
+            s=spread(s,photo,layout)
+            sources[photo]=FEATURES[photo]
+        for key,record in PHOTOS.items():
+            if '/media/edition/'+key+'.webp' in s:sources[key]=record
+        if kind=='article':
+            s=s.replace('<main ', '<progress id="reading-progress" hidden max="100" aria-label="'+T('Reading progress','Progresso da leitura')+'"></progress><main ',1)
+        def credit(place,author,src,lic):
+            version='3.0' if src=='Ruas_de_Paraty.jpg' else '4.0'
+            source=T('Source','Fonte')
+            return (f'<p>{place} · © {author} · '
+                    f'<a href="https://commons.wikimedia.org/wiki/File:{src}" aria-label="{source} · {place}">{source}</a> · '
+                    f'<a href="https://creativecommons.org/licenses/{lic}/{version}/">CC {lic.upper()} {version}</a></p>')
+        credits=''.join(credit(*record) for record in sources.values())
         s=s.replace('</footer>',f'<details class="wrap credits"><summary>{T("Photography credits","Créditos das fotografias")}</summary>{T("Cropped and compressed under the licences below.","Recortes e compressão sob as licenças abaixo.")}{credits}</details></footer>')
         file.write_text(s)
     for ext in ('css','js'):

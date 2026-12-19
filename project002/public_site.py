@@ -11,7 +11,7 @@ from build import build, ROOT, ORIGIN, INBOX, PAGES, tr
 from check import crawl, parse, require
 from acceptance import validate
 
-RELEASE='project002-public-20261219-2'
+RELEASE='project002-public-20261219-3'
 COPY={
  'english/contact/': 'Tell Ashlyn which skill you want to practise, your current level and two possible lesson times with your time zone. For an exam, include the test date if you know it.|Conte à Ashlyn o que deseja praticar, seu nível e dois horários possíveis com o fuso. Se for fazer uma prova, informe a data se já souber.',
  'portuguese/contact/': 'Include your current level, when you would like to start and how long you plan to study. Mention any school records you need.|Informe seu nível, quando gostaria de começar e por quanto tempo pretende estudar. Diga se precisa de documentação escolar.',
@@ -90,6 +90,8 @@ if (context) {
                         'AGENTS.md','README.md','package.json','package-lock.json','tmp2bu62pak.cjs','tmpiecjdfud.cjs','tmpirsmruu3.cjs']:
             f.write('/'+pattern+' / 302\n')
     from edition import edition
+    for folder in ("edition","features"):
+        shutil.copytree(ROOT/"media"/folder,out/"media"/folder,dirs_exist_ok=True)
     edition(out, rows)
     verify(out,rows)
 
@@ -101,6 +103,20 @@ def verify(out,rows):
     require('fetch(' not in (out/'school.js').read_text(),'Unexpected form transport')
     for path in paths:
         doc=parse(out/path[1:]/'index.html')
+        from PIL import Image
+        root=doc.getroot() if hasattr(doc,'getroot') else doc
+        locale='pt' if path.startswith('/pt-br/') else 'en'
+        share='/media/features/'+root.get('data-school')+'-'+locale+'.jpg'
+        for key in ['og:image','twitter:image']:
+            require(doc.xpath('//meta[@name=$key or @property=$key]/@content',key=key)==[ORIGIN+share],path)
+        with Image.open(out/share[1:]) as image:
+            require(image.size==(1200,630),share)
+        for img in doc.xpath('//picture/img/@src | //picture/source/@srcset'):
+            require(img.startswith('/media/') and (out/img[1:]).is_file(),img)
+        if path in ('/sitemap/','/pt-br/sitemap/'):
+            expected={p for p in paths if p.startswith('/pt-br/')==(locale=='pt')}
+            listed=doc.xpath('//*[@id="atlas-list"]/a/@href')
+            require(set(listed)==expected and len(listed)==len(expected),path)
         require(doc.xpath('//meta[@name="robots"]/@content')==['index,follow'],path)
         require(doc.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+path],path)
         require(not doc.xpath('//form|//script[@src!="/school.js"]'),path)
