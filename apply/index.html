@@ -124,7 +124,7 @@
    </div>
    <section class="section section--soft" id="application-form">
     <div class="container">
-     <form action="https://formspree.io/f/xgawebzl" class="form-card ajax-form" data-error="We could not send your details. Please try again." data-smart-form="" data-subject="ASH-TRA student application" data-success="Thank you. Your application has been submitted successfully." id="apply-form" method="POST">
+     <form method="post" class="form-card" id="apply-form" data-ashtra-intake="application">
       <div class="grid grid-2">
        <div class="field">
         <label for="a-legal">
@@ -272,16 +272,10 @@
         I agree that my information may be used to review this application under the privacy policy.
        </label>
       </div>
-      <button class="button button--primary" type="submit">
+      <button class="button button--primary" type="submit" disabled>
        Submit application
       </button>
-      <button class="button button--light" data-whatsapp-summary="#apply-form" type="button">
-       Send summary by WhatsApp
-      </button>
-      <p data-form-result="" role="status">
-      </p>
-      <p aria-live="polite" class="form-status">
-      </p>
+      <p data-form-result="" role="status">Secure submission is unavailable until verification is ready. Contact ashtra.hq@gmail.com for assistance.</p>
      </form>
     </div>
    </section>

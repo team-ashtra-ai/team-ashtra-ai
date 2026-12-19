@@ -172,7 +172,7 @@
    </section>
    <section class="section">
     <div class="container calculator">
-     <form action="https://formspree.io/f/xljreklg" class="form-card ajax-form" data-error="We could not send your details. Please try again." data-smart-form="" data-subject="ASH-TRA website enquiry" data-success="Thank you for contacting us. We will respond as soon as possible." id="contact-form" method="POST">
+     <form method="post" class="form-card" id="contact-form" data-ashtra-intake="contact">
       <h2>
        Send a message
       </h2>
@@ -235,21 +235,15 @@
        <textarea id="f-message" name="message" required=""></textarea>
       </div>
       <div class="field checkbox">
-       <input id="f-consent" name="consent" required="" type="checkbox" value="Yes"/>
+       <input id="f-consent" name="privacy-consent" required="" type="checkbox" value="Yes"/>
        <label for="f-consent">
         I agree to the privacy policy and understand that no legal advice is provided through this form.
        </label>
       </div>
-      <button class="button button--primary" type="submit">
+      <button class="button button--primary" type="submit" disabled>
        Send message
       </button>
-      <button class="button button--light" data-whatsapp-summary="#contact-form" type="button">
-       Send by WhatsApp
-      </button>
-      <p data-form-result="" role="status">
-      </p>
-      <p aria-live="polite" class="form-status">
-      </p>
+      <p data-form-result="" role="status">Secure submission is unavailable until verification is ready. Contact ashtra.hq@gmail.com for assistance.</p>
      </form>
      <aside>
       <h2>

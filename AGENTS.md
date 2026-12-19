@@ -12,3 +12,4 @@ The production branch is main. The founder wants pushes to main to deploy automa
 - Preserve unrelated local files such as reviews/ and never commit private .env files.
 - School contact and reply-to inbox: ashtra.hq@gmail.com. Resend's FROM must use
   a verified sending domain; the Gmail inbox is not a substitute sender domain.
+- Use Resend exclusively for outbound school email, through the protected approved-message function. Route public submissions to the dedicated school intake only. Do not add third-party form relays, browser-side email calls or automatic messaging fallbacks.

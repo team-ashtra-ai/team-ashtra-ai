@@ -16,10 +16,21 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def routing(lead):
+    data=lead['data']
+    # Preserve the raw answers. Standardise only the receipt and estimate routing.
+    original={'original-contact-form':'contact','original-apply-form':'application',
+              'original-consultation-form':'consultation','original-quote-form':'quote'}
+    if data.get('source') in original:
+        data=dict(data,programme=SCHOOLS['portuguese']+'/study',topic=original[data['source']])
+        data['meeting-language']='pt-BR' if data.get('meeting-language')=='Portuguese' else 'en'
+    return data
+
+
 def drafts(lead):
     lead_id=uuid.UUID(lead['id'])
     reference=str(uuid.UUID(lead['external_submission_id']))
-    data=lead['data']
+    data=routing(lead)
     school,service=data['programme'].split('/')
     locale=data['meeting-language']
     intent=data['topic']
@@ -52,8 +63,9 @@ def drafts(lead):
 
 def tuition_draft(lead,units):
     drafts(lead)  # Validate intake source, school, permission and address first.
-    lang=lead['data']['meeting-language']
-    programme,service=lead['data']['programme'].split('/')
+    data=routing(lead)
+    lang=data['meeting-language']
+    programme,service=data['programme'].split('/')
     school='english' if programme==SCHOOLS['english'] else 'portuguese'
     if service=='combined':
         raise ValueError('Review both study loads separately')

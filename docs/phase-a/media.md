@@ -15,7 +15,7 @@ All 198 tracked assets from the review baseline, including legacy scripts and CS
 | assets/brand/logo.svg | — | 770415 | faaffc76f463aae29d83762676e0bfabd988e3da | Original retained · identical to assets/brand/ashtra-mark.svg |
 | assets/brand/mark.svg | — | 770415 | faaffc76f463aae29d83762676e0bfabd988e3da | Original retained · identical to assets/brand/ashtra-mark.svg |
 | assets/brand/social-preview.png | 1200×630 | 244272 | a519603a19d7bbed9efa5d437c6a9ee7e41c8d15 | Review only |
-| assets/css/site.css | — | 36628 | dea93c491bdb0f3580fed7a844da83d80333086a | Original retained |
+| assets/css/site.css | — | 37405 | 3ebbe04a65b8970724e0410814ed13b4c9062214 | Original retained |
 | assets/icons/accessibility.svg | — | 249 | 611a3c9e79d616e27931ef92e820afaf0278fb4f | Original retained |
 | assets/icons/book-open.svg | — | 286 | 752f30d47eceff3845cfe4b8ed39d5166d2de9c8 | Original retained |
 | assets/icons/calculator.svg | — | 334 | cba3bb4d151bc0df9c63d10ae155ee37ad53032d | Original retained |
@@ -48,8 +48,8 @@ All 198 tracked assets from the review baseline, including legacy scripts and CS
 | assets/icons/users.svg | — | 337 | ae229940fb441999a20166c8327db3fdc47eabcf | Original retained |
 | assets/icons/whatsapp.svg | — | 2501 | c79479fe2a16ddce5ea7704e86a21774e6e61614 | Original retained |
 | assets/js/pricing.js | — | 1599 | 4eaba9eb4a4c14f4ecf4b35139115e333665a230 | Original retained |
-| assets/js/site-config.js | — | 381 | 9ef56af0ee28ae946d3acd9eacdb1b56916165b7 | Original retained |
-| assets/js/site.js | — | 20399 | 69a1ff061e661500a735a1372402dde2f0568808 | Original retained |
+| assets/js/site-config.js | — | 463 | 71565eb4c838ddf819e518bc8092cc258d1947e2 | Original retained |
+| assets/js/site.js | — | 24093 | 58063a7a41c49ac5bbc6bb5850e8a1ef9f97615d | Original retained |
 | assets/media/blog/15-hour-language-study-week-brazil.png | 1280×720 | 1855609 | b6b8881b837d86b5101232b7860e28cbd9f2daf8 | Original retained |
 | assets/media/blog/ask-for-help-solve-problems-portuguese.png | 1280×720 | 1926958 | a19d7d8dd681b5a4b485241c2461226ebd6b8cdf | Original retained |
 | assets/media/blog/atlantic-forest-parks-environmental-learning.png | 1280×720 | 1946497 | 0b87a3357c84eaa6d499083849780baf42fcc48b | Original retained |

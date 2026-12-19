@@ -44,7 +44,8 @@ def open_db(path):
     db=sqlite3.connect(path,timeout=8,isolation_level=None)
     db.row_factory=sqlite3.Row
     db.execute('PRAGMA foreign_keys=ON')
-    db.executescript(SCHEMA)
+    from business_schema import SCHEMA as EXTRA
+    db.executescript(SCHEMA+EXTRA)
     return db
 
 
@@ -194,7 +195,7 @@ def action(db,key,op,value='',extra='',reference=''):
             num={'reviewing':26,'declined':29,'enrolled':33,'completed':104}.get(value)
             if num and (num not in (26,29) or json.loads(row['payload'])['intent']=='application'):queue(db,key,seq,num)
             if value not in ACTIVE:db.execute('DELETE FROM access WHERE case_id=?',(key,))
-        elif op in ('task','note','support','plan','assignment','feedback','progress','material'):
+        elif op in ('note','plan','feedback','progress','material'):
             if op in ('assignment','feedback','progress','material','plan') and stage!='enrolled':
                 raise ValueError('Enrolment required')
             text=clean(value,2,1200)
@@ -241,9 +242,6 @@ def action(db,key,op,value='',extra='',reference=''):
                              AND (at+minutes*60<=unixepoch() OR ?='cancelled')""",(extra,key,int(value),extra))
             if changed.rowcount!=1:raise ValueError('Unknown, future or closed session')
             event(db,key,'attendance',str(value)+' '+extra)
-        elif op in ('payment','refund'):
-            if op=='refund' and not reference:raise ValueError()
-            financial(db,key,value,int(extra),reference if op=='refund' else '')
         elif op=='review':
             if extra not in ('reviewed','cancelled','failed','draft'):raise ValueError()
             previous={'reviewed':'draft','cancelled':'draft','failed':'reviewed','draft':'failed'}[extra]

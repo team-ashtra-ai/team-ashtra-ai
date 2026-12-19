@@ -16,6 +16,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
+from business import change
+from dashboard import panel as case_panel, desk
 from commercial import prepare as build
 from catalog import ZONE, tr
 from correspondence import DOCS, MAIL, FIELDS
@@ -49,7 +51,7 @@ def e(value):
 
 def shell(title,content,lang='en'):
     return f'''<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)} · ASH-TRA</title><link rel="stylesheet" href="/school.css"><body><main class="wrap">
+<title>{e(title)} · ASH-TRA</title><link rel="stylesheet" href="/school.css"><body><main class="wrap private">
 <p class="notice">ASH-TRA · {'Somente dados fictícios' if lang=='pt-BR' else 'Synthetic data only'}</p>
 <h1>{e(title)}</h1>{content}<p><a href="/">ASH-TRA</a></p></main></body></html>'''
 
@@ -58,20 +60,27 @@ def private_page(db,key,student):
     view=snapshot(db,key,student)
     lang=view['locale'] if student else 'en'
     T=lambda x:e(tr(x,lang))
-    data=f'<p>{e(view["school"])} · {e(view["service"])} · {e(view["stage"])}</p>'
+    labels={'english':'English|Inglês','portuguese':'Portuguese|Português','enrolled':'Enrolled|Matriculado',
+            'paused':'Paused|Em pausa','completed':'Completed|Concluído','planned':'Planned|Agendada',
+            'cancelled':'Cancelled|Cancelada','present':'Present|Presente','absent':'Absent|Ausente',
+            'excused':'Excused|Falta justificada','plan':'Plan|Plano','material':'Material','response':'Response|Resposta',
+            'feedback':'Feedback|Devolutiva','progress':'Progress|Progresso','study':'Course|Curso','help':'Course selection|Escolha do curso'}
+    label=lambda code:T(labels[code]) if code in labels else e(code.replace('-',' '))
+    data=f'<p>{label(view["school"])} · {label(view["service"])} · {label(view["stage"])}</p>'
     if not student:
         data+='<p><a href="/desk">All requests</a></p>'+fields(view['request'])
+    data+=case_panel(db,key,view,student)
     data+=f'<h2>{T("Schedule|Agenda")} · São Paulo</h2>'
     for item in view['sessions']:
         moment=datetime.fromtimestamp(item['at'],ZoneInfo(ZONE)).strftime('%d/%m/%Y %H:%M')
-        data+=f'<p>#{item["id"]} · {moment} · {item["minutes"]} min · {e(item["progress"])}</p>'
+        data+=f'<p>#{item["id"]} · {moment} · {item["minutes"]} min · {label(item["progress"])}</p>'
     data+=f'<h2>{T("Learning record|Acompanhamento")}</h2>'
     for item in view['events']:
-        data+=f'<p><strong>{e(item["kind"])}</strong> · {e(item["value"])}</p>'
-    if student:
+        data+=f'<p><strong>{label(item["kind"])}</strong> · {e(item["value"])}</p>'
+    if student and view['stage']=='enrolled':
         data+=f'''<form method="post" action="/learn/response"><label>{T("Answer or question for the teacher|Resposta ou dúvida para o professor")}
 <textarea name="answer" maxlength="1000" required></textarea></label><button>{T("Save answer|Salvar resposta")}</button></form>'''
-    else:
+    elif not student:
         def control(op,body,button):
             return f'''<form action="/desk/action" method="post"><input type="hidden" name="id" value="{key}">
 <input type="hidden" name="op" value="{op}">{body}<button>{button}</button></form>'''
@@ -85,8 +94,8 @@ def private_page(db,key,student):
         if stage in TRANSITIONS:
             data+=group('Review and admission',control('stage',pick('value',TRANSITIONS[stage])+field('extra','Internal review evidence'),'Record decision'))
         data+=group('Notes and student work','<form method="post" action="/desk/action"><input type="hidden" name="id" value="'+key+'">'+
-                    pick('op',['task','note','support','plan','assignment','feedback','progress','material'])+
-                    '<p>Plan, assignment, feedback, progress and material are visible to the enrolled student.</p><label>Text<textarea name="value" required maxlength="1200"></textarea></label><button>Save</button></form>')
+                    pick('op',['note','plan','feedback','progress','material'])+
+                    '<p>Plan, feedback, progress and material are visible to the enrolled student.</p><label>Text<textarea name="value" required maxlength="1200"></textarea></label><button>Save</button></form>')
         data+=group('Estimate tuition',control('quote',field('value','Weeks (Portuguese) or hours (English)')+field('extra','Conditions and exclusions'),'Create review draft'))
         data+=group('Schedule and attendance',control('schedule',field('value','Start with time zone, e.g. 2027-02-01T09:00-03:00')+pick('extra',[60,30,90,120,180]),'Reserve test time')+
                     control('attendance',field('value','Session number')+pick('extra',['present','absent','excused']),'Record outcome'))
@@ -99,10 +108,6 @@ def private_page(db,key,student):
                             if not (kind=='doc' and i==1 or kind=='mail' and (126<=i<=154 and i!=128)))
             data+=group('Document library' if kind=='doc' else 'Transactional messages',
                 f'<form action="/desk/compose" method="get"><input type="hidden" name="id" value="{key}"><input type="hidden" name="kind" value="{kind}"><label>Template<select name="number">{options}</select></label><button>Prepare draft</button></form>')
-        data+=group('Test ledger · no real money',''.join(fields(row) for row in view['ledger'])+
-                    ''.join(control(op,field('value','New test- reference')+field('extra','USD cents')+
-                                    (field('reference','Original test- reference') if op=='refund' else ''),'Record '+op)
-                            for op in ('payment','refund')))
         for name in ('documents','outbox'):
             panel=''
             for item in view[name]:
@@ -180,7 +185,15 @@ def handler(site,dbpath,staff):
                         if value.isascii() and hmac.compare_digest(staff,value):return self.redirect('/desk',value)
                         student_key(db,value)
                         return self.redirect('/learn',value)
-                    if path=='/logout':return self.redirect('/login','')
+                    if path=='/logout':
+                        if token and not is_staff:db.execute('DELETE FROM access WHERE digest=?',(digest(token),))
+                        return self.redirect('/login','')
+                    if path=='/desk/work' and is_staff:
+                        change(db,data['id'],data)
+                        return self.redirect('/desk?id='+data['id'])
+                    if path=='/learn/work':
+                        change(db,student_key(db,token),data,learner=True,authorize=lambda db: student_key(db,token))
+                        return self.redirect('/learn')
                     if path=='/desk/compose' and is_staff:
                         key=data.pop('id')
                         compose(db,key,data.pop('kind'),int(data.pop('number')),data)
@@ -219,9 +232,7 @@ def handler(site,dbpath,staff):
                 if path=='/desk' and is_staff:
                     query=parse_qs(url.query)
                     if 'id' in query:return self.reply(200,private_page(db,query['id'][0],False))
-                    cards=''.join('<li><a href="/desk?id='+row['id']+'">'+e(row['created']+' · '+row['school']+' · '+row['stage']+' · '+row['id'][:8])+'</a></li>'
-                                  for row in db.execute('SELECT * FROM cases ORDER BY rowid DESC'))
-                    return self.reply(200,shell('School desk','<ul>'+cards+'</ul>'+fields(report(db))+'<form method="post" action="/logout"><button>Sign out</button></form>'))
+                    return self.reply(200,shell('School desk',desk(db,query)))
                 if path=='/learn':
                     return self.reply(200,private_page(db,student_key(db,token),True))
                 self.reply(403)

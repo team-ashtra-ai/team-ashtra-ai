@@ -146,7 +146,7 @@
    </section>
    <section class="section">
     <div class="container calculator">
-     <form class="form-card" data-smart-form="" data-subject="ASH-TRA tuition quotation request" id="quote-form">
+     <form method="post" class="form-card" id="quote-form" data-ashtra-intake="contact">
       <h2>
        Choose your programme
       </h2>
@@ -215,14 +215,12 @@
         I understand this is an estimate and the final programme offer is confirmed after review.
        </label>
       </div>
-      <button class="button button--primary" type="submit">
+      <label><input type="checkbox" name="privacy-consent" value="Yes" required> I agree to the use of my information to answer this request under the <a href="/privacy/">privacy notice</a>.</label>
+      <input type="hidden" name="topic" value="quote">
+      <button class="button button--primary" type="submit" disabled>
        Send quotation request
       </button>
-      <button class="button button--light" data-whatsapp-summary="#quote-form" type="button">
-       Send by WhatsApp
-      </button>
-      <p data-form-result="" role="status">
-      </p>
+      <p data-form-result="" role="status">Secure submission is unavailable until verification is ready. Contact ashtra.hq@gmail.com for assistance.</p>
      </form>
      <aside class="quote-box">
       <div class="eyebrow" style="color:#f5d99a">

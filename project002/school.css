@@ -313,3 +313,14 @@ footer a,footer .logo{color:inherit}
   .hero,.hero h1,.hero .eyebrow,.choice,.caption h2,.caption p{background:white!important;color:black!important}
   .round{display:none}
 }
+
+/* Private review desk and learner area */
+.private{max-width:62rem;padding-block:2rem;overflow-wrap:anywhere}
+.private :is(form,article,details,ul){margin-block:1rem}
+.private h1{font-size:clamp(2.3rem,6vw,4rem)}
+.private h2{font-size:clamp(1.8rem,4vw,2.7rem);margin-top:2rem}
+.private .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}
+.private .metrics>div,.private article{border-top:2px solid var(--accent);padding:1rem;background:white}
+.private .metrics dd{font-size:1.4rem;font-weight:700;margin:0;color:var(--accent)}
+.private form button{margin-top:.75rem}
+.private li{border-bottom:1px solid var(--line);padding-block:.8rem}

@@ -6,7 +6,7 @@ This package preserves the dark navy, blue-neon and coral ASH-TRA visual system,
 
 # ASH-TRA Languages Brazil complete static website
 
-This folder is ready for static hosting at **https://ash-tra.com**. It contains every requested route, shared partials, responsive CSS, JavaScript, original SVG artwork, SEO files, the price calculator, forms and EdBot.
+This checkout is for review. Publish only an approved, allowlisted build. It contains every requested route, shared partials, responsive CSS, JavaScript, original SVG artwork, SEO files, the price calculator, forms and EdBot.
 
 ## Start locally
 
@@ -18,7 +18,7 @@ Then open `http://localhost:8080`.
 
 ## Forms
 
-The current source includes legacy email/WhatsApp and Formspree paths. Apply and Contact can match both form handlers; delivery is not end-to-end verified. Do not enable intake by setting only `formEndpoint`. Review the guarded five-form migration, source-specific consent, Turnstile and synthetic delivery acceptance in [HQ onboarding](docs/HQ-ONBOARDING.md).
+All forms use the dedicated Supabase intake function with Turnstile. Resend is the sole outbound provider. No browser email credentials or automatic submission fallbacks are permitted. Original layout buttons remain disabled until a public Turnstile key is configured. See [Phase D](docs/PHASE-D.md).
 
 Current contact email in the site: **ashtra.hq@gmail.com**. Replace it with a tested domain mailbox if `contact@ash-tra.com` is created.
 
@@ -62,7 +62,7 @@ The script logs to `seo-sync.log`, retries transient IndexNow failures, and does
 2. Obtain legal review of Terms, Privacy, Cookies and refund wording.
 3. Confirm current programme dates, timetable, teaching availability and intake capacity.
 4. Confirm the final 15-hour timetable and teacher capacity.
-5. Configure a secure form endpoint and anti-spam control.
+5. Verify school intake, the public Turnstile key and Resend delivery before release.
 6. Test all pages on mobile and desktop.
 7. Replace or expand original SVG artwork with properly licensed photography if desired.
 8. Run `python3 docs/setup/check_site.py`.
@@ -86,9 +86,7 @@ Every article contains between 1,500 and 2,000 words, H1–H3 headings, a top Br
 
 
 ## Editorial immersive rebuild
-- Thin Formspree registration banner on every page
-- Contact Formspree endpoint: xljreklg
-- Application Formspree endpoint: xgawebzl
+- Consent-based programme interest banner
 - Dynamic active navigation
 - Unified Brazil hero system and image strips
 - Golden outline SVG icon library

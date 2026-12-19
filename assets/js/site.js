@@ -9,13 +9,13 @@
    [Navigation]    - menu toggle and active link highlighting
    [UI Controls]   - FAQs, tabs, forms, WhatsApp helpers
    [EdBot]         - small assistant UI + canned responses
-   [AJAX Forms]    - Formspree helper for ajax-form
+   [Intake]        - HQ school intake
    [Floating Tools] - WhatsApp / EdBot / back-to-top
   ==================================================*/
 
 (function(){
 const cfg=window.ASHTRA_CONFIG||{};
-const fallbackHeader=`<div class="registration-banner"><div class="registration-banner__inner"><div class="registration-banner__copy"><strong>Next Portuguese classes start in January 2027 — Online across Brazil</strong><span class="registration-banner__programme">Brazilian Portuguese programme</span><span>Register your interest for programme information and application updates.</span></div><form class="registration-banner__form ajax-form" action="https://formspree.io/f/maewyzby" method="POST" data-success="Thank you. Your interest has been registered." data-error="We could not send your details. Please try again."><label class="sr-only" for="registration-email">Email address</label><input id="registration-email" type="email" name="email" placeholder="Enter your email address" required><input type="hidden" name="source" value="Top registration banner"><button type="submit">Send</button><p class="form-status" aria-live="polite"></p></form></div></div><header class="site-header">
+const fallbackHeader=`<div class="registration-banner"><div class="registration-banner__inner"><div class="registration-banner__copy"><strong>Brazilian Portuguese programme</strong><span>Get course news and application updates by email.</span></div><form class="registration-banner__form" data-ashtra-intake="interest" method="post"><label class="sr-only" for="registration-email">Email address</label><input id="registration-email" type="email" name="email" maxlength="200" placeholder="Enter your email" required><input type="hidden" name="source" value="Top registration banner"><label><input type="checkbox" required name="consent" value="Yes"> I agree to the <a href="/privacy/">privacy notice</a>.</label><label><input type="checkbox" required name="consent-marketing" value="Yes"> Email me programme updates.</label><button type="submit" disabled>Subscribe</button><p class="form-status" aria-live="polite">Registration is unavailable until secure verification is ready.</p></form></div></div><header class="site-header">
   <div class="site-header__inner container">
     <a class="brand-lockup brand" href="/" aria-label="ASH-TRA Languages Brazil home">
       <img class="brand-lockup__mark" src="/assets/brand/ash-tra-logo.png" alt="ASH-TRA logo mark">
@@ -58,13 +58,6 @@ Promise.all([inject('[data-site-header]','/partials/site-header/',fallbackHeader
 document.querySelectorAll('.faq-item button').forEach(btn=>btn.addEventListener('click',()=>{const ans=btn.nextElementSibling;const open=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!open));ans.hidden=open}));
 // tabs
 const tabs=[...document.querySelectorAll('[role=tab]')];tabs.forEach(tab=>tab.addEventListener('click',()=>{const group=tab.closest('.term-tabs');group.querySelectorAll('[role=tab]').forEach(t=>t.setAttribute('aria-selected','false'));group.querySelectorAll('[role=tabpanel]').forEach(p=>p.hidden=true);tab.setAttribute('aria-selected','true');document.getElementById(tab.getAttribute('aria-controls')).hidden=false}));
-// forms: endpoint when configured, otherwise email + WhatsApp fallback
-function serialize(form){const fd=new FormData(form),o={};for(const [k,v] of fd.entries()){if(o[k])o[k]+=', '+v;else o[k]=v}return o}
-function summary(o){return Object.entries(o).filter(([k,v])=>v&&k!=='consent').map(([k,v])=>`${k.replace(/[-_]/g,' ')}: ${v}`).join('\n')}
-document.querySelectorAll('form[data-smart-form]').forEach(form=>form.addEventListener('submit',async e=>{if(form.classList.contains('ajax-form'))return;e.preventDefault();const out=form.querySelector('[data-form-result]');if(!form.reportValidity())return;const data=serialize(form);if(out)out.textContent='Preparing your message…';if(cfg.formEndpoint){try{const r=await fetch(cfg.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw Error();if(out)out.innerHTML='<strong>Thank you.</strong> Your message has been sent.';form.reset();return}catch(err){if(out)out.textContent='The online form could not send. Opening your email instead.'}}
- const subj=encodeURIComponent(form.dataset.subject||'ASH-TRA website enquiry');const body=encodeURIComponent(`Hello Ashlyn,\n\n${summary(data)}\n\nPlease contact me about the next steps.`);location.href=`mailto:${cfg.email}?subject=${subj}&body=${body}`;
-}));
-document.querySelectorAll('[data-whatsapp-summary]').forEach(btn=>btn.addEventListener('click',()=>{const form=document.querySelector(btn.dataset.whatsappSummary);if(!form)return;const text=encodeURIComponent('Hello Ashlyn,\n\n'+summary(serialize(form)));window.open(`https://wa.me/${cfg.whatsapp}?text=${text}`,'_blank','noopener')}));
 // EdBot
 const bot=document.querySelector('.edbot'),openBtn=document.querySelector('.edbot-button'),closeBtn=document.querySelector('[data-edbot-close]'),body=document.querySelector('.edbot-body');
 const edbotResponses={programme:['Our programme teaches Brazilian Portuguese through structured lessons, practical communication and cultural learning.','/study/','View full programme'],prices:['Standard tuition is US$25 per scheduled hour. Use the prices page to estimate your plan and request a personalised quote.','/prices/','Estimate your price'],documents:['School documents confirm enrolment, schedule and workload. They do not replace visa advice. Our team can explain which documents you need next.','/process/','See the process'],formats:['We offer online, hybrid and in-person formats. The best option depends on your goals, location and visa path.','/study/#formats','Compare formats'],support:['Support includes arrival help, local guidance and language practice. We do not offer legal or medical advice.','/support/','See support options'],contact:[`The fastest way to reach us is the contact form on the page. Share your question and we will reply with the right next step.`,'/contact/#contact-form','Contact the school']};
@@ -74,13 +67,159 @@ if(openBtn&&bot){openBtn.onclick=()=>{bot.classList.toggle('is-open');openBtn.se
 })();
 
 
-// Formspree AJAX forms
-async function submitFormspree(form){const status=form.querySelector('.form-status');if(!form.reportValidity())return;const submit=form.querySelector('[type="submit"]');if(submit)submit.disabled=true;if(status){status.className='form-status';status.textContent='Sending…'}try{const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Submission failed');if(status){status.className='form-status is-success';status.textContent=form.dataset.success||'Thank you. Your details have been sent.'}form.reset()}catch(error){if(status){status.className='form-status is-error';status.textContent=form.dataset.error||'We could not send your details. Please try again.'}}finally{if(submit)submit.disabled=false}}
-document.addEventListener('submit',e=>{const form=e.target.closest('form.ajax-form');if(!form)return;e.preventDefault();submitFormspree(form)});
-
 // Consistent floating tools
 (function(){const cfg=window.ASHTRA_CONFIG||{};if(document.querySelector('.floating-tools'))return;const message=encodeURIComponent('Hello, I came from ash-tra.com and would like more information about ASH-TRA Courses.');const wrap=document.createElement('div');wrap.className='floating-tools';wrap.innerHTML=`<a class="floating-tool floating-tool--whatsapp" href="https://wa.me/${cfg.whatsapp}?text=${message}" target="_blank" rel="noopener" aria-label="Contact ASH-TRA on WhatsApp"><img src="/assets/icons/whatsapp.svg" alt=""></a><button class="floating-tool floating-tool--edbot" type="button" aria-controls="edbot" aria-expanded="false" aria-label="Open EdBot"><img src="/assets/icons/edbot.svg" alt=""></button><button class="floating-tool floating-tool--top" type="button" aria-label="Back to top"><svg viewBox="0 0 58 58" aria-hidden="true"><circle class="ring-bg" cx="29" cy="29" r="26"/><circle class="ring-progress" cx="29" cy="29" r="26"/></svg><span aria-hidden="true">↑</span></button>`;document.body.appendChild(wrap);let bot=document.getElementById('edbot');if(!bot){bot=document.createElement('aside');bot.className='edbot';bot.id='edbot';bot.setAttribute('aria-label','EdBot programme assistant');bot.innerHTML=`<div class="edbot-head"><img src="/assets/icons/edbot.svg" alt=""><strong>EdBot · Programme assistant</strong><button aria-label="Close EdBot" data-edbot-close type="button">×</button></div><div class="edbot-body"></div>`;document.body.appendChild(bot)}const eb=wrap.querySelector('.floating-tool--edbot');const close=bot.querySelector('[data-edbot-close]');const botBody=bot.querySelector('.edbot-body');function home(){botBody.innerHTML=`<div class="edbot-msg"><strong>Hello, I’m EdBot.</strong><br><span class="edbot-typewriter"></span></div><div class="edbot-options"><a href="/study/">Complete programme</a><a href="/prices/">Calculate tuition</a><a href="/process/">Application process</a><a href="/support/">Student support</a><a href="/contact/#contact-form">Contact ASH-TRA Courses</a></div>`;const typewriter=botBody.querySelector('.edbot-typewriter');if(typewriter){const text='Hello, I’m EdBot. I can explain the programme, prices, study formats and support.';let idx=0;typewriter.textContent='';const interval=setInterval(()=>{typewriter.textContent+=text[idx++]||'';if(idx>text.length)clearInterval(interval)},36)}}eb.addEventListener('click',()=>{bot.classList.toggle('is-open');eb.setAttribute('aria-expanded',String(bot.classList.contains('is-open')));if(bot.classList.contains('is-open'))home()});close.addEventListener('click',()=>{bot.classList.remove('is-open');eb.setAttribute('aria-expanded','false')});const top=wrap.querySelector('.floating-tool--top');const ring=top.querySelector('.ring-progress');function progress(){const max=document.documentElement.scrollHeight-innerHeight;const p=max>0?scrollY/max:0;ring.style.strokeDashoffset=String(163.4*(1-p))}addEventListener('scroll',progress,{passive:true});addEventListener('resize',progress);progress();top.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}))})();
 
 document.querySelectorAll('.hero-icon-img[src="/assets/icons/languages.svg"]').forEach(icon=>{icon.src='/assets/brand/ash-tra-logo.png';icon.classList.add('hero-icon-img--logo')});
 
+// HQ intake for the original layout. Public configuration only.
+(function () {
+  "use strict";
+  const config = window.ASHTRA_CONFIG || {};
+  const endpoint = config.intakeEndpoint;
+  const sitekey = config.turnstileSiteKey;
+  const sourceNames = new Set(["contact", "consultation", "application", "interest"]);
+  if (!["https://ash-tra.com","https://www.ash-tra.com"].includes(location.origin) || !endpoint || !sitekey || !/^https:\/\/girhytnjqizlklfpynkk\.supabase\.co\/functions\/v1\/intake$/.test(endpoint)) {
+    console.warn("ASH-TRA intake requires its dedicated endpoint and public Turnstile site key.");
+    return; // fail closed; disabled submit buttons remain disabled
+  }
 
+  let turnstilePromise;
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (turnstilePromise) return turnstilePromise;
+    turnstilePromise = new Promise(function (resolve, reject) {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.onload = function () {
+        let checks = 0;
+        function check() {
+          if (window.turnstile) return resolve(window.turnstile);
+          if (++checks > 25) return reject(new Error("Turnstile unavailable"));
+          setTimeout(check, 100);
+        }
+        check();
+      };
+      script.onerror = function () { reject(new Error("Turnstile loading failed")); };
+      document.head.appendChild(script);
+    });
+    return turnstilePromise;
+  }
+
+  function status(form, message, error) {
+    const node = form.querySelector("[data-form-result]") ||
+                 form.querySelector(".form-status");
+    if (!node) return;
+    node.textContent = message;
+    node.setAttribute("role", "status");
+    node.setAttribute("aria-live", "polite");
+    node.classList.toggle("is-error", !!error);
+    node.classList.toggle("is-success", !error);
+  }
+  function markForm(form) {
+    if (form.dataset.ashtraReady) return;
+    const source = form.dataset.ashtraIntake;
+    if (!sourceNames.has(source)) return;
+    if (!window.turnstile) return;
+    const btn = form.querySelector('button[type="submit"]');
+    if (!btn) return;
+    const mount = document.createElement("div");
+    mount.className = "ashtra-turnstile";
+    mount.setAttribute("aria-label", "Spam prevention verification");
+    btn.parentNode.insertBefore(mount, btn);
+    try {
+      const widgetId = window.turnstile.render(mount, {
+        sitekey: sitekey,
+        action: "student_intake",
+        "response-field": false,
+        "expired-callback": function () {
+          status(form, "Verification expired. Please verify again.", true);
+        },
+        "error-callback": function () {
+          status(form, "Verification is unavailable. Please try again.", true);
+        }
+      });
+      form._ashtraWidgetId = widgetId;
+      form.dataset.ashtraReady = "true";
+      btn.disabled = false;
+      status(form, "Complete the verification before sending.", false);
+    } catch (error) {
+      status(form, "The secure form could not start. Contact us directly.", true);
+    }
+  }
+  function findForms() {
+    document.querySelectorAll("form[data-ashtra-intake]").forEach(markForm);
+  }
+  // Forms in the shared header are injected asynchronously by the original site.
+  loadTurnstile().then(function () {
+    findForms();
+    new MutationObserver(findForms).observe(document.body, {
+      childList: true, subtree: true
+    });
+  }).catch(function () {
+    document.querySelectorAll("form[data-ashtra-intake]").forEach(function (form) {
+      status(form, "Secure verification unavailable. Contact us directly.", true);
+    });
+  });
+
+  document.addEventListener("submit", async function (event) {
+    const form = event.target.closest && event.target.closest("form[data-ashtra-intake]");
+    if (!form) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (form.dataset.ashtraBusy === "true") return;
+    if (!form.reportValidity()) return;
+    if (form.dataset.ashtraReady !== "true" || !window.turnstile) {
+      status(form, "Secure form not ready. Please try again shortly.", true);
+      return;
+    }
+    const token = window.turnstile.getResponse(form._ashtraWidgetId);
+    if (!token) {
+      status(form, "Please complete the verification first.", true);
+      return;
+    }
+    const fd = new FormData(form);
+    const fields = {};
+    for (const [name, value] of fd.entries()) {
+      if (name !== "cf-turnstile-response" && typeof value === "string") fields[name] = value;
+    }
+    // One submission UUID per form attempt. Retries reuse the same UUID.
+    const payload = JSON.stringify(fields);
+    const submissionId = form._attempt === payload ? form.dataset.ashtraSubmissionId : crypto.randomUUID();
+    form._attempt = payload;
+    // Keep the original programme answers for review alongside the routing fields.
+    if (form.id) fields.source = "original-" + form.id;
+    form.dataset.ashtraSubmissionId = submissionId;
+    form.dataset.ashtraBusy = "true";
+    const controls = Array.from(form.elements).filter(el=>!el.disabled);
+    controls.forEach(el=>el.disabled=true);
+    status(form, "Submitting securely…", false);
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST", credentials:"omit", redirect:"error",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: form.dataset.ashtraIntake,
+          fields: fields,
+          submission_id: submissionId,
+          turnstile_token: token
+        }),
+        signal: AbortSignal.timeout(20000)
+      });
+      if (response.status !== 202 || (await response.json()).ok !== true) throw new Error("Request could not be recorded");
+      status(form, "Thank you. We received your request and will review it.", false);
+      delete form._attempt;
+      form.reset();
+      delete form.dataset.ashtraSubmissionId;
+
+    } catch (_) {
+      status(form, "We could not confirm delivery. Please try again or contact us directly.", true);
+
+    } finally {
+      delete form.dataset.ashtraBusy;
+      controls.forEach(el=>el.disabled=false);
+      window.turnstile.reset(form._ashtraWidgetId);
+    }
+  }, true);
+})();

@@ -64,13 +64,7 @@ inventory has been reviewed. Existing historical records remain.
 
 ## Release boundaries
 
-The website still uses legacy form flows. The public fetches in this review
-returned HTTP 403 from the audit environment, so current production content and
-indexing are unverified. Fresh provider metadata supersedes November healthy-project claims: the
-dedicated backend is INACTIVE. Function metadata lists intake v3 and sender v1,
-but service configuration and delivery remain unverified. Live school operations, email, attendance, official
-certificates and autonomous website editing are not completed by onboarding.
-No customer information, credential, deployment or sending action was used.
+The Project 002 review branch uses one school intake endpoint and Resend for outbound email. The live release is a separate decision. See [Phase D](PHASE-D.md) for verification and activation gaps. The original layout requires a public Turnstile key. No live delivery or production readiness is implied by the existence of the backend.
 Keep this repository separate from Nexus Humano and all other businesses.
 
 Service URLs, public key, CLI setup and GitHub connection are recorded in
