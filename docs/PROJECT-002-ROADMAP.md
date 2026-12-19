@@ -1,6 +1,16 @@
 # ASH-TRA Project 002 · Public release and remaining milestones
 
-19 December 2026 · Website release project002-public-20261219-1
+19 December 2026 · Website release project002-public-20261219-2
+
+## Phase 2 editorial update
+
+The founder reports Phase 1 complete locally. Verify the new release separately. The original baseline below describes edition 1. The [current design manual](https://github.com/nexushumano-org/ai-company-hq/tree/main/docs/ash-tra-design) and edition 4 tokens supersede its visual direction.
+
+The public export now applies project002/edition.py after the isolated preview. Edit edition.css and edition.js beside it and rebuild with public_site.py. Keep versioned media/edition files and font licences in the public tree. The three dark themes use photographic openings, responsive crops, the shared masthead, bilingual menu, searchable Atlas, lesson comparisons and direct email. Image sources and licensing appear in the photography credits.
+
+Phase 2 remains open for approved portraits and individual marks, broader subject-specific photography, sharing cards, commercial decisions including the illustrative document fee, full editorial review and founder acceptance. Check actual photography contrast, non-Chromium browsers and assistive technology. Retain educational examples separately from approved courses.
+
+## Original release baseline
 
 The founder approved production and consolidation on main. This decision supersedes the earlier branch holds for the public website. It does not certify operational readiness or establish commercial terms. The public edition contains educational information, pricing calculators and direct email contact. It has no checkout, automated intake, live portal or real payment workflow. Public website approval does not authorise test charges on real accounts.
 

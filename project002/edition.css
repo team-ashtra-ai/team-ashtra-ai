@@ -105,3 +105,4 @@ input:user-invalid,textarea:user-invalid{border-color:#E39A98}
 .study-note small{font:400 2rem/1.5 pinyon-script,cursive;color:var(--accent)}
 @media(max-width:760px){.study-note{grid-template-columns:1fr}.top .logo{font-size:17px}header .top{padding-right:4.5rem}}
 }
+@media screen{.crumb a{text-decoration:underline}.end a{min-height:44px}.credits summary{min-height:44px}}
