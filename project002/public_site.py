@@ -11,7 +11,7 @@ from build import build, ROOT, ORIGIN, INBOX, PAGES, tr
 from check import crawl, parse, require
 from acceptance import validate
 
-RELEASE='ashtra-atlas-20261219-1'
+RELEASE='ashtra-atlas-20261219-2'
 COPY={
  'english/contact/': 'Tell Ashlyn which skill you want to practise, your current level and two possible lesson times with your time zone. For an exam, include the test date if you know it.|Conte à Ashlyn o que deseja praticar, seu nível e dois horários possíveis com o fuso. Se for fazer uma prova, informe a data se já souber.',
  'portuguese/contact/': 'Include your current level, when you would like to start and how long you plan to study. Mention any school records you need.|Informe seu nível, quando gostaria de começar e por quanto tempo pretende estudar. Diga se precisa de documentação escolar.',

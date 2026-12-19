@@ -11,8 +11,36 @@ ETS='https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-
 IELTS='https://ielts.org/take-a-test/test-types'
 CAM='https://www.cambridgeenglish.org/exams-and-tests/'
 reviews=json.loads((HERE/'english-reviews.json').read_text())
+SEMINARS={}
+for line in (HERE/'seminars.txt').read_text().splitlines():
+    number,en,pt,first,one,second,two=line.split('|')
+    SEMINARS[int(number)]=((en,first,second),(pt,one,two))
+
 def widgets(i,L,a,url,pt):
     output=''
+    if i in SEMINARS:
+        heading,first,second=map(escape,SEMINARS[i][int(pt)])
+        output+=f'<section class="study-note"><div><h2>{heading}</h2></div><div><p>{first}</p><p>{second}</p></div></section>'
+    destinations={
+      3:[2],5:[25],6:[8],8:[135],9:['/english/contact/','/portuguese/contact/'],
+      11:[39,72,135],13:[36],28:[32],32:['/english/contact/','/portuguese/contact/'],
+      33:['/english/contact/?intent=lesson'],34:[134],35:[123],38:['/portuguese/contact/?intent=quote'],
+      41:['/english/contact/?intent=application','/apply/'],44:[77],50:[135],
+      62:['/english/contact/?intent=lesson'],63:[14,64,77,79],64:['/english/contact/?intent=lesson'],
+      79:[81],84:['/portuguese/contact/?intent=lesson'],98:[122],99:[153],113:[115],124:[140],
+      114:[48,43,47],123:['/english/contact/?intent=application'],126:[141],142:[163],143:[145,146],151:[216]}
+    if i in destinations:
+        def action(v):
+            if not isinstance(v,str) or '?' not in v:
+                return a(v)
+            if 'application' in v:
+                label=L('Apply for English lessons','Candidatar-se às aulas de inglês')
+            elif 'quote' in v:
+                label=L('Request a Portuguese plan','Solicitar plano de português')
+            else:
+                label=L('Request a lesson','Solicitar aula')
+            return a(v,label)
+        output+='<div class="tool-links">'+''.join(action(v) for v in destinations[i])+'</div>'
     def lab(title,content,key=''):
         return f'<section class="lab" data-task="{key}"><h2>{title}</h2>{content}</section>'
     if i in [1,19,21,33,62]:
