@@ -1,0 +1,87 @@
+"""Apply the editorial edition to the public export only."""
+import re
+from html import escape
+from pathlib import Path
+from lxml import html
+
+HERE=Path(__file__).parent
+PHOTOS={
+ 'madeira':('Madeira','Ximonic (Simo Räsänen)','Nogueira_valley_view_from_Balcões,_São_Roque_do_Faial,_Santana,_Madeira,_2023_May.jpg','by-sa'),
+ 'moher':('Cliffs of Moher','Michael Candelori','Cliffs_of_Moher_seen_from_water.jpg','by'),
+ 'lencois':('Lençóis Maranhenses','Julius Dadalti','Lençóis_Maranhenses_2018.jpg','by-sa'),
+ 'mantiqueira':('Serra da Mantiqueira','Silvio serrano','Montanhas_da_Serra_da_mantiqueira.jpg','by-sa')}
+
+def scene(name,lazy=False):
+    load='loading="lazy"' if lazy else 'fetchpriority="high"'
+    return f'<picture><source media="(max-width: 700px)" srcset="/media/edition/{name}-m.webp"><img {load} class="photo" src="/media/edition/{name}.webp" alt=""></picture>'
+
+def edition(out,rows):
+    index={}
+    for row in rows:
+        url=row['route']
+        doc=html.fromstring((out/url[1:]/'index.html').read_text())
+        index[url]=(doc.get('data-school'),doc.get('data-page'),escape(doc.xpath('//h1')[0].text_content()),escape(doc.xpath('//meta[@name="description"]/@content')[0]))
+    for url,(brand,kind,title,desc) in index.items():
+        file=out/url[1:]/'index.html'
+        s=file.read_text()
+        pt=url.startswith('/pt-br/')
+        root='/pt-br/' if pt else '/'
+        path=url[len(root):]
+        def T(en,br):return br if pt else en
+        name={'english':'moher','parent':'madeira','portuguese':'lencois'}[brand]
+        s=re.sub('<link rel="preload" href="/media/display.woff"[^>]*>','',s)
+        s=s.replace('stroke-width="1.65"','stroke-width="1.75"')
+        s=re.sub('<img src="/media/brand.webp"[^>]*>','',s)
+        s=s.replace('Site directory','Site Atlas').replace('Mapa do site','Atlas do site')
+        atlas=T('Site Atlas','Atlas do site')
+        icon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/></svg>'
+        s=s.replace('<a id="language"',f'<a class="atlas-link" href="{root}sitemap/">{icon}{atlas}</a><a id="language"')
+        s=s.replace('</header>',f'<details class="edition-menu"><summary>{T("Menu","Menu")}</summary><nav aria-label="Menu">'+''.join(f'<a href="{root}{dest}">{label}</a>' for dest,label in [('',T('Home','Início')),('english/',T('English School','Escola de Inglês')),('english/pricing/',T('English fees','Valores de inglês')),('portuguese/',T('Portuguese School','Escola de Português')),('prices/',T('Portuguese tuition','Valores de português')),('resources/',T('Resources','Recursos')),('sitemap/',atlas),('contact/',T('Contact','Contato'))])+'</nav></details></header>')
+        if path in ('','english/','portuguese/'):
+            s=re.sub('<nav class="crumb".*?</nav>','',s,flags=re.S)
+            if not path:
+                h=T('Two languages.<br><em>A wider world.</em>','Duas línguas.<br><em>Um mundo maior.</em>')
+                sub=T('Independent English and Brazilian Portuguese education.','Ensino independente de inglês e português brasileiro.')
+                intro=f'<div><p class="eyebrow">{T("Education · Culture · Discovery","Educação · Cultura · Descoberta")}</p><h1>{h}</h1><p class="intro">{sub}</p><a class="button" href="#schools">{T("Discover our schools","Conheça nossas escolas")}</a></div>'
+                s=re.sub('<section class="home">.*?(?=<div class="choices")',f'<section class="cover">{scene(name)}{intro}</section><section class="home"><h2>{T("Our schools","Nossas escolas")}</h2>',s,flags=re.S)
+            else:
+                h=(T('English <em>with Ashlyn</em>','Inglês <em>com Ashlyn</em>') if brand=='english' else T('Brazilian <em>Portuguese</em>','Português <em>brasileiro</em>'))
+                s=s.replace('<section class="hero illustrated">','<section class="cover">'+scene(name),1)
+                s=re.sub('<h1>.*?</h1>','<h1>'+h+'</h1>',s,count=1)
+                s=re.sub('<div class="scene">.*?</div></section>',f'<a class="further" href="#services">{T("Explore courses","Conheça os cursos")} ↓</a></section>',s,count=1)
+            label,author,_,_=PHOTOS[name]
+            s=s.replace('</section>',f'<small class="place">{label} · © {author}</small></section>',1)
+            if not path:
+                head=T('Who are you asking?','Com quem você está falando?')
+                example='<span lang="en">Could you tell me when the library closes?</span><br><span lang="pt-BR">Você sabe que horas a biblioteca fecha?</span>'
+                note=T('With a friend, you might ask “What time do they close?” or “Fecha que horas?” You can leave out the place when you both know which library you mean.','Entre amigos, dá para perguntar “Fecha que horas?” ou “What time do they close?”. Quando os dois sabem de qual biblioteca estão falando, não é preciso repetir o nome do lugar.')
+            elif brand=='english':
+                head=T('What does the evidence show?','O que os dados mostram?')
+                example='<span lang="en">The survey proves that evening classes are better.</span> '+T('How would you narrow this claim?','Como você tornaria essa afirmação mais precisa?')
+                note='<span lang="en">In this survey, more respondents preferred evening classes.</span> '+T('A preference tells us what people like. To claim that classes are better, we would need a measure of quality.','Uma preferência revela o que as pessoas gostam de fazer. Para afirmar que as aulas são melhores, precisaríamos de um critério de qualidade.')
+            else:
+                head=T('Could we move the meeting?','Podemos remarcar?')
+                example='<span lang="pt-BR">Dá pra passar a reunião pra amanhã?</span><br>'+T('How would you write that to a new client?','Como você escreveria isso para um cliente novo?')
+                note='<span lang="pt-BR">Podemos remarcar a reunião para amanhã?</span> '+T('“Pra” is common in conversation. The second version uses the full “para” and a verb that tells the reader exactly what needs to change.','“Pra” é comum na conversa. A segunda versão usa “para” por extenso e um verbo que deixa claro o que você quer mudar.')
+            lesson=f'<section class="study-note"><div><small>{T("Language in context","Língua em contexto")}</small><h2>{head}</h2></div><div><p>{example}</p><details><summary>{T("Compare the wording","Compare as versões")}</summary><p>{note}</p></details></div></section>'
+            s=s.replace('<div class="layout">',lesson+'<div class="layout">',1)
+        images=iter(['moher','lencois'] if not path else ['mantiqueira' if brand=='portuguese' else name]*10)
+        s=re.sub('<img (?![^>]*edition)[^>]*class="photo"[^>]*>',lambda m:scene(next(images),True),s)
+        if path=='sitemap/':
+            controls=f'<div id="atlas-tools" hidden><label>{T("Search pages","Buscar páginas")}<input type="search"></label>'
+            for key,label,options in [('school',T('School','Escola'),{'parent':'ASH-TRA','english':T('English','Inglês'),'portuguese':T('Portuguese','Português')}),('topic',T('Section','Seção'),{'read':T('Reading','Leitura'),'study':T('Courses and information','Cursos e informações'),'help':T('Contact and costs','Contato e valores')})]:
+                controls+=f'<label>{label}<select id="atlas-{key}"><option value="">{T("All","Todas")}</option>'+''.join(f'<option value="{k}">{v}</option>' for k,v in options.items())+'</select></label>'
+            controls+=f'<button type="button">{T("Clear","Limpar")}</button><output aria-live="polite"></output></div>'
+            items=''
+            for dest,(b,k,n,d) in sorted(index.items()):
+                if dest.startswith('/pt-br/')!=pt:continue
+                topic='read' if '/blog/' in dest else 'help' if re.search('/(contact|apply|prices|pricing|consultation)/',dest) else 'study'
+                items+=f'<a data-school-id="{b}" data-topic="{topic}" href="{dest}"><strong>{n}</strong><span>{d}</span></a>'
+            s=re.sub('(<div class="copy" id="details">).*?(?=</div></div></main>)',lambda m:m[1]+controls+'<div id="atlas-list">'+items+'</div>',s,flags=re.S)
+            assert 'atlas-list' in s
+        credits=''.join(f'<p>{place} · © {author} · <a href="https://commons.wikimedia.org/wiki/File:{src}">{T("Source","Fonte")}</a> · <a href="https://creativecommons.org/licenses/{lic}/4.0/">CC {lic.upper()} 4.0</a></p>' for place,author,src,lic in PHOTOS.values())
+        s=s.replace('</footer>',f'<details class="wrap credits"><summary>{T("Photography credits","Créditos das fotografias")}</summary>{T("Cropped and compressed under the licences below.","Recortes e compressão sob as licenças abaixo.")}{credits}</details></footer>')
+        file.write_text(s)
+    for ext in ('css','js'):
+        dest=out/('school.'+ext)
+        dest.write_text(dest.read_text()+'\n'+(HERE/('edition.'+ext)).read_text())

@@ -329,3 +329,111 @@ footer a,footer .logo{color:inherit}
 @media(prefers-reduced-motion:reduce){
   .choice:focus-visible .photo{transform:none}
 }
+
+@font-face{font-family:bodoni-moda;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/bodoni-moda-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:bodoni-moda;font-weight:400;font-style:italic;font-display:swap;src:url(/media/edition/bodoni-moda-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:cormorant-garamond;font-weight:500;font-style:normal;font-display:swap;src:url(/media/edition/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:cormorant-garamond;font-weight:500;font-style:italic;font-display:swap;src:url(/media/edition/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:cormorant-garamond;font-weight:600;font-style:normal;font-display:swap;src:url(/media/edition/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:source-sans-3;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/source-sans-3-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:source-sans-3;font-weight:400;font-style:italic;font-display:swap;src:url(/media/edition/source-sans-3-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:source-sans-3;font-weight:600;font-style:normal;font-display:swap;src:url(/media/edition/source-sans-3-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:source-sans-3;font-weight:700;font-style:normal;font-display:swap;src:url(/media/edition/source-sans-3-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:pinyon-script;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/pinyon-script-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:charis-sil;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/charis-sil-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:charis-sil;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/charis-sil-latin-ext-400-normal.woff2) format("woff2")}
+/* Public editorial layer. Shared templates inherit their school colours. */
+@media screen {
+:root{color-scheme:dark;--paper:#17141C;--ink:#F2EDE4;--text:#E8DFCF;--soft:#292330;--accent:#C5A574;--foil:var(--accent);--quiet:var(--text);--pine:var(--ink);--sea:var(--ink);--line:#ffffff40;--serif:cormorant-garamond,Georgia,serif;--sans:source-sans-3,system-ui,sans-serif;--display:bodoni-moda,Georgia,serif;--radius:2px;--gutter:clamp(16px,5vw,72px)}
+:root[data-school=english],.choices .english{--paper:#111D19;--soft:#1B3027;--ink:#EFEEE4;--text:#DDD8C8;--accent:#BE9266}
+:root[data-school=portuguese],.choices .portuguese{--paper:#101D27;--soft:#193441;--ink:#F0E8D8;--text:#F0E8D8;--accent:#D4AE68}
+body{font-size:clamp(17px,1.3vw,19px);line-height:1.65;font-synthesis:none}
+.wrap{width:min(1440px,100% - var(--gutter)*2)}
+h1,main .hero h1{font:400 clamp(2.375rem,5.6vw,5.5rem)/1.05 var(--display);letter-spacing:-.02em}
+h2,.home h2{font:500 clamp(2rem,4vw,3.75rem)/1.1 var(--serif);letter-spacing:-.012em}
+h3,summary{font:600 clamp(1.625rem,2.7vw,2.625rem)/1.18 var(--serif)}
+h4{font:600 clamp(22px,2vw,30px)/1.25 var(--serif)}
+h5{font:600 20px/1.35 var(--sans)}h6{font:600 17px/1.4 var(--sans)}
+a{text-underline-offset:.2em}
+::selection{background:#E6CE94;color:#0D1012}
+header,footer,.skip,.scene{background:var(--paper)}
+header{position:relative;z-index:3}
+.top{min-height:80px;padding-right:5rem;gap:2vw}
+.top nav{gap:1.45vw}
+.top .logo,footer .logo{color:var(--ink);font:400 1.66rem/1 var(--display);letter-spacing:.02em}
+.top a{font:600 16px/1.25 var(--sans)}
+.top .atlas-link{display:inline-flex;gap:8px;align-items:center;color:var(--accent)}
+.sub,.school-menu,thead th,.choices .choice,.choices .caption,footer{background:var(--soft)}
+.edition-menu{position:absolute;top:21px;right:max(var(--gutter),50% - 720px);padding:0;border:0;margin:0}
+.edition-menu summary{font:600 16px/1.5 var(--sans);color:var(--ink);padding:6px;cursor:pointer}
+.edition-menu nav{position:fixed;inset:0;background:var(--paper);padding:5rem var(--gutter);overflow:auto;display:grid;align-content:start;gap:1rem}
+.edition-menu[open] summary{position:fixed;top:12px;right:var(--gutter);z-index:1;background:var(--paper)}
+.edition-menu[open] summary::before{content:'×  '}
+.edition-menu nav a{font:500 clamp(28px,3vw,40px)/1.2 var(--serif);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:.5rem;color:var(--ink)}
+main .cover{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:start;background:var(--paper);color:var(--ink);min-height:85svh;width:100vw;margin-inline:calc(50% - 50vw);padding:6rem max(var(--gutter),50vw - 720px)}
+.cover picture,.cover img,.cover:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.cover:before{content:'';background:rgb(8 11 15 / .61);z-index:-1}
+.cover>div{max-width:min(100%,56rem)}
+.cover h1{color:inherit;font-size:clamp(2.45rem,7.2vw,7.3rem);line-height:1.045;letter-spacing:-.022em;text-wrap:balance}
+.cover h1 em{font-weight:400}
+.cover .intro{font:400 clamp(19px,1.5vw,25px)/1.45 var(--sans);max-width:49ch}
+.cover .eyebrow{color:var(--ink);letter-spacing:.15em}
+.eyebrow:before,.home .eyebrow:after,.scene:after,.hero.illustrated .scene:after{display:none}
+.place{position:absolute;bottom:18px;right:var(--gutter);font:400 13px/1.45 var(--sans);max-width:85%;text-align:right}
+.further{color:var(--ink);margin-top:1rem;font:italic 500 25px/1.3 var(--serif)}
+[data-school=parent] .cover{align-items:center;text-align:center}
+[data-school=parent] .cover .eyebrow{justify-content:center}
+[data-school=parent] .cover .intro{margin-inline:auto}
+[data-school=english] .cover em,[data-school=portuguese] .cover em{display:block}
+[data-school=portuguese] .cover{align-items:flex-end}
+[data-school=portuguese] .cover>div,[data-school=portuguese] .further{width:min(100%,43rem)}
+[data-school=portuguese] .cover img{object-position:50% 58%}
+.choice .scene,.choice,.hero .scene{border-radius:0}
+.choice .scene picture,.hero picture{display:block;width:100%;height:100%}
+.choice:hover .round{color:#0D1012}
+.home{padding-block:4rem 0}
+.choices .caption h2{font-weight:500}
+#services h2,.testimonial h2{max-width:24ch}
+.testimonial blockquote,.review-browser blockquote{font:500 clamp(24px,2vw,30px)/1.35 var(--serif)}
+.student-review figcaption span,.quotation{color:var(--accent)}
+button,main .button,main .cover .button{background:var(--accent);color:#0D1012;border-radius:2px;font:600 16px/1.3 var(--sans);gap:10px;transition:background 160ms}
+main .cover .button{min-height:56px;padding-inline:30px;font-size:18px}
+button:hover,main .button:hover,main .cover .button:hover{background:var(--ink);color:#0D1012}
+input,select,textarea{background:var(--paper);color:var(--ink)}
+#reset:hover,#clear-reviews:hover,button[type=reset]:hover{color:#0D1012}
+#calculator output{font:400 clamp(32px,3vw,48px)/1.3 var(--display)}
+.credits summary{font:400 16px/1.5 var(--sans);color:inherit}
+.credits{font-size:14px;border:0}
+body :focus-visible{outline:2px solid #E6CE94!important;outline-offset:4px!important;box-shadow:0 0 0 5px #0D1012!important}
+[hidden]{display:none!important}
+#atlas-tools:not([hidden]){display:grid;gap:12px;align-items:end;background:var(--soft);padding:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}
+#atlas-list a{display:grid;gap:.4rem;padding:1.35rem 0;border-bottom:1px solid var(--line);text-decoration:none}
+#atlas-list strong{font:600 1.8rem/1.2 var(--serif)}
+#atlas-list span{color:var(--text)}
+#atlas-list a:hover strong{text-decoration:underline}
+@media(max-width:1150px){header .top .org{display:none}.top .atlas-link{margin-left:auto}}
+@media(max-width:850px){header .top .schools{display:none}header .top{display:flex;min-height:64px;gap:10px;padding:8px 4rem 8px 0}.edition-menu{top:13px}.top .logo{font-size:1.18rem}.top .atlas-link svg,#language svg{display:none}.top a,#language{font-size:14px;padding:4px 0}main .cover{padding-block:4.5rem}.cover h1{font-size:clamp(2.15rem,9.5vw,4rem)}}
+@media(max-width:460px){.top .atlas-link{font-size:0;gap:0}.top .atlas-link svg{display:block;width:24px;height:24px}.top #language{font-size:13px;border:0}}
+@media(prefers-reduced-motion:no-preference){.cover picture{animation:develop 800ms ease-out}.edition-menu[open] nav{animation:develop 300ms ease-out}@keyframes develop{from{opacity:.6}to{opacity:1}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(forced-colors:active){body :focus-visible{outline:2px solid Highlight!important}}
+}
+@media print{.cover picture,.place,.edition-menu{display:none}}
+@media screen {
+.edition-menu summary{gap:5px;min-height:44px;padding:0}
+.edition-menu[open] summary:after{content:none}
+.edition-menu[open] summary{z-index:10}
+.edition-menu nav a:focus-visible,.edition-menu nav a:hover{color:var(--accent)}
+header:has(.edition-menu[open]){z-index:6}
+body:has(.edition-menu[open]){overflow:hidden}
+header .top{padding-right:5.5rem}
+#language,.atlas-link{min-height:44px}
+.arch{display:none}
+input:user-invalid,textarea:user-invalid{border-color:#E39A98}
+.study-note{margin-block:clamp(36px,5vw,72px);padding-block:36px;border-block:1px solid var(--line);display:grid;grid-template-columns:2fr 3fr;gap:4vw}
+.study-note h2{font-style:italic}
+.study-note p{max-width:57ch}
+.study-note summary{font-size:1.45rem}
+.study-note small{font:400 2rem/1.5 pinyon-script,cursive;color:var(--accent)}
+@media(max-width:760px){.study-note{grid-template-columns:1fr}.top .logo{font-size:17px}header .top{padding-right:4.5rem}}
+}
