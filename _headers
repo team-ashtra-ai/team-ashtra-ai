@@ -9,6 +9,7 @@
   ! Cache-Control
   Cache-Control: public, max-age=86400, must-revalidate
 /campus/*
+  X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store

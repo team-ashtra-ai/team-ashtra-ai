@@ -7,10 +7,28 @@ const t=(a,b)=>pt?b:a;
 const say=message=>el('notice').textContent=message;
 const dt=value=>new Date(value).toLocaleString(pt?'pt-BR':'en-IE',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Sao_Paulo'});
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const requestedView=new URLSearchParams(location.search).get('view');
+const initialPane=()=>['tasks','records','schedule','help'].includes(requestedView)?requestedView:
+  ['profile','settings'].includes(requestedView)?'help':'schedule';
 function translate(){
  document.documentElement.lang=pt?'pt-BR':'en';
  const copy={label:['Students and staff','Alunos e equipe'],title:['Welcome back','Boas-vindas'],intro:['Use the account provided by the school.','Use a conta fornecida pela escola.'],language:['Português','English'],pass:['Password','Senha'],enter:['Sign in','Entrar'],logout:['Sign out','Sair'],lost:['Need help signing in?','Precisa de ajuda para entrar?'],assist:['Contact the school for an identity check and account recovery. Never email your password.','Fale com a escola para verificar sua identidade e recuperar o acesso. Nunca envie sua senha por e-mail.']};
  for(const [id,pair] of Object.entries(copy))el(id).textContent=t(...pair);
+ const notices=new Map([
+  ['register',t('Accounts are issued after the school verifies your identity. Contact the school to request access.','O acesso é criado após a escola verificar sua identidade. Solicite uma conta à equipe.')],
+  ['reset',t('Ask the school for an identity check and account recovery. Do not send a password or code.','Solicite à escola a verificação de identidade e a recuperação da conta. Não envie senha nem código.')],
+  ['verify',t('This page cannot verify an email token. Contact the school to confirm account access.','Esta página não valida códigos de e-mail. Confirme o acesso com a escola.')],
+  ['subscription',t('No subscription has been confirmed. There is no active newsletter sign-up.','Nenhuma assinatura foi confirmada. O cadastro de novidades não está ativo.')],
+  ['unsubscribe',t('No preference was changed. Contact the school to review any communications.','Nenhuma preferência foi alterada. Consulte a escola sobre as comunicações.')],
+  ['records',t('Sign in to check your records. This link does not confirm a payment or issue a document.','Entre para conferir os registros. Este link não confirma pagamentos nem emite documentos.')],
+  ['tasks',t('Sign in to view assignments and feedback.','Entre para consultar tarefas e comentários.')],
+  ['schedule',t('Sign in to check the actual dates in your schedule.','Entre para consultar as datas da sua agenda.')],
+  ['help',t('Sign in to check replies or ask about the status of a request.','Entre para conferir respostas ou consultar uma solicitação.')],
+  ['settings',t('Sign in to request account changes through private support.','Entre para solicitar alterações da conta pelo suporte privado.')],
+  ['profile',t('Sign in to check your name and request a correction.','Entre para conferir seu nome e solicitar uma correção.')]
+ ]);
+ if(notices.has(requestedView))el('intro').textContent=notices.get(requestedView);
+ if(['register','reset','verify','subscription','unsubscribe'].includes(requestedView))el('lost').parentElement.open=true;
  document.querySelector('header a').href=pt?'/pt-br/':'/';
 }
 function clear(){
@@ -36,7 +54,7 @@ async function openCase(id){
  if(!id){say(t('No assigned cases.','Nenhum caso atribuído.'));return}
  const data=await rpc('read',id);
  if(id!==caseId)return;
- record=data;tab=record.staff?'case':'schedule';say('');render();
+ record=data;tab=record.staff?'case':initialPane();say('');render();
 }
 function people(){
  const select=document.createElement('select'),label=document.createElement('label');
@@ -98,6 +116,7 @@ function course(c){
  }
  }
  if(tab==='tasks'){
+ if(!c.tasks?.length)h+='<p>'+t('No assignments yet.','Nenhuma atividade até agora.')+'</p>';
  if(staff)h+=detail(t('New assignment','Nova atividade'),form('assign',c.id,text(t('Task','Instruções'))+field('due',t('Due date','Prazo'),'date'),t('Assign','Atribuir')));
  for(const x of c.tasks||[]){
  h+='<h3>'+esc(x.due)+'</h3><p>'+esc(x.prompt)+'</p><p>'+esc(x.answer)+'</p>';
@@ -108,6 +127,16 @@ function course(c){
  }
  if(tab==='records'){
  const attended=(c.lessons||[]).filter(x=>x.attended!=null);
+ const duration=attended.reduce((n,l)=>n+(Date.parse(l.end)-Date.parse(l.start))/60000,0);
+ const total=attended.reduce((n,l)=>n+l.attended,0);
+ if(duration>0)h+='<p>'+t('Attendance across recorded sessions','Frequência nas aulas com registro')+' · '+(100*total/duration).toFixed(1)+'% ('+esc(total)+' / '+esc(duration)+' min)</p>';
+ else h+='<p>'+t('No recorded attendance yet.','Ainda não há registro de presença.')+'</p>';
+ const work=c.tasks||[];
+ if(work.length){
+   const submitted=work.filter(x=>x.answer).length;
+   h+='<label>'+t('Assignments submitted','Atividades entregues')+' · '+submitted+'/'+work.length+' <progress value="'+submitted+'" max="'+work.length+'"></progress></label>';
+ }
+
  h+='<p>'+t('Minutes attended','Minutos de presença')+' · '+attended.reduce((n,x)=>n+x.attended,0)+'</p>';
  for(const l of attended)h+='<p>'+dt(l.start)+' · '+esc(l.title)+' · '+esc(l.attended)+' min</p>';
  if(staff)h+=detail(t('Prepare document','Preparar documento'),form('document',c.id,choice('kind',t('Document','Documento'),[['contract',t('Contract','Contrato')],['syllabus',t('Syllabus','Ementa')],['attendance_statement',t('Attendance','Frequência')],['transcript',t('Transcript','Histórico')],['certificate',t('Certificate','Certificado')]]),t('Create draft record','Criar registro de rascunho')));
@@ -198,6 +227,11 @@ function render(){
  }else{
  if(tab==='schedule'){
  h+='<p>'+t('All times in Brasília.','Horário de Brasília.')+'</p>';
+ const next=[...(record.appointments||[]),...(record.courses||[]).flatMap(c=>(c.lessons||[]).filter(l=>l.status==='planned'))].filter(x=>Date.parse(x.start)>Date.now()).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))[0];
+ if(next){
+   const local=new Date(next.start).toLocaleString(pt?'pt-BR':'en-IE',{dateStyle:'medium',timeStyle:'short'});
+   h+='<article><h3>'+t('Next session','Próximo encontro')+'</h3><p>'+esc(next.title)+' · '+dt(next.start)+'</p><p>'+t('Your time','Seu horário')+' · '+esc(local)+' · '+esc(Intl.DateTimeFormat().resolvedOptions().timeZone)+'</p></article>';
+ }else h+='<p>'+t('No upcoming session is listed.','Não há próximo encontro na agenda.')+'</p>';
  for(const x of record.appointments||[])h+='<p>'+dt(x.start)+' – '+dt(x.end)+' · '+status(x.title)+'</p>';
  }
  if(!record.courses?.length)h+='<p>'+t('No active course yet.','Ainda não há curso ativo.')+'</p>';

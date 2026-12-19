@@ -15,6 +15,10 @@
   choose(intent,params.get('intent'));
   choose(service,params.get('service'));
   if(/^\d{1,3}$/.test(params.get('units')))units.value=params.get('units');
+  if(intent.value==='lesson'){
+    day.value=params.get('day')||'';
+    hour.value=params.get('hour')||'';
+  }
   const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
   const brTime=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   let proof='',widget,request,signature='',busy=false;
