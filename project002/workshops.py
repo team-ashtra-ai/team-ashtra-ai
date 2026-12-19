@@ -1,4 +1,5 @@
 """Page-specific controls. No storage of answers or submission data."""
+from practice import activities
 import json
 from html import escape
 from inventory228 import HERE
@@ -17,7 +18,7 @@ for line in (HERE/'seminars.txt').read_text().splitlines():
     SEMINARS[int(number)]=((en,first,second),(pt,one,two))
 
 def widgets(i,L,a,url,pt):
-    output=''
+    output=activities(i,L,pt)
     if i in SEMINARS:
         heading,first,second=map(escape,SEMINARS[i][int(pt)])
         output+=f'<section class="study-note"><div><h2>{heading}</h2></div><div><p>{first}</p><p>{second}</p></div></section>'
@@ -51,7 +52,9 @@ def widgets(i,L,a,url,pt):
     if i in (1,24):
         output+=lab(L('Practical questions','Dúvidas práticas'),f"""<details><summary>{L('What does an hour cost?','Quanto custa uma hora?')}</summary><p>US$25 · {a(12)}</p></details>
 <details><summary>{L('Can I choose a time?','Posso escolher um horário?')}</summary><p>{L('Suggest two weekday times. The school confirms each appointment in writing.','Sugira dois horários em dias úteis. A escola confirma por escrito.')} {a(130)}</p></details>""")
-    if i==24:output+='<div class="filters"><label>'+L('Filter questions','Filtrar perguntas')+'<input id="questions-filter" type="search"></label><output aria-live="polite"></output></div>'
+    if i==103:
+        output+=lab(L('Using the collection','Como usar o acervo'),'<p>'+L('The activities and readings are free to use without an account. In a graded notebook choose a level from A1 to C1. A reading in English opens a related Portuguese task when you switch languages.','As atividades e leituras são gratuitas e dispensam cadastro. Nos cadernos por nível, escolha de A1 a C1. Ao mudar de idioma, cada leitura em inglês abre uma atividade relacionada em português.')+'</p>')
+    if i==24:output+='<div class="filters"><label>'+L('Filter questions','Filtrar perguntas')+'<input id="questions-filter" type="search"></label><label>'+L('Subject','Assunto')+'<select id="questions-topic"><option value="">'+L('All','Todos')+'</option><option value="study">'+L('Study plans','Plano de estudo')+'</option><option value="fees">'+L('Costs','Custos')+'</option><option value="records">'+L('Documents','Documentos')+'</option></select></label><output aria-live="polite"></output></div>'
     if i in [127,137]:
         steps=[('Check course and dates','Conferir curso e datas'),('Confirm required records','Confirmar documentos exigidos'),('Review agreement and payment terms','Revisar contrato e pagamento'),('Receive written confirmation','Receber confirmação escrita')] if i==127 else [('Open Campus','Abrir o Campus'),('Check the session time','Conferir o horário'),('Test the microphone','Testar o microfone'),('Find the first assignment','Localizar a primeira atividade')]
         output+=lab(L('My checklist','Minha lista'),''.join('<label><input type="checkbox">'+L(*x)+'</label>' for x in steps)+'<progress max="4" value="0" aria-label="'+L('Progress','Progresso')+'"></progress><output aria-live="polite"></output>','checklist')
@@ -82,6 +85,7 @@ def widgets(i,L,a,url,pt):
     if i in (25,128,129,130,134,136,175,176,141,172,173,174):
         intent='quote' if i==176 else 'lesson' if i in (128,129,130,134,136) else 'support' if i in (141,172,173,174) else 'contact'
         if i!=174:output+='<div class="tool-links">'+''.join(a('/'+school+'/contact/?intent='+intent,label,' class="planner"') for school,label in [('english',L('English enquiry','Consulta de inglês')),('portuguese',L('Portuguese enquiry','Consulta de português'))])+'</div>'
+    if i==24:output+='<div class="tool-links">'+a('/english/faq/')+a(171)+a(141)+'</div>'
     if i in (213,223):
         output+=lab(L('Reading language','Idioma de leitura'),'<button data-save="en">English</button> <button data-save="pt-BR">Português</button> <button data-save="">'+L('Forget','Esquecer')+'</button><output role="status"></output><a href="/sitemap/">Site Atlas</a> · <a href="/pt-br/sitemap/">Atlas do site</a>','language')
     if i in (88,89,90,96,98,99,112,119,74,75) or i and 64<=i<=73:

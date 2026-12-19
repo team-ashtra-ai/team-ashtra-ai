@@ -53,6 +53,29 @@ with sync_playwright() as playwright:
         go('/faq/')
         page.fill('#questions-filter','zzzzzzzz')
         assert not page.locator('#faq-main details:visible').count()
+        page.fill('#questions-filter','')
+        page.select_option('#questions-topic','fees')
+        assert page.locator('#faq-main details:visible').count()==3
+        go('/resources/')
+        page.select_option('[data-filter=level]','graded')
+        assert page.locator('.results a:visible').count()==5
+        go('/exam-resources/')
+        page.select_option('[data-filter=exam]','ielts')
+        page.select_option('[data-filter=skill]','listening')
+        assert page.locator('.results a:visible').count()==1
+        go('/resources/exercises/')
+        assert page.locator('.exercises article').count()==21
+        page.select_option('[data-key=target]','pt-BR')
+        page.select_option('[data-key=skill]','160')
+        page.select_option('[data-key=stage]','A2')
+        assert page.locator('.exercises article:visible').count()==1
+        item=page.locator('.exercises article:visible')
+        item.locator('input').first.check()
+        assert item.locator('.solution').is_visible()
+        item.locator('input').nth(1).check()
+        assert '1 / 1' in page.inner_text('.practice>output')
+        page.click('.practice .filters button')
+        assert page.locator('.exercises article:visible').count()==21
         go('/pricing/')
         page.fill('.lab input','8')
         assert page.inner_text('.lab output')=='US$200'

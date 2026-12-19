@@ -111,6 +111,15 @@ def publication(out,rows,release):
                 else:
                     i=IDS.get(u)
                     flags=''
+                    if mode=='library':
+                        kind='reading' if u.startswith('/blog/') else 'worksheet' if i in (106,167) else 'practice' if i in range(160,170) or i==115 else 'guide'
+                        target=('pt' if pt else 'en') if u.startswith('/blog/') else 'both' if i in (160,161,165,166,168) else 'en' if i in (115,162,163,169) else 'guide'
+                        level='graded' if i in (160,161,165,166,168) else 'mixed'
+                        flags=f' data-kind="{kind}" data-target="{target}" data-level="{level}"'
+                    if mode=='exam':
+                        exam='ielts' if 64<=i<=73 else 'cambridge' if i==74 else 'toefl' if i==75 else 'celpe'
+                        skill={67:'writing',72:'writing',68:'speaking',73:'speaking',69:'reading',70:'listening'}.get(i,'mixed')
+                        flags=f' data-exam="{exam}" data-skill="{skill}"'
                     if mode=='courses':
                         lang='en' if b=='english' else 'pt' if b=='portuguese' else 'ask'
                         level='entry' if i in (37,38,48,86,87,91) else 'advanced' if i in (44,50,63,65,74,75,76,77,80,81,95,96) else 'ask'
@@ -125,10 +134,20 @@ def publication(out,rows,release):
             if i==36:items=[u for u in items if IDS.get(u) in range(37,98) and IDS[u] not in (62,63,84,85)]
             if i in (100,102,148):items=[u for u in items if u.startswith('/blog/') and u!='/blog/']
             filters=''
+            def choices(key,title,values):
+                return f'<label>{title}<select data-filter="{key}"><option value="">{L("All","Todos")}</option>'+''.join(f'<option value="{v}">{x}</option>' for v,x in values.items())+'</select></label>'
+            if i==103:
+                filters+=choices('kind',L('Type','Tipo'),dict(reading=L('Reading','Leitura'),practice=L('Exercise','Exercício'),worksheet=L('Download','Material para baixar'),guide=L('Guide','Guia')))
+                filters+=choices('target',L('Material language','Idioma do material'),dict(en='English',pt='Português',both=L('Bilingual','Bilíngue'),guide=L('Localised guide','Guia no seu idioma')))
+                filters+=choices('level',L('Level','Nível'),dict(graded=L('Graded tasks A1–C1','Atividades A1–C1'),mixed=L('General collection','Acervo geral')))
+            if i==118:
+                items=[u for u in items if IDS.get(u) in (*range(64,76),96)]
+                filters+=choices('exam',L('Exam','Exame'),dict(ielts='IELTS',cambridge='Cambridge English',toefl='TOEFL',celpe='Celpe-Bras'))
+                filters+=choices('skill',L('Skill','Habilidade'),dict(reading=L('Reading','Leitura'),listening=L('Listening','Escuta'),speaking=L('Speaking','Fala'),writing=L('Writing','Escrita'),mixed=L('Integrated','Integradas')))
             if i==36:
                 for key,label,values in [('lang',L('Language','Idioma'),[('en',L('English','Inglês')),('pt',L('Portuguese','Português'))]),('stage',L('Level','Nível'),[('entry',L('Starting out','Inicial')),('advanced',L('Advanced task','Tarefa avançada'))]),('format',L('Format','Modalidade'),[('online','Online'),('class',L('Classroom enquiry','Consulta presencial')),('group',L('Group enquiry','Consulta em grupo'))]),('rate',L('Rate','Valor'),[('25','US$25/h')])]:
                     filters+=f'<label>{label}<select data-filter="{key}"><option value="">{L("All","Todos")}</option>'+''.join(f'<option value="{v}">{x}</option>' for v,x in values+[('ask',L('Check with school','Sob consulta'))])+'</select></label>'
-            return '<section class="finder"><div hidden class="filters"><label>'+L('Search','Buscar')+'<input type="search"></label>'+filters+'<button type="button" class="clear">'+L('Clear','Limpar')+'</button><output aria-live="polite"></output></div><div class="results">'+cards(items,'courses' if i==36 else 'pages')+'</div><button class="more" hidden>'+L('More results','Mais resultados')+'</button></section>'
+            return '<section class="finder"><div hidden class="filters"><label>'+L('Search','Buscar')+'<input type="search"></label>'+filters+'<button type="button" class="clear">'+L('Clear','Limpar')+'</button><output aria-live="polite"></output></div><div class="results">'+cards(items,{36:'courses',103:'library',118:'exam'}.get(i,'pages'))+'</div><button class="more" hidden>'+L('More results','Mais resultados')+'</button></section>'
         for u,(title,desc,brand) in index.items():
             i=IDS.get(u)
             private=u not in visible

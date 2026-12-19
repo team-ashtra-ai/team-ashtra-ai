@@ -38,9 +38,11 @@
   if(faq){
     const region=document.getElementById('faq-main');
     region.before(faq.parentElement.parentElement);
-    faq.oninput=()=>{
+    const topic=document.querySelector('#questions-topic');
+    const subjects=['study','study','study','fees','records','study','study','fees','fees','records'];
+    topic.onchange=faq.oninput=()=>{
       const questions=all('details',region);
-      questions.forEach(q=>q.hidden=!norm(q.textContent).includes(norm(faq.value)));
+      questions.forEach((q,index)=>q.hidden=!!(topic.value&&subjects[index]!==topic.value)||!norm(q.textContent).includes(norm(faq.value)));
       faq.closest('.filters').querySelector('output').textContent=questions.filter(q=>!q.hidden).length+' / '+questions.length;
     };
   }
@@ -72,8 +74,8 @@
           const unavailable=()=>out.textContent=t('Playback unavailable. Open the transcript.','Áudio indisponível. Abra a transcrição.');
           if(!window.speechSynthesis)return unavailable();
           speechSynthesis.cancel();
-          const voice=new SpeechSynthesisUtterance(lab.querySelector('[lang=en]').textContent);
-          voice.lang='en-IE';voice.rate=.88;voice.onerror=unavailable;voice.onstart=()=>out.textContent='';
+          const voice=new SpeechSynthesisUtterance(lab.querySelector('details p[lang]').textContent);
+          voice.lang=lab.querySelector('details p[lang]').lang==='pt-BR'?'pt-BR':'en-IE';voice.rate=.88;voice.onerror=unavailable;voice.onstart=()=>out.textContent='';
           speechSynthesis.speak(voice);
         };break;
       case 'date':{
@@ -105,4 +107,34 @@
       }
     }
   }
+})();
+(() => {
+  const bank=document.querySelector('.practice');
+  if(!bank)return;
+  const entries=[...bank.querySelectorAll('article')];
+  const filters=bank.querySelector('.filters'),search=filters.querySelector('input');
+  const selects=[...filters.querySelectorAll('select')];
+  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  function update(){
+    const term=norm(search.value.trim());
+    let attempted=0,correct=0,total=0;
+    for(const item of entries){
+      item.hidden=!(selects.every(s=>!s.value||item.dataset[s.dataset.key]===s.value)&&norm(item.querySelector('h3').textContent).includes(term));
+      if(item.hidden)continue;
+      total++;
+      const choice=item.querySelector('input:checked');
+      if(choice){
+        attempted++;
+        const ok=choice.value===item.dataset.correct;
+        if(ok)correct++;
+        item.querySelector('p[role=status]').textContent=ok?t('Correct','Resposta correta'):t('Review the explanation','Confira a explicação');
+        item.querySelector('.solution').hidden=false;
+      }
+    }
+    bank.querySelector(':scope > output').textContent=total?attempted+' / '+total+t(' attempted · ',' respondidas · ')+correct+t(' correct',' certas'):t('No exercises match. Clear one of the filters.','Nenhuma atividade encontrada. Retire um filtro.');
+  }
+  filters.hidden=false;
+  filters.querySelector('button').onclick=()=>{search.value='';selects.forEach(s=>s.value='');update();search.focus()};
+  bank.oninput=update;
+  update();
 })();
