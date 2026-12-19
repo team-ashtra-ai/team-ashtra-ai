@@ -11,7 +11,7 @@ from build import build, ROOT, ORIGIN, INBOX, PAGES, tr
 from check import crawl, parse, require
 from acceptance import validate
 
-RELEASE='project002-public-20261219-3'
+RELEASE='project002-public-20261219-4'
 COPY={
  'english/contact/': 'Tell Ashlyn which skill you want to practise, your current level and two possible lesson times with your time zone. For an exam, include the test date if you know it.|Conte à Ashlyn o que deseja praticar, seu nível e dois horários possíveis com o fuso. Se for fazer uma prova, informe a data se já souber.',
  'portuguese/contact/': 'Include your current level, when you would like to start and how long you plan to study. Mention any school records you need.|Informe seu nível, quando gostaria de começar e por quanto tempo pretende estudar. Diga se precisa de documentação escolar.',
@@ -119,7 +119,14 @@ def verify(out,rows):
             require(set(listed)==expected and len(listed)==len(expected),path)
         require(doc.xpath('//meta[@name="robots"]/@content')==['index,follow'],path)
         require(doc.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+path],path)
-        require(not doc.xpath('//form|//script[@src!="/school.js"]'),path)
+        from requests_ui import PATHS,active_key
+        has_request=path.removeprefix('/pt-br/').lstrip('/') in PATHS
+        require(len(doc.xpath('//form'))==int(has_request),path)
+        require(not doc.xpath('//form[@action or @id!="study-request" or @method!="post"]'),path)
+        require(doc.xpath('//script/@src')==(['/school.js','/requests.js'] if has_request else ['/school.js']),path)
+        if has_request:
+            require(doc.xpath('//*[@id="request-desk"]/@data-key')==[active_key()],path)
+            require(('fetch(' in (out/'requests.js').read_text())==bool(active_key()),'Unexpected intake mode')
         require(doc.xpath('//a[@href=$address]',address='mailto:'+INBOX),path)
         require(not re.search(r'\b(this preview|this draft|fictional details in this preview|nesta prévia|neste rascunho)\b',doc.text_content(),re.I),path)
         for href in doc.xpath('//a/@href'):

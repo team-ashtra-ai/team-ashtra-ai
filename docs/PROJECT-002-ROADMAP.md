@@ -1,6 +1,12 @@
 # ASH-TRA Project 002 · Public release and remaining milestones
 
-19 December 2026 · Website release project002-public-20261219-2
+19 December 2026 · Website release project002-public-20261219-4
+
+## Current public and operational status
+
+The [staff calendar and admissions guide](phase3/README.md) covers requests, confirmed appointments, rescheduling, cancellations, tuition offers, admission decisions and approval-only messages. The private Supabase migration has been applied. The website is in email-draft mode pending the public Turnstile key and authorised end-to-end acceptance. No automatic sending is active.
+
+Phase 2 now includes responsive school wordmarks, six bilingual close-reading exercises, 32 photographic feature pages, six bilingual sharing cards, the searchable Atlas and a restrained photographic entrance. Founder portraits, full content review, commercial decisions and final sign-off remain open. Phase 3 still needs connected intake acceptance and verified delivery. Phases 4–6 remain separate.
 
 ## Phase 2 editorial update
 
@@ -8,7 +14,7 @@ The founder reports Phase 1 complete locally. Verify the new release separately.
 
 The public export now applies project002/edition.py after the isolated preview. Edit edition.css and edition.js beside it and rebuild with public_site.py. Keep versioned media/edition files and font licences in the public tree. The three dark themes use photographic openings, responsive crops, the shared masthead, bilingual menu, searchable Atlas, lesson comparisons and direct email. Image sources and licensing appear in the photography credits.
 
-Phase 2 remains open for approved portraits and individual marks, broader subject-specific photography, sharing cards, commercial decisions including the illustrative document fee, full editorial review and founder acceptance. Check actual photography contrast, non-Chromium browsers and assistive technology. Retain educational examples separately from approved courses.
+Phase 2 remains open for approved portraits and final mark approval, broader subject-specific photography, commercial decisions including the illustrative document fee, full editorial review and founder acceptance. Check actual photography contrast, non-Chromium browsers and assistive technology. Retain educational examples separately from approved courses.
 
 ## Original release baseline
 

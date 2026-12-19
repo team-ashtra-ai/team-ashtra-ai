@@ -1,0 +1,134 @@
+(() => {
+  const desk=document.getElementById('request-desk');
+  if(!desk)return;
+  const english=document.documentElement.dataset.school==='english';
+  const locale=document.documentElement.lang;
+  const text=(en,br)=>locale==='en'?en:br;
+  const by=id=>document.getElementById(id);
+  const form=by('study-request'), review=by('review-request'), fields=form.elements;
+  const result=by('request-result'), send=by('confirm-request'), edit=by('edit-request');
+  const {intent,service,units,goal,full,email,privacy,accurate,day,hour,alternative}=fields;
+  const sitekey=desk.dataset.key;
+  const params=new URLSearchParams(location.search);
+  const choose=(select,v)=>{if([...select.options].some(o=>o.value===v))select.value=v};
+  choose(intent,desk.dataset.intent);
+  choose(intent,params.get('intent'));
+  choose(service,params.get('service'));
+  if(/^\d{1,3}$/.test(params.get('units')))units.value=params.get('units');
+  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const brTime=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  let proof='',widget,request,signature='',busy=false;
+  function timing(){
+    day.setCustomValidity('');
+    by('local-time').textContent='';
+    if(day.disabled||!day.value||!hour.value)return;
+    const chosen=new Date(day.value+'T'+hour.value+':00-03:00');
+    const weekday=new Date(day.value+'T12:00Z').getUTCDay();
+    if(!Number.isFinite(+chosen)||chosen<=new Date()||weekday===0||weekday===6||brTime.format(chosen)!==hour.value){
+      day.setCustomValidity(text('Choose a future weekday in Brasília.','Escolha um dia útil futuro em Brasília.'));
+      return;
+    }
+    by('local-time').textContent=text('Your local time','Seu horário local')+' · '+new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(chosen)+' · '+zone;
+  }
+  function update(){
+    const schedule=['lesson','consultation'].includes(intent.value);
+    by('preferences').hidden=by('preferences').disabled=!schedule;
+    day.disabled=hour.disabled=!schedule;
+    day.required=hour.required=schedule;
+    const quote=intent.value==='quote';
+    units.parentElement.hidden=units.disabled=!quote;
+    units.required=quote;
+    by('estimate').textContent=quote&&units.value&&units.validity.valid?
+      text('Tuition estimate','Estimativa das aulas')+' · US$'+(Number(units.value)*(english?25:375)).toLocaleString(locale):'';
+    accurate.parentElement.hidden=accurate.disabled=intent.value!=='application';
+    accurate.required=!accurate.disabled;
+    full.setCustomValidity(full.value&&full.value.trim().length<2?text('Enter your name.','Informe seu nome.'):'');
+    goal.setCustomValidity(goal.value&&goal.value.trim().length<3?text('Please add details.','Acrescente detalhes.'):'');
+    timing();
+  }
+  form.addEventListener('input',update);
+  form.addEventListener('change',update);
+  update();
+  const selected=s=>s.selectedOptions[0].textContent;
+  const school=english?'English School':'Portuguese School';
+  const inbox='ashtra.hq@gmail.com';
+  const failure=text('No receipt. Your details are still here. Retry verification or contact us by email.','Sem confirmação. Seus dados continuam aqui. Tente verificar novamente ou fale conosco por e-mail.');
+  function verified(value){
+    proof=value;
+    send.disabled=busy||!proof;
+    if(!busy&&value)result.textContent='';
+  }
+  function resetProof(){
+    verified('');
+    if(widget!==undefined)window.turnstile.reset(widget);
+  }
+  if(sitekey){
+    const script=document.createElement('script');
+    script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload=()=>{widget=window.turnstile.render('#verification',{
+      sitekey,size:'flexible',language:locale,callback:verified,
+      'expired-callback':()=>{
+        verified('');
+        if(!busy&&!review.hidden)edit.click();
+        result.textContent=text('Please verify again before sending.','Faça a verificação novamente antes de enviar.');
+      },'error-callback':()=>{verified('');result.textContent=failure}
+    })};
+    script.onerror=()=>{result.textContent=failure};
+    document.head.append(script);
+  }
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    update();
+    if(busy||!form.reportValidity())return;
+    if(sitekey&&!proof){result.textContent=failure;return}
+    const windowText=day.disabled?'':day.value+' '+hour.value+' America/Sao_Paulo';
+    const detail=units.disabled?windowText&&alternative.value.trim():units.value+text(english?' teaching hours':' weeks',english?' horas de aula':' semanas');
+    const docs=fields.documents;
+    const data={name:full.value.trim(),email:email.value.trim(),locale,goal:goal.value.trim(),service:service.value,intent:intent.value,privacy:privacy.checked,
+      accurate:accurate.required&&accurate.checked,window:windowText,detail,documents:docs?.value};
+    const snapshot=JSON.stringify(data);
+    if(snapshot!==signature){signature=snapshot;request={...data,id:crypto.randomUUID()}}
+    review.querySelector('.draft').textContent=[
+      'ASH-TRA '+school,selected(intent)+' · '+selected(service),data.name,data.email,
+      docs?text('School records','Documentos escolares')+' · '+selected(docs):'',
+      windowText,detail,data.goal,privacy.parentElement.querySelector('span').firstChild.textContent,
+      data.accurate?accurate.parentElement.textContent:''
+    ].filter(Boolean).join('\n');
+    result.textContent='';
+    send.textContent=sitekey?text('Submit request','Enviar solicitação'):text('Open email app','Abrir aplicativo de e-mail');
+    send.disabled=false;
+    form.hidden=true;review.hidden=false;review.querySelector('h3').focus();
+  });
+  edit.onclick=()=>{
+    if(busy)return;
+    review.hidden=true;form.hidden=false;by('manual-send').hidden=true;
+    result.textContent='';intent.focus();
+  };
+  send.onclick=async()=>{
+    if(busy||!request)return;
+    if(!sitekey){
+      by('manual-send').hidden=false;
+      const body=encodeURIComponent(review.querySelector('.draft').textContent);
+      const subject=encodeURIComponent('ASH-TRA '+school+' · '+selected(intent));
+      if(body.length+subject.length>=1800){
+        result.textContent=text('This draft is long. Copy it into a new message to '+inbox,'O texto é longo. Copie-o para um novo e-mail para '+inbox);
+        return;
+      }
+      location.href='mailto:'+inbox+'?subject='+subject+'&body='+body;
+      return;
+    }
+    if(!proof)return;
+    busy=send.disabled=edit.disabled=true;
+    result.textContent=text('Submitting…','Enviando…');
+    try{
+      const code=await submitToSchool(english?'english':'portuguese',request,proof);
+      if(code!==202)throw Error();
+      review.hidden=true;
+      result.textContent=text('Received for staff review. This does not confirm a booking or admission. Reference ','Recebida para análise. Isto não confirma agendamento nem admissão. Referência ')+request.id;
+      form.reset();request=null;
+    }catch{
+      busy=edit.disabled=false;edit.click();resetProof();result.textContent=failure;
+    }
+  };
+  desk.hidden=false;
+})();

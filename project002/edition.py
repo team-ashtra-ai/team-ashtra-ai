@@ -3,6 +3,8 @@ import re
 from html import escape
 from pathlib import Path
 from lxml import html
+from requests_ui import insert_request,export_request_assets
+from editorial import polish
 
 HERE=Path(__file__).parent
 PHOTOS={
@@ -126,6 +128,11 @@ def edition(out,rows):
             if '/media/edition/'+key+'.webp' in s:sources[key]=record
         if kind=='article':
             s=s.replace('<main ', '<progress id="reading-progress" hidden max="100" aria-label="'+T('Reading progress','Progresso da leitura')+'"></progress><main ',1)
+        s=polish(s,brand,path,T,scene,sources,FEATURES)
+        s=insert_request(s,path,root,T)
+        if path=='privacy/':
+            notice=T('The request planner prepares a draft on your device. If you send it by email, your email provider handles delivery. The school uses the information to review your request, plan appointments and respond. Course interest does not subscribe you to marketing.', 'O planejador prepara um rascunho no seu dispositivo. Se você enviar a mensagem por e-mail, seu provedor fará a entrega. A escola usa os dados para analisar a solicitação, planejar horários e responder. Demonstrar interesse não inscreve você em campanhas de marketing.')
+            s=s.replace('<div class="copy" id="policy-main">','<div class="copy" id="policy-main"><p>'+notice+'</p>',1)
         def credit(place,author,src,lic):
             version='3.0' if src=='Ruas_de_Paraty.jpg' else '4.0'
             source=T('Source','Fonte')
@@ -135,6 +142,7 @@ def edition(out,rows):
         credits=''.join(credit(*record) for record in sources.values())
         s=s.replace('</footer>',f'<details class="wrap credits"><summary>{T("Photography credits","Créditos das fotografias")}</summary>{T("Cropped and compressed under the licences below.","Recortes e compressão sob as licenças abaixo.")}{credits}</details></footer>')
         file.write_text(s)
+    export_request_assets(out)
     for ext in ('css','js'):
         dest=out/('school.'+ext)
         dest.write_text(dest.read_text()+'\n'+(HERE/('edition.'+ext)).read_text())
