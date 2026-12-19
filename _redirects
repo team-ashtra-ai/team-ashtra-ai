@@ -6,3 +6,19 @@
 /schedule/* /consultation/ 301
 /pay-consultation/* /consultation/ 301
 /index.htm / 301
+
+# Source and operations directories are outside the public website.
+/project002/* / 302
+/docs/* / 302
+/scripts/* / 302
+/partials/* / 302
+/.tmp/* / 302
+/assets/js/* / 302
+/assets/css/* / 302
+/AGENTS.md / 302
+/README.md / 302
+/package.json / 302
+/package-lock.json / 302
+/tmp2bu62pak.cjs / 302
+/tmpiecjdfud.cjs / 302
+/tmpirsmruu3.cjs / 302

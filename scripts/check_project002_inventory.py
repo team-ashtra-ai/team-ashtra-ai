@@ -94,7 +94,7 @@ def verify(xml, reconciliation, architecture):
 
 def main():
     errors, summary = verify(
-        (ROOT / "sitemap.xml").read_text(encoding="utf-8"),
+        (ROOT / "project002/original/sitemap.xml").read_text(encoding="utf-8"),
         (ROOT / "docs/AT01-RECONCILIATION.md").read_text(encoding="utf-8"),
         (ROOT / "docs/AT02-INFORMATION-ARCHITECTURE.md").read_text(encoding="utf-8"),
     )

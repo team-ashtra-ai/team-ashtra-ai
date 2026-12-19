@@ -16,7 +16,7 @@ class References(HTMLParser):
 
 
 root = Path(__file__).resolve().parents[2]
-ignored = {'.git','node_modules','.tmp','docs','screenshots','.pages-dist','.venv'}
+ignored = {'.git','project002','node_modules','.tmp','docs','screenshots','.pages-dist','.venv'}
 missing = []
 files = [p for p in root.rglob('*.html') if not ignored.intersection(p.relative_to(root).parts)]
 for page in files:

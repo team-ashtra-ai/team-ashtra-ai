@@ -1,3 +1,7 @@
+# ASH-TRA · Project 002
+
+The founder approved the public website and main consolidation on 19 December 2026. Start with the [current scope, milestones and build instructions](docs/PROJECT-002-ROADMAP.md). The root contains the bilingual public edition. Direct email is available while protected intake and Resend delivery await live acceptance. Never publish the local training desk. The following notes describe the original Portuguese site and earlier review process.
+
 > **Current status — 17 December 2026:** This checkout is now registered in AI Company HQ for source analysis and advisory planning. Read [HQ onboarding](docs/HQ-ONBOARDING.md) for the current backlog and limits. Legacy form delivery, provider setup, public deployment and programme claims are not accepted as verified.
 
 # ASH-TRA Languages Brazil — Original Design Rebuild

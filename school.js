@@ -1,0 +1,142 @@
+'use strict';
+const pt = document.documentElement.lang === 'pt-BR';
+const t = (a,b) => pt ? b : a;
+const picker = document.querySelector('#language');
+const calc = document.querySelector('#calculator');
+const query = new URLSearchParams(location.search);
+if (calc) {
+  const box = calc.querySelector('input'), output = calc.querySelector('output');
+  const money = n => 'US$' + n.toLocaleString(pt ? 'pt-BR':'en-US');
+  const quote = calc.querySelector('a'), base = quote.href;
+  const focus = calc.querySelector('select');
+  if (focus && [...focus.options].some(o=>o.value===query.get('service'))) focus.value=query.get('service');
+  function total() {
+    const valid = box.validity.valid;
+    quote.href = base;
+    picker.href = picker.pathname;
+    if (focus && focus.value) {
+      quote.href += '&service=' + encodeURIComponent(focus.value);
+      picker.href += '?service=' + encodeURIComponent(focus.value);
+    }
+    if (!valid) {
+      output.textContent = t('Choose a whole number within the range.', 'Escolha um número inteiro dentro do intervalo.');
+      return;
+    }
+    const hours = box.valueAsNumber * Number(calc.dataset.week);
+    const tuition = hours * Number(calc.dataset.rate);
+    const fee = Number(calc.dataset.fee);
+    output.textContent = hours + ' h · ' + money(tuition) + t(' tuition',' em aulas') +
+      (fee ? '\n' + t('With document fee: ', 'Com taxa de documentação: ') + money(tuition+fee) : '');
+    quote.href += '&units=' + box.value;
+    picker.href += (focus && focus.value ? '&':'?') + 'units=' + box.value;
+  }
+  if (/^[0-9]{1,3}$/.test(query.get('units'))) box.value=query.get('units');
+  box.addEventListener('input',total);
+  if(focus) focus.addEventListener('change',total);
+  total();
+}
+const timer=document.querySelector('.timer');
+if (timer) {
+  timer.hidden=false;
+  const display=timer.querySelector('output'), length=timer.querySelector('select');
+  const start=timer.querySelector('#start'), announcement=timer.querySelector('[role=status]');
+  let remaining, until, interval;
+  function tick() {
+    if (interval) remaining=Math.max(0,Math.ceil((until-performance.now())/1000));
+    display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+    if (!remaining) {stop();announcement.textContent=t('Time is up.','Tempo esgotado.');}
+  }
+  function stop() {
+    clearInterval(interval);
+    interval=null;
+    start.textContent=remaining===0?t('Restart','Reiniciar'):t('Start','Iniciar');
+  }
+  function reset() { announcement.textContent='';remaining=Number(length.value);stop();tick(); }
+  start.onclick=()=>{
+    if (interval) {tick();stop();return;}
+    if (!remaining) reset();
+    until=performance.now()+remaining*1000;
+    interval=setInterval(tick,200);
+    start.textContent=t('Pause','Pausar');
+  };
+  timer.querySelector('#reset').onclick=length.onchange=reset;
+  reset();
+}
+
+
+const form=null;
+const context=document.getElementById('request-context');
+if (context) {
+  const english=document.documentElement.dataset.school==='english';
+  const units=query.get('units');
+  const service=query.get('service');
+  const allowed=['ielts-speaking','ielts-writing','academic-writing','university-applications','interview-preparation','advanced-communication'];
+  const hints=[];
+  if(english && allowed.includes(service)) hints.push(service.replaceAll('-',' ').replace('ielts','IELTS'));
+  if(query.get('intent')==='quote' && /^[0-9]{1,3}$/.test(units) &&
+     (english ? units>=1 && units<=100 : units>=12 && units<=50))
+    hints.push(units+(english?t(' hours',' horas'):t(' weeks',' semanas')));
+  if(hints.length){
+    context.hidden=false;
+    context.textContent=t('Mention in your email · ','Inclua no e-mail · ')+hints.join(' · ');
+  }
+  if(picker) picker.href=picker.pathname+location.search;
+}
+// Filter the original wording in this page only. Without JavaScript every entry is readable.
+const filters = document.querySelector('#review-filters');
+if (filters) {
+  const input = filters.querySelector('input'), language = filters.querySelector('#review-language');
+  const topic = filters.querySelector('#review-topic');
+  const output = filters.querySelector('output'), more = document.querySelector('#more-reviews');
+  const fold = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[‘’]/g,"'");
+  const rows = Array.from(document.querySelectorAll('#review-list figure'), node => ({
+    node, lang:node.querySelector('blockquote').lang, topics:node.dataset.topics.split(' '),
+    words:fold(node.querySelector('bdi').textContent+' '+node.querySelector('blockquote').textContent)
+  }));
+  const step = 12;
+  let limit = step;
+  function show(extend=false) {
+    const terms = fold(input.value).trim().split(/\s+/);
+    const previous = limit;
+    limit = extend ? previous+step : step;
+    let count=0, firstNew;
+    for (const {node,lang,words,topics} of rows) {
+      const match = (!language.value || language.value===lang) && (!topic.value || topics.includes(topic.value)) && terms.every(term=>words.includes(term));
+      node.hidden = !match || count>=limit;
+      if (match && extend && count===previous) firstNew=node;
+      if (match) count++;
+    }
+    more.hidden = count<=limit;
+    const label = count===1 ? t('review','avaliação') : t('reviews','avaliações');
+    const total = count>limit ? limit+t(' of ',' de ')+count : count;
+    output.textContent = count ? total+' '+label : t('No matching reviews.','Nenhuma avaliação encontrada.');
+    if (firstNew) {
+      firstNew.focus({preventScroll:true});
+      firstNew.scrollIntoView({block:'start'});
+    }
+  }
+  input.addEventListener('input',()=>show());
+  language.addEventListener('change',()=>show());
+  topic.addEventListener('change',()=>show());
+  filters.querySelector('button').addEventListener('click',()=>{
+    input.value=language.value=topic.value='';
+    show();
+    input.focus();
+  });
+  more.addEventListener('click',()=>show(true));
+  show();
+  filters.hidden=false;
+}
+
+// Make a week link work even when its term is collapsed.
+function revealSection() {
+  const anchor=location.hash.slice(1);
+  if (!anchor) return;
+  const target=document.getElementById(anchor);
+  if(!target) return;
+  if (picker && !calc && !form && /^([a-z0-9-]+)$/.test(anchor)) picker.hash=anchor;
+  const panel=target.closest('details');
+  if(panel) {panel.open=true;target.scrollIntoView();}
+}
+window.addEventListener('hashchange',revealSection);
+revealSection();

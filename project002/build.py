@@ -90,7 +90,7 @@ def clean(node):
 
 
 def get_weeks():
-    source = html.parse(str(ROOT/'study/index.html'),html.HTMLParser(encoding='utf-8'))
+    source = html.parse(str(ROOT/'project002/original/study/index.html'),html.HTMLParser(encoding='utf-8'))
     rows = source.xpath('//article[@class="week"]')
     local = [line.split('|') for line in (HERE/'curriculum.txt').read_text().splitlines()]
     assert len(local)==30 and len(rows)==50
@@ -405,9 +405,9 @@ def build(out):
     export_design(out/'media')
     for file in ['school.css','school.js']:
         shutil.copyfile(HERE/file,out/file)
-    shutil.copyfile(ROOT/'_redirects',out/'_redirects')
+    shutil.copyfile(ROOT/'project002/original/_redirects',out/'_redirects')
     (out/'blog').mkdir()
-    feed=ET.parse(ROOT/'blog/feed.xml')
+    feed=ET.parse(ROOT/'project002/original/blog/feed.xml')
     for stale in feed.findall('./channel/lastBuildDate'):feed.getroot().find('channel').remove(stale)
     for item in feed.findall('.//item'):
         slug=item.findtext('link').rstrip('/').split('/')[-1]
@@ -445,7 +445,7 @@ def build(out):
                                status='localized exercise' if p.kind=='article' and lang==PT else 'candidate'))
     (out/'404.html').write_text('''<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 · ASH-TRA</title><link rel="stylesheet" href="/school.css"></head><body><main id="main" class="wrap"><h1>Page not found</h1><a href="/sitemap/">Find a page</a><p lang="pt-BR">Página não encontrada. <a href="/pt-br/sitemap/">Ver mapa do site</a></p></main></body></html>''')
     (out/'routes.json').write_text(json.dumps(routes,ensure_ascii=False,indent=2))
-    original={e.text for e in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc')}
+    original={e.text for e in ET.parse(ROOT/'project002/original/sitemap.xml').findall('.//{*}loc')}
     urls={ORIGIN+r['route'] for r in routes}
     if len(original)!=79 or not original<=urls:raise ValueError(original-urls)
     sitemap=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')

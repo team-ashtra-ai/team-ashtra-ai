@@ -10,6 +10,8 @@
     "seo:sync": "python3 scripts/seo_sync.py",
     "postdeploy": "python3 scripts/seo_sync.py",
     "phase-a:check": "python3 project002/check.py && node project002/test_ui.cjs && python3 project002/test_http.py && python3 project002/test_offline.py",
+    "public:build": "python3 project002/public_site.py --write",
+    "public:check": "python3 project002/public_site.py && node --check school.js",
     "phase-e:check": "npm run phase-d:check && python3 project002/test_acceptance.py",
     "phase-e:browser": "python3 project002/test_browser.py --all --engine all",
     "phase-e:review": "python3 project002/acceptance.py",

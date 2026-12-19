@@ -11,7 +11,7 @@ assert.equal(config.window.ASHTRA_CONFIG.emailProvider,'resend');
 assert.equal(config.window.ASHTRA_CONFIG.intakeEndpoint,endpoint);
 assert.ok(read('project002/intake.js').includes(endpoint));
 assert.equal(source.match(/addEventListener\(["']submit["']/g).length,1);
-const pages=['contact','apply','consultation','prices','partials/site-header'].map(p=>read(p+'/index.html'));
+const pages=['contact','apply','consultation','prices','partials/site-header'].map(p=>read((p.startsWith('partials/')?'':'project002/original/')+p+'/index.html'));
 for(const page of [...pages,source]){
   const form=page.match(/<form\b[\s\S]*?<\/form>/)[0];
   assert.match(form,/data-ashtra-intake=/);
