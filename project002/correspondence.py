@@ -190,5 +190,5 @@ def render(kind, number, lang, name, ref, facts, school="parent"):
     brand={'english':'ASH-TRA English School','portuguese':'ASH-TRA Portuguese School','parent':'ASH-TRA'}[school]
     markup=(f'<html lang="{lang}"><meta charset="utf-8"><title>{escape(lines[1])}</title>'
             f'<body style="max-width:42rem;margin:2rem auto;font:17px/1.55 sans-serif;color:{color}">'
-            '<header style="background:{color};color:white;padding:20px;font:24px Georgia">{brand}</header>'+''.join('<p>'+escape(x)+'</p>' for x in lines)+'</body></html>')
+            f'<header style="background:{color};color:white;padding:20px;font:24px Georgia">{brand}</header>'+''.join('<p>'+escape(x)+'</p>' for x in lines)+'</body></html>')
     return {'subject':lines[1],'text':'\n\n'.join(lines),'html':markup,'version':VERSION}

@@ -8,3 +8,8 @@
 /media/*
   ! Cache-Control
   Cache-Control: public, max-age=86400, must-revalidate
+/campus/*
+  ! Content-Security-Policy
+  ! Cache-Control
+  Cache-Control: private, no-store
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus; frame-ancestors 'none'; object-src 'none'

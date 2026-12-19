@@ -141,6 +141,8 @@ def edition(out,rows):
                     f'<a href="https://creativecommons.org/licenses/{lic}/{version}/">CC {lic.upper()} {version}</a></p>')
         credits=''.join(credit(*record) for record in sources.values())
         s=s.replace('</footer>',f'<details class="wrap credits"><summary>{T("Photography credits","Créditos das fotografias")}</summary>{T("Cropped and compressed under the licences below.","Recortes e compressão sob as licenças abaixo.")}{credits}</details></footer>')
+        campus='/campus/?lang=pt' if pt else '/campus/'
+        s=s.replace('<div class="wrap end">',f'<div class="wrap end"><a href="{campus}">{T("Campus sign in","Acessar o campus")}</a>',1)
         file.write_text(s)
     export_request_assets(out)
     for ext in ('css','js'):

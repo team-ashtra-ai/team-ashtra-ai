@@ -11,7 +11,7 @@ from build import build, ROOT, ORIGIN, INBOX, PAGES, tr
 from check import crawl, parse, require
 from acceptance import validate
 
-RELEASE='project002-public-20261219-4'
+RELEASE='project002-public-20261219-5'
 COPY={
  'english/contact/': 'Tell Ashlyn which skill you want to practise, your current level and two possible lesson times with your time zone. For an exam, include the test date if you know it.|Conte à Ashlyn o que deseja praticar, seu nível e dois horários possíveis com o fuso. Se for fazer uma prova, informe a data se já souber.',
  'portuguese/contact/': 'Include your current level, when you would like to start and how long you plan to study. Mention any school records you need.|Informe seu nível, quando gostaria de começar e por quanto tempo pretende estudar. Diga se precisa de documentação escolar.',
@@ -93,6 +93,8 @@ if (context) {
     for folder in ("edition","features"):
         shutil.copytree(ROOT/"media"/folder,out/"media"/folder,dirs_exist_ok=True)
     edition(out, rows)
+    from campus import campus_headers
+    campus_headers(out)
     verify(out,rows)
 
 
@@ -131,7 +133,7 @@ def verify(out,rows):
         require(not re.search(r'\b(this preview|this draft|fictional details in this preview|nesta prévia|neste rascunho)\b',doc.text_content(),re.I),path)
         for href in doc.xpath('//a/@href'):
             url=urlsplit(urljoin(ORIGIN+path,href))
-            require(href.startswith(('https://commons.wikimedia.org/wiki/File:', 'https://creativecommons.org/licenses/')) or href=='mailto:'+INBOX or (url.netloc=='ash-tra.com' and url.path in paths|{'/blog/feed.xml'}),href)
+            require(href.startswith(('https://commons.wikimedia.org/wiki/File:', 'https://creativecommons.org/licenses/')) or href=='mailto:'+INBOX or (url.netloc=='ash-tra.com' and url.path in paths|{'/blog/feed.xml','/campus/'}),href)
     print('Verified public release',RELEASE,len(paths),'pages')
 
 
