@@ -6,6 +6,7 @@ from urllib.parse import urlsplit,urljoin
 from xml.etree import ElementTree as ET
 from lxml import html
 from student_release import ROOT,ORIGIN,URL,MOVED,RATE,STORIES,file
+from bilingual import story_art
 PHOTO_CREDITS={
     'brasilia':('https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
     'gabinete':('https://commons.wikimedia.org/wiki/File:Real_Gabinete_Portugu%C3%AAs_de_Leitura_07.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
@@ -25,6 +26,9 @@ def verify():
     assert len(ET.parse(ROOT/'pt-br/blog/feed.xml').findall('.//item'))==len(STORIES)
     assert set(STORIES)<=visible and len(STORIES)==50
     assert len(ET.parse(ROOT/'blog/feed.xml').findall('.//item'))==len(STORIES)
+    assert set(story_art)==set(STORIES) and {v['number'] for v in story_art.values()}==set(range(1,51))
+    assert all(v['treatment'] in {'place','dialogue','essay'} and (v['photo'] is None or v['photo'] in PHOTO_CREDITS)
+               for v in story_art.values())
     assert not any((ROOT/'media'/f'worksheet-{loc}.txt').exists() for loc in ['en','pt'])
     redirects=(ROOT/'_redirects').read_text().splitlines()
     for old,new in MOVED.items():
@@ -49,6 +53,15 @@ def verify():
         assert doc.xpath('//meta[@name="robots"]/@content')==(['index,follow'] if u in visible else ['noindex,nofollow']),u
         pt=u.startswith('/pt-br/')
         en=u[6:] if pt else u
+        if en in story_art:
+            direction=story_art[en]
+            hero=doc.xpath('//main/*[contains(concat(" ",normalize-space(@class)," ")," story-cover ")]')
+            assert len(hero)==1 and hero[0].get('data-story-number')==str(direction['number']),u
+            assert hero[0].xpath('.//span[@class="story-folio"]'),u
+            plates=hero[0].xpath('.//img[@class="plate"]/@src')
+            if direction['photo']:
+                assert len(plates)==1 and direction['photo'] in Path(plates[0]).stem,u
+            else:assert not plates,u
         assert doc.get('lang')==('pt-BR' if pt else 'en'),u
         assert doc.xpath('//link[@hreflang="pt-BR"]/@href')==[ORIGIN+'/pt-br'+en],u
         assert doc.xpath('//link[@hreflang="en"]/@href')==[ORIGIN+en],u

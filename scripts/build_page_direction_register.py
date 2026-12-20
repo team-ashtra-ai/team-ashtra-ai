@@ -1,5 +1,6 @@
 """Index current page composition and evidence for the visual review."""
 import csv
+import json
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,6 +14,7 @@ SAMPLED = {
     '/', '/about/', '/english/', '/portuguese/', '/pricing/', '/blog/',
     '/pt-br/pricing/', '/pt-br/blog/', '/pt-br/portuguese/',
 }
+STORY_ART = json.loads((ROOT / 'project002/story-art-direction.json').read_text())
 
 
 def text(node):
@@ -60,6 +62,12 @@ def main():
         logo = doc.xpath('//header//img[contains(@src,"logo")]/@src')
         root = doc.getroot()
         classes = [v for v in main.get('class', '').split() if v != 'wrap']
+        story_route = route.removeprefix('/pt-br')
+        story = STORY_ART.get(story_route)
+        art_direction = ''
+        if story:
+            image = story['photo'] or 'text-led'
+            art_direction = f"{story['number']:02d}/50 · {story['treatment']} · {image} · {story['reason']}"
         sections = main.xpath('.//section')
         class_summary = sorted({v for section in sections for v in section.get('class', '').split() if v})
         srcset = hero_image.get('srcset', '') if hero_image is not None else ''
@@ -73,6 +81,7 @@ def main():
             'search_description': paragraph[0] if paragraph else '',
             'composition_classes': ' | '.join(classes),
             'hero_composition': ' | '.join(hero.get('class', '').split()) if hero is not None else '',
+            'hero_art_direction': art_direction,
             'section_classes': ' | '.join(class_summary),
             'hero_image': hero_image.get('src', '') if hero_image is not None else '',
             'hero_mobile_crop': mobile,
@@ -83,8 +92,11 @@ def main():
             'section_count': len(sections),
             'content_section_count': len(main.xpath('.//*[@data-content-id]')),
             'logo_asset': logo[0] if logo else '',
-            'visual_evidence': 'Sample route captured and reviewed at desktop/mobile' if route in SAMPLED else 'Pending route-specific screenshot and critique',
-            'completion': 'Partial: structure indexed; page-specific creative review required',
+            'visual_evidence': ('Story family sample captured and reviewed at desktop/mobile; individual route critique pending'
+                                if story else 'Sample route captured and reviewed at desktop/mobile'
+                                if route in SAMPLED else 'Pending route-specific screenshot and critique'),
+            'completion': ('Story art direction implemented; individual route critique pending'
+                           if story else 'Partial: structure indexed; page-specific creative review required'),
         })
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open('w', newline='', encoding='utf-8') as stream:

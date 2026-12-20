@@ -15,6 +15,11 @@ copy = {int(n):[s.replace('[rate]',str(RATE)) for s in parts] for n,*parts in
         (line.split('|') for line in (HERE/'pt-br.txt').read_text().splitlines())}
 stories = json.loads((HERE/'cartas.json').read_text())
 photos = json.loads((HERE/'photography.json').read_text())
+story_art = json.loads((HERE/'story-art-direction.json').read_text())
+if set(story_art) != set(stories):
+    raise ValueError('Every bilingual story needs one reviewed art direction')
+if any(row['photo'] is not None and row['photo'] not in photos for row in story_art.values()):
+    raise ValueError('Story art direction references an unregistered photograph')
 categories = {
     'nature-geography':('Natureza e geografia','Nature and geography'),
     'culture-identity':('Cultura e identidade','Culture and identity'),
@@ -58,13 +63,32 @@ def picture(doc,u,i,pt):
     pool={'english':['moher','longroom','lake'],'portuguese':['paraty','mantiqueira','lencois','brasilia','gabinete'],
           'parent':['mantiqueira','lake','paraty','moher','lencois','longroom','gabinete']}[school]
     pick={1:'mantiqueira',62:'moher',84:'paraty',33:'lake',3:'longroom',28:'lencois',12:'lake'}
+    direction=story_art.get(u)
     names=[]
     front=doc.xpath('//main/*[contains(@class,"hero")]')
     if front:
         front[0].classes.add('dispatch')
-        front[0].insert(0,html.fromstring('<img class="plate" alt="">'))
+        if direction:
+            front[0].classes.add('story-cover')
+            front[0].classes.add('story-cover--'+direction['treatment'])
+            front[0].set('data-story-number',str(direction['number']))
+            if not front[0].xpath('.//span[@class="story-folio"]'):
+                front[0].insert(0,html.fromstring(
+                    f'<span class="story-folio" aria-hidden="true">{direction["number"]:02d} / 50</span>'))
+            if direction['photo']:
+                if not front[0].xpath('.//img[@class="plate"]'):
+                    front[0].insert(0,html.fromstring('<img class="plate" alt="">'))
+            else:
+                drop(front[0],'.//img[@class="plate"]')
+        elif not front[0].xpath('.//img[@class="plate"]'):
+            front[0].insert(0,html.fromstring('<img class="plate" alt="">'))
     for k,img in enumerate(doc.xpath('//main//img[@class="plate"]')):
-        name=pick.get(i,pool[(i or sum(map(ord,u)))%len(pool)])
+        if direction:
+            name=direction['photo']
+            if not name:
+                continue
+        else:
+            name=pick.get(i,pool[(i or sum(map(ord,u)))%len(pool)])
         if k:name=pool[(pool.index(name)+1)%len(pool)]
         names.append(name)
         folder='edition' if name in ('moher','madeira','mantiqueira','lencois') else 'features'
@@ -73,13 +97,6 @@ def picture(doc,u,i,pt):
                            'sizes':'100vw','loading':'lazy' if k else 'eager','decoding':'async'})
         if not k:img.set('fetchpriority','high')
     drop(doc,'//footer//details[contains(@class,"credits")]')
-    if names:
-        credits=html.fromstring('<details class="wrap credits"><summary>'+('Créditos das fotos' if pt else 'Photography credits')+'</summary></details>')
-        for name in names:
-            r=photos[name]
-            label=('Recorte e compressão' if pt else 'Cropped and compressed')
-            credits.append(html.fromstring(f'<p><a href="{escape(r["provenance"])}">{escape(r["alt"])}</a> · © {escape(r["credit"])} · <a href="{r["rights"]}">{r["rights"].split("licenses/")[1].strip("/").replace("/"," ").upper()} · Creative Commons</a> · {label}</p>'))
-        doc.xpath('//footer/div')[0].append(credits)
 
 def portuguese(doc,u,i,info):
     doc.set('lang','pt-BR')
