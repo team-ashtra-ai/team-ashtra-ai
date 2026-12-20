@@ -5431,9 +5431,9 @@
   },
   "page.109.opening": {
     "brief": 109,
-    "heading": "Letters from Brazil by email",
+    "heading": "Read Letters from Brazil",
     "paragraphs": [
-      "Interested in news from the school? Use the newsletter form below to request occasional email updates. You can read every story online without signing up."
+      "Email sign-ups are not available right now. You can read every story online or follow the public feed in a feed reader."
     ],
     "checks": {}
   },
@@ -5457,7 +5457,7 @@
     "brief": 109,
     "heading": "Your choice",
     "paragraphs": [
-      "A lesson enquiry never signs you up for news. To stop updates, write to the school from the address you used to subscribe."
+      "Reading the stories or following the public feed does not require an email address. A lesson enquiry never signs you up for news."
     ],
     "checks": {}
   },

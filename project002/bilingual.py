@@ -183,7 +183,7 @@ def portuguese(doc,u,i,info):
                 settext(el,caption)
         elif path.startswith('/portal/'):settext(el,'Acessar o Campus')
         elif path=='/blog/feed.xml':settext(el,'Acompanhar por RSS')
-        elif url.fragment and not path:settext(el,{'options':'Ver opções','newsletter':'Solicitar novidades','request-desk':'Português brasileiro'}.get(url.fragment,'Continuar'))
+        elif url.fragment and not path:settext(el,{'options':'Ver opções','newsletter':'Acompanhar por RSS','request-desk':'Português brasileiro'}.get(url.fragment,'Continuar'))
         elif path.startswith('/media/handbook'):el.set('href','/media/handbook-pt.txt');settext(el,'Manual do aluno')
         elif url.scheme=='https':settext(el,{'ielts.org':'IELTS · '+('Academic' if 'academic' in path else 'General Training' if 'general' in path else 'Site oficial'),'www.gov.br':'Inep · CELPE-Bras' if 'inep' in path else 'Ministério da Justiça','www.coe.int':'Conselho da Europa'}.get(url.netloc,url.netloc))
     for el in doc.xpath('//a[@href]|//link[@type="application/rss+xml"]'):

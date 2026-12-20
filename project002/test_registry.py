@@ -66,7 +66,8 @@ def verify():
         assert not doc.xpath('//header//nav[@id="at-menu"]//div[contains(concat(" ",normalize-space(@class)," ")," at-mobile-tools ")]'),u
         mobile_contact=doc.xpath('//header//nav[@id="at-menu"]//a[@class="at-mobile-contact"]/@href')
         assert mobile_contact==(['/pt-br/contact/'] if pt else ['/contact/']),u
-        assert doc.xpath('//footer//form//input[@name="consent-marketing" and @required]'),u
+        for footer_form in doc.xpath('//footer//form'):
+            assert footer_form.xpath('.//input[@name="consent-marketing" and @required]'),u
         credit_paragraphs=html.parse(str(ROOT/('pt-br' if pt else '')/'legal/copyright'/'index.html')).xpath('//main//section[contains(@class,"copy-photo-credits")]//p')
         if u in visible:
             assert not doc.xpath('//footer//details[contains(concat(" ",normalize-space(@class)," ")," credits ")]'),u

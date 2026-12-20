@@ -160,3 +160,62 @@ header .school-menu[open] summary:after{content:"−"}
 .reader-end p{max-width:58ch}
 .sources strong{grid-column:1/-1;color:var(--accent);font:600 .85rem/1.6 var(--sans);letter-spacing:.1em;text-transform:uppercase}
 @media(max-width:670px){.quick-route{display:grid;gap:0}.quick-route a:last-child{margin-inline-start:0}.quick-route a{border-top:1px solid var(--line)}}
+
+/* Shared ASH-TRA expression across the parent, English and Portuguese editions. */
+.prospect{--hero-emphasis:#E7C997;--section-rule:rgb(232 223 207 / 24%);--section-wash:rgb(255 255 255 / 2%)}
+html[data-school=english] .prospect{--hero-emphasis:#E4BF99;--section-rule:rgb(221 216 200 / 25%);--section-wash:rgb(239 238 228 / 3%)}
+html[data-school=portuguese] .prospect{--hero-emphasis:#E9CC84;--section-rule:rgb(240 232 216 / 24%);--section-wash:rgb(240 232 216 / 3%)}
+.prospect .front{border-block-color:var(--section-rule);box-shadow:inset 0 0 0 1px rgb(255 255 255 / 3%)}
+.prospect .front h1 em{color:var(--hero-emphasis)}
+.prospect .chapter{border-top-color:var(--section-rule)}
+.prospect .chapter:not(:has(.plate)){background:linear-gradient(110deg,var(--section-wash),transparent 52%)}
+.prospect .chapter .folio{font-variant-numeric:tabular-nums;min-height:1.5rem}
+.prospect .chapter h2{max-width:22ch}
+.prospect .prose p{max-width:62ch}
+.prospect .chapter:has(.plate){border:1px solid var(--section-rule);border-top-color:var(--accent)}
+.prospect .chapter:has(.plate) .plate{opacity:.58;filter:saturate(.82)}
+.prospect .chapter:has(.plate):before{background:linear-gradient(128deg,rgb(8 13 17 / 84%),rgb(8 13 17 / 54%) 58%,rgb(8 13 17 / 24%))}
+.prospect .voice{padding:1.5rem 0 0 1.4rem;border-top-color:var(--accent)}
+.prospect .voice:before{content:"“";position:absolute;top:.6rem;left:0;color:var(--accent);font:400 clamp(3.4rem,6vw,5.2rem)/.8 var(--display);opacity:.75}
+.prospect .voice blockquote{font-size:clamp(1.4rem,2vw,2rem);line-height:1.34;max-width:52ch}
+.prospect .voice figcaption{font:600 .88rem/1.55 var(--sans);color:var(--quiet)}
+.prospect .voice figcaption a{color:var(--ink);text-decoration-thickness:1px}
+.prospect .pathways a,.prospect .connections a,.prospect .sources a{transition:color var(--motion-fast,160ms),padding var(--motion-fast,160ms)}
+.prospect .pathways a:hover,.prospect .connections a:hover,.prospect .sources a:hover{padding-inline-start:.35rem}
+.prospect .finish{position:relative;isolation:isolate;overflow:hidden;border-block-color:var(--accent);background:linear-gradient(100deg,rgb(197 165 116 / 7%),transparent 68%)}
+html[data-school=english] .prospect .finish{background:linear-gradient(100deg,rgb(190 146 102 / 9%),transparent 68%)}
+html[data-school=portuguese] .prospect .finish{background:linear-gradient(100deg,rgb(212 174 104 / 8%),transparent 68%)}
+.prospect .destination{max-width:19ch;text-decoration-thickness:1px;text-underline-offset:.18em}
+.prospect .destination:hover{color:var(--hero-emphasis);text-decoration:underline}
+.prospect .invitation{position:relative;transition:background-color var(--motion-fast,160ms),color var(--motion-fast,160ms),transform var(--motion-fast,160ms),box-shadow var(--motion-fast,160ms)}
+.prospect .invitation:active{transform:translateY(1px)}
+.prospect .invitation:focus-visible,.prospect .destination:focus-visible,.prospect .pathways a:focus-visible,.prospect .connections a:focus-visible{outline:3px solid var(--focus,#F5DDA9);outline-offset:4px}
+.prospect .reader .lab{border-left:3px solid var(--accent);background:linear-gradient(105deg,var(--surface, var(--soft)) 0%,var(--soft) 100%)}
+.prospect .reader .lab details{border-top:1px solid var(--section-rule)}
+.prospect .reader .lab summary{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:52px;padding-block:.65rem;cursor:pointer}
+.prospect .reader .lab summary:after{content:"";width:.58rem;height:.58rem;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform var(--motion-fast,160ms)}
+.prospect .reader .lab details[open] summary:after{transform:rotate(225deg)}
+.prospect .reader .lab details p{padding:0 0 1rem;max-width:62ch}
+.prospect :is(input,select,textarea){accent-color:var(--accent)}
+.prospect :is(input,select,textarea):focus-visible{outline:3px solid var(--focus,#F5DDA9);outline-offset:2px;box-shadow:0 0 0 4px var(--paper)}
+.prospect :is(input,select,textarea)[aria-invalid=true],.prospect :is(input,textarea):user-invalid{border-color:var(--danger,#F0A7A0)!important;box-shadow:0 0 0 1px var(--danger,#F0A7A0)}
+.prospect :is(button,input,select,textarea):disabled{opacity:.58;cursor:not-allowed}
+.prospect [aria-busy=true]{cursor:progress}
+.prospect output:not(:empty){color:var(--success,#A8CFB5)}
+.prospect [role=alert]{border-inline-start:3px solid var(--danger,#F0A7A0);padding:.65rem .85rem}
+.prospect [role=status]{border-inline-start:3px solid var(--success,#A8CFB5);padding:.65rem .85rem}
+.prospect .calendar button:focus-visible,.prospect .reader button:focus-visible{outline:3px solid var(--focus,#F5DDA9);outline-offset:3px}
+.prospect .calendar button[aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.prospect .chronology .chapter{background:transparent}
+.prospect .chronology .folio{color:var(--hero-emphasis)}
+.prospect .chapter :is(img,figure){max-width:100%}
+@media(max-width:680px){
+ .prospect .chapter:not(:has(.plate)){background:linear-gradient(110deg,var(--section-wash),transparent 78%)}
+ .prospect .chapter:has(.plate){padding-inline:1rem}
+ .prospect .voice{padding-left:1rem}
+ .prospect .voice:before{font-size:3.25rem}
+ .prospect .finish{background:linear-gradient(180deg,rgb(197 165 116 / 7%),transparent 75%)}
+ html[data-school=english] .prospect .finish{background:linear-gradient(180deg,rgb(190 146 102 / 9%),transparent 75%)}
+ html[data-school=portuguese] .prospect .finish{background:linear-gradient(180deg,rgb(212 174 104 / 8%),transparent 75%)}
+}
+@media(prefers-reduced-motion:reduce){.prospect :is(a,button,summary){transition:none!important}}

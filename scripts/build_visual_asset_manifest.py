@@ -1,5 +1,6 @@
 """Build a local inventory of image files and public-page references."""
 import csv
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
@@ -51,6 +52,7 @@ def main():
     files = {p.resolve() for top in ('assets', 'media') for p in (ROOT / top).rglob('*')
              if p.is_file() and p.suffix.lower() in EXTENSIONS}
     uses = {path: {'routes': set(), 'alts': set(), 'credits': {}} for path in files}
+    script_asset_cache = {}
     copyright_doc = html.parse(str(ROOT / 'legal/copyright/index.html'))
     site_credits = {}
     for paragraph in copyright_doc.xpath('//section[contains(@class,"copy-photo-credits")]//p'):
@@ -97,6 +99,18 @@ def main():
                     label = CREDIT_LABELS.get(stem)
                     if label in credits:
                         uses[path]['credits'][label] = credits[label]
+        for script in doc.xpath('//script[@src]'):
+            script_path = local_path(script.get('src'))
+            if script_path is None or script_path.suffix.lower() != '.js':
+                continue
+            if script_path not in script_asset_cache:
+                source = script_path.read_text(encoding='utf-8', errors='replace')
+                script_asset_cache[script_path] = {
+                    local_path(value) for value in re.findall(r"['\"`](/(?:assets|media)/[^'\"`\s<>]+)", source)
+                }
+            for path in script_asset_cache[script_path] & uses.keys():
+                uses[path]['routes'].add(route)
+                uses[path]['alts'].add('[loaded by shared JavaScript]')
     rows = []
     for path in sorted(files):
         size, fmt = dimensions(path)
@@ -105,9 +119,11 @@ def main():
         has_mobile = path.with_name(stem + '-m' + path.suffix).is_file()
         variant = 'mobile' if path.stem.endswith('-m') else 'wide' if has_mobile else 'single'
         relative = path.relative_to(ROOT)
-        purpose = 'Brand mark or icon' if relative.parts[:2] == ('assets', 'brand') else 'Local site media'
+        purpose = 'Brand mark or icon' if relative.parts[:2] in {('assets', 'brand'), ('assets', 'icons')} else 'Local site media'
         credit = use['credits'].get(CREDIT_LABELS.get(stem), {})
-        if use['routes'] and credit:
+        if use['routes'] and relative.parts[:2] == ('assets', 'icons') and path.name in {'arrow-up.svg', 'circle-help.svg'}:
+            rights_record = 'Lucide-derived icon with its local ISC/MIT license record at /assets/icons/LICENSE.txt.'
+        elif use['routes'] and credit:
             rights_record = 'Public page includes linked attribution, source and Creative Commons license; image mapping is confirmed by the matching credit label.'
         elif use['routes']:
             rights_record = 'Publicly used image without a matched footer credit; rights follow-up required.'
@@ -129,7 +145,7 @@ def main():
             'source_url': credit.get('source', ''),
             'license_url': credit.get('license', ''),
             'rights_record': rights_record,
-            'focal_point_and_crop': 'Not yet recorded',
+            'focal_point_and_crop': 'Not applicable to a vector UI icon' if relative.parts[:2] == ('assets', 'icons') else 'Not yet recorded',
         })
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open('w', newline='', encoding='utf-8') as stream:

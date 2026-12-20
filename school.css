@@ -354,6 +354,7 @@ footer a,footer .logo{color:inherit}
   --paper:var(--brand-parent-night);--surface:var(--brand-parent-deep);--soft:var(--brand-parent-deep);--surface-raised:var(--brand-parent-plum);
   --ink:var(--brand-parent-chalk);--text:var(--brand-parent-linen);--quiet:var(--brand-parent-mauve);
   --accent:var(--brand-parent-brass);--foil:var(--accent);--line:rgb(232 223 207 / 25%);
+  --focus:#F5DDA9;--success:#A8CFB5;--warning:#E7CA8E;--danger:#F0A7A0;--info:#A6C9D7;
   --pine:var(--brand-english-pine);--sea:var(--brand-portuguese-coast);
   --serif:cormorant-garamond,Georgia,serif;--sans:source-sans-3,system-ui,sans-serif;--display:bodoni-moda,Georgia,serif;
   --gutter:clamp(16px,5vw,72px);--content-max:1440px;--reading-width:72ch;
@@ -364,10 +365,12 @@ footer a,footer .logo{color:inherit}
 :root[data-school=english],.choices .english{
   --paper:var(--brand-english-night);--surface:var(--brand-english-pine);--soft:var(--brand-english-pine);--surface-raised:var(--brand-english-forest);
   --ink:var(--brand-english-chalk);--text:var(--brand-english-stone);--quiet:var(--brand-english-sage);--accent:var(--brand-english-oak);
+  --focus:#F5D7B3;--success:#A9D1B5;--warning:#E9C68C;--danger:#E9A19A;--info:#A8C8D5;
 }
 :root[data-school=portuguese],.choices .portuguese{
   --paper:var(--brand-portuguese-night);--surface:var(--brand-portuguese-coast);--soft:var(--brand-portuguese-coast);--surface-raised:#275362;
   --ink:var(--brand-portuguese-paper);--text:var(--brand-portuguese-paper);--quiet:#ADC0BE;--accent:var(--brand-portuguese-brass);
+  --focus:#F4DCA6;--success:#A6D1B5;--warning:#E9C783;--danger:#EDA49E;--info:#A8CEDA;
 }
 body{font-size:clamp(17px,1.3vw,19px);line-height:1.65;font-synthesis:none}
 .wrap{width:min(var(--content-max),100% - var(--gutter)*2)}

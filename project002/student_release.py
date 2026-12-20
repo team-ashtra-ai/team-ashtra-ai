@@ -123,7 +123,7 @@ def revise(doc,u,i):
         for el in m.xpath('.//a[@class="destination"]'):
             el.set('href','#options');el.text='Choose your school'
     if i==109:
-        for el in m.xpath('.//a[@class="invitation"]'):el.set('href','#newsletter');el.text='Request updates'
+        for el in m.xpath('.//a[@class="invitation"]'):el.set('href','/blog/feed.xml');el.text='Open the reading feed'
     if i==12:
         lab=m.xpath('.//*[@data-task="price"]')[0]
         lab.set('data-rate',str(RATE))
@@ -237,7 +237,13 @@ def project(out):
     js=js[:js.index("      case 'quiz':")]+js[js.index("      case 'date':"):]
     js=js[:js.index("      case 'language':")]+"    }\n  }\n})();\n"
     school.write_text(js.replace('input.valueAsNumber*25','input.valueAsNumber*Number(lab.dataset.rate)'))
-    with (out/'navigation.js').open('a') as stream:stream.write((HERE/'student-site.js').read_text())
+    navigation_js=out/'navigation.js'
+    navigation_source=navigation_js.read_text()
+    student_ui=(HERE/'student-site.js').read_text()
+    marker='/* EdBot: bilingual, local-first navigation and lead guidance for the current site. */'
+    if marker in navigation_source:
+        navigation_source=navigation_source[:navigation_source.index(marker)]
+    navigation_js.write_text(navigation_source+student_ui)
     (out/'requests.js').write_text((HERE/'intake.js').read_text()+'\n'+(HERE/'requests.js').read_text())
     headers=out/'_headers'
     headers.write_text(headers.read_text().replace("connect-src 'none'","connect-src https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))

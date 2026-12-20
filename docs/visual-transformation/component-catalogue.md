@@ -6,20 +6,24 @@ This catalogue describes components present in the current public release. The c
 
 | Family | Live anatomy and source | States and accessibility | Review status |
 |---|---|---|---|
-| Announcement and masthead | `.at-alert`, `.at-util`, `.at-base`, `.at-logo`, `#at-menu` in `navigation.css` | Native links and `details/summary`; close/dismiss control has a visible name; keyboard focus is visible | Existing responsive states; full language and open-menu sweep remains |
-| Directory menus | `.at-group`, `.at-panel`, `.at-dir` in `navigation.css` | Native disclosure controls, labelled nav regions, links remain ordinary anchors | In public interaction suite; inspect at 320px and 200% zoom |
+| Announcement and masthead | `.at-alert`, `.at-util`, `.at-base`, `.at-logo`, `#at-menu` in `navigation.css` | Native links and `details/summary`; close/dismiss control has a visible name; keyboard focus is visible; parent, English and Portuguese themes inherit their own surface and accent | Theme integration and icon treatment implemented; full language and open-menu sweep remains |
+| Directory menus | `.at-group`, `.at-panel`, `.at-dir`, mobile guide and contact actions in `navigation.css` and `navigation.js` | Native disclosure controls, labelled nav regions, links remain ordinary anchors; mobile help returns focus to its menu control | Mobile guide/WhatsApp and EdBot open/close/focus reviewed at 390px; full 320px and 200% zoom sweep remains |
 | Breadcrumb | `.trail` in `prospectus.css` | Named navigation landmark, current item uses `aria-current="page"`, links exceed 44px minimum height | Ready for page sweep |
-| Editorial cover | `.front` with `.rubric`, `h1`, `.lead`, `.actions` and `.plate` in `prospectus.css` | Copy is readable over image treatment; decorative image uses empty alt; primary actions are links | Three brand examples visible in fixture; crop and contrast checks remain per page |
-| Chapter sequence | `.chapters`, `.chapter`, `.folio`, `.prose` | Folio text is real text; headings form the document outline; CSS grid collapses to one column | Reviewed at 390px and 1440px |
-| Photograph chapter | `.chapter:has(.plate)` | Image can be decorative; the text remains in normal flow | Needs individual crop review for every use |
-| Editorial voice | `.voice`, `blockquote`, `figcaption` | Quote is semantic; speaker/context remains in caption | Catalogue only; sample variants are not exhaustive |
+| Editorial cover | `.front` with `.rubric`, `h1`, `.lead`, `.actions` and `.plate` in `prospectus.css` and `navigation.css` | Copy is readable over a school-themed photo scrim; the cover signature is decorative; primary actions are links | Parent, English and Portuguese covers reviewed at 390px and 1440px; route-specific crop review remains |
+| Chapter sequence | `.chapters`, `.chapter`, `.folio`, `.prose` | Folio text is real text; headings form the document outline; CSS grid collapses to one column | Chapter rhythm, photo panel and parent/mobile examples reviewed at 390px and 1440px |
+| Photograph chapter | `.chapter:has(.plate)` | Image can be decorative; the text remains in normal flow; a school-tinted scrim protects legibility | Representative crop reviewed; each route’s image framing remains in the page sweep |
+| Editorial voice | `.voice`, `blockquote`, `figcaption` | Quote is semantic; speaker/context remains in caption; opening mark is decorative | CSS treatment implemented; existing attributed review content remains unchanged |
 | Service directory | `.services`, `.service`, `.index` | Whole row is a link; visual arrow is hidden from assistive technology | Three brand and topic contexts need route-level review |
 | Primary invitation | `.invitation` in `.actions` | Native link; focus and hover states are visible | Current fixed-size touch target is at least 52px |
 | Final conversion | `.finish`, `.destination`, `.connections` | Primary action precedes related routes in reading order | Reviewed in showcase; wording must remain route-specific |
-| Forms and field states | `#request-desk`, shared labels, inputs and `output` in `school.css` and `prospectus.css` | Native labels, field errors and status regions; retain draft after failed transport | Form suite passes; assistive-technology review remains |
+| Forms and field states | `#request-desk`, shared labels, inputs and `output` in `school.css` and `prospectus.css` | Native labels, field errors and status regions; disabled and busy states remain textual; retain draft after failed transport | Form suite passes; assistive-technology review remains |
 | Pricing calculator | `.lab[data-task="price"]`, `data-hourly-rate` | Rate comes from `/assets/data/pricing.json`; status uses a live output; unavailable data gets a contact fallback | 25/60 and four-hour total passed local and production checks |
 | Search, FAQ and Atlas filters | `.finder`, `.filters`, `#atlas-list`, FAQ disclosure | Native input/select/details controls; no custom keyboard model | Interaction suite and 472-page registry pass |
 | Footer | `.at-foot`, `.at-news`, `.at-dir`, `.at-social`, `.at-bottom` | Grouped navigation, explicit labels and consent control | 16 directory groups are checked on public pages; mobile visual sweep remains |
+
+## Mission elements without a legitimate current use
+
+The 85-row [branding implementation register](branding-implementation-register.csv) gives each listed element its own purpose, implementation, route, responsive and accessibility record. It marks video, hero scroll prompts, unsupported trust marks, duplicate section subtitles, statistic bands/cards, modal windows, tooltips, tabs, carousels and pagination as intentionally unused where current copy and visitor tasks do not support them. This keeps the site factual and avoids adding interactions to satisfy a checklist.
 
 ## Composition vocabulary in current production CSS
 

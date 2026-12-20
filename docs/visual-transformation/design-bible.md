@@ -1,6 +1,6 @@
 # ASH-TRA master design bible
 
-**Status:** Authoritative Project 002 visual system. Read with the [master transformation mission](master-visual-transformation-mission.md), [route/brief reconciliation](previous-requirements-reconciliation.md), and the factual records referenced there. The code in `school.css`, `prospectus.css` and `navigation.css` must match this system; those files are the current token/component trace points.
+**Status:** Authoritative Project 002 visual system. Read with the [master transformation mission](master-visual-transformation-mission.md), [route/brief reconciliation](previous-requirements-reconciliation.md), [branding implementation register](branding-implementation-register.csv), and the factual records referenced there. The active root `school.css`, `prospectus.css` and `navigation.css` implement this system; `project002/` still contains the superseded preview build and must not overwrite the current release.
 
 ## 1. Brand architecture
 
@@ -48,7 +48,7 @@ Share navigation, focus behavior, form semantics, type scale, spacing logic, bor
 
 ## 3. Colour and surfaces
 
-Use semantic tokens in CSS. Page components must not create a new one-off palette. Implement all seven parent and English palette values from the mission, then the four Portuguese school values above; add derived semantic tokens for text, muted text, rule, focus, hover, scrim and overlay.
+Use semantic tokens in CSS. Page components must not create a new one-off palette. Implement all seven parent and English palette values from the mission, then the four Portuguese school values above; add derived semantic tokens for text, muted text, rule, focus, hover, scrim and overlay. The active `school.css` includes visible focus plus success, warning, danger and information tokens for all three school themes. `navigation.css` maps those themes into the masthead, announcement and utility controls.
 
 Surfaces use paper/deep ground, one restrained adjacent layer and a purposeful image treatment. Prefer flat planes, fine rules, image crops and typography. Use gradients only to preserve legibility over an image or to establish a specific atmospheric transition. No glass effects, decorative neon, diffuse drop shadows or repeated rounded cards.
 
@@ -100,7 +100,7 @@ On small screens reconsider picture placement and crop, text order, chapter rhyt
 
 Use accessible native elements first: links for navigation, buttons for actions, `<details>` for simple disclosure, labels connected to fields, outputs for calculated/async feedback, and lists for grouped destinations. Shared components should define all school themes, states, keyboard behavior, 320px layout and reduced motion.
 
-Current component trace points include announcement/utility/header/footer (`navigation.css` and `navigation.js`), cover and chapter (`school.css` and `prospectus.css`), breadcrumbs, pathways/connections, galleries, reviews, forms, pricing calculator, course/index entries, accordions and the Campus handoff. Inventory actual HTML classes before consolidating; do not remove functioning private/account journeys.
+Current component trace points include announcement/utility/header/footer (`navigation.css` and `navigation.js`), cover and chapter (`school.css` and `prospectus.css`), breadcrumbs, pathways/connections, galleries, reviews, forms, pricing calculator, course/index entries, accordions and the Campus handoff. The cover signature reuses the local ASH-TRA mark as decorative imagery. Below 74rem the floating dock is hidden; the expanded mobile menu exposes the help guide, WhatsApp and contact actions, and the footer retains a back-to-top link. Desktop keeps the three-action dock. Inventory actual HTML classes before consolidating; do not remove functioning private/account journeys.
 
 Use a composition register rather than a target count. Meaningful options include: parent destination opening, cinematic cover story, full-width place plate with compact copy, offset image/text chapter, text-first editorial chapter, profile with portrait and credentials, subject index with a strong directory, timeline, quotation with attribution, quiet legal/reference structure, working calculator, question-led enquiry, bookable next-step panel and a full-width final invitation. Audit neighboring sections for rhythm and change repeated compositions where they lack a reason.
 
@@ -130,7 +130,7 @@ Retain canonical URLs, language alternates, valid structured data, unique descri
 
 ## 10. Visual QA and traceability
 
-Each page assessment links a route to its art-direction brief, token/theme, composition, chosen assets, responsive captures, interaction states, accessibility/performance observations, factual checks and outcome. `page-direction-register.csv` is the first complete inventory of current page structures and route labels; it is not a substitute for page-specific creative decisions or rendered review. A self-score is only a prompt for critique, never evidence by itself.
+Each page assessment links a route to its art-direction brief, token/theme, composition, chosen assets, responsive captures, interaction states, accessibility/performance observations, factual checks and outcome. `page-direction-register.csv` is the first complete inventory of current page structures and route labels; it is not a substitute for page-specific creative decisions or rendered review. `branding-implementation-register.csv` covers every item in the supplied lists and records explicit non-use reasons. The brief says 83 items, but its four enumerated lists contain 85; all 85 are recorded. A self-score is only a prompt for critique, never evidence by itself.
 
 The machine-readable image register exists at `asset-manifest.csv`; logo ownership, focal-point, crop approval and page completion records remain incomplete. Capture no less than the nine mission widths; use the same browser, font/image readiness and state for matching comparisons. Document tool and test limits. A browser image is not a screen-reader or physical-device test.
 
