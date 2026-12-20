@@ -56,7 +56,7 @@
     "brief": 1,
     "heading": "Language for the life you’re building",
     "paragraphs": [
-      "An interview in English. A first year in Brazil. At ASH-TRA, adult language study starts with the moment you need to be understood."
+      "Prepare for an interview in English or settle into daily life in Brazil. Study online with a teacher who can give your work a full hour of attention."
     ],
     "checks": {}
   },
@@ -88,7 +88,7 @@
     "brief": 1,
     "heading": "From Dublin to Brazil",
     "paragraphs": [
-      "Founder Ashlyn Merrigan began teaching English in 2012. Her work with international students in Dublin and migrant communities in Brazil informs the way both schools welcome adults."
+      "Founder Ashlyn began teaching English in 2012. Her work with international students in Dublin and migrant communities in Brazil informs the way both schools welcome adults."
     ],
     "checks": {}
   },
@@ -324,7 +324,7 @@
     "brief": 6,
     "heading": "Our values",
     "paragraphs": [
-      "It takes trust to let someone hear you struggle for a word. The way a teacher responds to that moment matters as much as the correction itself."
+      "It takes trust to let someone hear you struggle for a word. How a teacher responds can decide whether you feel comfortable trying again."
     ],
     "checks": {}
   },
@@ -470,7 +470,7 @@
   },
   "page.009.section.1": {
     "brief": 9,
-    "heading": "English with Ashlyn Merrigan",
+    "heading": "English with Ashlyn",
     "paragraphs": [
       "Our founder teaches adults preparing for IELTS, academic work and professional interviews. Her background in student administration also informs her work with international applicants."
     ],
@@ -508,7 +508,7 @@
     "brief": 10,
     "heading": "School leadership",
     "paragraphs": [
-      "Ashlyn Merrigan founded ASH-TRA after working on both the academic and administrative sides of international education."
+      "Ashlyn founded ASH-TRA after working on both the academic and administrative sides of international education."
     ],
     "checks": {}
   },
@@ -550,9 +550,9 @@
   },
   "page.011.opening": {
     "brief": 11,
-    "heading": "Language services",
+    "heading": "Language services for adults",
     "paragraphs": [
-      "You may need a regular hour with a teacher, an independent opinion on your writing or a record of a course you’ve already taken."
+      "Bring a draft for a second opinion, rehearse an interview or arrange weekly tuition. The right commitment depends on what you need to do afterwards."
     ],
     "checks": {}
   },
@@ -1208,7 +1208,7 @@
     "brief": 25,
     "heading": "Contact ASH-TRA",
     "paragraphs": [
-      "Write to ashtra.hq@gmail.com or send a request directly to the school you want to study with. A few lines are enough for a first conversation."
+      "Tell us what you want to do in English or Portuguese and when you’d like to start. Choose a school below or write to ashtra.hq@gmail.com."
     ],
     "checks": {}
   },
@@ -1570,7 +1570,7 @@
   },
   "page.032.section.1": {
     "brief": 32,
-    "heading": "Ashlyn Merrigan · English",
+    "heading": "Ashlyn · English",
     "paragraphs": [
       "An Irish teacher based in Brazil, Ashlyn works with adult English speakers preparing for IELTS, university and professional interviews."
     ],
@@ -1606,17 +1606,17 @@
   },
   "page.033.opening": {
     "brief": 33,
-    "heading": "Ashlyn Merrigan",
+    "heading": "Meet Ashlyn",
     "paragraphs": [
-      "A native English speaker from Ireland, Ashlyn teaches adults online from Brazil. Her particular interests are IELTS Writing and Speaking, academic work and interviews."
+      "I’m an Irish teacher based in Brazil. I work with adults who need English for university, IELTS or a job interview. If you have a deadline, tell me about it when you write."
     ],
     "checks": {}
   },
   "page.033.section.1": {
     "brief": 33,
-    "heading": "From the classroom to student services",
+    "heading": "Teaching in Dublin",
     "paragraphs": [
-      "Ashlyn began teaching English in Dublin in 2012. As a student officer and chief administrator, she also saw the practical pressures that accompany a move abroad."
+      "I started teaching English in Dublin in 2012. Working as a student officer and chief administrator also gave me a close view of what international students face outside class."
     ],
     "checks": {}
   },
@@ -1624,23 +1624,23 @@
     "brief": 33,
     "heading": "Training and study",
     "paragraphs": [
-      "Ashlyn holds a Cambridge CELTA and a 168-hour Level 5 TEFL qualification. Her background includes IDP IELTS teacher training, humanities and postgraduate study in human rights."
+      "I hold a Cambridge CELTA and a 168-hour Level 5 TEFL qualification. My background includes IELTS teacher training with IDP, humanities and postgraduate study in human rights."
     ],
     "checks": {}
   },
   "page.033.section.3": {
     "brief": 33,
-    "heading": "Working together",
+    "heading": "What I listen for",
     "paragraphs": [
-      "Bring the writing prompt, interview invitation or recent result that matters most. Ashlyn can spend the hour on the part you find difficult and explain what she hears or reads in your work."
+      "When you tell me about a project, I listen for the part you played. If I can follow what the team achieved but have to guess what you did, that’s where we’ll spend time."
     ],
     "checks": {}
   },
   "page.033.section.4": {
     "brief": 33,
-    "heading": "Time with Ashlyn",
+    "heading": "Arranging a lesson",
     "paragraphs": [
-      "Private appointments cost US$25 an hour. Ask about a weekday time between 07:00 and 17:00 in Brasília. Students have shared their own accounts of the experience below."
+      "I teach online for US$25 an hour. Send me two possible weekday times between 07:00 and 17:00 in Brasília, along with the date of your exam or interview if you have one."
     ],
     "checks": {}
   },
@@ -1690,7 +1690,7 @@
   },
   "page.034.action": {
     "brief": 34,
-    "heading": "Get technical help",
+    "heading": "Check your setup",
     "paragraphs": [],
     "checks": {},
     "target": "152",
@@ -1754,9 +1754,9 @@
   },
   "page.036.opening": {
     "brief": 36,
-    "heading": "Find a course",
+    "heading": "English and Portuguese courses",
     "paragraphs": [
-      "Choose the work you need to do in English or Portuguese. If a date is already in your diary, let that deadline guide the size of the course."
+      "What’s coming up first? A job interview, a university deadline or a move to Brazil can each call for a different kind of support. Choose a language and narrow the options below."
     ],
     "checks": {}
   },
@@ -2394,7 +2394,7 @@
   },
   "page.048.action": {
     "brief": 48,
-    "heading": "Plan around a departure",
+    "heading": "Discuss your travel plans",
     "paragraphs": [],
     "checks": {},
     "target": "135",
@@ -2438,7 +2438,7 @@
   },
   "page.049.action": {
     "brief": 49,
-    "heading": "Discuss Portuguese for Brazil",
+    "heading": "Plan Portuguese for your move",
     "paragraphs": [],
     "checks": {},
     "target": "88",
@@ -3076,7 +3076,7 @@
     "brief": 62,
     "heading": "English with Ashlyn",
     "paragraphs": [
-      "Work one to one with an Irish English teacher in Brazil. Bring a test date, a university application or a conversation you need to handle well."
+      "Get individual feedback on IELTS Writing and Speaking, a university application or a job interview. Study online with Ashlyn, an Irish teacher based in Brazil."
     ],
     "checks": {}
   },
@@ -3178,9 +3178,9 @@
   },
   "page.064.opening": {
     "brief": 64,
-    "heading": "IELTS preparation",
+    "heading": "IELTS preparation with Ashlyn",
     "paragraphs": [
-      "Start with the score your university, employer or immigration authority asks for. A single component can decide where your preparation time will do most good."
+      "An offer can hinge on half a band in Writing or Speaking. Bring your most recent result and the score you need so Ashlyn can help you decide where to spend your time."
     ],
     "checks": {}
   },
@@ -3653,7 +3653,7 @@
     "heading": "Request a script review",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/",
+    "target": "/english/contact/?intent=contact&service=ielts-writing",
     "related": [
       "67",
       "71",
@@ -3705,7 +3705,7 @@
     "heading": "Ask Ashlyn for a simulation",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/?intent=lesson",
+    "target": "/english/contact/?intent=lesson&service=ielts-speaking",
     "related": [
       "68",
       "71",
@@ -3806,7 +3806,7 @@
   },
   "page.075.action": {
     "brief": 75,
-    "heading": "Discuss a TOEFL request",
+    "heading": "Ask about TOEFL iBT support",
     "paragraphs": [],
     "checks": {},
     "target": "/english/contact/",
@@ -3913,7 +3913,7 @@
     "heading": "Ask about a permitted review",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/",
+    "target": "/english/contact/?intent=contact&service=academic-writing",
     "related": [
       "220",
       "80",
@@ -4017,7 +4017,7 @@
     "heading": "Discuss an application",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/",
+    "target": "/english/contact/?intent=contact&service=university-applications",
     "related": [
       "80",
       "81",
@@ -4069,7 +4069,7 @@
     "heading": "Request a statement review",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/",
+    "target": "/english/contact/?intent=contact&service=university-applications",
     "related": [
       "79",
       "81",
@@ -4121,7 +4121,7 @@
     "heading": "Arrange a panel rehearsal",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/",
+    "target": "/english/contact/?intent=lesson&service=interview-preparation",
     "related": [
       "79",
       "80",
@@ -4173,7 +4173,7 @@
     "heading": "Book an interview rehearsal",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/?intent=lesson",
+    "target": "/english/contact/?intent=lesson&service=interview-preparation",
     "related": [
       "51",
       "78",
@@ -4225,7 +4225,7 @@
     "heading": "Ask Ashlyn about a time",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/",
+    "target": "/english/contact/?intent=lesson&service=advanced-communication",
     "related": [
       "43",
       "20",
@@ -4236,7 +4236,7 @@
     "brief": 84,
     "heading": "Portuguese for life in Brazil",
     "paragraphs": [
-      "Maybe you’re arriving next month. Maybe you’ve lived here for years and still ask a friend to make important calls. You can start from either place."
+      "Make a phone call without handing it to a friend. Follow a meeting from beginning to end. Study Brazilian Portuguese online for the situations you want to handle yourself."
     ],
     "checks": {}
   },
@@ -4386,7 +4386,7 @@
   },
   "page.086.action": {
     "brief": 86,
-    "heading": "Discuss your current Portuguese",
+    "heading": "Tell us about your move",
     "paragraphs": [],
     "checks": {},
     "target": "/portuguese/contact/",
@@ -4438,10 +4438,10 @@
   },
   "page.087.action": {
     "brief": 87,
-    "heading": "Ask about Brazilian Portuguese",
+    "heading": "Plan your Portuguese lessons",
     "paragraphs": [],
     "checks": {},
-    "target": "/portuguese/contact/",
+    "target": "/portuguese/contact/?intent=lesson",
     "related": [
       "97",
       "92",
@@ -4546,9 +4546,9 @@
   },
   "page.090.opening": {
     "brief": 90,
-    "heading": "Portuguese for naturalisation",
+    "heading": "Portuguese for Brazilian naturalisation",
     "paragraphs": [
-      "If you’re considering Brazilian naturalisation, separate two questions early. How comfortably do you communicate in Portuguese? Which evidence will the authorities accept?"
+      "You may already speak Portuguese every day and still be unsure how to demonstrate it. Check what the authorities accept before you choose a course or exam."
     ],
     "checks": {}
   },
@@ -5018,7 +5018,7 @@
   },
   "page.098.action": {
     "brief": 98,
-    "heading": "Request a certificate review",
+    "heading": "Ask staff to check your eligibility",
     "paragraphs": [],
     "checks": {},
     "target": "154",
@@ -6110,9 +6110,9 @@
   },
   "page.123.opening": {
     "brief": 123,
-    "heading": "Admissions",
+    "heading": "Admissions for adult students",
     "paragraphs": [
-      "A first enquiry is enough to start. Tell us which language you need, when you expect to use it and how much time you have."
+      "A few lines about your plans are enough for a first enquiry. Tell us where you use the language now, what’s ahead and how much time you can give it each week."
     ],
     "checks": {}
   },
@@ -6246,7 +6246,7 @@
   },
   "page.125.action": {
     "brief": 125,
-    "heading": "Apply for English",
+    "heading": "Apply for English with Ashlyn",
     "paragraphs": [],
     "checks": {},
     "target": "/english/contact/?intent=application",
@@ -6586,9 +6586,9 @@
   },
   "page.134.opening": {
     "brief": 134,
-    "heading": "Request a lesson",
+    "heading": "Request a private lesson",
     "paragraphs": [
-      "Suggest a time for private English or Portuguese tuition. A teaching hour costs US$25 and the appointment needs confirmation from the school."
+      "Choose a weekday and a start time in Brasília. You’ll see the time in your own city before you send the request. A private hour costs US$25."
     ],
     "checks": {}
   },
@@ -6626,10 +6626,10 @@
   },
   "page.134.action": {
     "brief": 134,
-    "heading": "Check the teaching window",
+    "heading": "Check fees and conditions",
     "paragraphs": [],
     "checks": {},
-    "target": "130",
+    "target": "12",
     "related": [
       "12",
       "136",
@@ -9018,17 +9018,17 @@
   },
   "page.214.opening": {
     "brief": 214,
-    "heading": "Institutional details",
+    "heading": "ASH-TRA business information",
     "paragraphs": [
-      "For a contract, invoice or formal enquiry, identify the programme and the person or organisation that needs a response."
+      "Use our CNPJ to identify the school when requesting a quotation, checking a billing record or arranging payment through a sponsor."
     ],
     "checks": {}
   },
   "page.214.section.1": {
     "brief": 214,
-    "heading": "Registered provider",
+    "heading": "Business identification",
     "paragraphs": [
-      "ASHLYN A MERRIGAN CURSOS · CNPJ 46.304.161/0001-70 · Londrina, Paraná, Brasil."
+      "ASH-TRA · CNPJ 46.304.161/0001-70 · Londrina, Paraná, Brazil. For the registered billing name, refer to your agreement or request the details privately."
     ],
     "checks": {}
   },

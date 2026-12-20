@@ -9,12 +9,13 @@ import re
 from localized_sections import SOURCE, render as supplement
 from inventory228 import HERE, ROOT, SPEC, ALIAS, path, local, public
 from build import ORIGIN
+from discovery import metadata, pathway, archive
 
 def key(i):
     return f'page.{i:03d}.'
 
 def route(i):
-    return SPEC[i]['requested'].replace('{teacher-slug}', 'ashlyn-merrigan')
+    return SPEC[i]['requested'].replace('{teacher-slug}', 'ashlyn')
 
 def private(i):
     return 180 <= i <= 209
@@ -108,13 +109,24 @@ def chapter(i):
     if 64<=i<=73:return 'IELTS',64
     if 28<=i<=35 and i!=33:return 'Academic life',28
     if 123<=i<=140:return 'Admissions',123
+    if 153<=i<=156:return 'Student records',141
     if 141<=i<=158:return 'Student services',141
     if i>=224:return 'School services',171
     if 210<=i<=220:return 'School policies',143
     if i in (12,131,132,133,176,177,178,179):return 'Tuition & fees',12
     if i in (19,20,21,33):return 'English School',62
     if 159<=i<=170:return 'Resources',103
-    if i==1:return 'ASH-TRA Language Schools',1
+    if i==1:return 'ASH-TRA · Ireland and Brazil',1
+    if i in (2,3,4,5,6,7,8):return 'About ASH-TRA',2
+    if i in (9,10,14,15,16,17,18):return 'People and credentials',2
+    if i in (37,38,39,40,41,42):return 'Course formats',36
+    if 43<=i<=52:return 'Study, travel and work',36
+    if 53<=i<=59:return 'Individual language skills',36
+    if 88<=i<=90:return 'Settling in Brazil',84
+    if 93<=i<=95:return 'Work and study in Brazil',84
+    if i in (98,99):return 'Portuguese School · Records',84
+    if i in (112,113,114,115,116,117,118,119,120):return 'Exams and assessment',112
+    if i in (121,122):return 'School records',141
     from atlas import group,GROUPS
     name,_,hub=GROUPS[group(path(i))]
     return name,hub
@@ -180,8 +192,13 @@ def references(doc,i):
         links.update({'https://ielts.org/take-a-test':'IELTS','https://www.cambridgeenglish.org/exams-and-tests/':'Cambridge English','https://www.ets.org/toefl.html':'TOEFL · ETS','https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/celpe-bras':'Celpe-Bras · Inep'})
     if i==114:links['https://www.coe.int/en/web/common-european-framework-reference-languages/level-descriptions']='Council of Europe · CEFR'
     if i in (14,33):links['https://www.cambridgeenglish.org/teaching-english/teaching-qualifications/celta/']='Cambridge English · CELTA'
+    if 64<=i<=73:
+        links['https://ielts.org/take-a-test/test-types/ielts-academic-test']='IELTS Academic · official format'
+        links['https://ielts.org/take-a-test/test-types/ielts-general-training-test']='IELTS General Training · official format'
+    if i in (88,89,90,98,99):
+        links['https://www.gov.br/mj/pt-br/assuntos/seus-direitos/migracoes/naturalizacao/o-que-e-naturalizacao/naturalizacao-ordinaria/ter-capacidade-de-se-comunicar-em-lingua-portuguesa']='Ministry of Justice · language evidence for naturalisation'
     if not links:return ''
-    return '<nav class="sources" aria-label="External references">'+''.join(f'<a href="{esc(url)}">{esc(title)}</a>' for url,title in links.items())+'</nav>'
+    return '<nav class="sources" aria-label="External references"><strong>Official guidance</strong>'+''.join(f'<a href="{esc(url)}">{esc(title)}</a>' for url,title in links.items())+'</nav>'
 
 def related(i):
     links=SOURCE[key(i)+'action']['related']
@@ -203,6 +220,7 @@ def hero(out,registry,i,cta,tools):
     image=asset(out,registry,i,'hero',1920,1000 if kind in ('coverstory','profile','course') else 640,scene)
     primary=anchor(cta['target'],cta['heading'],'invitation')
     if i==1:primary=anchor(62,'English School','invitation')+anchor(84,'Portuguese School','invitation')
+    if i in (25,175,176):primary=''
     if tools and kind in ('catalogue','appointment'):
         primary=''
     opening=esc(title)
@@ -221,13 +239,11 @@ def render(out,registry,i,source):
     url=ORIGIN+u
     cta=SOURCE[key(i)+'action']
     kind=family(i)
-    display=title+' · ASH-TRA' if i!=1 else 'ASH-TRA · English and Brazilian Portuguese for adults'
+    search_titles={1:'Online English and Brazilian Portuguese for adults',33:'Meet Ashlyn, English teacher and IELTS tutor',62:'Online English lessons with Ashlyn',84:'Online Brazilian Portuguese lessons for adults',125:'Apply for English or Brazilian Portuguese tuition',12:'English and Portuguese tuition fees in US dollars',20:'Student reviews of English lessons with Ashlyn',25:'Contact our English and Portuguese schools'}
+    display=search_titles.get(i,title)+' · ASH-TRA'
     lang=local(original,True)
     alternates='' if not public(i) else ''.join(f'<link rel="alternate" hreflang="{l}" href="{v}">' for l,v in [('en',url),('pt-BR',ORIGIN+lang),('x-default',url)])
     status='index,follow' if public(i) else 'noindex,nofollow'
-    schema={'@context':'https://schema.org','@type':'WebPage','name':title,'url':url,'description':lead,'inLanguage':'en','publisher':{'@type':'EducationalOrganization','name':'ASH-TRA','url':ORIGIN+'/'}}
-    if i in range(37,62) or 64<=i<=83 or 86<=i<=97:
-        schema['mainEntity']={'@type':'Course','name':title,'description':lead,'provider':schema['publisher']}
     request='<script defer src="/requests.js"></script>' if i in (125,135) else ''
     if i in (19,128,129,130,134):request+='<script defer src="/prospectus.js"></script>'
     share=ORIGIN+'/media/features/'+b+'-en.jpg'
@@ -237,7 +253,7 @@ def render(out,registry,i,source):
 <link rel="canonical" href="{url}">{alternates}
 <meta property="og:type" content="website"><meta property="og:site_name" content="ASH-TRA"><meta property="og:title" content="{esc(display)}"><meta property="og:description" content="{esc(lead)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{share}"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/school.css"><link rel="stylesheet" href="/prospectus.css"><link rel="icon" href="/media/favicon-32.png">
-<script type="application/ld+json">{json.dumps(schema,ensure_ascii=False).replace('<',r'\u003c')}</script><script defer src="/school.js"></script>{request}</head>
+<script defer src="/school.js"></script>{request}</head>
 <body><a class="skip" href="#main">Skip to content</a>{header(source,b if b!="parent" else None,u)}
 <main class="wrap prospect {kind}" id="main" tabindex="-1">'''
     tools=contents(doc,i)
@@ -269,6 +285,7 @@ def render(out,registry,i,source):
         s+=f'<section class="chapter" id="chapter-{n}" data-content-id="{k}">{counter}<h2>{esc(v["heading"])}</h2><div class="prose">{text}{side}</div></section>'
     s+='</div>'+references(doc,i)
     if not early:s+=tools
+    s+=pathway(i)
     s+=f'<div class="finish" data-content-id="{key(i)}action">'+anchor(cta['target'],cta['heading'],'destination')+related(i)+'</div></main>'
     s+=source[source.index('<footer>'):]
     # Keep existing fragment links usable after replacing old article layouts.
@@ -322,6 +339,7 @@ def publish(out):
             continue
         old=file(out,path(i))
         source=fixlinks(render(out,registry,i,old.read_text()))
+        if public(i):source=metadata(source,i)
         dest.write_text(source)
         if route(i)!=path(i):
             old.write_text(source.replace('content="index,follow"','content="noindex,follow"'))
@@ -332,11 +350,18 @@ def publish(out):
         old=file(out,u)
         s=old.read_text()
         s=re.sub('<header>.*?</header>',lambda m:header(s,u.split("/")[1] if u.startswith(("/english/","/portuguese/")) else None,u),s,count=1,flags=re.S)
-        old.write_text(fixlinks(s.replace('</head>','<link rel="stylesheet" href="/prospectus.css"></head>')))
+        old.write_text(archive(fixlinks(s.replace('</head>','<link rel="stylesheet" href="/prospectus.css"></head>'))))
+    directory=['# ASH-TRA','','> English and Brazilian Portuguese tuition for adults.','']
+    for address in sorted(en):
+        canonical=MOVED.get(address,address)
+        for u in (canonical,local(address,True)):
+            title=html.parse(file(out,u)).xpath('//title/text()')[0].split(' · ASH-TRA')[0]
+            directory.append(f'- [{title}]({ORIGIN+u})')
+    (out/'llms.txt').write_text('\n'.join(directory)+'\n')
     rules=out/'_redirects'
     protected={route(i) for i in SPEC if private(i)}
     skip=protected|set(REVERSE)
-    rules.write_text(''.join(line for line in rules.read_text().splitlines(True) if line.split()[0] not in skip))
+    rules.write_text('/school/teachers/ashlyn-merrigan/ /school/teachers/ashlyn/ 301\n'+''.join(line for line in rules.read_text().splitlines(True) if line.split()[0] not in skip))
     headers=out/'_headers'
     h=headers.read_text()
     policy=h.split('/campus/*')[1]

@@ -153,3 +153,10 @@ header .school-menu[open] summary:after{content:"−"}
 }
 
 .prospect .fragment{position:absolute;top:0;width:1px;height:1px;pointer-events:none}.prospect .voice{position:relative}
+.quick-route{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 2rem;padding:1rem 0;margin-bottom:1rem}
+.quick-route a{display:flex;align-items:center;min-height:46px;font:600 1.05rem/1.4 var(--sans);color:var(--ink);text-underline-offset:.3em}
+.quick-route a:last-child{margin-inline-start:auto;color:var(--accent)}
+.reader-end{border-top:1px solid var(--accent);margin-top:var(--section);padding-block:var(--lift,2rem)}
+.reader-end p{max-width:58ch}
+.sources strong{grid-column:1/-1;color:var(--accent);font:600 .85rem/1.6 var(--sans);letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:670px){.quick-route{display:grid;gap:0}.quick-route a:last-child{margin-inline-start:0}.quick-route a{border-top:1px solid var(--line)}}

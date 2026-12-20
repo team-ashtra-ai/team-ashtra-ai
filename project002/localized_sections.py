@@ -20,7 +20,7 @@ def pending():
         if not re.fullmatch(r'[a-z][a-z0-9.-]+', key) or entry['brief'] not in SPEC:
             raise ValueError(key)
         if TRANSLATED.get(key, {}).get('sourceHash') != revision(entry):
-            yield dict(id=key, route=SPEC[entry['brief']]['requested'].replace('{teacher-slug}','ashlyn-merrigan'), sourceHash=revision(entry),
+            yield dict(id=key, route=SPEC[entry['brief']]['requested'].replace('{teacher-slug}','ashlyn'), sourceHash=revision(entry),
                        content={k:v for k,v in entry.items() if k in ('heading','paragraphs','checks')})
 
 def render(number, pt):

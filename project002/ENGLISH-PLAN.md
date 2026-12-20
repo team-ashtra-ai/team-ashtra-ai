@@ -6,7 +6,7 @@ The reader may be choosing a school, trying to meet a deadline, or resolving an 
 
 ## 01 · Audit and routes
 
-Use the 228 numbered specifications and 1,200 source items in brief.md. Keep each number stable. Preserve all additional archive, fee, enquiry and academic URLs. There are twelve older public destinations standing in for required slugs, including a teacher template. Publish the requested slugs as HTML, with ashlyn-merrigan for the verified teacher. Keep prior URLs usable with canonical pointing to the requested destination. Avoid reversing cached permanent redirects into loops. Give each of the 30 private or transactional paths an individual protected entry state. Keep their contents and the five system paths outside public indexes.
+Use the 228 numbered specifications and 1,200 source items in brief.md. Keep each number stable. Preserve all additional archive, fee, enquiry and academic URLs. There are twelve older public destinations standing in for required slugs, including a teacher template. Publish the requested slugs as HTML, with ashlyn for the verified teacher. Keep prior URLs usable with canonical pointing to the requested destination. Avoid reversing cached permanent redirects into loops. Give each of the 30 private or transactional paths an individual protected entry state. Keep their contents and the five system paths outside public indexes.
 
 ## 02 · Shared experience
 
