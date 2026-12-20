@@ -84,12 +84,32 @@ def publication(out,rows,release):
         for i,f in TEXT.items():
             index[path(i)]=(f[int(pt)],f[2+int(pt)],'english' if 62<=i<=83 else 'portuguese' if 84<=i<=99 or i==38 else 'parent')
         assert set(path(i) for i in SPEC if public(i))<=index.keys()
+        if not pt:
+            from prospectus import info,private as protected
+            for number in SPEC:
+                if not protected(number):
+                    index[path(number)]=info(number)
         visible=sorted((u for u in index if public(IDS.get(u,1))),key=lambda u:(group(u),IDS.get(u,999),index[u][0]))
         urls.update(link(u) for u in visible)
         footer=''
         for g,(en,br,hub) in enumerate(GROUPS):
             items=[u for u in visible if group(u)==g]
             part=''.join(anchor(u) for u in items if not u.startswith('/blog/') or u=='/blog/')
+            if not pt:
+                # Keep the top-level directory scannable while exposing every destination.
+                subgroups={
+                    0:[('The school and its people',range(7,19)),('Student perspectives',range(19,24)),('Academic life',range(28,36))],
+                    1:[('Formats',range(37,43)),('Work, travel and university',range(43,53)),('Individual skills',range(53,60))],
+                    2:[('IELTS preparation',range(64,74)),('University and work',range(76,84))],
+                    3:[('Moving to Brazil',range(88,91)),('Life and work',range(91,96)),('Exams and records',range(96,100))],
+                    6:[('Joining the school',range(124,128)),('Planning and fees',range(128,134)),('New students',range(135,141))],
+                    7:[('Study and participation',range(142,153)),('Records and changes',range(153,159))],
+                }
+                if g in subgroups:
+                    children={k for _,ids in subgroups[g] for k in ids}
+                    part=''.join(anchor(u) for u in items if IDS.get(u) not in children)
+                    for label,ids in subgroups[g]:
+                        part+='<details><summary>'+label+'</summary>'+''.join(anchor(u) for u in items if IDS.get(u) in ids)+'</details>'
             if g==4:
                 for prefix,label in [(True,L('Subjects','Assuntos')),(False,L('Reading collection','Acervo de leituras'))]:
                     part+='<details><summary>'+label+'</summary>'+''.join(anchor(u) for u in items if u.startswith('/blog/') and u!='/blog/' and ('/category/' in u)==prefix)+'</details>'

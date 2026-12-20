@@ -7,7 +7,9 @@ const t=(a,b)=>pt?b:a;
 const say=message=>el('notice').textContent=message;
 const dt=value=>new Date(value).toLocaleString(pt?'pt-BR':'en-IE',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Sao_Paulo'});
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const requestedView=new URLSearchParams(location.search).get('view');
+const entry=document.documentElement.dataset.entry;
+const entryText=entry && {title:el('title').textContent,intro:el('intro').textContent};
+const requestedView=entry||new URLSearchParams(location.search).get('view');
 const initialPane=()=>['tasks','records','schedule','help'].includes(requestedView)?requestedView:
   ['profile','settings'].includes(requestedView)?'help':'schedule';
 function translate(){
@@ -28,6 +30,7 @@ function translate(){
   ['profile',t('Sign in to check your name and request a correction.','Entre para conferir seu nome e solicitar uma correção.')]
  ]);
  if(notices.has(requestedView))el('intro').textContent=notices.get(requestedView);
+ if(entryText&&!pt){el('title').textContent=entryText.title;el('intro').textContent=entryText.intro}
  if(['register','reset','verify','subscription','unsubscribe'].includes(requestedView))el('lost').parentElement.open=true;
  document.querySelector('header a').href=pt?'/pt-br/':'/';
 }

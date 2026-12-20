@@ -7,6 +7,7 @@ from lxml import html
 from atlas import file,MEDIA
 from inventory228 import ROOT,SPEC,HERE,public,path,local
 
+from prospectus import route,MOVED,REVERSE,private
 ORIGIN='https://ash-tra.com'
 def verify():
     paths=[n.text.removeprefix(ORIGIN) for n in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc')]
@@ -18,10 +19,17 @@ def verify():
     for pt in [False,True]:
         visible={p for p in paths if p.startswith('/pt-br/')==pt}
         for i in SPEC:
-            p=local(path(i),pt)
+            p=local(path(i),pt) if pt else route(i)
             assert (p in visible)==public(i),p
-            if 180<=i<=209:
-                assert p+' /campus/?' in redirects,p
+            if private(i):
+                if pt:
+                    assert p+' /campus/?' in redirects,p
+                else:
+                    assert not any(row.startswith(p+' /campus/?') for row in redirects.splitlines()),p
+                    gate=html.parse(file(ROOT,p))
+                    assert gate.xpath('//form[@id="login"]') and gate.xpath('//html/@data-entry'),p
+                    assert gate.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+p],p
+                    assert 'noindex' in gate.xpath('//meta[@name="robots"]/@content')[0],p
         for u in sorted(visible|{local(path(i),pt) for i in range(224,229)}):
             doc=html.parse(file(ROOT,u))
             ids=doc.xpath('//@id')
@@ -29,7 +37,7 @@ def verify():
             fragments[u]=set(ids)
             assert doc.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+u],u
             assert doc.xpath('//meta[@name="robots"]/@content')==(['index,follow'] if u in visible else ['noindex,nofollow']),u
-            other=u[6:] if pt else '/pt-br'+u
+            other=MOVED.get(u[6:],u[6:]) if pt else '/pt-br'+REVERSE.get(u,u)
             assert doc.xpath('//a[@id="language"]/@href')==[other],u
             assert len(doc.xpath('//main//h1'))==1,u
             for lookup,collection in [('//title/text()',titles),('//meta[@name="description"]/@content',descriptions)]:

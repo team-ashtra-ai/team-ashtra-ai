@@ -5,11 +5,13 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from playwright.async_api import async_playwright
 from inventory228 import SPEC,path,local
+from prospectus import route,MOVED
+GATES={route(i) for i in range(180,210)}
 WIDTHS=[320,375,390,430,768,1024,1360,1920]
 class Local(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
     def end_headers(self):
-        policy=Path('_headers').read_text().split('Content-Security-Policy: ')[-1 if self.path.startswith('/campus/') else 1].splitlines()[0]
+        policy=Path('_headers').read_text().split('Content-Security-Policy: ')[-1 if self.path.startswith('/campus/') or self.path in GATES else 1].splitlines()[0]
         self.send_header('Content-Security-Policy',policy)
         super().end_headers()
 async def test(args):
@@ -18,7 +20,7 @@ async def test(args):
     base='http://127.0.0.1:'+str(server.server_port)
     urls=[n.text.split('.com')[1] for n in ET.parse('sitemap.xml').findall('.//{*}loc')]
     urls.extend(local(path(i),pt) for i in range(224,229) for pt in [False,True])
-    urls+=['/campus/','/campus/?lang=pt']
+    urls+=sorted(GATES)+list(MOVED)+['/campus/','/campus/?lang=pt']
     if args.smoke:urls=[urls[0],'/courses/','/english/ielts/reading/','/pt-br/portuguese/','/campus/','/placement/','/search/','/sitemap/','/pt-br/contact/','/english/contact/','/students/handbook/']
     errors=[];passed={};axe=[]
     async with async_playwright() as pw:

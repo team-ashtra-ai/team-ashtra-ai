@@ -34,6 +34,23 @@ with sync_playwright() as playwright:
                 page.keyboard.press('Tab')
                 page.keyboard.press('Escape')
                 assert page.locator('.rail details[open]').count()==0
+        if not locale:
+            go('/calendar/')
+            page.click('#calendar .next')
+            page.click('#calendar .calendar-view')
+            page.locator('.month-days.listing button').first.click()
+            assert page.input_value('input[type=date]') in page.locator('.planner').first.get_attribute('href')
+            go('/testimonials/')
+            page.select_option('[data-review-category] select','2')
+            assert page.locator('.voice:visible').count()==1 and 'Hasan' in page.locator('.voice:visible').inner_text()
+            go('/portal/attendance/')
+            assert page.locator('h1').inner_text()=='Your attendance'
+            page.click('#language')
+            page.click('#language')
+            assert page.locator('h1').inner_text()=='Your attendance'
+            go('/english/ielts/reading/')
+            assert page.locator('nav.sub').is_visible()
+            assert page.locator('nav.sub a[href="/reviews/"]').is_visible()
         go('/courses/')
         page.select_option('[data-filter=lang]','en')
         page.fill('.filters input','IELTS')
