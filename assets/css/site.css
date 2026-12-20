@@ -61,20 +61,21 @@ main{display:block}.hero,.page-hero{padding:18px 0 72px}.hero>.container,.page-h
 .ashtra-turnstile{max-width:100%;overflow:auto}
 
 /* Floating utilities: a shared quiet frame, with each action kept distinct. */
-.floating-tools{gap:10px;right:22px;bottom:22px}
+.floating-tools{gap:12px;right:22px;bottom:22px;align-items:center}
 .floating-tool{width:54px;height:54px;overflow:hidden;border:1px solid rgba(244,201,93,.24);background:linear-gradient(145deg,rgba(18,31,47,.98),rgba(8,15,25,.98));box-shadow:0 8px 24px rgba(0,0,0,.28);color:#f4c95d;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
 .floating-tool:hover{transform:translateY(-2px);border-color:rgba(244,201,93,.58);background:#14243a;box-shadow:0 12px 28px rgba(0,0,0,.34)}
 .floating-tool:focus-visible{outline:3px solid #70d5e8;outline-offset:3px}
 .floating-tool--edbot img{width:31px;height:31px;border-radius:0}
-.floating-tool--whatsapp{overflow:visible;border:0;background:transparent;box-shadow:none}
-.floating-tool--whatsapp:hover{background:transparent;box-shadow:none}
-.floating-tool--whatsapp img{width:48px;height:48px;border-radius:50%;object-fit:contain}
-.floating-tool--top{overflow:visible;background:rgba(11,22,36,.96)}
+.floating-tool--whatsapp{overflow:visible;border:1px solid rgba(244,201,93,.38);background:radial-gradient(circle at 50% 50%,#19a866 0 43%,#075e43 46% 58%,rgba(18,31,47,.98) 61%);box-shadow:0 0 0 6px rgba(244,201,93,.07),0 8px 24px rgba(0,0,0,.32)}
+.floating-tool--whatsapp:hover{background:radial-gradient(circle at 50% 50%,#20bd76 0 43%,#087354 46% 58%,#14243a 61%)}
+.floating-tool--whatsapp img{width:27px;height:27px;border-radius:50%;object-fit:contain;filter:brightness(0) invert(1)}
+.floating-tool--top{overflow:visible;border-radius:17px;background:linear-gradient(145deg,#142b2a,#0b1624);box-shadow:inset 0 0 0 2px rgba(244,201,93,.12),0 8px 24px rgba(0,0,0,.32)}
 .floating-tool--top svg:first-child{position:absolute;inset:0;transform:rotate(-90deg);pointer-events:none}
 .floating-tool--top circle{fill:none;stroke-width:2.25}
 .floating-tool--top .ring-bg{stroke:rgba(220,231,241,.13)}
 .floating-tool--top .ring-progress{stroke:#70d5e8;stroke-dasharray:163.4;stroke-dashoffset:163.4;transition:stroke-dashoffset .12s linear}
 .floating-tool--top .top-arrow{position:relative;width:21px;height:21px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.floating-tool--top{font-size:0}
 .edbot{right:92px;bottom:92px}
 .edbot-head img{width:34px;height:34px;object-fit:contain;border:0}
 @media(max-width:700px){.floating-tools{right:13px;bottom:14px;gap:8px}.floating-tool{width:50px;height:50px}.floating-tool--edbot img{width:29px;height:29px}.floating-tool--whatsapp img{width:45px;height:45px}.edbot{right:12px;bottom:185px;width:min(360px,calc(100vw - 24px))}}
