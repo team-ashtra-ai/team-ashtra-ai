@@ -12,6 +12,6 @@ Each row contains an ID, canonical route, sourceHash and content. Translate only
 
 An absent translation leaves that section out of the Portuguese edition. A changed source returns to the queue while its last approved translation remains published. Run npm run public:build and inspect the diff. Then run npm run public:check and python3 project002/test_registry.py.
 
-## Current English additions
+## English public edition
 
-Brief 069 has a timed museum notice exercise. Brief 070 adds listening notes and arrival-time practice. Brief 160 adds tense correction. These supplements are English-only and do not alter the earlier bilingual sign-off totals.
+The page.NNN.opening, page.NNN.section.K and page.NNN.action entries are the copy for the new edition. Only the text is exported. Keep the action target and related brief references in English source. English URLs now follow the requested slug, with the teacher template resolved to Ashlyn Merrigan. Portuguese editions continue using their existing content and addresses. The new page entries are queued for translation but deliberately do not enter the Portuguese layout until that edition is enabled. Legacy study activities are kept separately from the commercial pages.
