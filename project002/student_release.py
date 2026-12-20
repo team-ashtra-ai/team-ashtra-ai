@@ -1,4 +1,4 @@
-"""Final public projection. Preserve the historical bilingual sources, publish English only."""
+"""Final public projection. Preserve the historical bilingual sources, publish two reading languages."""
 from pathlib import Path
 import json,re,shutil
 from html import escape
@@ -152,7 +152,7 @@ def revise(doc,u,i):
                 for label in ['IELTS Reading','IELTS Listening','IELTS mock assessment','Business English']:
                     sel.append(html.fromstring('<option value="help">'+label+'</option>'))
             else:
-                for label in ['Everyday Portuguese','Professional Portuguese','CELPE-Bras']:
+                for label in ['Regular private lessons','Everyday Portuguese','Professional Portuguese','CELPE-Bras']:
                     sel.append(html.fromstring('<option value="help">'+label+'</option>'))
     for el in m.xpath('.//nav[@class="quick-route"]'):
         if m.xpath('.//div[@class="finish"]'):el.drop_tree()
@@ -199,21 +199,18 @@ def clean(doc,u):
 def project(out):
     original=re.findall('<loc>https://ash-tra.com(/.*?)</loc>',(out/'sitemap.xml').read_text())
     visible=[u for u in original if not u.startswith('/pt-br/') and u not in MOVED]
-    redirects=dict(MOVED)
     aliases={'/'+v+'/':URL[i] for i,v in ALIAS.items()}
-    for addr in original:
-        if addr.startswith('/pt-br/'):
-            old=addr[6:]
-            new=aliases.get(old,old)
-            redirects[addr]=MOVED.get(new,new)
+    redirects={**MOVED,**aliases}
+    redirects.update({'/pt-br'+k:'/pt-br'+v for k,v in list(redirects.items())})
+    redirects['/pt-br/school/teachers/ashlyn-merrigan/']='/pt-br/school/teachers/ashlyn/'
     for addr in redirects:file(out,addr).unlink(missing_ok=True)
     for locale in ['en','pt']:(out/'media'/f'worksheet-{locale}.txt').unlink(missing_ok=True)
     rules=out/'_redirects'
     lines=[line for line in rules.read_text().splitlines() if line.strip() and not line.startswith('/pt-br/') and line.split()[0] not in redirects]
-    rules.write_text('\n'.join(line.replace(' /prices/ ',' /pricing/ ').replace(' /study/ ',' /portuguese/ ') for line in lines)+'\n'+''.join(f'{k} {v} {302 if k.startswith("/pt-br/") else 301}\n' for k,v in redirects.items())+'/pt-br/* /:splat 302\n')
+    rules.write_text('\n'.join(line.replace(' /prices/ ',' /pricing/ ').replace(' /study/ ',' /portuguese/ ') for line in lines)+'\n'+''.join(f'{k} {v} 301\n' for k,v in redirects.items()))
     domain='http://www.sitemaps.org/schemas/sitemap/0.9'
     root=ET.Element('urlset',xmlns=domain)
-    for addr in sorted(visible):ET.SubElement(ET.SubElement(root,'url'),'loc').text=ORIGIN+addr
+    for addr in sorted(visible+["/pt-br"+u for u in visible]):ET.SubElement(ET.SubElement(root,'url'),'loc').text=ORIGIN+addr
     ET.ElementTree(root).write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     navigation.apply(out)
     directory=['# ASH-TRA','', '> '+navigation.C['slogan'],'']
@@ -232,6 +229,8 @@ def project(out):
         item.find('description').text=story[1]
     feed.find('./channel/title').text='Letters from Brazil · ASH-TRA'
     feed.write(out/'blog/feed.xml',encoding='utf-8',xml_declaration=True)
+    from bilingual import release as publish_languages
+    publish_languages(out,visible,ids,URL)
     school=out/'school.js'
     js=school.read_text()
     js=js[:js.index("const calc =")]+ "const calc=null;\nconst query=new URLSearchParams(location.search);\n"+js[js.index('const form=null;'):]
@@ -243,7 +242,7 @@ def project(out):
     headers=out/'_headers'
     headers.write_text(headers.read_text().replace("connect-src 'none'","connect-src https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))
     release=json.loads((out/'release.json').read_text())
-    release.update(routes=len(visible),release='ashtra-schools-20261220-3',articles=len(STORIES))
+    release.update(routes=2*len(visible),release='ashtra-bilingual-20261220-4',articles=2*len(STORIES),languages=['en','pt-BR'])
     (out/'release.json').write_text(json.dumps(release)+'\n')
     return redirects
 if __name__=='__main__':project(ROOT)

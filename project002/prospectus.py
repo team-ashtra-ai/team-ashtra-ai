@@ -49,7 +49,7 @@ def anchor(to,label=None,cls=''):
         to=route(num)
         label=label or LABELS.get(num) or info(num)[0]
     if not label:
-        label=DIRECT[to] if to in DIRECT else info(next(k for k in SPEC if route(k)==to))[0]
+        label=DIRECT[urlsplit(to).path] if urlsplit(to).path in DIRECT else info(next(k for k in SPEC if route(k)==to))[0]
     assert to.startswith('/') and not to.startswith('//')
     style=f' class="{cls}"' if cls else ''
     return f'<a{style} href="{esc(to)}">{esc(label)}</a>'

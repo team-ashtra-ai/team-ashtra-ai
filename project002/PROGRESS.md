@@ -1,3 +1,5 @@
+For the current bilingual release, see [Public schools](PUBLIC-SCHOOLS.md), [route inventory](public-routes.csv) and [brief decisions](brief-decisions.csv). The following is historical.
+
 # ASH-TRA · delivery register
 
 The [English release register](ENGLISH-RELEASE.md) supersedes the baseline below for English publication. Its [machine-readable evidence](english-register.json) tracks every original section, current canonical address and recorded limit.

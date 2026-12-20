@@ -35,10 +35,11 @@ def header(school):
         attrs=' '.join(f'data-{k}="{e(notice[k])}"' for k in ('id','start','expiry','theme'))
         s+=f'<div class="at-alert" {attrs} hidden><span>{e(notice["text"])}</span>{link(notice["cta"],notice["url"])}<button type="button" aria-label="Dismiss announcement">×</button></div>'
     s+=f'<nav class="at-util" aria-label="School and account"><div>{links(C["utility"])}</div><div>{links(C["tools"])}<details class="at-account"><summary>Login</summary><div>{links(C["login"])}</div></details></div></nav>'
-    s+='<div class="at-base">'+logo(school)+'<button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main"><a class="at-mobile" href="/">Home</a>'
+    s+='<div class="at-base">'+logo(school)+'<a class="quick-contact" href="/contact/">Contact</a>'+'<button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main"><a class="at-mobile" href="/">Home</a>'
     for title,groups in menus(school).items():
         url=next(iter(next(iter(groups.values())).values()))
         if school=='english' and title=='IELTS':url='/english/ielts/'
+        if title=='About' and school!='parent':url='/'+school+'/about/'
         s+='<div class="at-group">'+link(title,url)+f'<details><summary aria-label="{e(title)} links"></summary><div class="at-panel at-{min(4,len(groups))}">'
         for name,items in groups.items():
             s+=f'<div><b>{e(name)}</b>{links(items)}</div>'

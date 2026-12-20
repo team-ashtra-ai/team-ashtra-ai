@@ -39,7 +39,8 @@
     const schedule=['lesson','consultation'].includes(intent.value);
     by('preferences').hidden=by('preferences').disabled=!schedule;
     day.disabled=hour.disabled=!schedule;
-    day.required=hour.required=schedule;
+    day.required=schedule&&(intent.value==='lesson'||!!hour.value);
+    hour.required=schedule&&(intent.value==='lesson'||!!day.value);
     const quote=intent.value==='quote';
     units.parentElement.hidden=units.disabled=!quote;
     units.required=false;
@@ -54,7 +55,7 @@
   form.addEventListener('change',update);
   update();
   const selected=s=>s.selectedOptions[0].textContent;
-  const school=english?'English School':'Portuguese School';
+  const school=english?text('English School','Escola de inglês'):text('Portuguese School','Escola de português');
   
   const failure=text('No receipt. Your details are still here. Retry verification or contact us by email.','Sem confirmação. Seus dados continuam aqui. Tente verificar novamente ou fale conosco por e-mail.');
   function verified(value){
@@ -85,12 +86,12 @@
     update();
     if(busy||!form.reportValidity())return;
     if(sitekey&&!proof){result.textContent=failure;return}
-    const windowText=day.disabled?'':day.value+' '+hour.value+' America/Sao_Paulo';
-    const detail=units.disabled||!units.value?(windowText?alternative.value.trim():''):units.value+text(english?' teaching hours':' weeks',english?' horas de aula':' semanas');
+    const windowText=day.disabled||!day.value?'':day.value+' '+hour.value+' America/Sao_Paulo';
+    const detail=units.disabled||!units.value?(!day.disabled?alternative.value.trim():''):units.value+text(english?' teaching hours':' weeks',english?' horas de aula':' semanas');
     const docs=fields.documents;
     const data={name:full.value.trim(),email:email.value.trim(),locale,goal:(service.value==='help' && service.selectedIndex>0 ? selected(service)+' · ' : '') + goal.value.trim(),service:service.value,intent:intent.value,privacy:privacy.checked,
       accurate:accurate.required&&accurate.checked,window:windowText,detail,documents:docs?.value};
-    if(data.goal.length>500){result.textContent='Please shorten your message by a few words.';return;}
+    if(data.goal.length>500){result.textContent=text('Please shorten your message by a few words.','Reduza um pouco a sua mensagem.');return;}
     const snapshot=JSON.stringify(data);
     if(snapshot!==signature){signature=snapshot;request={...data,id:crypto.randomUUID()}}
     review.querySelector('.draft').textContent=[

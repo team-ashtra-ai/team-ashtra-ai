@@ -1,5 +1,6 @@
 // English page tools. Keep preferences local until the visitor chooses an enquiry.
 (()=>{
+  const br=document.documentElement.lang==='pt-BR';
   const num=Number(document.documentElement.dataset.brief);
   const picker=document.querySelector('[data-review-category]');
   if(picker){
@@ -23,7 +24,7 @@
   const mode=calendar.querySelector('.calendar-view');
   const previous=calendar.querySelector('.previous');
   const month=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1));
-  const format=(date,options)=>date.toLocaleDateString('en-GB',{...options,timeZone:'UTC'});
+  const format=(date,options)=>date.toLocaleDateString(br?'pt-BR':'en-GB',{...options,timeZone:'UTC'});
   function draw(){
     const m=month.getUTCMonth(),y=month.getUTCFullYear();
     previous.disabled=m===today.getUTCMonth()&&y===today.getUTCFullYear();
@@ -32,7 +33,7 @@
     grid.classList.toggle('listing',list);
     grid.replaceChildren();
     if(!list){
-      for(const day of ['Mo','Tu','We','Th','Fr','Sa','Su']){
+      for(const day of br?['Seg','Ter','Qua','Qui','Sex','Sáb','Dom']:['Mo','Tu','We','Th','Fr','Sa','Su']){
         const label=document.createElement('strong');
         label.textContent=day;
         grid.append(label);
@@ -58,7 +59,7 @@
       };
       grid.append(btn);
     }
-    if(list&&!grid.children.length)grid.textContent='There are no remaining weekdays this month.';
+    if(list&&!grid.children.length)grid.textContent=br?'Não há mais dias úteis neste mês.':'There are no remaining weekdays this month.';
   }
   previous.onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);draw()};
   calendar.querySelector('.next').onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);draw()};

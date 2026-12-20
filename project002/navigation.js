@@ -1,6 +1,16 @@
 (() => {
   const head = document.querySelector('.at-head');
   if (!head) return;
+  const br = document.documentElement.lang === 'pt-BR';
+  // Preserve only public form context when switching languages.
+  for (const link of head.querySelectorAll('.read-language')) {
+    const url = new URL(link.href);
+    const query = new URLSearchParams(location.search);
+    for (const key of ['intent','service','day','hour','focus','units','topic','school','q']) {
+      if (query.has(key)) url.searchParams.set(key,query.get(key));
+    }
+    link.href = url.href;
+  }
   const bar = head.querySelector('.at-alert');
   if (bar) {
     const {id,start,expiry} = bar.dataset;
@@ -25,7 +35,7 @@
     toggle.hidden = !small.matches;
     toggle.setAttribute('aria-expanded', String(expanded));
     menu.hidden = small.matches && !expanded;
-    toggle.textContent = expanded ? 'Close' : 'Menu';
+    toggle.textContent = expanded ? (br ? 'Fechar' : 'Close') : 'Menu';
   }
   display(false);
   small.addEventListener('change', () => display(false));
