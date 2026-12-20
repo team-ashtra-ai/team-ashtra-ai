@@ -52,7 +52,7 @@ def footer(credits):
     s+='<nav class="at-dir" aria-label="Site directory">'
     for group,items in C['directory'].items():
         s+=f'<details><summary>{e(group)}</summary>{links(items)}</details>'
-    s+='</nav><div class="at-social"><a href="mailto:ashtra.hq@gmail.com">ashtra.hq@gmail.com</a><a href="#top">Back to top ↑</a></div>'
+    s+='</nav><div class="at-social"><a href="mailto:ashtra.hq@gmail.com">ashtra.hq@gmail.com</a></div>'
     return s+'<div class="at-bottom"><span>© ASH-TRA · Londrina, Brazil · CNPJ 46.304.161/0001-70</span>'+links(C['bottom'])+'</div>'+credits+'</div></footer>'
 def apply(out):
     directory={}
