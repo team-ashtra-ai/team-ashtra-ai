@@ -1,4 +1,5 @@
 """Publish the bilingual expansion after validating the retained foundation."""
+from localized_sections import render as additional_sections
 import json,re
 from html import escape as e
 from xml.etree import ElementTree as ET
@@ -157,6 +158,7 @@ def publication(out,rows,release):
             extra=''
             if i in (36,100,102,103,104,118,143,148,171,222):extra+=listing(i)
             extra+=widgets(i,L,anchor,link,pt)
+            extra+=additional_sections(i,pt)
             if i in TEXT:
                 f=TEXT[i]
                 cta=int(f[-1])

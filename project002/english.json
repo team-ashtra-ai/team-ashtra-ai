@@ -1,0 +1,37 @@
+{
+  "ielts.reading.evidence": {
+    "brief": 69,
+    "heading": "Find the word that changes the answer",
+    "paragraphs": [
+      "The museum used to admit school groups every morning. From September, visits will take place on Tuesdays and Thursdays only. Groups must reserve at least two weeks ahead.",
+      "Give yourself 90 seconds. Decide whether each claim is true, false or not given. Which words in the notice support your answer?"
+    ],
+    "checks": {
+      "days": ["Groups can visit on Wednesdays in October.", "False. Only rules out Wednesday once the September change takes effect."],
+      "notice": ["A booking made three weeks ahead meets the notice requirement.", "True. At least sets a minimum. Three weeks gives more notice than the required two."],
+      "cost": ["The museum charges less for school groups.", "Not given. The notice covers days and reservations. It says nothing about prices."]
+    }
+  },
+  "ielts.listening.notes": {
+    "brief": 70,
+    "heading": "A second pass through your notes",
+    "paragraphs": [
+      "Divide a sheet into four parts. For a conversation about a booking, leave space for names and numbers. For a talk about a local facility, sketch a route. For a discussion between students, give each speaker a column. For an academic talk, mark where the speaker moves from a cause to its effects.",
+      "Try this note completion. The organiser says, “The coach leaves at a quarter past eight. Please be at the gate ten minutes before departure.” Write just the arrival time."
+    ],
+    "checks": {
+      "arrival": ["When should you be at the gate?", "8.05. The time you hear is the departure time. The question asks when to arrive. Underline arrival before you listen again."]
+    }
+  },
+  "study.grammar.recall": {
+    "brief": 160,
+    "heading": "When the same sentence needs a different tense",
+    "paragraphs": [
+      "Imagine you served customers at a café in Cork for three summers. The café closed last year. Now imagine you still work there every summer. Write a sentence about each situation before reading the examples."
+    ],
+    "checks": {
+      "finished": ["The café has closed", "I worked there for three summers. The past simple places the work in a finished period."],
+      "continuing": ["You still return each summer", "I’ve worked there every summer since 2024. The present perfect links the first summer to a pattern that continues today."]
+    }
+  }
+}
