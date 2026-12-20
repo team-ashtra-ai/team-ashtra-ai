@@ -62,9 +62,10 @@ def verify():
             collection.add(value[0])
         assert len(doc.xpath('//footer//nav[@class="at-dir"]/details'))==16,u
         assert len(doc.xpath('//header//nav[@id="at-menu"]'))==1,u
-        mobile_tools=doc.xpath('//header//nav[@id="at-menu"]//div[contains(concat(" ",normalize-space(@class)," ")," at-mobile-tools ")]')
-        assert len(mobile_tools)==1 and len(mobile_tools[0].xpath('./section'))==2,u
-        assert [len(section.xpath('.//div[contains(concat(" ",normalize-space(@class)," ")," at-mobile-actions ")]/a')) for section in mobile_tools[0].xpath('./section')]==[3,3],u
+        assert len(doc.xpath('//header/nav[@class="at-accountbar"]/following-sibling::nav[@class="at-util"]'))==1,u
+        assert not doc.xpath('//header//nav[@id="at-menu"]//div[contains(concat(" ",normalize-space(@class)," ")," at-mobile-tools ")]'),u
+        mobile_contact=doc.xpath('//header//nav[@id="at-menu"]//a[@class="at-mobile-contact"]/@href')
+        assert mobile_contact==(['/pt-br/contact/'] if pt else ['/contact/']),u
         assert doc.xpath('//footer//form//input[@name="consent-marketing" and @required]'),u
         credit_paragraphs=html.parse(str(ROOT/('pt-br' if pt else '')/'legal/copyright'/'index.html')).xpath('//main//section[contains(@class,"copy-photo-credits")]//p')
         if u in visible:
