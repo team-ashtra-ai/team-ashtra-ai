@@ -5,4 +5,8 @@ Allow: /
 
 
 
+
+
+
+
 Sitemap: https://ash-tra.com/sitemap.xml

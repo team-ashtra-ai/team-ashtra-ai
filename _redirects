@@ -6,3 +6,16 @@
 /schedule/* /consultation/ 301
 /pay-consultation/* /consultation/ 301
 /index.htm / 301
+
+/pricing/ /prices/ 301
+/portuguese/ /study/ 301
+/courses/ /study/ 301
+/admissions/ /process/ 301
+/pricing/ /prices/ 301
+/book/ /consultation/ 301
+/about/mission/ /mission/ 301
+/about/values/ /values/ 301
+/english/conversation/ /english/advanced-communication/ 301
+/legal/accessibility/ /accessibility/ 301
+/legal/privacy/ /privacy/ 301
+/legal/terms/ /terms/ 301

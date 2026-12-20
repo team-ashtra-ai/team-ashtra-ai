@@ -14,13 +14,7 @@
 </head>
 <body class="p2-page">
   <a class="p2-skip" href="#main">Pular para o conteúdo</a>
-  <header class="p2-header">
-    <a class="p2-brand" href="/pt-br/" aria-label="Página inicial da ASH-TRA"><img src="/assets/brand/ash-tra-logo.png" alt=""><span>ASH-TRA</span></a>
-    <nav class="p2-nav" aria-label="Navegação entre escolas e idiomas">
-      <a href="/pt-br/">Todas as escolas</a><a href="/pt-br/study/">Português no Brasil</a><a href="/pt-br/english/">Inglês com Ashlyn</a>
-      <a href="/pt-br/english/about-ashlyn/">Sobre Ashlyn</a><a href="/pt-br/resources/">Recursos</a><a class="p2-language" href="/english/pricing/" lang="en" hreflang="en">Read in English</a>
-    </nav>
-  </header>
+  <div data-site-header></div>
   <main class="p2-main" id="main">
     <nav class="p2-breadcrumb" aria-label="Caminho da página"><a href="/pt-br/english/">Inglês com Ashlyn</a> / Preços das aulas de inglês</nav>
     <section class="p2-hero" aria-labelledby="page-title">
@@ -30,20 +24,23 @@
     </section>
     <section class="p2-section" aria-labelledby="rate-title">
       <h2 id="rate-title">Valor por aula</h2>
-      <p class="p2-intro">US$25 por hora-aula de 60 minutos.</p>
+      <p class="p2-intro"><span data-hourly-rate>Carregando valor…</span> por hora-aula de 60 minutos.</p>
       <p class="p2-intro">O envio de um pedido não confirma uma aula. O horário só é confirmado depois que a escola verifica a disponibilidade e responde.</p>
     </section>
     <section class="p2-section" aria-labelledby="examples-title">
       <h2 id="examples-title">Exemplos de cálculo</h2>
       <div class="p2-table-wrap"><table class="p2-table"><caption>Cálculos de exemplo com o valor por hora.</caption><thead><tr><th scope="col">Horas de aula</th><th scope="col">Cada hora</th><th scope="col">Valor</th></tr></thead><tbody>
-        <tr><th scope="row">1</th><td>60 min</td><td>US$25</td></tr>
-        <tr><th scope="row">5</th><td>60 min</td><td>US$125</td></tr>
-        <tr><th scope="row">10</th><td>60 min</td><td>US$250</td></tr>
+        <tr><th scope="row">1</th><td>60 min</td><td><span data-example="1">—</span></td></tr>
+        <tr><th scope="row">5</th><td>60 min</td><td><span data-example="5">—</span></td></tr>
+        <tr><th scope="row">10</th><td>60 min</td><td><span data-example="10">—</span></td></tr>
       </tbody></table></div>
       <p class="p2-intro">Estes exemplos multiplicam o valor por hora. Eles não criam pacote, desconto, compra mínima ou prazo de validade.</p>
     </section>
     <section class="p2-section"><p><a href="/pt-br/english/">Voltar ao Inglês com Ashlyn</a> · <a href="/pt-br/study/">Português no Brasil</a></p></section>
   </main>
-  <footer class="p2-footer"><span>Inglês com Ashlyn · ASH-TRA</span><nav aria-label="Navegação do rodapé"><a href="/pt-br/">Todas as escolas</a><a href="/pt-br/english/">Inglês com Ashlyn</a></nav></footer>
+  <script src="/assets/js/pricing.js" defer></script>
+  <div data-site-footer></div>
+  <script src="/assets/js/site-config.js"></script>
+  <script src="/assets/js/site.js" defer></script>
 </body>
 </html>

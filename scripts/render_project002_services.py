@@ -27,24 +27,9 @@ def with_parent_links(page: str, locale: str) -> str:
 
 
 def rate_note(locale: str, facts: dict) -> str:
-    rate = facts["shared_rate"]
-    amount = esc(str(rate["amount"]))
-    minutes = esc(str(rate["duration_minutes"]))
-    prefix = "" if locale == "en" else "/pt-br"
-    pricing_href = f"{prefix}/english/pricing/"
     if locale == "en":
-        label = "Lesson rate"
-        detail = f"US${amount} per {minutes}-minute teaching hour."
-        note = "An enquiry is not a confirmed lesson. Availability must be confirmed."
-        pricing_link = "View pricing details"
-    else:
-        label = "Valor por aula"
-        detail = f"US${amount} por hora-aula de {minutes} minutos."
-        note = "O envio de um pedido não confirma uma aula. A disponibilidade depende de confirmação."
-        pricing_link = "Ver detalhes de preço"
-    return f'''    <aside class="p2-note p2-rate" aria-label="{esc(label)}">
-      <strong>{esc(label)}:</strong> {detail} {esc(note)} <a href="{pricing_href}">{esc(pricing_link)}</a>
-    </aside>'''
+        return '<p class="p2-note">Lesson requests require confirmation. <a href="/prices/">View the shared rate and calculator</a>.</p>'
+    return '<p class="p2-note">Pedidos de aula dependem de confirmação. <a href="/prices/">Veja a taxa compartilhada e a calculadora</a>.</p>'
 
 
 def render_pricing(facts: dict, locale: str) -> str:
@@ -61,7 +46,7 @@ def render_pricing(facts: dict, locale: str) -> str:
         skip, nav, all_schools = "Skip to content", "School and language navigation", "All schools"
         portuguese, school_label = "Portuguese in Brazil", "Portuguese in Brazil"
         hub_label, switch = "English with Ashlyn", "Leia em português"
-        rate_label, rate_text = "Lesson rate", "US$25 per 60-minute teaching hour."
+        rate_label, rate_text = "Lesson rate", "Loading rate… per 60-minute teaching hour."
         examples_label, duration_label, total_label = "Arithmetic examples", "Teaching hours", "Amount"
         table_caption = "Example calculations at the hourly rate."
         not_package = "These examples multiply the hourly rate. They do not create a package, discount, minimum purchase or expiry."
@@ -73,7 +58,7 @@ def render_pricing(facts: dict, locale: str) -> str:
         skip, nav, all_schools = "Pular para o conteúdo", "Navegação entre escolas e idiomas", "Todas as escolas"
         portuguese, school_label = "Português no Brasil", "Português no Brasil"
         hub_label, switch = "Inglês com Ashlyn", "Read in English"
-        rate_label, rate_text = "Valor por aula", "US$25 por hora-aula de 60 minutos."
+        rate_label, rate_text = "Valor por aula", "Carregando valor… por hora-aula de 60 minutos."
         examples_label, duration_label, total_label = "Exemplos de cálculo", "Horas de aula", "Valor"
         table_caption = "Cálculos de exemplo com o valor por hora."
         not_package = "Estes exemplos multiplicam o valor por hora. Eles não criam pacote, desconto, compra mínima ou prazo de validade."
@@ -82,7 +67,7 @@ def render_pricing(facts: dict, locale: str) -> str:
     amount = facts["shared_rate"]["amount"]
     minutes = facts["shared_rate"]["duration_minutes"]
     rows = "\n".join(
-        f"        <tr><th scope=\"row\">{hours}</th><td>{minutes} min</td><td>US${amount * hours}</td></tr>"
+        f"        <tr><th scope=\"row\">{hours}</th><td>{minutes} min</td><td><span data-example=\"{hours}\">—</span></td></tr>"
         for hours in (1, 5, 10)
     )
     return f'''<!doctype html>
@@ -117,7 +102,7 @@ def render_pricing(facts: dict, locale: str) -> str:
     </section>
     <section class="p2-section" aria-labelledby="rate-title">
       <h2 id="rate-title">{esc(rate_label)}</h2>
-      <p class="p2-intro">{esc(rate_text)}</p>
+      <p class="p2-intro"><span data-hourly-rate>{esc(rate_text.split(" per ")[0] if locale == "en" else rate_text.split(" por ")[0])}</span>{" per 60-minute teaching hour." if locale == "en" else " por hora-aula de 60 minutos."}</p>
       <p class="p2-intro">{esc(booking)}</p>
     </section>
     <section class="p2-section" aria-labelledby="examples-title">
@@ -129,6 +114,7 @@ def render_pricing(facts: dict, locale: str) -> str:
     </section>
     <section class="p2-section"><p><a href="{hub}">{'Back to English with Ashlyn' if locale == 'en' else 'Voltar ao Inglês com Ashlyn'}</a> · <a href="{school}">{esc(school_label)}</a></p></section>
   </main>
+  <script src="/assets/js/pricing.js" defer></script>
   <footer class="p2-footer"><span>{esc(hub_label)} · ASH-TRA</span><nav aria-label="{esc(footer)}"><a href="{parent}">{esc(all_schools)}</a><a href="{hub}">{esc(hub_label)}</a></nav></footer>
 </body>
 </html>

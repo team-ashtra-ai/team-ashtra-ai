@@ -1,0 +1,229 @@
+path,labels,source sections,source groups,repository route exists,disposition
+/,ASH-TRA,Primary navigation; Footer directory,,yes,generated_concise_draft
+/403/,403,Architecture route,,no,held_unverified_or_contextual
+/404/,404,Architecture route,,no,held_unverified_or_contextual
+/500/,500,Architecture route,,no,held_unverified_or_contextual
+/about/,About,Architecture route,,yes,existing_route_review_copy
+/about/accreditation/,Accreditation,Architecture route,,no,held_unverified_or_contextual
+/about/approach/,Approach,Architecture route,,yes,generated_concise_draft
+/about/awards/,Awards,Architecture route,,no,held_unverified_or_contextual
+/about/benefits/,Benefits,Architecture route,,yes,generated_concise_draft
+/about/leadership/,Leadership,Architecture route,,no,held_unverified_or_contextual
+/about/mission/,Mission,Architecture route,,no,implemented_redirect
+/about/partners/,Partners,Architecture route,,no,held_unverified_or_contextual
+/about/philosophy/,Philosophy,Architecture route,,yes,generated_concise_draft
+/about/qualifications/,Qualifications,Architecture route,,no,held_unverified_or_contextual
+/about/responsibility/,Responsibility,Architecture route,,yes,generated_concise_draft
+/about/story/,Story,Architecture route,,yes,generated_concise_draft
+/about/sustainability/,Sustainability,Architecture route,,yes,generated_concise_draft
+/about/team/,Team,Architecture route,,no,held_unverified_or_contextual
+/about/values/,Values,Architecture route,,no,implemented_redirect
+/about/vision/,Vision,Architecture route,,yes,generated_concise_draft
+/admissions/,Admissions,Architecture route,,no,implemented_redirect
+/admissions/how-to-apply/,How To Apply,Architecture route,,yes,generated_concise_draft
+/admissions/international/,International,Architecture route,,yes,generated_concise_draft
+/admissions/requirements/,Requirements,Architecture route,,yes,generated_concise_draft
+/application/confirmation/,Confirmation,Architecture route,,no,private_or_contextual
+/apply/,Apply,Architecture route,,yes,existing_route_review_copy
+/articles/,Articles,Architecture route,,no,held_unverified_or_contextual
+/assessment/,Assessment,Architecture route,,yes,generated_concise_draft
+/availability/,Availability,Architecture route,,no,held_unverified_or_contextual
+/blog/,Blog,Architecture route,,yes,existing_route_review_copy
+/book/,Book,Architecture route,,no,implemented_redirect
+/booking/confirmation/,Confirmation,Architecture route,,no,private_or_contextual
+/calendar/,Calendar,Architecture route,,no,held_unverified_or_contextual
+/careers/,Careers,Architecture route,,no,held_unverified_or_contextual
+/case-studies/,Case Studies,Architecture route,,no,held_unverified_or_contextual
+/cefr/,Cefr,Architecture route,,yes,generated_concise_draft
+/certificates/,Certificates,Architecture route,,no,held_unverified_or_contextual
+/checkout/,Checkout,Architecture route,,no,private_or_contextual
+/complaints/,Complaints,Architecture route,,yes,generated_concise_draft
+/consultation/,Consultation,Architecture route,,yes,existing_route_review_copy
+/contact/,Contact,Architecture route,,yes,existing_route_review_copy
+/courses/,Courses,Architecture route,,no,implemented_redirect
+/courses/academic/,Academic,Architecture route,,yes,generated_concise_draft
+/courses/business/,Business,Architecture route,,yes,generated_concise_draft
+/courses/classroom/,Classroom,Architecture route,,no,held_unverified_or_contextual
+/courses/conversation/,Conversation,Architecture route,,yes,generated_concise_draft
+/courses/corporate/,Corporate,Architecture route,,no,held_unverified_or_contextual
+/courses/customised/,Customised,Architecture route,,yes,generated_concise_draft
+/courses/employment/,Employment,Architecture route,,yes,generated_concise_draft
+/courses/general/,General,Architecture route,,yes,generated_concise_draft
+/courses/grammar/,Grammar,Architecture route,,yes,generated_concise_draft
+/courses/groups/,Groups,Architecture route,,no,held_unverified_or_contextual
+/courses/immigration/,Immigration,Architecture route,,yes,generated_concise_draft
+/courses/intensive/,Intensive,Architecture route,,yes,generated_concise_draft
+/courses/interviews/,Interviews,Architecture route,,yes,generated_concise_draft
+/courses/listening/,Listening,Architecture route,,yes,generated_concise_draft
+/courses/online/,Online,Architecture route,,yes,generated_concise_draft
+/courses/private/,Private,Architecture route,,yes,generated_concise_draft
+/courses/professional/,Professional,Architecture route,,yes,generated_concise_draft
+/courses/pronunciation/,Pronunciation,Architecture route,,yes,generated_concise_draft
+/courses/reading/,Reading,Architecture route,,yes,generated_concise_draft
+/courses/speaking/,Speaking,Architecture route,,yes,generated_concise_draft
+/courses/specialist/,Specialist,Architecture route,,yes,generated_concise_draft
+/courses/travel/,Travel,Architecture route,,yes,generated_concise_draft
+/courses/university/,University,Architecture route,,yes,generated_concise_draft
+/courses/vocabulary/,Vocabulary,Architecture route,,yes,generated_concise_draft
+/courses/writing/,Writing,Architecture route,,yes,generated_concise_draft
+/downloads/,Downloads,Architecture route,,no,held_unverified_or_contextual
+/email/verify/,Verify,Architecture route,,no,private_or_contextual
+/english/,English,Architecture route,,yes,generated_concise_draft
+/english/about/,About,Architecture route,,yes,generated_concise_draft
+/english/academic-writing/,Academic Writing,Architecture route,,yes,generated_concise_draft
+/english/academic/,Academic,Architecture route,,yes,generated_concise_draft
+/english/business/,Business,Architecture route,,yes,generated_concise_draft
+/english/cambridge/,Cambridge,Architecture route,,no,excluded_unsupported_exam
+/english/conversation/,Conversation,Architecture route,,no,implemented_redirect
+/english/ielts/,Ielts,Architecture route,,yes,generated_concise_draft
+/english/ielts/academic/,Academic,Architecture route,,yes,generated_concise_draft
+/english/ielts/general/,General,Architecture route,,yes,generated_concise_draft
+/english/ielts/listening/,Listening,Architecture route,,yes,generated_concise_draft
+/english/ielts/mocks/,Mocks,Architecture route,,no,held_unverified_or_contextual
+/english/ielts/reading/,Reading,Architecture route,,yes,generated_concise_draft
+/english/ielts/speaking-assessment/,Speaking Assessment,Architecture route,,yes,generated_concise_draft
+/english/ielts/speaking/,Speaking,Architecture route,,yes,generated_concise_draft
+/english/ielts/writing-assessment/,Writing Assessment,Architecture route,,yes,generated_concise_draft
+/english/ielts/writing/,Writing,Architecture route,,yes,generated_concise_draft
+/english/personal-statements/,Personal Statements,Architecture route,,yes,generated_concise_draft
+/english/professional-interviews/,Professional Interviews,Architecture route,,yes,generated_concise_draft
+/english/toefl/,TOEFL,Architecture route,,no,excluded_unsupported_exam
+/english/university-applications/,University Applications,Architecture route,,yes,generated_concise_draft
+/english/university-interviews/,University Interviews,Architecture route,,yes,generated_concise_draft
+/enrolment/,Enrolment,Architecture route,,no,private_or_contextual
+/enrolment/confirmation/,Confirmation,Architecture route,,no,private_or_contextual
+/enrolment/requirements/,Requirements,Architecture route,,no,private_or_contextual
+/events/,Events,Architecture route,,no,held_unverified_or_contextual
+/exam-registration/,Exam Registration,Architecture route,,no,held_unverified_or_contextual
+/exam-resources/,Exam Resources,Architecture route,,no,remove_public_teaching_material
+/exam-results/,Exam Results,Architecture route,,no,held_unverified_or_contextual
+/examinations/,Examinations,Architecture route,,yes,generated_concise_draft
+/faq/,Faq,Architecture route,,yes,existing_route_review_copy
+/feedback/,Feedback,Architecture route,,yes,generated_concise_draft
+/guides/,Guides,Architecture route,,no,held_unverified_or_contextual
+/help/,Help,Architecture route,,yes,generated_concise_draft
+/knowledge/,Knowledge,Architecture route,,no,held_unverified_or_contextual
+/language/,Language,Architecture route,,yes,existing_route_review_copy
+/legal/academic-integrity/,Academic Integrity,Architecture route,,yes,generated_concise_draft
+/legal/accessibility/,Accessibility,Architecture route,,no,implemented_redirect
+/legal/conduct/,Conduct,Architecture route,,yes,generated_concise_draft
+/legal/cookie-preferences/,Cookie Preferences,Architecture route,,yes,generated_concise_draft
+/legal/cookies/,Cookies,Architecture route,,yes,generated_concise_draft
+/legal/copyright/,Copyright,Architecture route,,yes,generated_concise_draft
+/legal/data-protection/,Data Protection,Architecture route,,yes,generated_concise_draft
+/legal/disclaimer/,Disclaimer,Architecture route,,yes,generated_concise_draft
+/legal/notice/,Notice,Architecture route,,yes,generated_concise_draft
+/legal/privacy/,Privacy,Architecture route,,no,implemented_redirect
+/legal/terms/,Terms,Architecture route,,no,implemented_redirect
+/letters-of-admission/,Letters Of Admission,Architecture route,,yes,generated_concise_draft
+/maintenance/,Maintenance,Architecture route,,no,held_unverified_or_contextual
+/media/,Media,Architecture route,,no,held_unverified_or_contextual
+/mock-exams/,Mock Exams,Architecture route,,no,remove_public_teaching_material
+/news/,News,Architecture route,,no,held_unverified_or_contextual
+/newsletter/,Newsletter,Architecture route,,no,held_unverified_or_contextual
+/newsletter/confirmation/,Confirmation,Architecture route,,no,held_unverified_or_contextual
+/newsletter/unsubscribe/,Unsubscribe,Architecture route,,no,held_unverified_or_contextual
+/orientation/,Orientation,Architecture route,,no,held_unverified_or_contextual
+/packages/,Packages,Architecture route,,no,held_unverified_or_contextual
+/payment-information/,Payment Information,Architecture route,,yes,generated_concise_draft
+/payment-plans/,Payment Plans,Architecture route,,no,held_unverified_or_contextual
+/payment/failed/,Failed,Architecture route,,no,private_or_contextual
+/payment/success/,Success,Architecture route,,no,private_or_contextual
+/placement/,Placement,Architecture route,,yes,generated_concise_draft
+/policies/cancellation/,Cancellation,Architecture route,,yes,generated_concise_draft
+/policies/refunds/,Refunds,Architecture route,,yes,generated_concise_draft
+/portal/,Portal,Architecture route,,no,private_or_contextual
+/portal/assessments/,Assessments,Architecture route,,no,private_or_contextual
+/portal/assignments/,Assignments,Architecture route,,no,private_or_contextual
+/portal/attendance/,Attendance,Architecture route,,no,private_or_contextual
+/portal/certificates/,Certificates,Architecture route,,no,private_or_contextual
+/portal/courses/,Courses,Architecture route,,no,private_or_contextual
+/portal/documents/,Documents,Architecture route,,no,private_or_contextual
+/portal/invoices/,Invoices,Architecture route,,no,private_or_contextual
+/portal/lessons/,Lessons,Architecture route,,no,private_or_contextual
+/portal/login/,Login,Architecture route,,no,private_or_contextual
+/portal/materials/,Materials,Architecture route,,no,private_or_contextual
+/portal/messages/,Messages,Architecture route,,no,private_or_contextual
+/portal/payments/,Payments,Architecture route,,no,private_or_contextual
+/portal/profile/,Profile,Architecture route,,no,private_or_contextual
+/portal/progress/,Progress,Architecture route,,no,private_or_contextual
+/portal/register/,Register,Architecture route,,no,private_or_contextual
+/portal/reset-password/,Recover,Architecture route,,no,private_or_contextual
+/portal/schedule/,Schedule,Architecture route,,no,private_or_contextual
+/portal/settings/,Settings,Architecture route,,no,private_or_contextual
+/portal/teachers/,Teachers,Architecture route,,no,private_or_contextual
+/portfolio/,Portfolio,Architecture route,,no,held_unverified_or_contextual
+/portuguese/,Portuguese,Architecture route,,no,implemented_redirect
+/portuguese/about/,About,Architecture route,,yes,generated_concise_draft
+/portuguese/brazilian/,Brazilian,Architecture route,,yes,generated_concise_draft
+/portuguese/business/,Business,Architecture route,,yes,generated_concise_draft
+/portuguese/celpe-bras/,Celpe Bras,Architecture route,,yes,generated_concise_draft
+/portuguese/certificates/,Certificates,Architecture route,,no,held_unverified_or_contextual
+/portuguese/conversation/,Conversation,Architecture route,,yes,generated_concise_draft
+/portuguese/culture/,Culture,Architecture route,,yes,generated_concise_draft
+/portuguese/documentation/,Documentation,Architecture route,,yes,generated_concise_draft
+/portuguese/everyday/,Everyday,Architecture route,,yes,generated_concise_draft
+/portuguese/foreigners/,Foreigners,Architecture route,,yes,generated_concise_draft
+/portuguese/immigration/,Immigration,Architecture route,,yes,generated_concise_draft
+/portuguese/international-students/,International Students,Architecture route,,yes,generated_concise_draft
+/portuguese/naturalisation/,Naturalisation,Architecture route,,yes,generated_concise_draft
+/portuguese/professional/,Professional,Architecture route,,yes,generated_concise_draft
+/portuguese/residency/,Residency,Architecture route,,yes,generated_concise_draft
+/pricing/,Pricing,Architecture route,,no,implemented_redirect
+/proficiency/,Proficiency,Architecture route,,yes,generated_concise_draft
+/request-information/,Request Information,Architecture route,,yes,generated_concise_draft
+/request-quote/,Request Quote,Architecture route,,yes,generated_concise_draft
+/resources/,Resources,Architecture route,,yes,generated_concise_draft
+/resources/exercises/,Exercises,Architecture route,,no,remove_public_teaching_material
+/resources/free/,Free,Architecture route,,no,remove_public_teaching_material
+/resources/grammar/,Grammar,Architecture route,,no,remove_public_teaching_material
+/resources/learning-guides/,Learning Guides,Architecture route,,no,remove_public_teaching_material
+/resources/listening/,Listening,Architecture route,,no,remove_public_teaching_material
+/resources/pronunciation/,Pronunciation,Architecture route,,no,remove_public_teaching_material
+/resources/reading/,Reading,Architecture route,,no,remove_public_teaching_material
+/resources/sample-exams/,Sample Exams,Architecture route,,no,remove_public_teaching_material
+/resources/speaking/,Speaking,Architecture route,,no,remove_public_teaching_material
+/resources/videos/,Videos,Architecture route,,no,remove_public_teaching_material
+/resources/vocabulary/,Vocabulary,Architecture route,,no,remove_public_teaching_material
+/resources/writing/,Writing,Architecture route,,no,remove_public_teaching_material
+/reviews/,Reviews,Architecture route,,no,held_unverified_or_contextual
+/schedules/,Schedules,Architecture route,,no,held_unverified_or_contextual
+/scholarships/,Scholarships,Architecture route,,no,held_unverified_or_contextual
+/school/,School,Architecture route,,yes,generated_concise_draft
+/school/curriculum/,Curriculum,Architecture route,,yes,generated_concise_draft
+/school/environment/,Environment,Architecture route,,yes,generated_concise_draft
+/school/international/,International,Architecture route,,yes,generated_concise_draft
+/school/methodology/,Methodology,Architecture route,,yes,generated_concise_draft
+/school/standards/,Standards,Architecture route,,yes,generated_concise_draft
+/school/teachers/,Teachers,Architecture route,,no,held_unverified_or_contextual
+/school/teachers/ashlyn/,Ashlyn,Architecture route,,no,held_unverified_or_contextual
+/search/,Search,Architecture route,,no,held_unverified_or_contextual
+/services/,Services,Architecture route,,yes,generated_concise_draft
+/sitemap/,Sitemap,Architecture route,,no,held_unverified_or_contextual
+/status/,Status,Architecture route,,no,held_unverified_or_contextual
+/students/academic-feedback/,Academic Feedback,Architecture route,,no,private_or_contextual
+/students/academic-support/,Academic Support,Architecture route,,no,private_or_contextual
+/students/assessment-policy/,Assessment Policy,Architecture route,,no,private_or_contextual
+/students/attendance-policy/,Attendance Policy,Architecture route,,no,private_or_contextual
+/students/cancel/,Cancel,Architecture route,,no,private_or_contextual
+/students/conduct/,Conduct,Architecture route,,no,private_or_contextual
+/students/handbook/,Handbook,Architecture route,,no,private_or_contextual
+/students/homework/,Homework,Architecture route,,no,private_or_contextual
+/students/library/,Library,Architecture route,,no,private_or_contextual
+/students/progress/,Progress,Architecture route,,no,private_or_contextual
+/students/proof-of-enrolment/,Proof Of Enrolment,Architecture route,,no,private_or_contextual
+/students/proof-of-payment/,Proof Of Payment,Architecture route,,no,private_or_contextual
+/students/request-certificate/,Request Certificate,Architecture route,,no,private_or_contextual
+/students/request-documents/,Request Documents,Architecture route,,no,private_or_contextual
+/students/reschedule/,Reschedule,Architecture route,,no,private_or_contextual
+/students/support/,Support,Architecture route,,no,private_or_contextual
+/students/technical-support/,Technical Support,Architecture route,,no,private_or_contextual
+/students/wellbeing/,Wellbeing,Architecture route,,no,private_or_contextual
+/submission/confirmation/,Confirmation,Architecture route,,no,private_or_contextual
+/success-stories/,Success Stories,Architecture route,,no,held_unverified_or_contextual
+/support/,Support,Architecture route,,yes,existing_route_review_copy
+/testimonials/,Testimonials,Architecture route,,no,held_unverified_or_contextual
+/trial/,Trial,Architecture route,,no,held_unverified_or_contextual
+/verify/,Verify,Architecture route,,no,held_unverified_or_contextual
+/webinars/,Webinars,Architecture route,,no,held_unverified_or_contextual
+/workshops/,Workshops,Architecture route,,no,held_unverified_or_contextual

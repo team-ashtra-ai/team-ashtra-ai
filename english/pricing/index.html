@@ -14,13 +14,7 @@
 </head>
 <body class="p2-page">
   <a class="p2-skip" href="#main">Skip to content</a>
-  <header class="p2-header">
-    <a class="p2-brand" href="/" aria-label="ASH-TRA home"><img src="/assets/brand/ash-tra-logo.png" alt=""><span>ASH-TRA</span></a>
-    <nav class="p2-nav" aria-label="School and language navigation">
-      <a href="/">All schools</a><a href="/study/">Portuguese in Brazil</a><a href="/english/">English with Ashlyn</a>
-      <a href="/english/about-ashlyn/">About Ashlyn</a><a href="/resources/">Resources</a><a class="p2-language" href="/pt-br/english/pricing/" lang="pt-BR" hreflang="pt-BR">Leia em português</a>
-    </nav>
-  </header>
+  <div data-site-header></div>
   <main class="p2-main" id="main">
     <nav class="p2-breadcrumb" aria-label="Breadcrumb"><a href="/english/">English with Ashlyn</a> / English lesson pricing</nav>
     <section class="p2-hero" aria-labelledby="page-title">
@@ -30,20 +24,23 @@
     </section>
     <section class="p2-section" aria-labelledby="rate-title">
       <h2 id="rate-title">Lesson rate</h2>
-      <p class="p2-intro">US$25 per 60-minute teaching hour.</p>
+      <p class="p2-intro"><span data-hourly-rate>Loading rate…</span> per 60-minute teaching hour.</p>
       <p class="p2-intro">An enquiry is not a booking. A lesson time is confirmed only after the school checks availability and replies.</p>
     </section>
     <section class="p2-section" aria-labelledby="examples-title">
       <h2 id="examples-title">Arithmetic examples</h2>
       <div class="p2-table-wrap"><table class="p2-table"><caption>Example calculations at the hourly rate.</caption><thead><tr><th scope="col">Teaching hours</th><th scope="col">Each hour</th><th scope="col">Amount</th></tr></thead><tbody>
-        <tr><th scope="row">1</th><td>60 min</td><td>US$25</td></tr>
-        <tr><th scope="row">5</th><td>60 min</td><td>US$125</td></tr>
-        <tr><th scope="row">10</th><td>60 min</td><td>US$250</td></tr>
+        <tr><th scope="row">1</th><td>60 min</td><td><span data-example="1">—</span></td></tr>
+        <tr><th scope="row">5</th><td>60 min</td><td><span data-example="5">—</span></td></tr>
+        <tr><th scope="row">10</th><td>60 min</td><td><span data-example="10">—</span></td></tr>
       </tbody></table></div>
       <p class="p2-intro">These examples multiply the hourly rate. They do not create a package, discount, minimum purchase or expiry.</p>
     </section>
     <section class="p2-section"><p><a href="/english/">Back to English with Ashlyn</a> · <a href="/study/">Portuguese in Brazil</a></p></section>
   </main>
-  <footer class="p2-footer"><span>English with Ashlyn · ASH-TRA</span><nav aria-label="Footer navigation"><a href="/">All schools</a><a href="/english/">English with Ashlyn</a></nav></footer>
+  <script src="/assets/js/pricing.js" defer></script>
+  <div data-site-footer></div>
+  <script src="/assets/js/site-config.js"></script>
+  <script src="/assets/js/site.js" defer></script>
 </body>
 </html>

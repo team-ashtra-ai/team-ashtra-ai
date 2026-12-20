@@ -187,8 +187,8 @@
           "pt-BR": "Qual é o valor de uma aula?"
         },
         "answer": {
-          "en": "The approved rate is US$25 per 60-minute teaching hour. See the pricing page for simple arithmetic examples; they are not packages or discounts.",
-          "pt-BR": "O valor aprovado é US$25 por hora-aula de 60 minutos. A página de preços mostra exemplos simples de cálculo; eles não são pacotes nem descontos."
+          "en": "See the shared pricing page for the current rate and simple arithmetic examples; they are not packages or discounts.",
+          "pt-BR": "Veja a taxa vigente e exemplos simples de cálculo na página de preços compartilhada; os exemplos não são pacotes nem descontos."
         }
       },
       {

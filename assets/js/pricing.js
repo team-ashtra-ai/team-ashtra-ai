@@ -1,2 +1,38 @@
+(async function () {
+  const input = document.getElementById('teaching-hours');
+  const rateNodes = document.querySelectorAll('[data-hourly-rate]');
+  const totalNode = document.querySelector('[data-tuition-total]');
+  const calculationNode = document.querySelector('[data-calculation]');
+  let currency = 'USD';
+  const money = value => new Intl.NumberFormat('en-US', {
+    style: 'currency', currency, maximumFractionDigits: 2
+  }).format(value);
 
-(function(){const weeks=document.getElementById('weeks'),docs=document.getElementById('documents-fee'),program=document.getElementById('programme-choice');if(!weeks)return;const rate=375,fee=250;function money(n){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n)}function update(){const w=Number(weeks.value),doc=docs.checked?fee:0,tuition=w*rate,total=tuition+doc,hours=w*15;document.querySelector('[data-hours]').textContent=hours.toLocaleString();document.querySelector('[data-tuition]').textContent=money(tuition);document.querySelector('[data-doc-fee]').textContent=money(doc);document.querySelector('[data-total]').textContent=money(total);document.querySelector('[name=quote-summary]').value=`${w} weeks | ${hours} scheduled hours | ${program.value} | Tuition ${money(tuition)} | Documentation ${money(doc)} | Estimated total ${money(total)}`;document.querySelector('[data-quote-copy]').textContent=`Estimated quotation: ${w} weeks, ${hours} scheduled hours, ${program.value}. Tuition ${money(tuition)}. Documentation and administration ${money(doc)}. Estimated fixed total ${money(total)}. External activities and local expenses are not included.`}weeks.addEventListener('input',update);docs.addEventListener('change',update);program.addEventListener('change',update);update();document.querySelector('[data-copy-quote]')?.addEventListener('click',async()=>{await navigator.clipboard.writeText(document.querySelector('[data-quote-copy]').textContent);document.querySelector('[data-copy-status]').textContent='Quotation copied.'})})();
+  try {
+    const response = await fetch('/assets/data/pricing.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('Rate unavailable');
+    const facts = await response.json();
+    const rate = Number(facts.amount);
+    const minutes = Number(facts.duration_minutes);
+    if (!Number.isFinite(rate) || rate <= 0 || minutes !== 60 || facts.currency !== 'USD') throw new Error('Invalid rate');
+    currency = facts.currency;
+    rateNodes.forEach(node => { node.textContent = money(rate); });
+
+    const update = () => {
+      if (!input) return;
+      const hours = Math.max(1, Math.min(1000, Math.floor(Number(input.value) || 1)));
+      input.value = String(hours);
+      if (totalNode) totalNode.textContent = money(hours * rate);
+      if (calculationNode) calculationNode.textContent = `${hours} ${hours === 1 ? 'hour' : 'hours'} × ${money(rate)} per 60-minute hour.`;
+      document.querySelectorAll('[data-example]').forEach(cell => {
+        cell.textContent = money(Number(cell.dataset.example) * rate);
+      });
+    };
+    input?.addEventListener('input', update);
+    update();
+  } catch (error) {
+    rateNodes.forEach(node => { node.textContent = 'Rate temporarily unavailable'; });
+    if (totalNode) totalNode.textContent = 'Unavailable';
+    if (calculationNode) calculationNode.textContent = 'Please contact the school for current pricing.';
+  }
+})();

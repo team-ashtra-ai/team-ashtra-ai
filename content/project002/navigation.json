@@ -1,0 +1,6326 @@
+{
+  "schema_version": 1,
+  "source": "docs/ASH-TRA-Master-Navigation.md",
+  "route_count": 228,
+  "sections": [
+    {
+      "title": "Implementation mission",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "01. Announcement bar — tier 1",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "02. Utility navigation — tier 2",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "03. Primary navigation — tier 3",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "04. About mega menu",
+      "routes": [],
+      "groups": [
+        {
+          "title": "Organisation",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/about/"
+            },
+            {
+              "label": "Story",
+              "path": "/about/story/"
+            },
+            {
+              "label": "Mission",
+              "path": "/about/mission/"
+            },
+            {
+              "label": "Vision",
+              "path": "/about/vision/"
+            },
+            {
+              "label": "Values",
+              "path": "/about/values/"
+            },
+            {
+              "label": "Philosophy",
+              "path": "/about/philosophy/"
+            },
+            {
+              "label": "Approach",
+              "path": "/about/approach/"
+            }
+          ]
+        },
+        {
+          "title": "People",
+          "routes": [
+            {
+              "label": "Team",
+              "path": "/about/team/"
+            },
+            {
+              "label": "Leadership",
+              "path": "/about/leadership/"
+            },
+            {
+              "label": "Teachers",
+              "path": "/school/teachers/"
+            },
+            {
+              "label": "Ashlyn",
+              "path": "/school/teachers/ashlyn/"
+            },
+            {
+              "label": "Qualifications",
+              "path": "/about/qualifications/"
+            }
+          ]
+        },
+        {
+          "title": "Education",
+          "routes": [
+            {
+              "label": "Schools",
+              "path": "/school/"
+            },
+            {
+              "label": "Methodology",
+              "path": "/school/methodology/"
+            },
+            {
+              "label": "Curriculum",
+              "path": "/school/curriculum/"
+            },
+            {
+              "label": "Standards",
+              "path": "/school/standards/"
+            },
+            {
+              "label": "Environment",
+              "path": "/school/environment/"
+            },
+            {
+              "label": "International",
+              "path": "/school/international/"
+            }
+          ]
+        },
+        {
+          "title": "Experience",
+          "routes": [
+            {
+              "label": "Benefits",
+              "path": "/about/benefits/"
+            },
+            {
+              "label": "Reviews",
+              "path": "/reviews/"
+            },
+            {
+              "label": "Testimonials",
+              "path": "/testimonials/"
+            },
+            {
+              "label": "Success Stories",
+              "path": "/success-stories/"
+            },
+            {
+              "label": "Case Studies",
+              "path": "/case-studies/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "05. English mega menu",
+      "routes": [],
+      "groups": [
+        {
+          "title": "School",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/english/"
+            },
+            {
+              "label": "About",
+              "path": "/english/about/"
+            },
+            {
+              "label": "Ashlyn",
+              "path": "/school/teachers/ashlyn/"
+            },
+            {
+              "label": "Methodology",
+              "path": "/school/methodology/"
+            },
+            {
+              "label": "Reviews",
+              "path": "/reviews/"
+            }
+          ]
+        },
+        {
+          "title": "IELTS",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/english/ielts/"
+            },
+            {
+              "label": "Academic",
+              "path": "/english/ielts/academic/"
+            },
+            {
+              "label": "General",
+              "path": "/english/ielts/general/"
+            },
+            {
+              "label": "Writing",
+              "path": "/english/ielts/writing/"
+            },
+            {
+              "label": "Speaking",
+              "path": "/english/ielts/speaking/"
+            },
+            {
+              "label": "Reading",
+              "path": "/english/ielts/reading/"
+            },
+            {
+              "label": "Listening",
+              "path": "/english/ielts/listening/"
+            },
+            {
+              "label": "Mocks",
+              "path": "/english/ielts/mocks/"
+            }
+          ]
+        },
+        {
+          "title": "Assessment",
+          "routes": [
+            {
+              "label": "Writing",
+              "path": "/english/ielts/writing-assessment/"
+            },
+            {
+              "label": "Speaking",
+              "path": "/english/ielts/speaking-assessment/"
+            },
+            {
+              "label": "Placement",
+              "path": "/placement/"
+            },
+            {
+              "label": "Proficiency",
+              "path": "/proficiency/"
+            }
+          ]
+        },
+        {
+          "title": "Academic",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/english/academic/"
+            },
+            {
+              "label": "Writing",
+              "path": "/english/academic-writing/"
+            },
+            {
+              "label": "Applications",
+              "path": "/english/university-applications/"
+            },
+            {
+              "label": "Statements",
+              "path": "/english/personal-statements/"
+            },
+            {
+              "label": "Interviews",
+              "path": "/english/university-interviews/"
+            }
+          ]
+        },
+        {
+          "title": "Professional",
+          "routes": [
+            {
+              "label": "Business",
+              "path": "/english/business/"
+            },
+            {
+              "label": "Interviews",
+              "path": "/english/professional-interviews/"
+            },
+            {
+              "label": "Employment",
+              "path": "/courses/employment/"
+            }
+          ]
+        },
+        {
+          "title": "Communication",
+          "routes": [
+            {
+              "label": "Conversation",
+              "path": "/english/conversation/"
+            },
+            {
+              "label": "Speaking",
+              "path": "/courses/speaking/"
+            },
+            {
+              "label": "Pronunciation",
+              "path": "/courses/pronunciation/"
+            }
+          ]
+        },
+        {
+          "title": "Start",
+          "routes": [
+            {
+              "label": "Pricing",
+              "path": "/pricing/"
+            },
+            {
+              "label": "Availability",
+              "path": "/availability/"
+            },
+            {
+              "label": "Consultation",
+              "path": "/consultation/"
+            },
+            {
+              "label": "Book",
+              "path": "/book/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "06. Portuguese mega menu",
+      "routes": [],
+      "groups": [
+        {
+          "title": "School",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/portuguese/"
+            },
+            {
+              "label": "About",
+              "path": "/portuguese/about/"
+            },
+            {
+              "label": "Teachers",
+              "path": "/school/teachers/"
+            },
+            {
+              "label": "Methodology",
+              "path": "/school/methodology/"
+            },
+            {
+              "label": "Reviews",
+              "path": "/reviews/"
+            }
+          ]
+        },
+        {
+          "title": "Immigration",
+          "routes": [
+            {
+              "label": "Immigration",
+              "path": "/portuguese/immigration/"
+            },
+            {
+              "label": "Residency",
+              "path": "/portuguese/residency/"
+            },
+            {
+              "label": "Naturalisation",
+              "path": "/portuguese/naturalisation/"
+            },
+            {
+              "label": "Students",
+              "path": "/portuguese/international-students/"
+            }
+          ]
+        },
+        {
+          "title": "Language",
+          "routes": [
+            {
+              "label": "Foreigners",
+              "path": "/portuguese/foreigners/"
+            },
+            {
+              "label": "Brazilian",
+              "path": "/portuguese/brazilian/"
+            },
+            {
+              "label": "Everyday",
+              "path": "/portuguese/everyday/"
+            },
+            {
+              "label": "Conversation",
+              "path": "/portuguese/conversation/"
+            },
+            {
+              "label": "Culture",
+              "path": "/portuguese/culture/"
+            }
+          ]
+        },
+        {
+          "title": "Professional",
+          "routes": [
+            {
+              "label": "Business",
+              "path": "/portuguese/business/"
+            },
+            {
+              "label": "Professional",
+              "path": "/portuguese/professional/"
+            }
+          ]
+        },
+        {
+          "title": "Assessment",
+          "routes": [
+            {
+              "label": "CELPE-Bras",
+              "path": "/portuguese/celpe-bras/"
+            },
+            {
+              "label": "Placement",
+              "path": "/placement/"
+            },
+            {
+              "label": "Assessment",
+              "path": "/assessment/"
+            },
+            {
+              "label": "Proficiency",
+              "path": "/proficiency/"
+            }
+          ]
+        },
+        {
+          "title": "Documentation",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/portuguese/documentation/"
+            },
+            {
+              "label": "Certificates",
+              "path": "/portuguese/certificates/"
+            },
+            {
+              "label": "Admission Letters",
+              "path": "/letters-of-admission/"
+            },
+            {
+              "label": "Enrolment",
+              "path": "/students/proof-of-enrolment/"
+            },
+            {
+              "label": "Verification",
+              "path": "/verify/"
+            }
+          ]
+        },
+        {
+          "title": "Start",
+          "routes": [
+            {
+              "label": "Admissions",
+              "path": "/admissions/"
+            },
+            {
+              "label": "Requirements",
+              "path": "/admissions/requirements/"
+            },
+            {
+              "label": "Pricing",
+              "path": "/pricing/"
+            },
+            {
+              "label": "Availability",
+              "path": "/availability/"
+            },
+            {
+              "label": "Apply",
+              "path": "/apply/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "07. Courses mega menu",
+      "routes": [],
+      "groups": [
+        {
+          "title": "Programmes",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/courses/"
+            },
+            {
+              "label": "Services",
+              "path": "/services/"
+            },
+            {
+              "label": "English",
+              "path": "/english/"
+            },
+            {
+              "label": "Portuguese",
+              "path": "/portuguese/"
+            },
+            {
+              "label": "General",
+              "path": "/courses/general/"
+            },
+            {
+              "label": "Intensive",
+              "path": "/courses/intensive/"
+            },
+            {
+              "label": "Specialist",
+              "path": "/courses/specialist/"
+            },
+            {
+              "label": "Customised",
+              "path": "/courses/customised/"
+            }
+          ]
+        },
+        {
+          "title": "Formats",
+          "routes": [
+            {
+              "label": "Private",
+              "path": "/courses/private/"
+            },
+            {
+              "label": "Groups",
+              "path": "/courses/groups/"
+            },
+            {
+              "label": "Online",
+              "path": "/courses/online/"
+            },
+            {
+              "label": "Classroom",
+              "path": "/courses/classroom/"
+            },
+            {
+              "label": "Corporate",
+              "path": "/courses/corporate/"
+            }
+          ]
+        },
+        {
+          "title": "Skills",
+          "routes": [
+            {
+              "label": "Conversation",
+              "path": "/courses/conversation/"
+            },
+            {
+              "label": "Speaking",
+              "path": "/courses/speaking/"
+            },
+            {
+              "label": "Writing",
+              "path": "/courses/writing/"
+            },
+            {
+              "label": "Reading",
+              "path": "/courses/reading/"
+            },
+            {
+              "label": "Listening",
+              "path": "/courses/listening/"
+            },
+            {
+              "label": "Grammar",
+              "path": "/courses/grammar/"
+            },
+            {
+              "label": "Vocabulary",
+              "path": "/courses/vocabulary/"
+            },
+            {
+              "label": "Pronunciation",
+              "path": "/courses/pronunciation/"
+            }
+          ]
+        },
+        {
+          "title": "Objectives",
+          "routes": [
+            {
+              "label": "Academic",
+              "path": "/courses/academic/"
+            },
+            {
+              "label": "Business",
+              "path": "/courses/business/"
+            },
+            {
+              "label": "Professional",
+              "path": "/courses/professional/"
+            },
+            {
+              "label": "Travel",
+              "path": "/courses/travel/"
+            },
+            {
+              "label": "Immigration",
+              "path": "/courses/immigration/"
+            },
+            {
+              "label": "University",
+              "path": "/courses/university/"
+            },
+            {
+              "label": "Employment",
+              "path": "/courses/employment/"
+            },
+            {
+              "label": "Interviews",
+              "path": "/courses/interviews/"
+            }
+          ]
+        },
+        {
+          "title": "Examinations",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/examinations/"
+            },
+            {
+              "label": "IELTS",
+              "path": "/english/ielts/"
+            },
+            {
+              "label": "CELPE-Bras",
+              "path": "/portuguese/celpe-bras/"
+            },
+            {
+              "label": "Placement",
+              "path": "/placement/"
+            },
+            {
+              "label": "Assessment",
+              "path": "/assessment/"
+            },
+            {
+              "label": "Mocks",
+              "path": "/mock-exams/"
+            },
+            {
+              "label": "Proficiency",
+              "path": "/proficiency/"
+            },
+            {
+              "label": "CEFR",
+              "path": "/cefr/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "08. Admissions mega menu",
+      "routes": [],
+      "groups": [
+        {
+          "title": "Applications",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/admissions/"
+            },
+            {
+              "label": "Process",
+              "path": "/admissions/how-to-apply/"
+            },
+            {
+              "label": "Requirements",
+              "path": "/admissions/requirements/"
+            },
+            {
+              "label": "International",
+              "path": "/admissions/international/"
+            },
+            {
+              "label": "Apply",
+              "path": "/apply/"
+            }
+          ]
+        },
+        {
+          "title": "Enrolment",
+          "routes": [
+            {
+              "label": "Enrolment",
+              "path": "/enrolment/"
+            },
+            {
+              "label": "Checklist",
+              "path": "/enrolment/requirements/"
+            },
+            {
+              "label": "Orientation",
+              "path": "/orientation/"
+            },
+            {
+              "label": "Admission Letters",
+              "path": "/letters-of-admission/"
+            }
+          ]
+        },
+        {
+          "title": "Scheduling",
+          "routes": [
+            {
+              "label": "Calendar",
+              "path": "/calendar/"
+            },
+            {
+              "label": "Schedules",
+              "path": "/schedules/"
+            },
+            {
+              "label": "Availability",
+              "path": "/availability/"
+            },
+            {
+              "label": "Consultation",
+              "path": "/consultation/"
+            },
+            {
+              "label": "Trial",
+              "path": "/trial/"
+            }
+          ]
+        },
+        {
+          "title": "Assistance",
+          "routes": [
+            {
+              "label": "Information",
+              "path": "/request-information/"
+            },
+            {
+              "label": "Documents",
+              "path": "/portuguese/documentation/"
+            },
+            {
+              "label": "FAQs",
+              "path": "/faq/"
+            },
+            {
+              "label": "Support",
+              "path": "/support/"
+            },
+            {
+              "label": "Contact",
+              "path": "/contact/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "09. Pricing dropdown",
+      "routes": [],
+      "groups": [
+        {
+          "title": "Pricing",
+          "routes": [
+            {
+              "label": "Rates",
+              "path": "/pricing/"
+            },
+            {
+              "label": "Packages",
+              "path": "/packages/"
+            },
+            {
+              "label": "Instalments",
+              "path": "/payment-plans/"
+            },
+            {
+              "label": "Scholarships",
+              "path": "/scholarships/"
+            },
+            {
+              "label": "Payments",
+              "path": "/payment-information/"
+            },
+            {
+              "label": "Quotes",
+              "path": "/request-quote/"
+            },
+            {
+              "label": "Cancellation",
+              "path": "/policies/cancellation/"
+            },
+            {
+              "label": "Refunds",
+              "path": "/policies/refunds/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "10. Contact dropdown",
+      "routes": [],
+      "groups": [
+        {
+          "title": "Contact",
+          "routes": [
+            {
+              "label": "Enquiries",
+              "path": "/contact/"
+            },
+            {
+              "label": "Information",
+              "path": "/request-information/"
+            },
+            {
+              "label": "Consultation",
+              "path": "/consultation/"
+            },
+            {
+              "label": "Support",
+              "path": "/support/"
+            },
+            {
+              "label": "Feedback",
+              "path": "/feedback/"
+            },
+            {
+              "label": "Complaints",
+              "path": "/complaints/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "11. Book CTA",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "12. English contextual header",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "13. Portuguese contextual header",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "14. Pre-footer",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "15. Newsletter",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "16. Footer directory",
+      "routes": [],
+      "groups": [
+        {
+          "title": "01 — Organisation",
+          "routes": [
+            {
+              "label": "About",
+              "path": "/about/"
+            },
+            {
+              "label": "Story",
+              "path": "/about/story/"
+            },
+            {
+              "label": "Mission",
+              "path": "/about/mission/"
+            },
+            {
+              "label": "Vision",
+              "path": "/about/vision/"
+            },
+            {
+              "label": "Values",
+              "path": "/about/values/"
+            },
+            {
+              "label": "Philosophy",
+              "path": "/about/philosophy/"
+            },
+            {
+              "label": "Approach",
+              "path": "/about/approach/"
+            },
+            {
+              "label": "Benefits",
+              "path": "/about/benefits/"
+            },
+            {
+              "label": "Team",
+              "path": "/about/team/"
+            },
+            {
+              "label": "Leadership",
+              "path": "/about/leadership/"
+            },
+            {
+              "label": "Partnerships",
+              "path": "/about/partners/"
+            },
+            {
+              "label": "Careers",
+              "path": "/careers/"
+            },
+            {
+              "label": "Responsibility",
+              "path": "/about/responsibility/"
+            },
+            {
+              "label": "Sustainability",
+              "path": "/about/sustainability/"
+            }
+          ]
+        },
+        {
+          "title": "02 — Education",
+          "routes": [
+            {
+              "label": "Schools",
+              "path": "/school/"
+            },
+            {
+              "label": "Methodology",
+              "path": "/school/methodology/"
+            },
+            {
+              "label": "Curriculum",
+              "path": "/school/curriculum/"
+            },
+            {
+              "label": "Standards",
+              "path": "/school/standards/"
+            },
+            {
+              "label": "Teachers",
+              "path": "/school/teachers/"
+            },
+            {
+              "label": "Ashlyn",
+              "path": "/school/teachers/ashlyn/"
+            },
+            {
+              "label": "Environment",
+              "path": "/school/environment/"
+            },
+            {
+              "label": "International",
+              "path": "/school/international/"
+            },
+            {
+              "label": "Qualifications",
+              "path": "/about/qualifications/"
+            },
+            {
+              "label": "Accreditation",
+              "path": "/about/accreditation/"
+            },
+            {
+              "label": "Awards",
+              "path": "/about/awards/"
+            },
+            {
+              "label": "Reviews",
+              "path": "/reviews/"
+            },
+            {
+              "label": "Testimonials",
+              "path": "/testimonials/"
+            },
+            {
+              "label": "Success Stories",
+              "path": "/success-stories/"
+            },
+            {
+              "label": "Case Studies",
+              "path": "/case-studies/"
+            },
+            {
+              "label": "Portfolio",
+              "path": "/portfolio/"
+            }
+          ]
+        },
+        {
+          "title": "03 — English",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/english/"
+            },
+            {
+              "label": "About",
+              "path": "/english/about/"
+            },
+            {
+              "label": "IELTS",
+              "path": "/english/ielts/"
+            },
+            {
+              "label": "Academic IELTS",
+              "path": "/english/ielts/academic/"
+            },
+            {
+              "label": "General IELTS",
+              "path": "/english/ielts/general/"
+            },
+            {
+              "label": "Writing",
+              "path": "/english/ielts/writing/"
+            },
+            {
+              "label": "Speaking",
+              "path": "/english/ielts/speaking/"
+            },
+            {
+              "label": "Reading",
+              "path": "/english/ielts/reading/"
+            },
+            {
+              "label": "Listening",
+              "path": "/english/ielts/listening/"
+            },
+            {
+              "label": "Mocks",
+              "path": "/english/ielts/mocks/"
+            },
+            {
+              "label": "Writing Assessment",
+              "path": "/english/ielts/writing-assessment/"
+            },
+            {
+              "label": "Speaking Assessment",
+              "path": "/english/ielts/speaking-assessment/"
+            },
+            {
+              "label": "Academic",
+              "path": "/english/academic/"
+            },
+            {
+              "label": "Academic Writing",
+              "path": "/english/academic-writing/"
+            },
+            {
+              "label": "Applications",
+              "path": "/english/university-applications/"
+            },
+            {
+              "label": "Statements",
+              "path": "/english/personal-statements/"
+            },
+            {
+              "label": "University Interviews",
+              "path": "/english/university-interviews/"
+            },
+            {
+              "label": "Professional Interviews",
+              "path": "/english/professional-interviews/"
+            },
+            {
+              "label": "Business",
+              "path": "/english/business/"
+            },
+            {
+              "label": "Conversation",
+              "path": "/english/conversation/"
+            }
+          ]
+        },
+        {
+          "title": "04 — Portuguese",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/portuguese/"
+            },
+            {
+              "label": "About",
+              "path": "/portuguese/about/"
+            },
+            {
+              "label": "Foreigners",
+              "path": "/portuguese/foreigners/"
+            },
+            {
+              "label": "Brazilian",
+              "path": "/portuguese/brazilian/"
+            },
+            {
+              "label": "Immigration",
+              "path": "/portuguese/immigration/"
+            },
+            {
+              "label": "Residency",
+              "path": "/portuguese/residency/"
+            },
+            {
+              "label": "Naturalisation",
+              "path": "/portuguese/naturalisation/"
+            },
+            {
+              "label": "Everyday",
+              "path": "/portuguese/everyday/"
+            },
+            {
+              "label": "Conversation",
+              "path": "/portuguese/conversation/"
+            },
+            {
+              "label": "Business",
+              "path": "/portuguese/business/"
+            },
+            {
+              "label": "Professional",
+              "path": "/portuguese/professional/"
+            },
+            {
+              "label": "Students",
+              "path": "/portuguese/international-students/"
+            },
+            {
+              "label": "CELPE-Bras",
+              "path": "/portuguese/celpe-bras/"
+            },
+            {
+              "label": "Culture",
+              "path": "/portuguese/culture/"
+            },
+            {
+              "label": "Certificates",
+              "path": "/portuguese/certificates/"
+            },
+            {
+              "label": "Documentation",
+              "path": "/portuguese/documentation/"
+            }
+          ]
+        },
+        {
+          "title": "05 — Programmes",
+          "routes": [
+            {
+              "label": "Courses",
+              "path": "/courses/"
+            },
+            {
+              "label": "Services",
+              "path": "/services/"
+            },
+            {
+              "label": "General",
+              "path": "/courses/general/"
+            },
+            {
+              "label": "Intensive",
+              "path": "/courses/intensive/"
+            },
+            {
+              "label": "Private",
+              "path": "/courses/private/"
+            },
+            {
+              "label": "Groups",
+              "path": "/courses/groups/"
+            },
+            {
+              "label": "Online",
+              "path": "/courses/online/"
+            },
+            {
+              "label": "Classroom",
+              "path": "/courses/classroom/"
+            },
+            {
+              "label": "Conversation",
+              "path": "/courses/conversation/"
+            },
+            {
+              "label": "Academic",
+              "path": "/courses/academic/"
+            },
+            {
+              "label": "Business",
+              "path": "/courses/business/"
+            },
+            {
+              "label": "Professional",
+              "path": "/courses/professional/"
+            },
+            {
+              "label": "Specialist",
+              "path": "/courses/specialist/"
+            },
+            {
+              "label": "Travel",
+              "path": "/courses/travel/"
+            },
+            {
+              "label": "Immigration",
+              "path": "/courses/immigration/"
+            },
+            {
+              "label": "University",
+              "path": "/courses/university/"
+            },
+            {
+              "label": "Employment",
+              "path": "/courses/employment/"
+            },
+            {
+              "label": "Interviews",
+              "path": "/courses/interviews/"
+            },
+            {
+              "label": "Customised",
+              "path": "/courses/customised/"
+            },
+            {
+              "label": "Corporate",
+              "path": "/courses/corporate/"
+            }
+          ]
+        },
+        {
+          "title": "06 — Skills",
+          "routes": [
+            {
+              "label": "Pronunciation",
+              "path": "/courses/pronunciation/"
+            },
+            {
+              "label": "Grammar",
+              "path": "/courses/grammar/"
+            },
+            {
+              "label": "Vocabulary",
+              "path": "/courses/vocabulary/"
+            },
+            {
+              "label": "Reading",
+              "path": "/courses/reading/"
+            },
+            {
+              "label": "Writing",
+              "path": "/courses/writing/"
+            },
+            {
+              "label": "Speaking",
+              "path": "/courses/speaking/"
+            },
+            {
+              "label": "Listening",
+              "path": "/courses/listening/"
+            }
+          ]
+        },
+        {
+          "title": "07 — Assessment",
+          "routes": [
+            {
+              "label": "Examinations",
+              "path": "/examinations/"
+            },
+            {
+              "label": "IELTS",
+              "path": "/english/ielts/"
+            },
+            {
+              "label": "CELPE-Bras",
+              "path": "/portuguese/celpe-bras/"
+            },
+            {
+              "label": "Proficiency",
+              "path": "/proficiency/"
+            },
+            {
+              "label": "CEFR",
+              "path": "/cefr/"
+            },
+            {
+              "label": "Placement",
+              "path": "/placement/"
+            },
+            {
+              "label": "Assessment",
+              "path": "/assessment/"
+            },
+            {
+              "label": "Mocks",
+              "path": "/mock-exams/"
+            },
+            {
+              "label": "Preparation",
+              "path": "/exam-resources/"
+            },
+            {
+              "label": "Registration",
+              "path": "/exam-registration/"
+            },
+            {
+              "label": "Results",
+              "path": "/exam-results/"
+            },
+            {
+              "label": "Certificates",
+              "path": "/certificates/"
+            },
+            {
+              "label": "Verification",
+              "path": "/verify/"
+            }
+          ]
+        },
+        {
+          "title": "08 — Admissions",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/admissions/"
+            },
+            {
+              "label": "Requirements",
+              "path": "/admissions/requirements/"
+            },
+            {
+              "label": "Process",
+              "path": "/admissions/how-to-apply/"
+            },
+            {
+              "label": "International",
+              "path": "/admissions/international/"
+            },
+            {
+              "label": "Apply",
+              "path": "/apply/"
+            },
+            {
+              "label": "Enrolment",
+              "path": "/enrolment/"
+            },
+            {
+              "label": "Checklist",
+              "path": "/enrolment/requirements/"
+            },
+            {
+              "label": "Orientation",
+              "path": "/orientation/"
+            },
+            {
+              "label": "Admission Letters",
+              "path": "/letters-of-admission/"
+            },
+            {
+              "label": "Calendar",
+              "path": "/calendar/"
+            },
+            {
+              "label": "Schedules",
+              "path": "/schedules/"
+            },
+            {
+              "label": "Availability",
+              "path": "/availability/"
+            },
+            {
+              "label": "Consultation",
+              "path": "/consultation/"
+            },
+            {
+              "label": "Trial",
+              "path": "/trial/"
+            },
+            {
+              "label": "Book",
+              "path": "/book/"
+            }
+          ]
+        },
+        {
+          "title": "09 — Pricing",
+          "routes": [
+            {
+              "label": "Rates",
+              "path": "/pricing/"
+            },
+            {
+              "label": "Packages",
+              "path": "/packages/"
+            },
+            {
+              "label": "Instalments",
+              "path": "/payment-plans/"
+            },
+            {
+              "label": "Scholarships",
+              "path": "/scholarships/"
+            },
+            {
+              "label": "Payments",
+              "path": "/payment-information/"
+            },
+            {
+              "label": "Quotes",
+              "path": "/request-quote/"
+            },
+            {
+              "label": "Cancellation",
+              "path": "/policies/cancellation/"
+            },
+            {
+              "label": "Refunds",
+              "path": "/policies/refunds/"
+            }
+          ]
+        },
+        {
+          "title": "10 — Discovery",
+          "routes": [
+            {
+              "label": "Blog",
+              "path": "/blog/"
+            },
+            {
+              "label": "News",
+              "path": "/news/"
+            },
+            {
+              "label": "Articles",
+              "path": "/articles/"
+            },
+            {
+              "label": "Knowledge",
+              "path": "/knowledge/"
+            },
+            {
+              "label": "Guides",
+              "path": "/guides/"
+            },
+            {
+              "label": "Downloads",
+              "path": "/downloads/"
+            },
+            {
+              "label": "Media",
+              "path": "/media/"
+            },
+            {
+              "label": "Events",
+              "path": "/events/"
+            },
+            {
+              "label": "Newsletter",
+              "path": "/newsletter/"
+            },
+            {
+              "label": "Workshops",
+              "path": "/workshops/"
+            },
+            {
+              "label": "Webinars",
+              "path": "/webinars/"
+            }
+          ]
+        },
+        {
+          "title": "11 — Resources",
+          "routes": [
+            {
+              "label": "Overview",
+              "path": "/resources/"
+            },
+            {
+              "label": "Learning",
+              "path": "/resources/learning-guides/"
+            },
+            {
+              "label": "Grammar",
+              "path": "/resources/grammar/"
+            },
+            {
+              "label": "Vocabulary",
+              "path": "/resources/vocabulary/"
+            },
+            {
+              "label": "Pronunciation",
+              "path": "/resources/pronunciation/"
+            },
+            {
+              "label": "Writing",
+              "path": "/resources/writing/"
+            },
+            {
+              "label": "Speaking",
+              "path": "/resources/speaking/"
+            },
+            {
+              "label": "Listening",
+              "path": "/resources/listening/"
+            },
+            {
+              "label": "Reading",
+              "path": "/resources/reading/"
+            },
+            {
+              "label": "Free",
+              "path": "/resources/free/"
+            },
+            {
+              "label": "Exercises",
+              "path": "/resources/exercises/"
+            },
+            {
+              "label": "Samples",
+              "path": "/resources/sample-exams/"
+            },
+            {
+              "label": "Videos",
+              "path": "/resources/videos/"
+            }
+          ]
+        },
+        {
+          "title": "12 — Students",
+          "routes": [
+            {
+              "label": "Portal",
+              "path": "/portal/"
+            },
+            {
+              "label": "Login",
+              "path": "/portal/login/"
+            },
+            {
+              "label": "Register",
+              "path": "/portal/register/"
+            },
+            {
+              "label": "Orientation",
+              "path": "/orientation/"
+            },
+            {
+              "label": "Handbook",
+              "path": "/students/handbook/"
+            },
+            {
+              "label": "Academic Support",
+              "path": "/students/academic-support/"
+            },
+            {
+              "label": "Progress",
+              "path": "/students/progress/"
+            },
+            {
+              "label": "Library",
+              "path": "/students/library/"
+            },
+            {
+              "label": "Homework",
+              "path": "/students/homework/"
+            },
+            {
+              "label": "Feedback",
+              "path": "/students/academic-feedback/"
+            },
+            {
+              "label": "Wellbeing",
+              "path": "/students/wellbeing/"
+            },
+            {
+              "label": "Reschedule",
+              "path": "/students/reschedule/"
+            },
+            {
+              "label": "Cancel",
+              "path": "/students/cancel/"
+            }
+          ]
+        },
+        {
+          "title": "13 — Documents",
+          "routes": [
+            {
+              "label": "Documentation",
+              "path": "/portuguese/documentation/"
+            },
+            {
+              "label": "Certificates",
+              "path": "/certificates/"
+            },
+            {
+              "label": "Requests",
+              "path": "/students/request-documents/"
+            },
+            {
+              "label": "Certificate Requests",
+              "path": "/students/request-certificate/"
+            },
+            {
+              "label": "Admission Letters",
+              "path": "/letters-of-admission/"
+            },
+            {
+              "label": "Enrolment",
+              "path": "/students/proof-of-enrolment/"
+            },
+            {
+              "label": "Receipts",
+              "path": "/students/proof-of-payment/"
+            },
+            {
+              "label": "Verification",
+              "path": "/verify/"
+            }
+          ]
+        },
+        {
+          "title": "14 — Support",
+          "routes": [
+            {
+              "label": "Help",
+              "path": "/help/"
+            },
+            {
+              "label": "Support",
+              "path": "/support/"
+            },
+            {
+              "label": "Students",
+              "path": "/students/support/"
+            },
+            {
+              "label": "Technical",
+              "path": "/students/technical-support/"
+            },
+            {
+              "label": "FAQs",
+              "path": "/faq/"
+            },
+            {
+              "label": "Information",
+              "path": "/request-information/"
+            },
+            {
+              "label": "Quotes",
+              "path": "/request-quote/"
+            },
+            {
+              "label": "Feedback",
+              "path": "/feedback/"
+            },
+            {
+              "label": "Complaints",
+              "path": "/complaints/"
+            },
+            {
+              "label": "Contact",
+              "path": "/contact/"
+            }
+          ]
+        },
+        {
+          "title": "15 — Policies",
+          "routes": [
+            {
+              "label": "Conduct",
+              "path": "/students/conduct/"
+            },
+            {
+              "label": "Attendance",
+              "path": "/students/attendance-policy/"
+            },
+            {
+              "label": "Assessment",
+              "path": "/students/assessment-policy/"
+            },
+            {
+              "label": "Cancellation",
+              "path": "/policies/cancellation/"
+            },
+            {
+              "label": "Refunds",
+              "path": "/policies/refunds/"
+            },
+            {
+              "label": "Integrity",
+              "path": "/legal/academic-integrity/"
+            },
+            {
+              "label": "Accessibility",
+              "path": "/legal/accessibility/"
+            }
+          ]
+        },
+        {
+          "title": "16 — Legal",
+          "routes": [
+            {
+              "label": "Privacy",
+              "path": "/legal/privacy/"
+            },
+            {
+              "label": "Terms",
+              "path": "/legal/terms/"
+            },
+            {
+              "label": "Cookies",
+              "path": "/legal/cookies/"
+            },
+            {
+              "label": "Preferences",
+              "path": "/legal/cookie-preferences/"
+            },
+            {
+              "label": "Notice",
+              "path": "/legal/notice/"
+            },
+            {
+              "label": "Disclaimer",
+              "path": "/legal/disclaimer/"
+            },
+            {
+              "label": "Accessibility",
+              "path": "/legal/accessibility/"
+            },
+            {
+              "label": "Protection",
+              "path": "/legal/data-protection/"
+            },
+            {
+              "label": "Copyright",
+              "path": "/legal/copyright/"
+            },
+            {
+              "label": "Conduct",
+              "path": "/legal/conduct/"
+            },
+            {
+              "label": "Integrity",
+              "path": "/legal/academic-integrity/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "17. Social navigation",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "18. Footer bottom bar",
+      "routes": [],
+      "groups": [
+        {
+          "title": "Copyright and utilities",
+          "routes": [
+            {
+              "label": "Privacy",
+              "path": "/legal/privacy/"
+            },
+            {
+              "label": "Terms",
+              "path": "/legal/terms/"
+            },
+            {
+              "label": "Cookies",
+              "path": "/legal/cookies/"
+            },
+            {
+              "label": "Preferences",
+              "path": "/legal/cookie-preferences/"
+            },
+            {
+              "label": "Accessibility",
+              "path": "/legal/accessibility/"
+            },
+            {
+              "label": "Sitemap",
+              "path": "/sitemap/"
+            },
+            {
+              "label": "Status",
+              "path": "/status/"
+            },
+            {
+              "label": "Language",
+              "path": "/language/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "19–22. Mobile navigation",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "23. Student portal",
+      "routes": [],
+      "groups": [
+        {
+          "title": "Dashboard",
+          "routes": [
+            {
+              "label": "Dashboard",
+              "path": "/portal/"
+            }
+          ]
+        },
+        {
+          "title": "Learning",
+          "routes": [
+            {
+              "label": "Courses",
+              "path": "/portal/courses/"
+            },
+            {
+              "label": "Lessons",
+              "path": "/portal/lessons/"
+            },
+            {
+              "label": "Schedule",
+              "path": "/portal/schedule/"
+            },
+            {
+              "label": "Teachers",
+              "path": "/portal/teachers/"
+            },
+            {
+              "label": "Attendance",
+              "path": "/portal/attendance/"
+            },
+            {
+              "label": "Progress",
+              "path": "/portal/progress/"
+            }
+          ]
+        },
+        {
+          "title": "Academic",
+          "routes": [
+            {
+              "label": "Assessments",
+              "path": "/portal/assessments/"
+            },
+            {
+              "label": "Assignments",
+              "path": "/portal/assignments/"
+            },
+            {
+              "label": "Materials",
+              "path": "/portal/materials/"
+            },
+            {
+              "label": "Feedback",
+              "path": "/students/academic-feedback/"
+            },
+            {
+              "label": "Library",
+              "path": "/students/library/"
+            }
+          ]
+        },
+        {
+          "title": "Documents",
+          "routes": [
+            {
+              "label": "Certificates",
+              "path": "/portal/certificates/"
+            },
+            {
+              "label": "Documents",
+              "path": "/portal/documents/"
+            },
+            {
+              "label": "Requests",
+              "path": "/students/request-documents/"
+            },
+            {
+              "label": "Certificate Requests",
+              "path": "/students/request-certificate/"
+            },
+            {
+              "label": "Enrolment",
+              "path": "/students/proof-of-enrolment/"
+            },
+            {
+              "label": "Receipts",
+              "path": "/students/proof-of-payment/"
+            }
+          ]
+        },
+        {
+          "title": "Finance",
+          "routes": [
+            {
+              "label": "Invoices",
+              "path": "/portal/invoices/"
+            },
+            {
+              "label": "Payments",
+              "path": "/portal/payments/"
+            }
+          ]
+        },
+        {
+          "title": "Communication",
+          "routes": [
+            {
+              "label": "Messages",
+              "path": "/portal/messages/"
+            },
+            {
+              "label": "Academic",
+              "path": "/students/academic-support/"
+            },
+            {
+              "label": "Technical",
+              "path": "/students/technical-support/"
+            },
+            {
+              "label": "Support",
+              "path": "/students/support/"
+            }
+          ]
+        },
+        {
+          "title": "Bookings",
+          "routes": [
+            {
+              "label": "Book",
+              "path": "/book/"
+            },
+            {
+              "label": "Reschedule",
+              "path": "/students/reschedule/"
+            },
+            {
+              "label": "Cancel",
+              "path": "/students/cancel/"
+            }
+          ]
+        },
+        {
+          "title": "Account",
+          "routes": [
+            {
+              "label": "Profile",
+              "path": "/portal/profile/"
+            },
+            {
+              "label": "Settings",
+              "path": "/portal/settings/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "24. Functional routes — contextual access only",
+      "routes": [],
+      "groups": [
+        {
+          "title": "Transactions",
+          "routes": [
+            {
+              "label": "Checkout",
+              "path": "/checkout/"
+            },
+            {
+              "label": "Success",
+              "path": "/payment/success/"
+            },
+            {
+              "label": "Failed",
+              "path": "/payment/failed/"
+            },
+            {
+              "label": "Booking",
+              "path": "/booking/confirmation/"
+            },
+            {
+              "label": "Application",
+              "path": "/application/confirmation/"
+            },
+            {
+              "label": "Enrolment",
+              "path": "/enrolment/confirmation/"
+            },
+            {
+              "label": "Submission",
+              "path": "/submission/confirmation/"
+            }
+          ]
+        },
+        {
+          "title": "Communications",
+          "routes": [
+            {
+              "label": "Verification",
+              "path": "/email/verify/"
+            },
+            {
+              "label": "Subscription",
+              "path": "/newsletter/confirmation/"
+            },
+            {
+              "label": "Unsubscribe",
+              "path": "/newsletter/unsubscribe/"
+            }
+          ]
+        },
+        {
+          "title": "Technical",
+          "routes": [
+            {
+              "label": "Missing",
+              "path": "/404/"
+            },
+            {
+              "label": "Denied",
+              "path": "/403/"
+            },
+            {
+              "label": "Error",
+              "path": "/500/"
+            },
+            {
+              "label": "Maintenance",
+              "path": "/maintenance/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "25. Excluded examinations",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "26. Implementation requirements",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "27. Final header structure",
+      "routes": [],
+      "groups": []
+    },
+    {
+      "title": "28. Final footer structure",
+      "routes": [],
+      "groups": []
+    }
+  ],
+  "routes": [
+    {
+      "path": "/",
+      "labels": [
+        "ASH-TRA"
+      ],
+      "sections": [
+        "Primary navigation",
+        "Footer directory"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/403/",
+      "labels": [
+        "403"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/404/",
+      "labels": [
+        "404"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/500/",
+      "labels": [
+        "500"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/about/",
+      "labels": [
+        "About"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "existing_route_review_copy"
+    },
+    {
+      "path": "/about/accreditation/",
+      "labels": [
+        "Accreditation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/about/approach/",
+      "labels": [
+        "Approach"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/about/awards/",
+      "labels": [
+        "Awards"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/about/benefits/",
+      "labels": [
+        "Benefits"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/about/leadership/",
+      "labels": [
+        "Leadership"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/about/mission/",
+      "labels": [
+        "Mission"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/about/partners/",
+      "labels": [
+        "Partners"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/about/philosophy/",
+      "labels": [
+        "Philosophy"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/about/qualifications/",
+      "labels": [
+        "Qualifications"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/about/responsibility/",
+      "labels": [
+        "Responsibility"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/about/story/",
+      "labels": [
+        "Story"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/about/sustainability/",
+      "labels": [
+        "Sustainability"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/about/team/",
+      "labels": [
+        "Team"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/about/values/",
+      "labels": [
+        "Values"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/about/vision/",
+      "labels": [
+        "Vision"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/admissions/",
+      "labels": [
+        "Admissions"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/admissions/how-to-apply/",
+      "labels": [
+        "How To Apply"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/admissions/international/",
+      "labels": [
+        "International"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/admissions/requirements/",
+      "labels": [
+        "Requirements"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/application/confirmation/",
+      "labels": [
+        "Confirmation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/apply/",
+      "labels": [
+        "Apply"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "existing_route_review_copy"
+    },
+    {
+      "path": "/articles/",
+      "labels": [
+        "Articles"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/assessment/",
+      "labels": [
+        "Assessment"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/availability/",
+      "labels": [
+        "Availability"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/blog/",
+      "labels": [
+        "Blog"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "existing_route_review_copy"
+    },
+    {
+      "path": "/book/",
+      "labels": [
+        "Book"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/booking/confirmation/",
+      "labels": [
+        "Confirmation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/calendar/",
+      "labels": [
+        "Calendar"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/careers/",
+      "labels": [
+        "Careers"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/case-studies/",
+      "labels": [
+        "Case Studies"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/cefr/",
+      "labels": [
+        "Cefr"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/certificates/",
+      "labels": [
+        "Certificates"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/checkout/",
+      "labels": [
+        "Checkout"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/complaints/",
+      "labels": [
+        "Complaints"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/consultation/",
+      "labels": [
+        "Consultation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "existing_route_review_copy"
+    },
+    {
+      "path": "/contact/",
+      "labels": [
+        "Contact"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "existing_route_review_copy"
+    },
+    {
+      "path": "/courses/",
+      "labels": [
+        "Courses"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/courses/academic/",
+      "labels": [
+        "Academic"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/business/",
+      "labels": [
+        "Business"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/classroom/",
+      "labels": [
+        "Classroom"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/courses/conversation/",
+      "labels": [
+        "Conversation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/corporate/",
+      "labels": [
+        "Corporate"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/courses/customised/",
+      "labels": [
+        "Customised"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/employment/",
+      "labels": [
+        "Employment"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/general/",
+      "labels": [
+        "General"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/grammar/",
+      "labels": [
+        "Grammar"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/groups/",
+      "labels": [
+        "Groups"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/courses/immigration/",
+      "labels": [
+        "Immigration"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/intensive/",
+      "labels": [
+        "Intensive"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/interviews/",
+      "labels": [
+        "Interviews"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/listening/",
+      "labels": [
+        "Listening"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/online/",
+      "labels": [
+        "Online"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/private/",
+      "labels": [
+        "Private"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/professional/",
+      "labels": [
+        "Professional"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/pronunciation/",
+      "labels": [
+        "Pronunciation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/reading/",
+      "labels": [
+        "Reading"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/speaking/",
+      "labels": [
+        "Speaking"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/specialist/",
+      "labels": [
+        "Specialist"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/travel/",
+      "labels": [
+        "Travel"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/university/",
+      "labels": [
+        "University"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/vocabulary/",
+      "labels": [
+        "Vocabulary"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/courses/writing/",
+      "labels": [
+        "Writing"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/downloads/",
+      "labels": [
+        "Downloads"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/email/verify/",
+      "labels": [
+        "Verify"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/english/",
+      "labels": [
+        "English"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/about/",
+      "labels": [
+        "About"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/academic-writing/",
+      "labels": [
+        "Academic Writing"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/academic/",
+      "labels": [
+        "Academic"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/business/",
+      "labels": [
+        "Business"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/cambridge/",
+      "labels": [
+        "Cambridge"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "excluded_unsupported_exam"
+    },
+    {
+      "path": "/english/conversation/",
+      "labels": [
+        "Conversation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/english/ielts/",
+      "labels": [
+        "Ielts"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/ielts/academic/",
+      "labels": [
+        "Academic"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/ielts/general/",
+      "labels": [
+        "General"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/ielts/listening/",
+      "labels": [
+        "Listening"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/ielts/mocks/",
+      "labels": [
+        "Mocks"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/english/ielts/reading/",
+      "labels": [
+        "Reading"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/ielts/speaking-assessment/",
+      "labels": [
+        "Speaking Assessment"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/ielts/speaking/",
+      "labels": [
+        "Speaking"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/ielts/writing-assessment/",
+      "labels": [
+        "Writing Assessment"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/ielts/writing/",
+      "labels": [
+        "Writing"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/personal-statements/",
+      "labels": [
+        "Personal Statements"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/professional-interviews/",
+      "labels": [
+        "Professional Interviews"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/toefl/",
+      "labels": [
+        "TOEFL"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "excluded_unsupported_exam"
+    },
+    {
+      "path": "/english/university-applications/",
+      "labels": [
+        "University Applications"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/english/university-interviews/",
+      "labels": [
+        "University Interviews"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/enrolment/",
+      "labels": [
+        "Enrolment"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/enrolment/confirmation/",
+      "labels": [
+        "Confirmation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/enrolment/requirements/",
+      "labels": [
+        "Requirements"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/events/",
+      "labels": [
+        "Events"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/exam-registration/",
+      "labels": [
+        "Exam Registration"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/exam-resources/",
+      "labels": [
+        "Exam Resources"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/exam-results/",
+      "labels": [
+        "Exam Results"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/examinations/",
+      "labels": [
+        "Examinations"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/faq/",
+      "labels": [
+        "Faq"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "existing_route_review_copy"
+    },
+    {
+      "path": "/feedback/",
+      "labels": [
+        "Feedback"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/guides/",
+      "labels": [
+        "Guides"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/help/",
+      "labels": [
+        "Help"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/knowledge/",
+      "labels": [
+        "Knowledge"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/language/",
+      "labels": [
+        "Language"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "existing_route_review_copy"
+    },
+    {
+      "path": "/legal/academic-integrity/",
+      "labels": [
+        "Academic Integrity"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/legal/accessibility/",
+      "labels": [
+        "Accessibility"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/legal/conduct/",
+      "labels": [
+        "Conduct"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/legal/cookie-preferences/",
+      "labels": [
+        "Cookie Preferences"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/legal/cookies/",
+      "labels": [
+        "Cookies"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/legal/copyright/",
+      "labels": [
+        "Copyright"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/legal/data-protection/",
+      "labels": [
+        "Data Protection"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/legal/disclaimer/",
+      "labels": [
+        "Disclaimer"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/legal/notice/",
+      "labels": [
+        "Notice"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/legal/privacy/",
+      "labels": [
+        "Privacy"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/legal/terms/",
+      "labels": [
+        "Terms"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/letters-of-admission/",
+      "labels": [
+        "Letters Of Admission"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/maintenance/",
+      "labels": [
+        "Maintenance"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/media/",
+      "labels": [
+        "Media"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/mock-exams/",
+      "labels": [
+        "Mock Exams"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/news/",
+      "labels": [
+        "News"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/newsletter/",
+      "labels": [
+        "Newsletter"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/newsletter/confirmation/",
+      "labels": [
+        "Confirmation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/newsletter/unsubscribe/",
+      "labels": [
+        "Unsubscribe"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/orientation/",
+      "labels": [
+        "Orientation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/packages/",
+      "labels": [
+        "Packages"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/payment-information/",
+      "labels": [
+        "Payment Information"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/payment-plans/",
+      "labels": [
+        "Payment Plans"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/payment/failed/",
+      "labels": [
+        "Failed"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/payment/success/",
+      "labels": [
+        "Success"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/placement/",
+      "labels": [
+        "Placement"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/policies/cancellation/",
+      "labels": [
+        "Cancellation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/policies/refunds/",
+      "labels": [
+        "Refunds"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portal/",
+      "labels": [
+        "Portal"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/assessments/",
+      "labels": [
+        "Assessments"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/assignments/",
+      "labels": [
+        "Assignments"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/attendance/",
+      "labels": [
+        "Attendance"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/certificates/",
+      "labels": [
+        "Certificates"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/courses/",
+      "labels": [
+        "Courses"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/documents/",
+      "labels": [
+        "Documents"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/invoices/",
+      "labels": [
+        "Invoices"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/lessons/",
+      "labels": [
+        "Lessons"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/login/",
+      "labels": [
+        "Login"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/materials/",
+      "labels": [
+        "Materials"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/messages/",
+      "labels": [
+        "Messages"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/payments/",
+      "labels": [
+        "Payments"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/profile/",
+      "labels": [
+        "Profile"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/progress/",
+      "labels": [
+        "Progress"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/register/",
+      "labels": [
+        "Register"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/reset-password/",
+      "labels": [
+        "Recover"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/schedule/",
+      "labels": [
+        "Schedule"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/settings/",
+      "labels": [
+        "Settings"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portal/teachers/",
+      "labels": [
+        "Teachers"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/portfolio/",
+      "labels": [
+        "Portfolio"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/portuguese/",
+      "labels": [
+        "Portuguese"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/portuguese/about/",
+      "labels": [
+        "About"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/brazilian/",
+      "labels": [
+        "Brazilian"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/business/",
+      "labels": [
+        "Business"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/celpe-bras/",
+      "labels": [
+        "Celpe Bras"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/certificates/",
+      "labels": [
+        "Certificates"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/portuguese/conversation/",
+      "labels": [
+        "Conversation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/culture/",
+      "labels": [
+        "Culture"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/documentation/",
+      "labels": [
+        "Documentation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/everyday/",
+      "labels": [
+        "Everyday"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/foreigners/",
+      "labels": [
+        "Foreigners"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/immigration/",
+      "labels": [
+        "Immigration"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/international-students/",
+      "labels": [
+        "International Students"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/naturalisation/",
+      "labels": [
+        "Naturalisation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/professional/",
+      "labels": [
+        "Professional"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/portuguese/residency/",
+      "labels": [
+        "Residency"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/pricing/",
+      "labels": [
+        "Pricing"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": true,
+      "disposition": "implemented_redirect"
+    },
+    {
+      "path": "/proficiency/",
+      "labels": [
+        "Proficiency"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/request-information/",
+      "labels": [
+        "Request Information"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/request-quote/",
+      "labels": [
+        "Request Quote"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/resources/",
+      "labels": [
+        "Resources"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/resources/exercises/",
+      "labels": [
+        "Exercises"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/free/",
+      "labels": [
+        "Free"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/grammar/",
+      "labels": [
+        "Grammar"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/learning-guides/",
+      "labels": [
+        "Learning Guides"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/listening/",
+      "labels": [
+        "Listening"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/pronunciation/",
+      "labels": [
+        "Pronunciation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/reading/",
+      "labels": [
+        "Reading"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/sample-exams/",
+      "labels": [
+        "Sample Exams"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/speaking/",
+      "labels": [
+        "Speaking"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/videos/",
+      "labels": [
+        "Videos"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/vocabulary/",
+      "labels": [
+        "Vocabulary"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/resources/writing/",
+      "labels": [
+        "Writing"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "remove_public_teaching_material"
+    },
+    {
+      "path": "/reviews/",
+      "labels": [
+        "Reviews"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/schedules/",
+      "labels": [
+        "Schedules"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/scholarships/",
+      "labels": [
+        "Scholarships"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/school/",
+      "labels": [
+        "School"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/school/curriculum/",
+      "labels": [
+        "Curriculum"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/school/environment/",
+      "labels": [
+        "Environment"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/school/international/",
+      "labels": [
+        "International"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/school/methodology/",
+      "labels": [
+        "Methodology"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/school/standards/",
+      "labels": [
+        "Standards"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/school/teachers/",
+      "labels": [
+        "Teachers"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/school/teachers/ashlyn/",
+      "labels": [
+        "Ashlyn"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/search/",
+      "labels": [
+        "Search"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/services/",
+      "labels": [
+        "Services"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "generated_concise_draft"
+    },
+    {
+      "path": "/sitemap/",
+      "labels": [
+        "Sitemap"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/status/",
+      "labels": [
+        "Status"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/students/academic-feedback/",
+      "labels": [
+        "Academic Feedback"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/academic-support/",
+      "labels": [
+        "Academic Support"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/assessment-policy/",
+      "labels": [
+        "Assessment Policy"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/attendance-policy/",
+      "labels": [
+        "Attendance Policy"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/cancel/",
+      "labels": [
+        "Cancel"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/conduct/",
+      "labels": [
+        "Conduct"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/handbook/",
+      "labels": [
+        "Handbook"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/homework/",
+      "labels": [
+        "Homework"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/library/",
+      "labels": [
+        "Library"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/progress/",
+      "labels": [
+        "Progress"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/proof-of-enrolment/",
+      "labels": [
+        "Proof Of Enrolment"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/proof-of-payment/",
+      "labels": [
+        "Proof Of Payment"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/request-certificate/",
+      "labels": [
+        "Request Certificate"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/request-documents/",
+      "labels": [
+        "Request Documents"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/reschedule/",
+      "labels": [
+        "Reschedule"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/support/",
+      "labels": [
+        "Support"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/technical-support/",
+      "labels": [
+        "Technical Support"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/students/wellbeing/",
+      "labels": [
+        "Wellbeing"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/submission/confirmation/",
+      "labels": [
+        "Confirmation"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "private_or_contextual"
+    },
+    {
+      "path": "/success-stories/",
+      "labels": [
+        "Success Stories"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/support/",
+      "labels": [
+        "Support"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": true,
+      "has_destination": true,
+      "disposition": "existing_route_review_copy"
+    },
+    {
+      "path": "/testimonials/",
+      "labels": [
+        "Testimonials"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/trial/",
+      "labels": [
+        "Trial"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/verify/",
+      "labels": [
+        "Verify"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/webinars/",
+      "labels": [
+        "Webinars"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    },
+    {
+      "path": "/workshops/",
+      "labels": [
+        "Workshops"
+      ],
+      "sections": [
+        "Architecture route"
+      ],
+      "groups": [],
+      "exists": false,
+      "has_destination": false,
+      "disposition": "held_unverified_or_contextual"
+    }
+  ],
+  "ui": {
+    "announcement": {
+      "id": "master-navigation-v1",
+      "message": "Two language schools, one place to begin.",
+      "label": "Explore ASH-TRA",
+      "href": "/",
+      "starts_at": null,
+      "expires_at": null,
+      "foreground": "#eef3fa",
+      "background": "#172235"
+    },
+    "utility": {
+      "schools": [
+        {
+          "label": "ASH-TRA",
+          "path": "/"
+        },
+        {
+          "label": "English",
+          "path": "/english/"
+        },
+        {
+          "label": "Portuguese",
+          "path": "/portuguese/"
+        }
+      ],
+      "links": [
+        {
+          "label": "Help",
+          "path": "/faq/"
+        },
+        {
+          "label": "Language",
+          "path": "/language/"
+        }
+      ]
+    },
+    "primary": [
+      {
+        "label": "About",
+        "path": "/about/",
+        "groups": [
+          {
+            "title": "Organisation",
+            "links": [
+              {
+                "label": "Overview",
+                "path": "/about/"
+              },
+              {
+                "label": "Story",
+                "path": "/about/story/"
+              },
+              {
+                "label": "Mission",
+                "path": "/about/mission/"
+              },
+              {
+                "label": "Vision",
+                "path": "/about/vision/"
+              },
+              {
+                "label": "Values",
+                "path": "/about/values/"
+              },
+              {
+                "label": "Philosophy",
+                "path": "/about/philosophy/"
+              },
+              {
+                "label": "Approach",
+                "path": "/about/approach/"
+              }
+            ]
+          },
+          {
+            "title": "Education",
+            "links": [
+              {
+                "label": "Schools",
+                "path": "/school/"
+              },
+              {
+                "label": "Methodology",
+                "path": "/school/methodology/"
+              },
+              {
+                "label": "Curriculum",
+                "path": "/school/curriculum/"
+              },
+              {
+                "label": "Standards",
+                "path": "/school/standards/"
+              },
+              {
+                "label": "Environment",
+                "path": "/school/environment/"
+              },
+              {
+                "label": "International",
+                "path": "/school/international/"
+              }
+            ]
+          },
+          {
+            "title": "Experience",
+            "links": [
+              {
+                "label": "Benefits",
+                "path": "/about/benefits/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "English",
+        "path": "/english/",
+        "groups": [
+          {
+            "title": "School",
+            "links": [
+              {
+                "label": "Overview",
+                "path": "/english/"
+              },
+              {
+                "label": "About",
+                "path": "/english/about/"
+              },
+              {
+                "label": "Methodology",
+                "path": "/school/methodology/"
+              }
+            ]
+          },
+          {
+            "title": "IELTS",
+            "links": [
+              {
+                "label": "Overview",
+                "path": "/english/ielts/"
+              },
+              {
+                "label": "Academic",
+                "path": "/english/ielts/academic/"
+              },
+              {
+                "label": "General",
+                "path": "/english/ielts/general/"
+              },
+              {
+                "label": "Writing",
+                "path": "/english/ielts/writing/"
+              },
+              {
+                "label": "Speaking",
+                "path": "/english/ielts/speaking/"
+              },
+              {
+                "label": "Reading",
+                "path": "/english/ielts/reading/"
+              },
+              {
+                "label": "Listening",
+                "path": "/english/ielts/listening/"
+              }
+            ]
+          },
+          {
+            "title": "Assessment",
+            "links": [
+              {
+                "label": "Writing",
+                "path": "/english/ielts/writing-assessment/"
+              },
+              {
+                "label": "Speaking",
+                "path": "/english/ielts/speaking-assessment/"
+              },
+              {
+                "label": "Placement",
+                "path": "/placement/"
+              },
+              {
+                "label": "Proficiency",
+                "path": "/proficiency/"
+              }
+            ]
+          },
+          {
+            "title": "Academic",
+            "links": [
+              {
+                "label": "Overview",
+                "path": "/english/academic/"
+              },
+              {
+                "label": "Writing",
+                "path": "/english/academic-writing/"
+              },
+              {
+                "label": "Applications",
+                "path": "/english/university-applications/"
+              },
+              {
+                "label": "Statements",
+                "path": "/english/personal-statements/"
+              },
+              {
+                "label": "Interviews",
+                "path": "/english/university-interviews/"
+              }
+            ]
+          },
+          {
+            "title": "Professional",
+            "links": [
+              {
+                "label": "Business",
+                "path": "/english/business/"
+              },
+              {
+                "label": "Interviews",
+                "path": "/english/professional-interviews/"
+              },
+              {
+                "label": "Employment",
+                "path": "/courses/employment/"
+              }
+            ]
+          },
+          {
+            "title": "Communication",
+            "links": [
+              {
+                "label": "Conversation",
+                "path": "/english/conversation/"
+              },
+              {
+                "label": "Speaking",
+                "path": "/courses/speaking/"
+              },
+              {
+                "label": "Pronunciation",
+                "path": "/courses/pronunciation/"
+              }
+            ]
+          },
+          {
+            "title": "Start",
+            "links": [
+              {
+                "label": "Pricing",
+                "path": "/pricing/"
+              },
+              {
+                "label": "Consultation",
+                "path": "/consultation/"
+              },
+              {
+                "label": "Book",
+                "path": "/book/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Portuguese",
+        "path": "/portuguese/",
+        "groups": [
+          {
+            "title": "School",
+            "links": [
+              {
+                "label": "Overview",
+                "path": "/portuguese/"
+              },
+              {
+                "label": "About",
+                "path": "/portuguese/about/"
+              },
+              {
+                "label": "Methodology",
+                "path": "/school/methodology/"
+              }
+            ]
+          },
+          {
+            "title": "Immigration",
+            "links": [
+              {
+                "label": "Immigration",
+                "path": "/portuguese/immigration/"
+              },
+              {
+                "label": "Residency",
+                "path": "/portuguese/residency/"
+              },
+              {
+                "label": "Naturalisation",
+                "path": "/portuguese/naturalisation/"
+              },
+              {
+                "label": "Students",
+                "path": "/portuguese/international-students/"
+              }
+            ]
+          },
+          {
+            "title": "Language",
+            "links": [
+              {
+                "label": "Foreigners",
+                "path": "/portuguese/foreigners/"
+              },
+              {
+                "label": "Brazilian",
+                "path": "/portuguese/brazilian/"
+              },
+              {
+                "label": "Everyday",
+                "path": "/portuguese/everyday/"
+              },
+              {
+                "label": "Conversation",
+                "path": "/portuguese/conversation/"
+              },
+              {
+                "label": "Culture",
+                "path": "/portuguese/culture/"
+              }
+            ]
+          },
+          {
+            "title": "Professional",
+            "links": [
+              {
+                "label": "Business",
+                "path": "/portuguese/business/"
+              },
+              {
+                "label": "Professional",
+                "path": "/portuguese/professional/"
+              }
+            ]
+          },
+          {
+            "title": "Assessment",
+            "links": [
+              {
+                "label": "CELPE-Bras",
+                "path": "/portuguese/celpe-bras/"
+              },
+              {
+                "label": "Placement",
+                "path": "/placement/"
+              },
+              {
+                "label": "Assessment",
+                "path": "/assessment/"
+              },
+              {
+                "label": "Proficiency",
+                "path": "/proficiency/"
+              }
+            ]
+          },
+          {
+            "title": "Documentation",
+            "links": [
+              {
+                "label": "Overview",
+                "path": "/portuguese/documentation/"
+              },
+              {
+                "label": "Admission Letters",
+                "path": "/letters-of-admission/"
+              }
+            ]
+          },
+          {
+            "title": "Start",
+            "links": [
+              {
+                "label": "Admissions",
+                "path": "/admissions/"
+              },
+              {
+                "label": "Requirements",
+                "path": "/admissions/requirements/"
+              },
+              {
+                "label": "Pricing",
+                "path": "/pricing/"
+              },
+              {
+                "label": "Apply",
+                "path": "/apply/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Courses",
+        "path": "/courses/",
+        "groups": [
+          {
+            "title": "Programmes",
+            "links": [
+              {
+                "label": "Overview",
+                "path": "/courses/"
+              },
+              {
+                "label": "Services",
+                "path": "/services/"
+              },
+              {
+                "label": "English",
+                "path": "/english/"
+              },
+              {
+                "label": "Portuguese",
+                "path": "/portuguese/"
+              },
+              {
+                "label": "General",
+                "path": "/courses/general/"
+              },
+              {
+                "label": "Intensive",
+                "path": "/courses/intensive/"
+              },
+              {
+                "label": "Specialist",
+                "path": "/courses/specialist/"
+              },
+              {
+                "label": "Customised",
+                "path": "/courses/customised/"
+              }
+            ]
+          },
+          {
+            "title": "Formats",
+            "links": [
+              {
+                "label": "Private",
+                "path": "/courses/private/"
+              },
+              {
+                "label": "Online",
+                "path": "/courses/online/"
+              }
+            ]
+          },
+          {
+            "title": "Skills",
+            "links": [
+              {
+                "label": "Conversation",
+                "path": "/courses/conversation/"
+              },
+              {
+                "label": "Speaking",
+                "path": "/courses/speaking/"
+              },
+              {
+                "label": "Writing",
+                "path": "/courses/writing/"
+              },
+              {
+                "label": "Reading",
+                "path": "/courses/reading/"
+              },
+              {
+                "label": "Listening",
+                "path": "/courses/listening/"
+              },
+              {
+                "label": "Grammar",
+                "path": "/courses/grammar/"
+              },
+              {
+                "label": "Vocabulary",
+                "path": "/courses/vocabulary/"
+              },
+              {
+                "label": "Pronunciation",
+                "path": "/courses/pronunciation/"
+              }
+            ]
+          },
+          {
+            "title": "Objectives",
+            "links": [
+              {
+                "label": "Academic",
+                "path": "/courses/academic/"
+              },
+              {
+                "label": "Business",
+                "path": "/courses/business/"
+              },
+              {
+                "label": "Professional",
+                "path": "/courses/professional/"
+              },
+              {
+                "label": "Travel",
+                "path": "/courses/travel/"
+              },
+              {
+                "label": "Immigration",
+                "path": "/courses/immigration/"
+              },
+              {
+                "label": "University",
+                "path": "/courses/university/"
+              },
+              {
+                "label": "Employment",
+                "path": "/courses/employment/"
+              },
+              {
+                "label": "Interviews",
+                "path": "/courses/interviews/"
+              }
+            ]
+          },
+          {
+            "title": "Examinations",
+            "links": [
+              {
+                "label": "Overview",
+                "path": "/examinations/"
+              },
+              {
+                "label": "IELTS",
+                "path": "/english/ielts/"
+              },
+              {
+                "label": "CELPE-Bras",
+                "path": "/portuguese/celpe-bras/"
+              },
+              {
+                "label": "Placement",
+                "path": "/placement/"
+              },
+              {
+                "label": "Assessment",
+                "path": "/assessment/"
+              },
+              {
+                "label": "Proficiency",
+                "path": "/proficiency/"
+              },
+              {
+                "label": "CEFR",
+                "path": "/cefr/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Admissions",
+        "path": "/admissions/",
+        "groups": [
+          {
+            "title": "Applications",
+            "links": [
+              {
+                "label": "Overview",
+                "path": "/admissions/"
+              },
+              {
+                "label": "Process",
+                "path": "/admissions/how-to-apply/"
+              },
+              {
+                "label": "Requirements",
+                "path": "/admissions/requirements/"
+              },
+              {
+                "label": "International",
+                "path": "/admissions/international/"
+              },
+              {
+                "label": "Apply",
+                "path": "/apply/"
+              }
+            ]
+          },
+          {
+            "title": "Enrolment",
+            "links": [
+              {
+                "label": "Admission Letters",
+                "path": "/letters-of-admission/"
+              }
+            ]
+          },
+          {
+            "title": "Scheduling",
+            "links": [
+              {
+                "label": "Consultation",
+                "path": "/consultation/"
+              }
+            ]
+          },
+          {
+            "title": "Assistance",
+            "links": [
+              {
+                "label": "Information",
+                "path": "/request-information/"
+              },
+              {
+                "label": "Documents",
+                "path": "/portuguese/documentation/"
+              },
+              {
+                "label": "FAQs",
+                "path": "/faq/"
+              },
+              {
+                "label": "Support",
+                "path": "/support/"
+              },
+              {
+                "label": "Contact",
+                "path": "/contact/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Pricing",
+        "path": "/pricing/",
+        "groups": [
+          {
+            "title": "Pricing",
+            "links": [
+              {
+                "label": "Rates",
+                "path": "/pricing/"
+              },
+              {
+                "label": "Payments",
+                "path": "/payment-information/"
+              },
+              {
+                "label": "Quotes",
+                "path": "/request-quote/"
+              },
+              {
+                "label": "Cancellation",
+                "path": "/policies/cancellation/"
+              },
+              {
+                "label": "Refunds",
+                "path": "/policies/refunds/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Contact",
+        "path": "/contact/",
+        "groups": [
+          {
+            "title": "Contact",
+            "links": [
+              {
+                "label": "Enquiries",
+                "path": "/contact/"
+              },
+              {
+                "label": "Information",
+                "path": "/request-information/"
+              },
+              {
+                "label": "Consultation",
+                "path": "/consultation/"
+              },
+              {
+                "label": "Support",
+                "path": "/support/"
+              },
+              {
+                "label": "Feedback",
+                "path": "/feedback/"
+              },
+              {
+                "label": "Complaints",
+                "path": "/complaints/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Book",
+        "path": "/book/",
+        "cta": true
+      }
+    ],
+    "prefooter": [
+      {
+        "label": "English",
+        "path": "/english/"
+      },
+      {
+        "label": "Portuguese",
+        "path": "/portuguese/"
+      },
+      {
+        "label": "Explore courses",
+        "path": "/courses/"
+      },
+      {
+        "label": "Book",
+        "path": "/book/"
+      }
+    ],
+    "footer_groups": [
+      {
+        "title": "01 — Organisation",
+        "links": [
+          {
+            "label": "About",
+            "path": "/about/"
+          },
+          {
+            "label": "Story",
+            "path": "/about/story/"
+          },
+          {
+            "label": "Mission",
+            "path": "/about/mission/"
+          },
+          {
+            "label": "Vision",
+            "path": "/about/vision/"
+          },
+          {
+            "label": "Values",
+            "path": "/about/values/"
+          },
+          {
+            "label": "Philosophy",
+            "path": "/about/philosophy/"
+          },
+          {
+            "label": "Approach",
+            "path": "/about/approach/"
+          },
+          {
+            "label": "Benefits",
+            "path": "/about/benefits/"
+          },
+          {
+            "label": "Responsibility",
+            "path": "/about/responsibility/"
+          },
+          {
+            "label": "Sustainability",
+            "path": "/about/sustainability/"
+          }
+        ]
+      },
+      {
+        "title": "02 — Education",
+        "links": [
+          {
+            "label": "Schools",
+            "path": "/school/"
+          },
+          {
+            "label": "Methodology",
+            "path": "/school/methodology/"
+          },
+          {
+            "label": "Curriculum",
+            "path": "/school/curriculum/"
+          },
+          {
+            "label": "Standards",
+            "path": "/school/standards/"
+          },
+          {
+            "label": "Environment",
+            "path": "/school/environment/"
+          },
+          {
+            "label": "International",
+            "path": "/school/international/"
+          }
+        ]
+      },
+      {
+        "title": "03 — English",
+        "links": [
+          {
+            "label": "Overview",
+            "path": "/english/"
+          },
+          {
+            "label": "About",
+            "path": "/english/about/"
+          },
+          {
+            "label": "IELTS",
+            "path": "/english/ielts/"
+          },
+          {
+            "label": "Academic IELTS",
+            "path": "/english/ielts/academic/"
+          },
+          {
+            "label": "General IELTS",
+            "path": "/english/ielts/general/"
+          },
+          {
+            "label": "Writing",
+            "path": "/english/ielts/writing/"
+          },
+          {
+            "label": "Speaking",
+            "path": "/english/ielts/speaking/"
+          },
+          {
+            "label": "Reading",
+            "path": "/english/ielts/reading/"
+          },
+          {
+            "label": "Listening",
+            "path": "/english/ielts/listening/"
+          },
+          {
+            "label": "Writing Assessment",
+            "path": "/english/ielts/writing-assessment/"
+          },
+          {
+            "label": "Speaking Assessment",
+            "path": "/english/ielts/speaking-assessment/"
+          },
+          {
+            "label": "Academic",
+            "path": "/english/academic/"
+          },
+          {
+            "label": "Academic Writing",
+            "path": "/english/academic-writing/"
+          },
+          {
+            "label": "Applications",
+            "path": "/english/university-applications/"
+          },
+          {
+            "label": "Statements",
+            "path": "/english/personal-statements/"
+          },
+          {
+            "label": "University Interviews",
+            "path": "/english/university-interviews/"
+          },
+          {
+            "label": "Professional Interviews",
+            "path": "/english/professional-interviews/"
+          },
+          {
+            "label": "Business",
+            "path": "/english/business/"
+          },
+          {
+            "label": "Conversation",
+            "path": "/english/conversation/"
+          }
+        ]
+      },
+      {
+        "title": "04 — Portuguese",
+        "links": [
+          {
+            "label": "Overview",
+            "path": "/portuguese/"
+          },
+          {
+            "label": "About",
+            "path": "/portuguese/about/"
+          },
+          {
+            "label": "Foreigners",
+            "path": "/portuguese/foreigners/"
+          },
+          {
+            "label": "Brazilian",
+            "path": "/portuguese/brazilian/"
+          },
+          {
+            "label": "Immigration",
+            "path": "/portuguese/immigration/"
+          },
+          {
+            "label": "Residency",
+            "path": "/portuguese/residency/"
+          },
+          {
+            "label": "Naturalisation",
+            "path": "/portuguese/naturalisation/"
+          },
+          {
+            "label": "Everyday",
+            "path": "/portuguese/everyday/"
+          },
+          {
+            "label": "Conversation",
+            "path": "/portuguese/conversation/"
+          },
+          {
+            "label": "Business",
+            "path": "/portuguese/business/"
+          },
+          {
+            "label": "Professional",
+            "path": "/portuguese/professional/"
+          },
+          {
+            "label": "Students",
+            "path": "/portuguese/international-students/"
+          },
+          {
+            "label": "CELPE-Bras",
+            "path": "/portuguese/celpe-bras/"
+          },
+          {
+            "label": "Culture",
+            "path": "/portuguese/culture/"
+          },
+          {
+            "label": "Documentation",
+            "path": "/portuguese/documentation/"
+          }
+        ]
+      },
+      {
+        "title": "05 — Programmes",
+        "links": [
+          {
+            "label": "Courses",
+            "path": "/courses/"
+          },
+          {
+            "label": "Services",
+            "path": "/services/"
+          },
+          {
+            "label": "General",
+            "path": "/courses/general/"
+          },
+          {
+            "label": "Intensive",
+            "path": "/courses/intensive/"
+          },
+          {
+            "label": "Private",
+            "path": "/courses/private/"
+          },
+          {
+            "label": "Online",
+            "path": "/courses/online/"
+          },
+          {
+            "label": "Conversation",
+            "path": "/courses/conversation/"
+          },
+          {
+            "label": "Academic",
+            "path": "/courses/academic/"
+          },
+          {
+            "label": "Business",
+            "path": "/courses/business/"
+          },
+          {
+            "label": "Professional",
+            "path": "/courses/professional/"
+          },
+          {
+            "label": "Specialist",
+            "path": "/courses/specialist/"
+          },
+          {
+            "label": "Travel",
+            "path": "/courses/travel/"
+          },
+          {
+            "label": "Immigration",
+            "path": "/courses/immigration/"
+          },
+          {
+            "label": "University",
+            "path": "/courses/university/"
+          },
+          {
+            "label": "Employment",
+            "path": "/courses/employment/"
+          },
+          {
+            "label": "Interviews",
+            "path": "/courses/interviews/"
+          },
+          {
+            "label": "Customised",
+            "path": "/courses/customised/"
+          }
+        ]
+      },
+      {
+        "title": "06 — Skills",
+        "links": [
+          {
+            "label": "Pronunciation",
+            "path": "/courses/pronunciation/"
+          },
+          {
+            "label": "Grammar",
+            "path": "/courses/grammar/"
+          },
+          {
+            "label": "Vocabulary",
+            "path": "/courses/vocabulary/"
+          },
+          {
+            "label": "Reading",
+            "path": "/courses/reading/"
+          },
+          {
+            "label": "Writing",
+            "path": "/courses/writing/"
+          },
+          {
+            "label": "Speaking",
+            "path": "/courses/speaking/"
+          },
+          {
+            "label": "Listening",
+            "path": "/courses/listening/"
+          }
+        ]
+      },
+      {
+        "title": "07 — Assessment",
+        "links": [
+          {
+            "label": "Examinations",
+            "path": "/examinations/"
+          },
+          {
+            "label": "IELTS",
+            "path": "/english/ielts/"
+          },
+          {
+            "label": "CELPE-Bras",
+            "path": "/portuguese/celpe-bras/"
+          },
+          {
+            "label": "Proficiency",
+            "path": "/proficiency/"
+          },
+          {
+            "label": "CEFR",
+            "path": "/cefr/"
+          },
+          {
+            "label": "Placement",
+            "path": "/placement/"
+          },
+          {
+            "label": "Assessment",
+            "path": "/assessment/"
+          }
+        ]
+      },
+      {
+        "title": "08 — Admissions",
+        "links": [
+          {
+            "label": "Overview",
+            "path": "/admissions/"
+          },
+          {
+            "label": "Requirements",
+            "path": "/admissions/requirements/"
+          },
+          {
+            "label": "Process",
+            "path": "/admissions/how-to-apply/"
+          },
+          {
+            "label": "International",
+            "path": "/admissions/international/"
+          },
+          {
+            "label": "Apply",
+            "path": "/apply/"
+          },
+          {
+            "label": "Admission Letters",
+            "path": "/letters-of-admission/"
+          },
+          {
+            "label": "Consultation",
+            "path": "/consultation/"
+          },
+          {
+            "label": "Book",
+            "path": "/book/"
+          }
+        ]
+      },
+      {
+        "title": "09 — Pricing",
+        "links": [
+          {
+            "label": "Rates",
+            "path": "/pricing/"
+          },
+          {
+            "label": "Payments",
+            "path": "/payment-information/"
+          },
+          {
+            "label": "Quotes",
+            "path": "/request-quote/"
+          },
+          {
+            "label": "Cancellation",
+            "path": "/policies/cancellation/"
+          },
+          {
+            "label": "Refunds",
+            "path": "/policies/refunds/"
+          }
+        ]
+      },
+      {
+        "title": "10 — Discovery",
+        "links": [
+          {
+            "label": "Blog",
+            "path": "/blog/"
+          }
+        ]
+      },
+      {
+        "title": "11 — Resources",
+        "links": [
+          {
+            "label": "Overview",
+            "path": "/resources/"
+          }
+        ]
+      },
+      {
+        "title": "13 — Documents",
+        "links": [
+          {
+            "label": "Documentation",
+            "path": "/portuguese/documentation/"
+          },
+          {
+            "label": "Admission Letters",
+            "path": "/letters-of-admission/"
+          }
+        ]
+      },
+      {
+        "title": "14 — Support",
+        "links": [
+          {
+            "label": "Help",
+            "path": "/help/"
+          },
+          {
+            "label": "Support",
+            "path": "/support/"
+          },
+          {
+            "label": "FAQs",
+            "path": "/faq/"
+          },
+          {
+            "label": "Information",
+            "path": "/request-information/"
+          },
+          {
+            "label": "Quotes",
+            "path": "/request-quote/"
+          },
+          {
+            "label": "Feedback",
+            "path": "/feedback/"
+          },
+          {
+            "label": "Complaints",
+            "path": "/complaints/"
+          },
+          {
+            "label": "Contact",
+            "path": "/contact/"
+          }
+        ]
+      },
+      {
+        "title": "15 — Policies",
+        "links": [
+          {
+            "label": "Cancellation",
+            "path": "/policies/cancellation/"
+          },
+          {
+            "label": "Refunds",
+            "path": "/policies/refunds/"
+          },
+          {
+            "label": "Integrity",
+            "path": "/legal/academic-integrity/"
+          },
+          {
+            "label": "Accessibility",
+            "path": "/legal/accessibility/"
+          }
+        ]
+      },
+      {
+        "title": "16 — Legal",
+        "links": [
+          {
+            "label": "Privacy",
+            "path": "/legal/privacy/"
+          },
+          {
+            "label": "Terms",
+            "path": "/legal/terms/"
+          },
+          {
+            "label": "Cookies",
+            "path": "/legal/cookies/"
+          },
+          {
+            "label": "Preferences",
+            "path": "/legal/cookie-preferences/"
+          },
+          {
+            "label": "Notice",
+            "path": "/legal/notice/"
+          },
+          {
+            "label": "Disclaimer",
+            "path": "/legal/disclaimer/"
+          },
+          {
+            "label": "Accessibility",
+            "path": "/legal/accessibility/"
+          },
+          {
+            "label": "Protection",
+            "path": "/legal/data-protection/"
+          },
+          {
+            "label": "Copyright",
+            "path": "/legal/copyright/"
+          },
+          {
+            "label": "Conduct",
+            "path": "/legal/conduct/"
+          },
+          {
+            "label": "Integrity",
+            "path": "/legal/academic-integrity/"
+          }
+        ]
+      }
+    ]
+  }
+}
