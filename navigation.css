@@ -13,8 +13,10 @@
 .at .at-alert :is(a,button):is(:focus-visible,:hover){color:inherit}
 .at-util,.at-base,.at-util>div,.at-sign,.at-bottom,.at-social{display:flex;align-items:center;justify-content:space-between;gap:1.3rem}
 .at-util,.at-base,.at-foot{padding-inline:var(--padX)}
-.at-util{min-height:40px;font-size:.84rem;background:#080f11;color:#e4e1d8;border-bottom:1px solid var(--rim)}
-.at-util>div{justify-content:flex-end;gap:1.4rem}
+.at-util{min-height:32px;font-size:.78rem;background:#080f11;color:#e4e1d8;border-bottom:1px solid var(--rim)}
+.at-util>div{width:100%;justify-content:flex-end;gap:1.1rem}
+.at-util .read-language{margin-left:.25rem}
+.at-util .read-language svg{width:22px;height:15px}
 .at .read-language{justify-content:center;min-width:44px;flex:0 0 44px;padding:.45rem .55rem;color:inherit}
 .at .read-language svg{display:block;width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px #ffffff55}
 .at .at-account>summary{font-size:.88rem}
@@ -59,8 +61,6 @@
  .at .at-toggle:after{content:"☰"}
  .at .at-toggle[aria-expanded=true]:after{content:"×"}
  .at-base{flex-wrap:wrap;gap:0;min-height:72px}
- .at-base>.at-account{margin-left:auto}
- .at-base>.at-account>div{right:0}
  .at-base .at-logo img{width:43px;height:43px}
  #at-menu{width:100%;display:block;padding-bottom:1.25rem;font-size:1.05rem;max-height:68dvh;overflow:auto}
  .at-group{display:grid;grid-template-columns:1fr 48px;border-top:1px solid var(--rim)}
@@ -71,8 +71,9 @@
  .at-dir{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:42rem){
- .at-util{justify-content:flex-end;gap:0;font-size:.81rem}
- .at-util>div{width:auto;gap:.7rem}
+ .at-util{justify-content:flex-end;gap:0;font-size:.76rem}
+ .at-util>div{width:100%;gap:.65rem}
+ .at-util .read-language{min-width:40px;flex-basis:40px;margin-left:.1rem}
  .at .at-alert{font-size:.81rem;gap:.5rem;padding-block:.3rem}
  .at-sign em{width:100%;margin-block:.6rem}
  .at-dir{grid-template-columns:1fr}
@@ -141,7 +142,6 @@
 .at .quick-contact{display:none}
 @media(max-width:74rem){
  .at .quick-contact{display:flex;margin-left:.45rem;margin-right:.25rem;color:var(--gold)}
- .at-base>.at-account>summary{padding-inline:.3rem}
 }
 @media(max-width:395px){
  .at .quick-contact{margin-right:.85rem;font-size:.91rem}
