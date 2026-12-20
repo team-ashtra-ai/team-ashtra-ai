@@ -100,6 +100,8 @@ if (context) {
     publication(out,rows,RELEASE)
     from prospectus import publish
     publish(out)
+    from navigation import apply
+    apply(out)
 
 
 def verify(out,rows):

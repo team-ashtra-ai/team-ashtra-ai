@@ -260,3 +260,43 @@ el('view').onsubmit=async e=>{
  }catch{delete f.dataset.pending;f.querySelector('button').disabled=false;failure()}
 };
 translate();el('enter').disabled=false;
+// ASH-TRA student directory
+// Build the signed-in directory from the same route groups as the public shell.
+// Portal links switch views in place so the in-memory session is retained.
+(() => {
+  const groups = {"Dashboard": {"Dashboard": ["/portal/", "schedule"]}, "Learning": {"Courses": ["/portal/courses/", "schedule"], "Lessons": ["/portal/lessons/", "schedule"], "Schedule": ["/portal/schedule/", "schedule"], "Teachers": ["/portal/teachers/", "help"], "Attendance": ["/portal/attendance/", "records"], "Progress": ["/portal/progress/", "records"]}, "Academic": {"Assessments": ["/portal/assessments/", "tasks"], "Assignments": ["/portal/assignments/", "tasks"], "Materials": ["/portal/materials/", "tasks"], "Feedback": ["/students/academic-feedback/", null], "Library": ["/students/library/", null]}, "Documents": {"Certificates": ["/portal/certificates/", "records"], "Documents": ["/portal/documents/", "records"], "Requests": ["/students/request-documents/", null], "Certificate Requests": ["/students/request-certificate/", null], "Enrolment": ["/students/proof-of-enrolment/", null], "Receipts": ["/students/proof-of-payment/", null]}, "Finance": {"Invoices": ["/portal/invoices/", "records"], "Payments": ["/portal/payments/", "records"]}, "Communication": {"Messages": ["/portal/messages/", "help"], "Academic": ["/students/academic-support/", null], "Technical": ["/students/technical-support/", null], "Support": ["/students/support/", null]}, "Bookings": {"Book": ["/book/", null], "Reschedule": ["/students/reschedule/", null], "Cancel": ["/students/cancel/", null]}, "Account": {"Profile": ["/portal/profile/", "help"], "Settings": ["/portal/settings/", "help"]}};
+  const panel = document.createElement('details');
+  const title = document.createElement('summary');
+  title.textContent = 'ASH-TRA · Student directory';
+  panel.append(title);
+  for (const [name, entries] of Object.entries(groups)) {
+    const section = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = name;
+    section.append(summary);
+    for (const [label,[url,pane]] of Object.entries(entries)) {
+      const a = document.createElement('a');
+      a.textContent = label;
+      a.href = url;
+      if (pane) a.onclick = event => {
+        if (!token || !record || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        panel.open = false;
+        tab = pane;
+        render();
+        el('view').focus();
+      };
+      else {a.target = '_blank';a.rel = 'noopener';}
+      const p = document.createElement('p');
+      p.append(a);section.append(p);
+    }
+    if(name === 'Account'){
+      const out = document.createElement('button');
+      out.textContent = 'Logout';
+      out.onclick = () => el('logout').click();
+      section.append(out);
+    }
+    panel.append(section);
+  }
+  el('desk').prepend(panel);
+})();
