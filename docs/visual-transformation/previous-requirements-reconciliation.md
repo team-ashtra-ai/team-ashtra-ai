@@ -1,0 +1,28 @@
+# Project 002 · Previously approved requirements reconciliation
+
+This register joins the prior 14-item Project 002 request with the authoritative visual mission. Status reflects the current `main` after an initial local audit; it is not a claim of completion.
+
+| # | Previously approved requirement | Current-main evidence | Implementation disposition |
+|---:|---|---|---|
+| 01 | Implement exact master navigation architecture | `docs/ASH-TRA-Master-Navigation.md`, shared school/header navigation and bilingual route registers are present on current `main`. | Preserve the current implementation as base; verify every one of the 228 source routes against visible navigation, canonical/redirect target, page purpose, and functional/private/excluded disposition. |
+| 02 | Standardise logos, slogans, eyebrows, branding and shared components | Shared mastheads, logo files and “Education. Culture. Discovery.” slogan exist. The captured pages have global header/footer structures and multiple page-era components. | Establish parent, Atlantic Heritage and Brazilian Vitality rules and migrate shared components to traceable semantic variants. Inspect logo/artwork provenance. |
+| 03 | Remove TOEFL, Cambridge and unsupported exams | Main navigation highlights IELTS and CELPE-Bras. Global scans have not yet classified archived/source and hidden/private content. | Exhaustively locate public output/metadata/nav/structured data, remove unsupported claims and destinations, add redirects where URLs existed. |
+| 04 | Centralise USD 25 rate on pricing page and calculator | `/pricing/` and `/pt-br/pricing/` show US$25; each page calculator repeats `data-rate="25"`. | Add one public-safe source for the approved 60-minute rate and render both pricing copy/calculators from it; validate fallback and translated currency copy. |
+| 05 | Delete public lessons, exercises, quizzes and teaching materials | `/portal/lessons/`, `/resources/exercises/` and loose `project002/lessons.py`, `project002/practice.py`, `project002/practice.txt` were found. Other assets/route links need deployment-level classification. | Keep authenticated private Campus materials and records protected. Remove public copies/links and ensure unneeded authoring material cannot be served by static hosting. |
+| 06 | Preserve blog and remove embedded teaching activities | `/blog/` and article inventory exist; first-pass file scan did not verify each article body. | Keep editorial articles; remove exercises, homework, classroom sequences, quizzes and activity prompts. Preserve factual/cultural value and links. |
+| 07 | Rewrite all institutional pages | Current `main` includes parent institutional route set and detailed briefs. | Review against all route-section decisions, source-truth and visual mission; rewrite weak or repetitive pages and preserve genuine evidence. |
+| 08 | Rewrite English School and course pages | English School, IELTS, academic, professional and communication routes exist. | Apply Atlantic Heritage art direction and complete relevant page briefs; IELTS is the only English exam offering. |
+| 09 | Rewrite Portuguese School and course pages | Portuguese School, Brazilian Portuguese, immigration, CELPE-Bras and professional routes exist in English and pt-BR. | Apply Brazilian Vitality art direction and native PT-BR review; do not repeat unverified schedule, capacity, payment or fee claims. |
+| 10 | Improve storytelling, enquiries, bookings and conversion journeys | Current main has booking, application, request-information, quote and consultation journeys; those interactions are integrated. | Retest journeys and each school path; improve clarity while preserving Resend-only email and anti-spam/security controls. Do not submit real transactions. |
+| 11 | Reconcile all 228 page briefs and sections | The master nav and 228-route/1,200-section records are present on main. | Create a route-by-route implementation/evidence ledger that records missing, duplicate, unsupported, private, translated and redirect states, then close each applicable gap. |
+| 12 | Validate navigation, mobile, accessibility and SEO | Current main has prior release checks, responsive CSS and SEO records. | Repeat against the transformed UI: all mission widths, keyboard and screen-reader checks, contrast, reduced motion, metadata, structured data, redirects and link destinations. |
+| 13 | Document private paid Campus | The current main includes Campus and private portal routes; no new paid feature should be exposed. | Reconcile the existing architecture and document future private implementation/payment boundaries. Keep financial activation off absent explicit authorization. |
+| 14 | Final test, commit, push and production verify | User explicitly authorized founder-approved work on `main`; main is the production branch. Initial local baseline is captured. | Commit each validated milestone on `main`, push only after required local validation, then check Cloudflare deployment and live critical routes. No skip-CI directives. |
+
+## Source-of-truth gates
+
+- The approved shared rate is US$25 per 60-minute teaching hour; use authoritative Project 002 business-fact records when rendering it.
+- `docs/project002-fact-reconciliation.md`, signed agreements and founder decisions govern programme facts. Historical route/archive files are not automatically current truth.
+- Use only genuine approved testimonials, documented qualifications and verified evidence. No invented outcomes, partners, awards, staff or institutional claims.
+- Existing production forms, security controls and data architecture are functioning systems to preserve. Test visual journeys with safe/local techniques; do not access live learner records or activate charges.
+
