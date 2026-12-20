@@ -51,6 +51,17 @@ def main():
     files = {p.resolve() for top in ('assets', 'media') for p in (ROOT / top).rglob('*')
              if p.is_file() and p.suffix.lower() in EXTENSIONS}
     uses = {path: {'routes': set(), 'alts': set(), 'credits': {}} for path in files}
+    copyright_doc = html.parse(str(ROOT / 'legal/copyright/index.html'))
+    site_credits = {}
+    for paragraph in copyright_doc.xpath('//section[contains(@class,"copy-photo-credits")]//p'):
+        links = paragraph.xpath('.//a[@href]')
+        if len(links) >= 2:
+            label = ' '.join(links[0].itertext()).strip()
+            site_credits[label] = {
+                'text': ' '.join(' '.join(paragraph.itertext()).split()),
+                'source': links[0].get('href'),
+                'license': links[1].get('href'),
+            }
     for page in ROOT.rglob('*.html'):
         if any(part in {'.git', 'node_modules'} for part in page.parts):
             continue
@@ -65,16 +76,7 @@ def main():
                 route = '/'
         if route not in public_routes:
             continue
-        credits = {}
-        for paragraph in doc.xpath('//details[contains(concat(" ",normalize-space(@class)," ")," credits ")]/p'):
-            links = paragraph.xpath('.//a[@href]')
-            if len(links) >= 2:
-                label = ' '.join(links[0].itertext()).strip()
-                credits[label] = {
-                    'text': ' '.join(' '.join(paragraph.itertext()).split()),
-                    'source': links[0].get('href'),
-                    'license': links[1].get('href'),
-                }
+        credits = site_credits
         for element in doc.xpath('//img[@src]'):
             path = local_path(element.get('src'))
             if path in uses:

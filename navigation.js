@@ -2,6 +2,9 @@
   const head = document.querySelector('.at-head');
   if (!head) return;
   const br = document.documentElement.lang === 'pt-BR';
+  document.querySelectorAll('[data-copyright-year]').forEach(node => {
+    node.textContent = String(new Date().getFullYear());
+  });
   // Preserve only public form context when switching languages.
   for (const link of head.querySelectorAll('.read-language')) {
     const url = new URL(link.href);

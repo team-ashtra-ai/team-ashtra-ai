@@ -63,8 +63,9 @@ def verify():
         assert len(doc.xpath('//footer//nav[@class="at-dir"]/details'))==16,u
         assert len(doc.xpath('//header//nav[@id="at-menu"]'))==1,u
         assert doc.xpath('//footer//form//input[@name="consent-marketing" and @required]'),u
-        credit_paragraphs=doc.xpath('//footer//details[contains(concat(" ",normalize-space(@class)," ")," credits ")]/p')
+        credit_paragraphs=html.parse(str(ROOT/('pt-br' if pt else '')/'legal/copyright'/'index.html')).xpath('//main//section[contains(@class,"copy-photo-credits")]//p')
         if u in visible:
+            assert not doc.xpath('//footer//details[contains(concat(" ",normalize-space(@class)," ")," credits ")]'),u
             credit_links={a.get('href') for p in credit_paragraphs for a in p.xpath('.//a[@href]')}
             assert any(x.startswith('https://commons.wikimedia.org/wiki/File:') for x in credit_links),u
             assert any(x.startswith('https://creativecommons.org/licenses/') for x in credit_links),u
