@@ -9,6 +9,7 @@
   const result=by('request-result'), send=by('confirm-request'), edit=by('edit-request');
   const {intent,service,units,goal,full,email,privacy,accurate,day,hour,alternative}=fields;
   const sitekey=desk.dataset.key;
+  if (!sitekey) return;
   const params=new URLSearchParams(location.search);
   const choose=(select,v)=>{if([...select.options].some(o=>o.value===v))select.value=v};
   choose(intent,desk.dataset.intent);
@@ -41,9 +42,8 @@
     day.required=hour.required=schedule;
     const quote=intent.value==='quote';
     units.parentElement.hidden=units.disabled=!quote;
-    units.required=quote;
-    by('estimate').textContent=quote&&units.value&&units.validity.valid?
-      text('Tuition estimate','Estimativa das aulas')+' · US$'+(Number(units.value)*(english?25:375)).toLocaleString(locale):'';
+    units.required=false;
+    by('estimate').textContent='';
     accurate.parentElement.hidden=accurate.disabled=intent.value!=='application';
     accurate.required=!accurate.disabled;
     full.setCustomValidity(full.value&&full.value.trim().length<2?text('Enter your name.','Informe seu nome.'):'');
@@ -55,7 +55,7 @@
   update();
   const selected=s=>s.selectedOptions[0].textContent;
   const school=english?'English School':'Portuguese School';
-  const inbox='ashtra.hq@gmail.com';
+  
   const failure=text('No receipt. Your details are still here. Retry verification or contact us by email.','Sem confirmação. Seus dados continuam aqui. Tente verificar novamente ou fale conosco por e-mail.');
   function verified(value){
     proof=value;
@@ -70,7 +70,7 @@
     const script=document.createElement('script');
     script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     script.onload=()=>{widget=window.turnstile.render('#verification',{
-      sitekey,size:'flexible',language:locale,callback:verified,
+      sitekey,action:'student_intake',size:'flexible',language:locale,callback:verified,
       'expired-callback':()=>{
         verified('');
         if(!busy&&!review.hidden)edit.click();
@@ -86,10 +86,11 @@
     if(busy||!form.reportValidity())return;
     if(sitekey&&!proof){result.textContent=failure;return}
     const windowText=day.disabled?'':day.value+' '+hour.value+' America/Sao_Paulo';
-    const detail=units.disabled?windowText&&alternative.value.trim():units.value+text(english?' teaching hours':' weeks',english?' horas de aula':' semanas');
+    const detail=units.disabled||!units.value?(windowText?alternative.value.trim():''):units.value+text(english?' teaching hours':' weeks',english?' horas de aula':' semanas');
     const docs=fields.documents;
-    const data={name:full.value.trim(),email:email.value.trim(),locale,goal:goal.value.trim(),service:service.value,intent:intent.value,privacy:privacy.checked,
+    const data={name:full.value.trim(),email:email.value.trim(),locale,goal:(service.value==='help' && service.selectedIndex>0 ? selected(service)+' · ' : '') + goal.value.trim(),service:service.value,intent:intent.value,privacy:privacy.checked,
       accurate:accurate.required&&accurate.checked,window:windowText,detail,documents:docs?.value};
+    if(data.goal.length>500){result.textContent='Please shorten your message by a few words.';return;}
     const snapshot=JSON.stringify(data);
     if(snapshot!==signature){signature=snapshot;request={...data,id:crypto.randomUUID()}}
     review.querySelector('.draft').textContent=[
@@ -99,8 +100,8 @@
       data.accurate?accurate.parentElement.textContent:''
     ].filter(Boolean).join('\n');
     result.textContent='';
-    send.textContent=sitekey?text('Submit request','Enviar solicitação'):text('Open email app','Abrir aplicativo de e-mail');
-    send.disabled=false;
+    send.textContent=text('Send my request','Enviar solicitação');
+    send.disabled=!proof;
     form.hidden=true;review.hidden=false;review.querySelector('h3').focus();
   });
   edit.onclick=()=>{
@@ -110,17 +111,6 @@
   };
   send.onclick=async()=>{
     if(busy||!request)return;
-    if(!sitekey){
-      by('manual-send').hidden=false;
-      const body=encodeURIComponent(review.querySelector('.draft').textContent);
-      const subject=encodeURIComponent('ASH-TRA '+school+' · '+selected(intent));
-      if(body.length+subject.length>=1800){
-        result.textContent=text('This draft is long. Copy it into a new message to '+inbox,'O texto é longo. Copie-o para um novo e-mail para '+inbox);
-        return;
-      }
-      location.href='mailto:'+inbox+'?subject='+subject+'&body='+body;
-      return;
-    }
     if(!proof)return;
     busy=send.disabled=edit.disabled=true;
     result.textContent=text('Submitting…','Enviando…');
@@ -128,6 +118,7 @@
       const code=await submitToSchool(english?'english':'portuguese',request,proof);
       if(code!==202)throw Error();
       review.hidden=true;
+      result.tabIndex=-1;result.focus();
       result.textContent=text('Received for staff review. This does not confirm a booking or admission. Reference ','Recebida para análise. Isto não confirma agendamento nem admissão. Referência ')+request.id;
       form.reset();request=null;
     }catch{

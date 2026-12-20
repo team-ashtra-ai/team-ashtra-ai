@@ -8,9 +8,7 @@ from urllib.parse import quote
 MJ='https://www.gov.br/mj/pt-br/assuntos/seus-direitos/migracoes/naturalizacao/o-que-e-naturalizacao/naturalizacao-ordinaria/ter-capacidade-de-se-comunicar-em-lingua-portuguesa'
 PF='https://www.gov.br/pf/pt-br/assuntos/carta-de-servicos/migracao/obter-autorizacao-de-residencia'
 INEP='https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/celpe-bras'
-ETS='https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026'
 IELTS='https://ielts.org/take-a-test/test-types'
-CAM='https://www.cambridgeenglish.org/exams-and-tests/'
 reviews=json.loads((HERE/'english-reviews.json').read_text())
 SEMINARS={}
 for line in (HERE/'seminars.txt').read_text().splitlines():
@@ -88,16 +86,16 @@ def widgets(i,L,a,url,pt):
     if i==24:output+='<div class="tool-links">'+a('/english/faq/')+a(171)+a(141)+'</div>'
     if i in (213,223):
         output+=lab(L('Reading language','Idioma de leitura'),'<button data-save="en">English</button> <button data-save="pt-BR">Português</button> <button data-save="">'+L('Forget','Esquecer')+'</button><output role="status"></output><a href="/sitemap/">Site Atlas</a> · <a href="/pt-br/sitemap/">Atlas do site</a>','language')
-    if i in (88,89,90,96,98,99,112,119,74,75) or i and 64<=i<=73:
-        links={'IELTS':IELTS,'Inep · Celpe-Bras':INEP,'ETS · TOEFL':ETS,'Cambridge English':CAM} if i in (112,119) else {'Ministério da Justiça':MJ,'Inep · Celpe-Bras':INEP} if i==90 else {'Polícia Federal':PF} if i in (88,89) else {'Inep · Celpe-Bras':INEP} if i>=96 else {'ETS · TOEFL':ETS} if i==75 else {'Cambridge English':CAM} if i==74 else {'IELTS':IELTS}
+    if i in (88,89,90,96,98,99,112,119) or i and 64<=i<=73:
+        links={'IELTS':IELTS,'Inep · Celpe-Bras':INEP} if i in (112,119) else {'Ministério da Justiça':MJ,'Inep · Celpe-Bras':INEP} if i==90 else {'Polícia Federal':PF} if i in (88,89) else {'Inep · Celpe-Bras':INEP} if i>=96 else {'IELTS':IELTS}
         output+='<div class="tool-links">'+L('Official sources','Fontes oficiais')+' '+''.join(f'<a href="{u}">{n}</a>' for n,u in links.items())+'</div>'
     if i and (141<=i<=158 or i in [126,128,129,138,172,174,177,179,217]):
         view='tasks' if i in (149,150,146) else 'records' if i in (145,147,154,155,156,177) else 'schedule' if i in (128,129,157,158) else 'help'
         output+=f'<p><a class="button" href="/campus/?{L("","lang=pt&amp;")}view={view}">'+L('Open Campus','Abrir Campus')+'</a></p>'
-    related={1:[36,33,123],2:[3,4,5,6,9],4:[7,8],12:[176,177],19:[67,68],25:[141,135],28:[29,30,32],36:[62,84],62:[63,64,76,78,83],64:[65,66,67,68,69,70,71,72,73],84:[85,86,88,90,96,99],100:[102,105],103:[159,160,161,162,163,164,165,166,168],112:[64,74,75,96],123:[124,125,126,127,139,140],141:[143,149,152,153,157,158],153:[138,154,155,156],171:[172,173,174],212:[213],221:[222,223]}
+    related={1:[36,33,123],2:[3,4,5,6,9],4:[7,8],12:[176,177],19:[67,68],25:[141,135],28:[29,30,32],36:[62,84],62:[63,64,76,78,83],64:[65,66,67,68,69,70,71,72,73],84:[85,86,88,90,96,99],100:[102,105],103:[159,160,161,162,163,164,165,166,168],112:[64,96],123:[124,125,126,127,139,140],141:[143,149,152,153,157,158],153:[138,154,155,156],171:[172,173,174],212:[213],221:[222,223]}
     if i in related:output+='<div class="tool-links">'+''.join(a(k) for k in related[i])+'</div>'
     if i==1:
-        output+=lab(L('Teaching experience','Experiência docente'),'<p>'+L('Ashlyn began teaching in Dublin in 2012. She holds the Cambridge English CELTA and teaches adults online from Brazil.','Ashlyn começou a ensinar em Dublin em 2012. Tem o CELTA da Cambridge English e dá aulas online para adultos a partir do Brasil.')+'</p>'+a(14))
+        output+=lab(L('Teaching experience','Experiência docente'),'<p>'+L('Ashlyn began teaching in Dublin in 2012. She holds the CELTA and teaches adults online from Brazil.','Ashlyn começou a ensinar em Dublin em 2012. Tem o CELTA e dá aulas online para adultos a partir do Brasil.')+'</p>'+a(14))
     if i==212:
         output+=lab(L('Optional language preference','Preferência opcional de idioma'),'<p>'+L('If you save a language, this browser keeps it in local storage until you clear it. Campus keeps an active session in memory and clears it when you leave.','Ao salvar um idioma, o navegador guarda sua escolha no armazenamento local até você apagá-la. O Campus mantém a sessão em memória e a encerra ao sair da página.')+'</p>')
     if i==210:

@@ -2,68 +2,8 @@
 const pt = document.documentElement.lang === 'pt-BR';
 const t = (a,b) => pt ? b : a;
 const picker = document.querySelector('#language');
-const calc = document.querySelector('#calculator');
-const query = new URLSearchParams(location.search);
-if (calc) {
-  const box = calc.querySelector('input'), output = calc.querySelector('output');
-  const money = n => 'US$' + n.toLocaleString(pt ? 'pt-BR':'en-US');
-  const quote = calc.querySelector('a'), base = quote.href;
-  const focus = calc.querySelector('select');
-  if (focus && [...focus.options].some(o=>o.value===query.get('service'))) focus.value=query.get('service');
-  function total() {
-    const valid = box.validity.valid;
-    quote.href = base;
-    picker.href = picker.pathname;
-    if (focus && focus.value) {
-      quote.href += '&service=' + encodeURIComponent(focus.value);
-      picker.href += '?service=' + encodeURIComponent(focus.value);
-    }
-    if (!valid) {
-      output.textContent = t('Choose a whole number within the range.', 'Escolha um número inteiro dentro do intervalo.');
-      return;
-    }
-    const hours = box.valueAsNumber * Number(calc.dataset.week);
-    const tuition = hours * Number(calc.dataset.rate);
-    const fee = Number(calc.dataset.fee);
-    output.textContent = hours + ' h · ' + money(tuition) + t(' tuition',' em aulas') +
-      (fee ? '\n' + t('With document fee: ', 'Com taxa de documentação: ') + money(tuition+fee) : '');
-    quote.href += '&units=' + box.value;
-    picker.href += (focus && focus.value ? '&':'?') + 'units=' + box.value;
-  }
-  if (/^[0-9]{1,3}$/.test(query.get('units'))) box.value=query.get('units');
-  box.addEventListener('input',total);
-  if(focus) focus.addEventListener('change',total);
-  total();
-}
-const timer=document.querySelector('.timer');
-if (timer) {
-  timer.hidden=false;
-  const display=timer.querySelector('output'), length=timer.querySelector('select');
-  const start=timer.querySelector('#start'), announcement=timer.querySelector('[role=status]');
-  let remaining, until, interval;
-  function tick() {
-    if (interval) remaining=Math.max(0,Math.ceil((until-performance.now())/1000));
-    display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
-    if (!remaining) {stop();announcement.textContent=t('Time is up.','Tempo esgotado.');}
-  }
-  function stop() {
-    clearInterval(interval);
-    interval=null;
-    start.textContent=remaining===0?t('Restart','Reiniciar'):t('Start','Iniciar');
-  }
-  function reset() { announcement.textContent='';remaining=Number(length.value);stop();tick(); }
-  start.onclick=()=>{
-    if (interval) {tick();stop();return;}
-    if (!remaining) reset();
-    until=performance.now()+remaining*1000;
-    interval=setInterval(tick,200);
-    start.textContent=t('Pause','Pausar');
-  };
-  timer.querySelector('#reset').onclick=length.onchange=reset;
-  reset();
-}
-
-
+const calc=null;
+const query=new URLSearchParams(location.search);
 const form=null;
 const context=document.getElementById('request-context');
 if (context) {
@@ -252,36 +192,15 @@ if(readingProgress){
     const out=lab.querySelector('output'),input=lab.querySelector('input'),button=lab.querySelector('button');
     switch(lab.dataset.task){
       case 'price':
-        input.oninput=()=>out.textContent=input.validity.valid&&input.value?'US$'+(input.valueAsNumber*25).toLocaleString(document.documentElement.lang):t('Enter 1–750 whole hours.','Informe de 1 a 750 horas inteiras.');
+        input.oninput=()=>out.textContent=input.validity.valid&&input.value?'US$'+(input.valueAsNumber*Number(lab.dataset.rate)).toLocaleString(document.documentElement.lang):t('Enter 1–750 whole hours.','Informe de 1 a 750 horas inteiras.');
         input.oninput();break;
       case 'checklist':
         lab.oninput=()=>{
           const n=all('input:checked',lab).length;
           lab.querySelector('progress').value=n;out.textContent=n+' / 4';
         };break;
-      case 'quiz':{
-        const fields=all('fieldset',lab);
-        lab.onchange=()=>{fields.forEach(f=>f.querySelector('p').hidden=true);out.textContent='';lab.querySelector('.advice').hidden=true};
-        button.onclick=()=>{
-          const missing=fields.find(f=>!f.querySelector(':checked'));
-          if(missing){out.textContent=t('Answer each question first.','Responda a todas as perguntas.');missing.querySelector('input').focus();return}
-          let score=0;
-          fields.forEach(f=>{score+=Number(f.querySelector(':checked').value===f.dataset.answer);f.querySelector('p').hidden=false});
-          out.textContent=score+' / '+fields.length+' · '+(score<3?t('Review the explanations above and practise grammar.','Reveja as explicações e pratique gramática.'):t('Try a longer academic task.','Experimente uma tarefa acadêmica mais longa.'));
-          lab.querySelector('.advice').hidden=false;
-        };break;
-      }
-      case 'audio':
-        button.onclick=()=>{
-          const unavailable=()=>out.textContent=t('Playback unavailable. Open the transcript.','Áudio indisponível. Abra a transcrição.');
-          if(!window.speechSynthesis)return unavailable();
-          speechSynthesis.cancel();
-          const voice=new SpeechSynthesisUtterance(lab.querySelector('details p[lang]').textContent);
-          voice.lang=lab.querySelector('details p[lang]').lang==='pt-BR'?'pt-BR':'en-IE';voice.rate=.88;voice.onerror=unavailable;voice.onstart=()=>out.textContent='';
-          speechSynthesis.speak(voice);
-        };break;
       case 'date':{
-        const time=lab.querySelector('select');
+        const time=lab.querySelector('select:not(#booking-school):not(#booking-focus)');
         lab.oninput=()=>{
           const date=new Date(input.value+'T'+time.value+':00-03:00');
           const ok=Number.isFinite(+date)&&date>new Date()&&![0,6].includes(date.getUTCDay());
@@ -293,50 +212,6 @@ if(readingProgress){
           });
         };break;
       }
-      case 'language':{
-        function display(){
-          const saved=localStorage.getItem('ashtra-language');
-          out.textContent=saved==='en'||saved==='pt-BR'?t('Saved language · ','Idioma salvo · ')+saved:t('No saved preference.','Nenhuma preferência salva.');
-          for(const a of all('a',lab))a.removeAttribute('aria-current');
-          const chosen=all('a',lab)[saved==='pt-BR'?1:0];
-          if(saved)chosen.setAttribute('aria-current','true');
-        }
-        const failed=()=>out.textContent=t('Storage is unavailable in this browser.','Armazenamento indisponível neste navegador.');
-        try{display()}catch{failed()}
-        for(const b of all('button',lab))b.onclick=()=>{
-          try{if(b.dataset.save)localStorage.setItem('ashtra-language',b.dataset.save);else localStorage.removeItem('ashtra-language');display()}catch{failed()}
-        };
-      }
     }
   }
-})();
-(() => {
-  const bank=document.querySelector('.practice');
-  if(!bank)return;
-  const entries=[...bank.querySelectorAll('article')];
-  const filters=bank.querySelector('.filters'),search=filters.querySelector('input');
-  const selects=[...filters.querySelectorAll('select')];
-  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  function update(){
-    const term=norm(search.value.trim());
-    let attempted=0,correct=0,total=0;
-    for(const item of entries){
-      item.hidden=!(selects.every(s=>!s.value||item.dataset[s.dataset.key]===s.value)&&norm(item.querySelector('h3').textContent).includes(term));
-      if(item.hidden)continue;
-      total++;
-      const choice=item.querySelector('input:checked');
-      if(choice){
-        attempted++;
-        const ok=choice.value===item.dataset.correct;
-        if(ok)correct++;
-        item.querySelector('p[role=status]').textContent=ok?t('Correct','Resposta correta'):t('Review the explanation','Confira a explicação');
-        item.querySelector('.solution').hidden=false;
-      }
-    }
-    bank.querySelector(':scope > output').textContent=total?attempted+' / '+total+t(' attempted · ',' respondidas · ')+correct+t(' correct',' certas'):t('No exercises match. Clear one of the filters.','Nenhuma atividade encontrada. Retire um filtro.');
-  }
-  filters.hidden=false;
-  filters.querySelector('button').onclick=()=>{search.value='';selects.forEach(s=>s.value='');update();search.focus()};
-  bank.oninput=update;
-  update();
 })();

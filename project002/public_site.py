@@ -100,8 +100,9 @@ if (context) {
     publication(out,rows,RELEASE)
     from prospectus import publish
     publish(out)
-    from navigation import apply
-    apply(out)
+    from student_release import project
+    retired=project(out)
+    return retired
 
 
 def verify(out,rows):
@@ -149,7 +150,10 @@ if __name__=='__main__':
     args=parser.parse_args()
     with TemporaryDirectory() as tmp:
         out=Path(tmp)/'site'
-        generate(out)
+        retired=generate(out)
+        if args.write:
+            for u in retired:(ROOT/u[1:]/"index.html").unlink(missing_ok=True)
+            for lang in ("en","pt"):(ROOT/"media"/f"worksheet-{lang}.txt").unlink(missing_ok=True)
         for path in out.rglob('*'):
             if path.is_file():
                 dest=ROOT/path.relative_to(out)

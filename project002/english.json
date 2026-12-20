@@ -1,108 +1,55 @@
 {
-  "ielts.reading.evidence": {
-    "brief": 69,
-    "heading": "Find the word that changes the answer",
-    "paragraphs": [
-      "The museum used to admit school groups every morning. From September, visits will take place on Tuesdays and Thursdays only. Groups must reserve at least two weeks ahead.",
-      "Give yourself 90 seconds. Decide whether each claim is true, false or not given. Which words in the notice support your answer?"
-    ],
-    "checks": {
-      "days": [
-        "Groups can visit on Wednesdays in October.",
-        "False. Only rules out Wednesday once the September change takes effect."
-      ],
-      "notice": [
-        "A booking made three weeks ahead meets the notice requirement.",
-        "True. At least sets a minimum. Three weeks gives more notice than the required two."
-      ],
-      "cost": [
-        "The museum charges less for school groups.",
-        "Not given. The notice covers days and reservations. It says nothing about prices."
-      ]
-    }
-  },
-  "ielts.listening.notes": {
-    "brief": 70,
-    "heading": "A second pass through your notes",
-    "paragraphs": [
-      "Divide a sheet into four parts. For a conversation about a booking, leave space for names and numbers. For a talk about a local facility, sketch a route. For a discussion between students, give each speaker a column. For an academic talk, mark where the speaker moves from a cause to its effects.",
-      "Try this note completion. The organiser says, “The coach leaves at a quarter past eight. Please be at the gate ten minutes before departure.” Write just the arrival time."
-    ],
-    "checks": {
-      "arrival": [
-        "When should you be at the gate?",
-        "8.05. The time you hear is the departure time. The question asks when to arrive. Underline arrival before you listen again."
-      ]
-    }
-  },
-  "study.grammar.recall": {
-    "brief": 160,
-    "heading": "When the same sentence needs a different tense",
-    "paragraphs": [
-      "Imagine you served customers at a café in Cork for three summers. The café closed last year. Now imagine you still work there every summer. Write a sentence about each situation before reading the examples."
-    ],
-    "checks": {
-      "finished": [
-        "The café has closed",
-        "I worked there for three summers. The past simple places the work in a finished period."
-      ],
-      "continuing": [
-        "You still return each summer",
-        "I’ve worked there every summer since 2024. The present perfect links the first summer to a pattern that continues today."
-      ]
-    }
-  },
   "page.001.opening": {
     "brief": 1,
-    "heading": "Language for the life you’re building",
+    "heading": "Private English and Brazilian Portuguese lessons",
     "paragraphs": [
-      "Prepare for an interview in English or settle into daily life in Brazil. Study online with a teacher who can give your work a full hour of attention."
+      "Have an interview coming up in English? Settling into life in Brazil? Tell us what’s ahead and we’ll help you choose where to start. We teach adults online, one to one."
     ],
     "checks": {}
   },
   "page.001.section.1": {
     "brief": 1,
-    "heading": "English for a decision that matters",
+    "heading": "When the interview is next week",
     "paragraphs": [
-      "A university place can depend on a single writing score. An interview may be your only chance to explain years of work. Sit down with Ashlyn and decide what deserves your time before the deadline."
+      "You know your work inside out. Talking about it in English with three people waiting for an answer can feel entirely different. Ashlyn helps adults prepare for interviews, university applications and IELTS."
     ],
     "checks": {}
   },
   "page.001.section.2": {
     "brief": 1,
-    "heading": "Portuguese for life in Brazil",
+    "heading": "A little more independence in Brazil",
     "paragraphs": [
-      "Perhaps you’ve just arrived. Perhaps you’ve been here for years and still hand the phone to someone else. Choose private tuition around the conversations you want to handle yourself."
+      "Perhaps you’ve just arrived. Perhaps you’ve lived here for years and still pass the phone to a friend. Our Portuguese School helps you take on more of those conversations yourself."
     ],
     "checks": {}
   },
   "page.001.section.3": {
     "brief": 1,
-    "heading": "What happens in the first hour",
+    "heading": "What would make the hour worthwhile?",
     "paragraphs": [
-      "Bring a recent experience, a draft or an invitation. Your teacher listens for the point where communication became difficult. Together you choose one priority and agree how you’ll recognise a change."
+      "You might want a second opinion on a single draft, or regular time with a teacher who knows your goals. We’ll agree on a focus and tell you what fits before you book."
     ],
     "checks": {}
   },
   "page.001.section.4": {
     "brief": 1,
-    "heading": "From Dublin to Brazil",
+    "heading": "A school with roots in two countries",
     "paragraphs": [
-      "Founder Ashlyn began teaching English in 2012. Her work with international students in Dublin and migrant communities in Brazil informs the way both schools welcome adults."
+      "Ashlyn began teaching English in Dublin in 2012. She later worked with migrant communities in Brazil. Today she runs ASH-TRA from Londrina, Paraná."
     ],
     "checks": {}
   },
   "page.001.section.5": {
     "brief": 1,
-    "heading": "How much time should I set aside?",
+    "heading": "Finding a time",
     "paragraphs": [
-      "Start with an hour if you have one decision to make. For a longer course, ask for a schedule and a first review date. Private tuition is US$25 an hour."
+      "Send your city and two weekdays that could work for you. We’ll check the time difference and confirm the available options in writing."
     ],
     "checks": {}
   },
   "page.001.action": {
     "brief": 1,
-    "heading": "Request a lesson",
+    "heading": "Ask about a first lesson",
     "paragraphs": [],
     "checks": {},
     "target": "134",
@@ -116,39 +63,39 @@
     "brief": 2,
     "heading": "About ASH-TRA",
     "paragraphs": [
-      "ASH-TRA is an independent language school with roots in Ireland and Brazil. We work with adults at turning points in their studies, careers and lives abroad."
+      "Our school began with a question Ashlyn kept hearing from international students in Dublin. When something important lands in your inbox in another language, who can you ask to sit down with you?"
     ],
     "checks": {}
   },
   "page.002.section.1": {
     "brief": 2,
-    "heading": "Two sides of the admissions desk",
+    "heading": "On both sides of the desk",
     "paragraphs": [
-      "In Dublin, Ashlyn taught English and worked in student administration. She saw how an unfamiliar phrase in an offer letter could put a perfectly capable applicant at a disadvantage."
+      "Ashlyn taught English and worked in student administration. Sometimes the most urgent question was about one line in a university offer. A student could be ready for the course and still need help understanding what came next."
     ],
     "checks": {}
   },
   "page.002.section.2": {
     "brief": 2,
-    "heading": "What students should know up front",
+    "heading": "From Ireland to Brazil",
     "paragraphs": [
-      "You deserve a clear account of what a teacher can help you do, how much time it might take and what the work will cost. We welcome questions before you commit."
+      "Working with people building a life in Brazil brought different questions. A phone call, a meeting at school or a conversation with a new employer could suddenly matter more than anything on a syllabus."
     ],
     "checks": {}
   },
   "page.002.section.3": {
     "brief": 2,
-    "heading": "A founder you can meet",
+    "heading": "Two schools in Londrina",
     "paragraphs": [
-      "Ashlyn teaches adult English herself. For Portuguese, tell us where you live and what brings you to the language so we can discuss an appropriate arrangement."
+      "Today, Ashlyn teaches English online. Our Portuguese School works with adults who want to participate more fully in everyday life, work and study in Brazil."
     ],
     "checks": {}
   },
   "page.002.section.4": {
     "brief": 2,
-    "heading": "A plan with room to change",
+    "heading": "Before your first appointment",
     "paragraphs": [
-      "An exam date moves. A new job changes the conversations you have every week. We revisit the plan with you when life makes the old one less useful."
+      "Tell us what you need and when. You can ask who will teach you, what the work will involve and how much time to set aside before deciding whether to go ahead."
     ],
     "checks": {}
   },
@@ -160,7 +107,7 @@
     "target": "33",
     "related": [
       "3",
-      "6",
+      "62",
       "84"
     ]
   },
@@ -168,7 +115,7 @@
     "brief": 3,
     "heading": "From Dublin to Londrina",
     "paragraphs": [
-      "Long before ASH-TRA had two schools, its founder knew how unsettling it could be to walk out of a language class and straight into a difficult conversation."
+      "A university offer, a first job abroad, a call you’ve been putting off. The questions students bring to ASH-TRA have followed Ashlyn across two countries."
     ],
     "checks": {}
   },
@@ -220,7 +167,7 @@
     "brief": 4,
     "heading": "Our mission",
     "paragraphs": [
-      "We want adults to have a say in decisions that affect them, even when the conversation takes place in a language they are still learning."
+      "We want adults to be able to speak for themselves when it matters. For one person that means taking questions after a presentation. For another it means making a call without waiting for someone to translate."
     ],
     "checks": {}
   },
@@ -258,21 +205,20 @@
   },
   "page.004.action": {
     "brief": 4,
-    "heading": "Read students’ accounts",
+    "heading": "See how lessons work",
     "paragraphs": [],
     "checks": {},
-    "target": "19",
+    "target": "8",
     "related": [
-      "6",
-      "8",
-      "82"
+      "33",
+      "20"
     ]
   },
   "page.005.opening": {
     "brief": 5,
-    "heading": "What we want to build",
+    "heading": "A school you can come back to",
     "paragraphs": [
-      "Our ambition is for an adult who moves across borders to be able to return to a familiar school as their language needs change."
+      "The English you need for an admissions interview can be quite different from the English you need in your first seminar. We want you to have someone familiar to turn to when the challenge changes."
     ],
     "checks": {}
   },
@@ -310,21 +256,20 @@
   },
   "page.005.action": {
     "brief": 5,
-    "heading": "See how we review progress",
+    "heading": "Find a course",
     "paragraphs": [],
     "checks": {},
-    "target": "147",
+    "target": "36",
     "related": [
       "4",
-      "30",
-      "40"
+      "8"
     ]
   },
   "page.006.opening": {
     "brief": 6,
-    "heading": "Our values",
+    "heading": "How we treat one another",
     "paragraphs": [
-      "It takes trust to let someone hear you struggle for a word. How a teacher responds can decide whether you feel comfortable trying again."
+      "It takes trust to let someone hear you search for a word. You deserve time to finish your thought and a teacher who takes what you have to say seriously."
     ],
     "checks": {}
   },
@@ -354,21 +299,20 @@
   },
   "page.006.action": {
     "brief": 6,
-    "heading": "Talk to student support",
+    "heading": "Talk to us about your goals",
     "paragraphs": [],
     "checks": {},
-    "target": "141",
+    "target": "25",
     "related": [
-      "7",
-      "26",
-      "144"
+      "8",
+      "20"
     ]
   },
   "page.007.opening": {
     "brief": 7,
-    "heading": "Our teaching philosophy",
+    "heading": "What we believe about learning",
     "paragraphs": [
-      "Adults come to class with a working life, a first language and strong opinions about both. Good teaching makes use of all three."
+      "You can be an experienced engineer, nurse or researcher and still feel like a beginner in a meeting. We start by listening to what you know about your work and where the language gets in your way."
     ],
     "checks": {}
   },
@@ -410,9 +354,9 @@
   },
   "page.008.opening": {
     "brief": 8,
-    "heading": "How we work with you",
+    "heading": "How lessons work",
     "paragraphs": [
-      "Bring one thing you want to do better. It can be as specific as a second interview next Thursday or as open as feeling more at home in Brazil."
+      "You don’t need a level certificate or a plan for the next six months. Start with the situation you’d like to feel more comfortable in, and tell us when it’s likely to come up."
     ],
     "checks": {}
   },
@@ -464,7 +408,7 @@
     "brief": 9,
     "heading": "Who you’ll work with",
     "paragraphs": [
-      "When you write to ASH-TRA, tell us whether you need a teacher, help arranging a course or a check on an existing student record."
+      "For English lessons, you can write directly to Ashlyn. If you’re enquiring about Portuguese, tell us your plans and ask who can teach at the times you have available."
     ],
     "checks": {}
   },
@@ -506,9 +450,9 @@
   },
   "page.010.opening": {
     "brief": 10,
-    "heading": "School leadership",
+    "heading": "Who runs ASH-TRA?",
     "paragraphs": [
-      "Ashlyn founded ASH-TRA after working on both the academic and administrative sides of international education."
+      "Ashlyn leads the school from Londrina. If you have a question about a teaching decision or an arrangement you’ve been offered, you can ask her to review it."
     ],
     "checks": {}
   },
@@ -550,9 +494,9 @@
   },
   "page.011.opening": {
     "brief": 11,
-    "heading": "Language services for adults",
+    "heading": "What do you need help with?",
     "paragraphs": [
-      "Bring a draft for a second opinion, rehearse an interview or arrange weekly tuition. The right commitment depends on what you need to do afterwards."
+      "Some students want a single appointment before an interview. Others want someone who will remember where the conversation ended last week. We can discuss either arrangement."
     ],
     "checks": {}
   },
@@ -590,21 +534,21 @@
   },
   "page.011.action": {
     "brief": 11,
-    "heading": "Ask for a quote",
+    "heading": "Choose a course",
     "paragraphs": [],
     "checks": {},
-    "target": "176",
+    "target": "36",
     "related": [
       "39",
-      "116",
-      "153"
+      "61",
+      "176"
     ]
   },
   "page.012.opening": {
     "brief": 12,
-    "heading": "Tuition fees",
+    "heading": "Private tuition and pricing",
     "paragraphs": [
-      "Private English and Brazilian Portuguese tuition costs US$25 per hour. You can plan a single appointment or work out a budget for the weeks ahead."
+      "An hour of individual online tuition costs US$[rate] for English or Brazilian Portuguese. Enter the number of hours you’re considering to see the total."
     ],
     "checks": {}
   },
@@ -618,9 +562,9 @@
   },
   "page.012.section.2": {
     "brief": 12,
-    "heading": "What a month can cost",
+    "heading": "How many hours should I enter?",
     "paragraphs": [
-      "Four one-hour appointments come to US$100. Eight come to US$200. A month with five weekly appointments costs US$125 at the same rate."
+      "For four weekly appointments of an hour each, enter four. For a longer course, use the total teaching hours in the schedule you’re considering. You can change the number as often as you like."
     ],
     "checks": {}
   },
@@ -642,13 +586,13 @@
   },
   "page.012.action": {
     "brief": 12,
-    "heading": "Request a written quote",
+    "heading": "Request a time",
     "paragraphs": [],
     "checks": {},
-    "target": "176",
+    "target": "134",
     "related": [
+      "176",
       "131",
-      "132",
       "177"
     ]
   },
@@ -708,7 +652,7 @@
     "brief": 14,
     "heading": "English language teaching",
     "paragraphs": [
-      "Ashlyn holds the Cambridge CELTA and a 168-hour Level 5 TEFL qualification from the London Teacher Training Academy."
+      "Ashlyn holds the CELTA and a 168-hour Level 5 TEFL qualification from the London Teacher Training Academy."
     ],
     "checks": {}
   },
@@ -743,7 +687,6 @@
     "checks": {},
     "target": "25",
     "related": [
-      "15",
       "33",
       "64"
     ]
@@ -1178,9 +1121,9 @@
   },
   "page.024.section.2": {
     "brief": 24,
-    "heading": "Which fee applies?",
+    "heading": "Where can I check the cost?",
     "paragraphs": [
-      "An individual teaching hour costs US$25. If you want a full script reviewed or a report for your employer, check how much work falls outside the appointment."
+      "The pricing page includes an hourly calculator. If you need a detailed written review outside class or a report for your employer, ask for a separate quote before confirming."
     ],
     "checks": {}
   },
@@ -1206,9 +1149,9 @@
   },
   "page.025.opening": {
     "brief": 25,
-    "heading": "Contact ASH-TRA",
+    "heading": "Talk to us",
     "paragraphs": [
-      "Tell us what you want to do in English or Portuguese and when you’d like to start. Choose a school below or write to ashtra.hq@gmail.com."
+      "What would you like to do in English or Portuguese? A few lines about that and the time you have available are enough to start. You can write in either language."
     ],
     "checks": {}
   },
@@ -1246,14 +1189,14 @@
   },
   "page.025.action": {
     "brief": 25,
-    "heading": "Open the English enquiry",
+    "heading": "Request a lesson",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/",
+    "target": "134",
     "related": [
+      "/english/contact/",
       "/portuguese/contact/",
-      "141",
-      "174"
+      "141"
     ]
   },
   "page.026.opening": {
@@ -1346,9 +1289,9 @@
   },
   "page.028.opening": {
     "brief": 28,
-    "heading": "Studying at ASH-TRA",
+    "heading": "Two schools, one place to start",
     "paragraphs": [
-      "Adult study has to fit around the rest of life. Some people come for one difficult piece of work. Others want a teacher they can return to each week."
+      "Choose English if you’re preparing for IELTS, an interview or university work with Ashlyn. Choose Brazilian Portuguese for daily life, professional conversations or CELPE-Bras."
     ],
     "checks": {}
   },
@@ -1624,7 +1567,7 @@
     "brief": 33,
     "heading": "Training and study",
     "paragraphs": [
-      "I hold a Cambridge CELTA and a 168-hour Level 5 TEFL qualification. My background includes IELTS teacher training with IDP, humanities and postgraduate study in human rights."
+      "I hold a CELTA and a 168-hour Level 5 TEFL qualification. My background includes IELTS teacher training with IDP, humanities and postgraduate study in human rights."
     ],
     "checks": {}
   },
@@ -1638,9 +1581,9 @@
   },
   "page.033.section.4": {
     "brief": 33,
-    "heading": "Arranging a lesson",
+    "heading": "Finding a time to meet",
     "paragraphs": [
-      "I teach online for US$25 an hour. Send me two possible weekday times between 07:00 and 17:00 in Brasília, along with the date of your exam or interview if you have one."
+      "I teach online on weekdays. Send me two possible times in your city and any deadline you’re working towards. I’ll check what’s available in Brasília time."
     ],
     "checks": {}
   },
@@ -1778,9 +1721,9 @@
   },
   "page.036.section.3": {
     "brief": 36,
-    "heading": "What’s included",
+    "heading": "What happens in a private lesson?",
     "paragraphs": [
-      "Read the course description for the type of work you can bring and the feedback you can expect. Private teaching costs US$25 an hour."
+      "Your teacher can work with you on a particular situation, review a draft or listen to the way you explain an idea. Ask about preparation time if you have a long document."
     ],
     "checks": {}
   },
@@ -1794,14 +1737,14 @@
   },
   "page.036.action": {
     "brief": 36,
-    "heading": "Ask for course advice",
+    "heading": "Ask for a recommendation",
     "paragraphs": [],
     "checks": {},
-    "target": "175",
+    "target": "135",
     "related": [
+      "12",
       "62",
-      "84",
-      "12"
+      "84"
     ]
   },
   "page.037.opening": {
@@ -1944,7 +1887,7 @@
     "brief": 39,
     "heading": "A regular place",
     "paragraphs": [
-      "Private study costs US$25 an hour. Ask for a one-off appointment or a series of weekday meetings and check the dates individually."
+      "One appointment may be enough for a specific question. If regular meetings would suit you better, send your preferred days and we’ll check which dates are available."
     ],
     "checks": {}
   },
@@ -3068,47 +3011,46 @@
     "target": "176",
     "related": [
       "40",
-      "45",
-      "17"
+      "45"
     ]
   },
   "page.062.opening": {
     "brief": 62,
     "heading": "English with Ashlyn",
     "paragraphs": [
-      "Get individual feedback on IELTS Writing and Speaking, a university application or a job interview. Study online with Ashlyn, an Irish teacher based in Brazil."
+      "You’ve written the application. Now you have to talk about it. I’m Ashlyn, an Irish teacher based in Brazil. I work one to one with adults preparing for IELTS, university and the conversations that come with a new job."
     ],
     "checks": {}
   },
   "page.062.section.1": {
     "brief": 62,
-    "heading": "For adults who already use English",
+    "heading": "Is this the right level for you?",
     "paragraphs": [
-      "You may work in English every day and still find a timed essay difficult. Our English School is for adults ready to discuss their work and the parts they want to improve."
+      "My lessons suit adults who already use some English. If you can explain what’s happening but lose confidence when someone asks a follow-up question, we have a good place to start."
     ],
     "checks": {}
   },
   "page.062.section.2": {
     "brief": 62,
-    "heading": "The work ahead",
+    "heading": "What’s coming up?",
     "paragraphs": [
-      "Choose IELTS preparation for a score requirement, academic English for study or a private rehearsal for a professional interview. If you miss speaking regularly, bring a subject you enjoy."
+      "For IELTS, tell me which paper concerns you and the score you need. For an interview or an application, a sentence about the role or course is enough for our first conversation."
     ],
     "checks": {}
   },
   "page.062.section.3": {
     "brief": 62,
-    "heading": "An hour with Ashlyn",
+    "heading": "An hour together",
     "paragraphs": [
-      "Ashlyn has taught English since 2012. She can listen to a full answer or read a draft with you, then explain where your meaning came through and where it became harder to follow."
+      "I’ll listen to a complete answer or read a draft with you. There’s time to talk about where your meaning came through clearly, where I lost the thread and what you’d like to work on next."
     ],
     "checks": {}
   },
   "page.062.section.4": {
     "brief": 62,
-    "heading": "Private tuition at US$25 an hour",
+    "heading": "A time that works where you live",
     "paragraphs": [
-      "Weekday appointments run within the Brasília teaching window of 07:00 to 17:00. Read the experiences of other adults and ask Ashlyn about a time that suits you."
+      "I teach online on weekdays between 07:00 and 17:00 Brasília time. Send your city and two times that suit you. I’ll check my calendar before we agree on a date."
     ],
     "checks": {}
   },
@@ -3152,7 +3094,7 @@
     "brief": 63,
     "heading": "A background in adult education",
     "paragraphs": [
-      "Ashlyn holds the Cambridge CELTA and a Level 5 TEFL qualification. Her training includes IELTS teacher development with IDP."
+      "Ashlyn holds the CELTA and a Level 5 TEFL qualification. Her training includes IELTS teacher development with IDP."
     ],
     "checks": {}
   },
@@ -3514,9 +3456,9 @@
   },
   "page.070.section.2": {
     "brief": 70,
-    "heading": "Hearing the change",
+    "heading": "A closer look at your result",
     "paragraphs": [
-      "A speaker who changes an arrangement can lead you towards an early answer. Spelling and answer limits can also affect the result even when you understood the detail."
+      "Your teacher can review where you lost marks and discuss whether another full rehearsal or a more focused appointment would make better use of your time."
     ],
     "checks": {}
   },
@@ -3714,106 +3656,104 @@
   },
   "page.074.opening": {
     "brief": 74,
-    "heading": "Cambridge English exam enquiries",
+    "heading": "Exam preparation",
     "paragraphs": [
-      "A Cambridge qualification has its own target level and paper structure. Send the exact exam name before arranging private support."
+      "Ask about IELTS or CELPE-Bras."
     ],
     "checks": {}
   },
   "page.074.section.1": {
     "brief": 74,
-    "heading": "Choosing the qualification",
+    "heading": "Exam preparation",
     "paragraphs": [
-      "For B2 First or C1 Advanced, tell us which sitting you have in mind. We’ll check the fit for the component you want to review before accepting a booking."
+      "Ask about IELTS or CELPE-Bras."
     ],
     "checks": {}
   },
   "page.074.section.2": {
     "brief": 74,
-    "heading": "Finding the right paper",
+    "heading": "Exam preparation",
     "paragraphs": [
-      "Reading and Use of English, Writing, Listening and Speaking make different demands. Consult Cambridge’s current sample for your qualification and format."
+      "Ask about IELTS or CELPE-Bras."
     ],
     "checks": {}
   },
   "page.074.section.3": {
     "brief": 74,
-    "heading": "A focused appointment",
+    "heading": "Exam preparation",
     "paragraphs": [
-      "You can enquire about feedback on a writing response or speaking performance. If a partner is needed for a particular task, agree how the rehearsal will work."
+      "Ask about IELTS or CELPE-Bras."
     ],
     "checks": {}
   },
   "page.074.section.4": {
     "brief": 74,
-    "heading": "Checking progress",
+    "heading": "Exam preparation",
     "paragraphs": [
-      "Compare comments on two pieces completed under similar conditions. Registration, formal scores and certificates remain with the authorised provider."
+      "Ask about IELTS or CELPE-Bras."
     ],
     "checks": {}
   },
   "page.074.action": {
     "brief": 74,
-    "heading": "Check Cambridge preparation options",
+    "heading": "Exam preparation",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/",
+    "target": "112",
     "related": [
-      "112",
-      "117",
-      "119"
+      "64",
+      "96"
     ]
   },
   "page.075.opening": {
     "brief": 75,
-    "heading": "TOEFL iBT enquiries",
+    "heading": "Exam preparation",
     "paragraphs": [
-      "If your programme accepts TOEFL iBT, confirm its current score requirement and bring material for the test you’ll actually take."
+      "Ask about IELTS or CELPE-Bras."
     ],
     "checks": {}
   },
   "page.075.section.1": {
     "brief": 75,
-    "heading": "A university deadline",
+    "heading": "Exam preparation",
     "paragraphs": [
-      "Check which results your programme accepts and when it needs them. A private review needs to leave time for the official result to reach its destination."
+      "Ask about IELTS or CELPE-Bras."
     ],
     "checks": {}
   },
   "page.075.section.2": {
     "brief": 75,
-    "heading": "Using the current format",
+    "heading": "Exam preparation",
     "paragraphs": [
-      "The test covers Reading, Listening, Writing and Speaking. ETS uses adaptive Reading and Listening sections. Older practice sets may differ from the current experience."
+      "Ask about IELTS or CELPE-Bras."
     ],
     "checks": {}
   },
   "page.075.section.3": {
     "brief": 75,
-    "heading": "What to ask a teacher",
+    "heading": "Exam preparation",
     "paragraphs": [
-      "A timed spoken response or short writing sample can give a useful sense of how clearly you communicate under pressure. Confirm the task with us first."
+      "Ask about IELTS or CELPE-Bras."
     ],
     "checks": {}
   },
   "page.075.section.4": {
     "brief": 75,
-    "heading": "Planning from evidence",
+    "heading": "Exam preparation",
     "paragraphs": [
-      "Send the official task link and your area of concern. We’ll discuss whether a language review suits the problem or whether you need provider guidance on the test itself."
+      "Ask about IELTS or CELPE-Bras."
     ],
     "checks": {}
   },
   "page.075.action": {
     "brief": 75,
-    "heading": "Ask about TOEFL iBT support",
+    "heading": "Exam preparation",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/",
+    "target": "112",
     "related": [
-      "112",
-      "76",
-      "119"
+      "64",
+      "96"
     ]
   },
   "page.076.opening": {
@@ -4132,7 +4072,7 @@
     "brief": 82,
     "heading": "Job interviews in English",
     "paragraphs": [
-      "You may have led a project for years and still struggle to sum up your contribution in a two-minute answer. Rehearse it with someone outside your field."
+      "You know your work. Explaining a difficult decision in English while a panel waits for an answer can be harder. In a private appointment, Ashlyn can listen to how you describe your experience and give you specific feedback."
     ],
     "checks": {}
   },
@@ -4214,9 +4154,9 @@
   },
   "page.083.section.4": {
     "brief": 83,
-    "heading": "A regular hour",
+    "heading": "Making conversation a habit",
     "paragraphs": [
-      "Individual conversation costs US$25 an hour. Send two weekday options within 07:00 to 17:00 Brasília time and ask which can be confirmed."
+      "Some people prefer a regular hour each week. Others arrange a conversation before a trip or a meeting. Tell Ashlyn what would fit around your work."
     ],
     "checks": {}
   },
@@ -4236,23 +4176,23 @@
     "brief": 84,
     "heading": "Portuguese for life in Brazil",
     "paragraphs": [
-      "Make a phone call without handing it to a friend. Follow a meeting from beginning to end. Study Brazilian Portuguese online for the situations you want to handle yourself."
+      "Make a phone call without handing it to a friend. Follow a meeting from beginning to end. Tell us what you’d like to handle on your own in Brazilian Portuguese."
     ],
     "checks": {}
   },
   "page.084.section.1": {
     "brief": 84,
-    "heading": "A language you’ll use today",
+    "heading": "New to Brazil, or here for years?",
     "paragraphs": [
-      "We work with adults who need Brazilian Portuguese for everyday life, studies or a working relationship. Tell us where in Brazil you’ll be using it most."
+      "Starting from scratch and coming back to Portuguese after a long break can feel equally daunting. You can describe your situation in English if that’s easier."
     ],
     "checks": {}
   },
   "page.084.section.2": {
     "brief": 84,
-    "heading": "Choosing your course",
+    "heading": "Everyday life, work or an exam",
     "paragraphs": [
-      "Ask for a first introduction, regular conversation or preparation for Celpe-Bras. If a residence or naturalisation question brought you here, check the evidence required before paying for tuition."
+      "Choose regular conversation for more time speaking, professional Portuguese for work, or CELPE-Bras preparation if you have an exam ahead. An intensive schedule is a separate option."
     ],
     "checks": {}
   },
@@ -4266,9 +4206,9 @@
   },
   "page.084.section.4": {
     "brief": 84,
-    "heading": "Before you commit",
+    "heading": "Getting to know your teacher",
     "paragraphs": [
-      "Private tuition costs US$25 an hour. Ask for an introduction to the proposed teacher and discuss a first appointment before deciding on a longer course."
+      "Ask who would teach you and when you could meet. We’ll explain the proposed arrangement before you commit to a timetable."
     ],
     "checks": {}
   },
@@ -5084,7 +5024,7 @@
     "brief": 100,
     "heading": "Letters from Brazil",
     "paragraphs": [
-      "A collection of fifty readings about Brazilian life, from everyday exchanges to the landscapes and traditions behind them. Read in English or switch to Portuguese for another perspective."
+      "A seat at Sunday lunch, a walk in Londrina, a familiar face at the bakery. Fifty short stories about making a life in Brazil."
     ],
     "checks": {}
   },
@@ -5106,9 +5046,9 @@
   },
   "page.100.section.3": {
     "brief": 100,
-    "heading": "Reading in two languages",
+    "heading": "A view from Paraná",
     "paragraphs": [
-      "ASH-TRA publishes the paired editions together. Use the language link on an individual article to keep your place in the collection."
+      "Some of our favourite stories begin close to the school, by the lake in Londrina or over a cup of coffee on the road through Paraná."
     ],
     "checks": {}
   },
@@ -5122,21 +5062,20 @@
   },
   "page.100.action": {
     "brief": 100,
-    "heading": "Browse articles by subject",
+    "heading": "Read more from Brazil",
     "paragraphs": [],
     "checks": {},
     "target": "102",
     "related": [
-      "97",
-      "92",
-      "148"
+      "84",
+      "109"
     ]
   },
   "page.101.opening": {
     "brief": 101,
     "heading": "School news",
     "paragraphs": [
-      "December 2026 · Fifty readings on Brazil are available in English and Portuguese, with the two editions linked article by article."
+      "Our collection of fifty short stories, Letters from Brazil, is now available to read in English. Explore life in Londrina, culture across Brazil and the discoveries that come with living abroad."
     ],
     "checks": {}
   },
@@ -5196,7 +5135,7 @@
     "brief": 102,
     "heading": "From ASH-TRA",
     "paragraphs": [
-      "The short introductions give a sense of the setting before you open the full piece. The paired Portuguese edition is available from the language link."
+      "Our collection follows everyday life in Brazil, from family celebrations to the first few weeks in a new city."
     ],
     "checks": {}
   },
@@ -5210,58 +5149,57 @@
   },
   "page.102.action": {
     "brief": 102,
-    "heading": "Read about reuse",
+    "heading": "Browse Letters from Brazil",
     "paragraphs": [],
     "checks": {},
-    "target": "218",
+    "target": "100",
     "related": [
-      "100",
-      "97",
-      "103"
+      "84",
+      "218"
     ]
   },
   "page.103.opening": {
     "brief": 103,
-    "heading": "The resource library",
+    "heading": "Reading and school information",
     "paragraphs": [
-      "Read about Brazil, find exam information or return to an activity between appointments. The open collection is available without enrolment."
+      "Read a story from Brazil, check which exams we prepare students for or find the handbook for your course."
     ],
     "checks": {}
   },
   "page.103.section.1": {
     "brief": 103,
-    "heading": "Choosing material",
+    "heading": "Letters from Brazil",
     "paragraphs": [
-      "Search by subject and narrow the selection by format or language. The graded collection lets you choose a level once you open a skill."
+      "Our journal follows the places and people that make a new city feel familiar."
     ],
     "checks": {}
   },
   "page.103.section.2": {
     "brief": 103,
-    "heading": "Time to spare",
+    "heading": "Planning an exam",
     "paragraphs": [
-      "An article suits a quiet read. A short practice check gives immediate feedback. A plain-text worksheet can travel with you when the connection is unreliable."
+      "We offer IELTS and CELPE-Bras preparation. You can ask about individual feedback or a mock assessment before deciding on a course."
     ],
     "checks": {}
   },
   "page.103.section.3": {
     "brief": 103,
-    "heading": "What stays private",
+    "heading": "Already studying with us?",
     "paragraphs": [
-      "Open resources are separate from work set by your teacher. For a particular assignment or personal feedback, use the account associated with your course."
+      "For personal feedback and information about your own course, contact your teacher through Campus."
     ],
     "checks": {}
   },
   "page.103.action": {
     "brief": 103,
-    "heading": "Open the student reading room",
+    "heading": "Read Letters from Brazil",
     "paragraphs": [],
     "checks": {},
-    "target": "148",
+    "target": "100",
     "related": [
-      "106",
       "118",
-      "168"
+      "143",
+      "25"
     ]
   },
   "page.104.opening": {
@@ -5342,45 +5280,45 @@
   },
   "page.105.section.3": {
     "brief": 105,
-    "heading": "A paper copy for later",
+    "heading": "Before booking",
     "paragraphs": [
-      "Save a plain-text worksheet if you want to keep a record of reading away from a screen. No email address is required."
+      "Check your dates against work, travel and other commitments. Ask the school to confirm the proposed timetable in writing."
     ],
     "checks": {}
   },
   "page.105.action": {
     "brief": 105,
-    "heading": "Get the worksheet",
+    "heading": "Discuss your plans",
     "paragraphs": [],
     "checks": {},
-    "target": "106",
+    "target": "135",
     "related": [
-      "118",
-      "113",
-      "159"
+      "12",
+      "112",
+      "143"
     ]
   },
   "page.106.opening": {
     "brief": 106,
-    "heading": "Downloads",
+    "heading": "School downloads",
     "paragraphs": [
-      "Keep a copy of the reading worksheet on your own device. It opens in a basic text editor and prints without a colour background."
+      "Keep the student handbook to hand for questions about appointments, attendance and support."
     ],
     "checks": {}
   },
   "page.106.section.1": {
     "brief": 106,
-    "heading": "Reading worksheet · English",
+    "heading": "A copy for your records",
     "paragraphs": [
-      "The file has space for the source, a first impression and the details you want to return to. Save a fresh copy for each reading."
+      "The handbook is available as a text file on the student handbook page. You can save it to your phone or print it."
     ],
     "checks": {}
   },
   "page.106.section.2": {
     "brief": 106,
-    "heading": "December 2026 edition",
+    "heading": "Individual documents",
     "paragraphs": [
-      "The plain-text format keeps the file under 10 KB. You can also find a downloadable guide to school procedures in the student handbook."
+      "If you need evidence of enrolment or attendance, use the document request service so the school can check your record."
     ],
     "checks": {}
   },
@@ -5394,14 +5332,13 @@
   },
   "page.106.action": {
     "brief": 106,
-    "heading": "Find a reading",
+    "heading": "Open the student handbook",
     "paragraphs": [],
     "checks": {},
-    "target": "148",
+    "target": "143",
     "related": [
-      "143",
-      "167",
-      "149"
+      "153",
+      "141"
     ]
   },
   "page.107.opening": {
@@ -5494,25 +5431,25 @@
   },
   "page.109.opening": {
     "brief": 109,
-    "heading": "Reading by email",
+    "heading": "Letters from Brazil by email",
     "paragraphs": [
-      "Interested in occasional reading from Brazil? You can follow the public articles now without handing over an email address."
+      "Interested in news from the school? Use the newsletter form below to request occasional email updates. You can read every story online without signing up."
     ],
     "checks": {}
   },
   "page.109.section.1": {
     "brief": 109,
-    "heading": "What you can read today",
+    "heading": "From the school",
     "paragraphs": [
-      "The collection pairs short pieces in English and Portuguese. Choose a place or everyday situation and follow related articles at your own pace."
+      "We share news about courses and the people and places behind Letters from Brazil."
     ],
     "checks": {}
   },
   "page.109.section.2": {
     "brief": 109,
-    "heading": "Publication schedule",
+    "heading": "Follow by feed",
     "paragraphs": [
-      "There is no regular email edition at present. The public feed carries the reading collection and can be followed in a feed reader."
+      "If you prefer a feed reader, follow the public article feed. No email address is needed."
     ],
     "checks": {}
   },
@@ -5520,7 +5457,7 @@
     "brief": 109,
     "heading": "Your choice",
     "paragraphs": [
-      "An enquiry about tuition gives no permission for marketing email. If you need help stopping an existing subscription, use the private subscription controls."
+      "A lesson enquiry never signs you up for news. To stop updates, write to the school from the address you used to subscribe."
     ],
     "checks": {}
   },
@@ -5626,17 +5563,17 @@
   },
   "page.112.opening": {
     "brief": 112,
-    "heading": "Choosing an examination",
+    "heading": "IELTS and CELPE-Bras preparation",
     "paragraphs": [
-      "Before paying an exam fee, get the receiving organisation’s accepted tests, score thresholds and evidence deadline in writing."
+      "Preparing for IELTS in English or CELPE-Bras in Brazilian Portuguese? Tell us when you plan to sit the exam and what you need the result for."
     ],
     "checks": {}
   },
   "page.112.section.1": {
     "brief": 112,
-    "heading": "The purpose of the test",
+    "heading": "Which exam do you need?",
     "paragraphs": [
-      "For English, the requirement may name IELTS, a Cambridge qualification or TOEFL iBT. For Portuguese in Brazil, check whether Celpe-Bras is appropriate."
+      "Check the requirement with the organisation that will receive your result. ASH-TRA offers preparation for IELTS and CELPE-Bras. Your test provider handles registration and official results."
     ],
     "checks": {}
   },
@@ -5658,14 +5595,14 @@
   },
   "page.112.action": {
     "brief": 112,
-    "heading": "Check registration routes",
+    "heading": "Discuss your exam",
     "paragraphs": [],
     "checks": {},
-    "target": "119",
+    "target": "135",
     "related": [
       "64",
       "96",
-      "118"
+      "119"
     ]
   },
   "page.113.opening": {
@@ -5758,46 +5695,46 @@
   },
   "page.115.opening": {
     "brief": 115,
-    "heading": "A first English level check",
+    "heading": "Where should I start?",
     "paragraphs": [
-      "Try a short, optional check before asking about tuition. The questions cover a small sample of English and take only a few minutes."
+      "If you’re unsure of your level, tell us what you can do comfortably and where you tend to get stuck. You can ask about a course without taking a test first."
     ],
     "checks": {}
   },
   "page.115.section.1": {
     "brief": 115,
-    "heading": "Before you begin",
+    "heading": "Starting from scratch",
     "paragraphs": [
-      "You can answer in this browser without entering a name. If you’d prefer to speak with a teacher, skip the questions and ask for a personal assessment."
+      "For Brazilian Portuguese, we can discuss a first course for beginners. English with Ashlyn suits adults who already speak or write some English."
     ],
     "checks": {}
   },
   "page.115.section.2": {
     "brief": 115,
-    "heading": "What the questions cover",
+    "heading": "Returning after a break",
     "paragraphs": [
-      "Choose one response for each item. Your teacher may ask for a separate conversation or piece of writing to understand how you use English under pressure."
+      "Knowing roughly when you last used the language and why you’re coming back helps us suggest a starting point."
     ],
     "checks": {}
   },
   "page.115.section.3": {
     "brief": 115,
-    "heading": "What your result means",
+    "heading": "When you need a formal result",
     "paragraphs": [
-      "Check the explanation beside each answer. The total counts these items alone. It cannot establish a CEFR level, an exam band or eligibility for a course."
+      "A conversation about course fit is informal. If a university or employer needs evidence, confirm which qualifications it accepts before paying for an assessment."
     ],
     "checks": {}
   },
   "page.115.action": {
     "brief": 115,
-    "heading": "Ask for a personal assessment",
+    "heading": "Ask about your level",
     "paragraphs": [],
     "checks": {},
-    "target": "116",
+    "target": "135",
     "related": [
-      "114",
-      "124",
-      "169"
+      "62",
+      "84",
+      "116"
     ]
   },
   "page.116.opening": {
@@ -5922,14 +5859,14 @@
   },
   "page.118.action": {
     "brief": 118,
-    "heading": "Find the official provider",
+    "heading": "Ask about exam preparation",
     "paragraphs": [],
     "checks": {},
-    "target": "119",
+    "target": "135",
     "related": [
-      "117",
-      "112",
-      "116"
+      "64",
+      "96",
+      "119"
     ]
   },
   "page.119.opening": {
@@ -5952,7 +5889,7 @@
     "brief": 119,
     "heading": "Provider information",
     "paragraphs": [
-      "Follow the official links for IELTS, Cambridge English, TOEFL iBT or Celpe-Bras. Confirm the centre and fee directly before entering personal details."
+      "Follow the official IELTS or CELPE-Bras provider link. Confirm the test centre, date and registration fee directly with the provider."
     ],
     "checks": {}
   },
@@ -5966,14 +5903,13 @@
   },
   "page.119.action": {
     "brief": 119,
-    "heading": "Plan exam preparation",
+    "heading": "Discuss your exam date",
     "paragraphs": [],
     "checks": {},
-    "target": "118",
+    "target": "135",
     "related": [
-      "112",
-      "120",
-      "130"
+      "64",
+      "96"
     ]
   },
   "page.120.opening": {
@@ -6238,18 +6174,18 @@
   },
   "page.125.section.4": {
     "brief": 125,
-    "heading": "Check the last step",
+    "heading": "Sending your application",
     "paragraphs": [
-      "Review your details and follow the sending instructions. If the form prepares an email, you still need to send it from your own account. Wait for the school’s decision."
+      "Check your email address, read the consent wording and send your request. The receipt confirms it reached the school. You’ll hear from us separately about your application."
     ],
     "checks": {}
   },
   "page.125.action": {
     "brief": 125,
-    "heading": "Apply for English with Ashlyn",
+    "heading": "Ask about your application",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/?intent=application",
+    "target": "25",
     "related": [
       "124",
       "126",
@@ -6480,15 +6416,15 @@
     "brief": 131,
     "heading": "Planning a block of lessons",
     "paragraphs": [
-      "Budget for the hours you expect to use. Individual English and Portuguese tuition is US$25 an hour."
+      "How often would you like to meet? A single appointment, a short series and a regular weekly time can all suit different goals."
     ],
     "checks": {}
   },
   "page.131.section.1": {
     "brief": 131,
-    "heading": "Two hours or eight?",
+    "heading": "Two meetings or eight?",
     "paragraphs": [
-      "Two appointments of one hour cost US$50 and allow a first discussion and a follow-up. Eight cost US$200 and give a weekly meeting for eight weeks if those dates are agreed."
+      "Two meetings leave room for a first conversation and a follow-up. Eight can give you a weekly appointment for two months. Check the dates and the total on the pricing page before you decide."
     ],
     "checks": {}
   },
@@ -6588,7 +6524,7 @@
     "brief": 134,
     "heading": "Request a private lesson",
     "paragraphs": [
-      "Choose a weekday and a start time in Brasília. You’ll see the time in your own city before you send the request. A private hour costs US$25."
+      "Choose your school and the kind of appointment you need. Pick a weekday in Brasília time to see what that means in your city. We’ll confirm availability separately."
     ],
     "checks": {}
   },
@@ -6626,14 +6562,13 @@
   },
   "page.134.action": {
     "brief": 134,
-    "heading": "Check fees and conditions",
+    "heading": "Continue with English",
     "paragraphs": [],
     "checks": {},
-    "target": "12",
+    "target": "/english/contact/?intent=lesson",
     "related": [
-      "12",
-      "136",
-      "157"
+      "/portuguese/contact/?intent=lesson",
+      "12"
     ]
   },
   "page.135.opening": {
@@ -6670,13 +6605,12 @@
   },
   "page.135.action": {
     "brief": 135,
-    "heading": "Discuss English with Ashlyn",
+    "heading": "Ask about a consultation",
     "paragraphs": [],
     "checks": {},
-    "target": "/english/contact/?intent=consultation",
+    "target": "25",
     "related": [
       "116",
-      "136",
       "12"
     ]
   },
@@ -6692,7 +6626,7 @@
     "brief": 136,
     "heading": "Before agreeing",
     "paragraphs": [
-      "Ask whether a shorter introduction is possible and what it costs. A standard private hour is US$25. Please check the terms before assuming a trial is free."
+      "Ask whether a shorter introduction is possible and check the terms before arranging a time."
     ],
     "checks": {}
   },
@@ -6882,9 +6816,9 @@
   },
   "page.140.section.2": {
     "brief": 140,
-    "heading": "Sending the request",
+    "heading": "Sending your request",
     "paragraphs": [
-      "Enter your details and review the email address carefully. Read the consent wording. If an email draft opens, finish sending it in your mail application."
+      "Review your details and check the email address where you’d like us to reply. Send the request once and keep the receipt for your records."
     ],
     "checks": {}
   },
@@ -7132,7 +7066,7 @@
     "brief": 146,
     "heading": "What a mark covers",
     "paragraphs": [
-      "A practice check may count answers. An extended piece of work needs criteria such as clarity, relevance and control of the language. An exam estimate applies to that performance only."
+      "Ask your teacher which criteria apply to the work you submitted. A score estimate applies only to that performance. Your exam provider issues the official result."
     ],
     "checks": {}
   },
@@ -7210,46 +7144,45 @@
   },
   "page.148.opening": {
     "brief": 148,
-    "heading": "Student reading room",
+    "heading": "Your course materials",
     "paragraphs": [
-      "Choose from fifty public readings about Brazil. You can read the collection from home, before you travel or between classes."
+      "If your teacher has shared something with you, use the private link they provided. Contact the school if you can’t find it."
     ],
     "checks": {}
   },
   "page.148.section.1": {
     "brief": 148,
-    "heading": "Find a title",
+    "heading": "Finding an item",
     "paragraphs": [
-      "Search by a place or a word you remember. Opening an article also gives you access to its companion in the other language."
+      "Tell your teacher which course you’re taking and the date of the appointment."
     ],
     "checks": {}
   },
   "page.148.section.2": {
     "brief": 148,
-    "heading": "Stay with a subject",
+    "heading": "Access problems",
     "paragraphs": [
-      "The subject collections group related pieces so you can follow a theme over several visits. Save the article address to return to the same edition."
+      "If a link has expired or you’ve changed email address, ask student support for help."
     ],
     "checks": {}
   },
   "page.148.section.3": {
     "brief": 148,
-    "heading": "Course materials",
+    "heading": "Private work",
     "paragraphs": [
-      "The reading room is open to everyone. Private assignments and teacher comments require the account linked to your course."
+      "Keep personal feedback and course documents in your school account or another channel agreed with your teacher."
     ],
     "checks": {}
   },
   "page.148.action": {
     "brief": 148,
-    "heading": "Open assigned material",
+    "heading": "Sign in to Campus",
     "paragraphs": [],
     "checks": {},
     "target": "/portal/materials/",
     "related": [
-      "100",
-      "102",
-      "218"
+      "152",
+      "141"
     ]
   },
   "page.149.opening": {
@@ -7718,522 +7651,510 @@
   },
   "page.159.opening": {
     "brief": 159,
-    "heading": "Independent study guides",
+    "heading": "School resources",
     "paragraphs": [
-      "A short gap between appointments can be useful if you know what you want to return to with your teacher."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.159.section.1": {
     "brief": 159,
-    "heading": "Choose a purpose",
+    "heading": "School resources",
     "paragraphs": [
-      "For time away from a screen, take a reading worksheet. For a quick indication of a difficulty, choose a practice check with feedback."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.159.section.2": {
     "brief": 159,
-    "heading": "Keeping a record",
+    "heading": "School resources",
     "paragraphs": [
-      "A saved article title or a note of the question that gave you trouble is enough to reopen the discussion at your next meeting."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.159.section.3": {
     "brief": 159,
-    "heading": "When to ask for help",
+    "heading": "School resources",
     "paragraphs": [
-      "If the same difficulty keeps appearing in different settings, ask about a focused appointment before committing to a longer course."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.159.action": {
     "brief": 159,
-    "heading": "Browse open resources",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
     "target": "103",
     "related": [
-      "105",
-      "168",
-      "39"
+      "143",
+      "25"
     ]
   },
   "page.160.opening": {
     "brief": 160,
-    "heading": "Grammar resources",
+    "heading": "School resources",
     "paragraphs": [
-      "A small collection of English and Portuguese grammar checks for adults who want to revisit a particular difficulty between appointments."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.160.section.1": {
     "brief": 160,
-    "heading": "Choosing a level",
+    "heading": "School resources",
     "paragraphs": [
-      "Select the language and a level close to the material you normally read. The level describes the item, not your overall proficiency."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.160.section.2": {
     "brief": 160,
-    "heading": "When two answers seem possible",
+    "heading": "School resources",
     "paragraphs": [
-      "The accompanying note explains the intended meaning in context. Bring any remaining doubt to a teacher who can consider your own example."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.160.section.3": {
     "brief": 160,
-    "heading": "Keeping track",
+    "heading": "School resources",
     "paragraphs": [
-      "Responses stay in this visit. For a closer look at patterns across several pieces of work, ask about a private review."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.160.action": {
     "brief": 160,
-    "heading": "Explore grammar tuition",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
-    "target": "54",
+    "target": "103",
     "related": [
-      "168",
-      "161",
-      "57"
+      "143",
+      "25"
     ]
   },
   "page.161.opening": {
     "brief": 161,
-    "heading": "Vocabulary resources",
+    "heading": "School resources",
     "paragraphs": [
-      "Find short activities about word choice in the kinds of settings that come up in everyday communication."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.161.section.1": {
     "brief": 161,
-    "heading": "Language and difficulty",
+    "heading": "School resources",
     "paragraphs": [
-      "Choose a language and level to narrow the collection. You can change the selection without enrolling or opening an account."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.161.section.2": {
     "brief": 161,
-    "heading": "A word in context",
+    "heading": "School resources",
     "paragraphs": [
-      "The notes beside each response explain why a choice fits that particular exchange. Another setting may call for a different expression."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.161.section.3": {
     "brief": 161,
-    "heading": "For a later visit",
+    "heading": "School resources",
     "paragraphs": [
-      "Keep the title of anything you’d like to revisit. If your concern is the vocabulary of a profession, a teacher can discuss material from your own field."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.161.action": {
     "brief": 161,
-    "heading": "Ask about vocabulary tuition",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
-    "target": "55",
+    "target": "103",
     "related": [
-      "168",
-      "46",
-      "166"
+      "143",
+      "25"
     ]
   },
   "page.162.opening": {
     "brief": 162,
-    "heading": "Pronunciation resources",
+    "heading": "School resources",
     "paragraphs": [
-      "A short recording offers a chance to hear a distinction again in private, at a time and volume that suit you."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.162.section.1": {
     "brief": 162,
-    "heading": "What you can hear",
+    "heading": "School resources",
     "paragraphs": [
-      "The English sample pairs a model with written support. If the device speaker masks a detail, try headphones before changing your settings."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.162.section.2": {
     "brief": 162,
-    "heading": "Access to sound",
+    "heading": "School resources",
     "paragraphs": [
-      "Use the player controls to pause or replay. The accompanying text gives you another way to follow the recording if the audio is unavailable."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.162.section.3": {
     "brief": 162,
-    "heading": "A listener’s opinion",
+    "heading": "School resources",
     "paragraphs": [
-      "A recording cannot tell you how your own speech sounds to another person. For that, ask about individual pronunciation feedback."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.162.action": {
     "brief": 162,
-    "heading": "Discuss pronunciation coaching",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
-    "target": "53",
+    "target": "103",
     "related": [
-      "165",
-      "58",
-      "216"
+      "143",
+      "25"
     ]
   },
   "page.163.opening": {
     "brief": 163,
-    "heading": "Writing resources",
+    "heading": "School resources",
     "paragraphs": [
-      "A writing sample becomes useful when you know who it was written for and what the reader needed to do afterwards."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.163.section.1": {
     "brief": 163,
-    "heading": "An everyday model",
+    "heading": "School resources",
     "paragraphs": [
-      "The short correspondence sample gives a sense of how much detail a routine arrangement needs. For academic work, follow the instructions of your own department."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.163.section.2": {
     "brief": 163,
-    "heading": "Judging a draft",
+    "heading": "School resources",
     "paragraphs": [
-      "A teacher can comment on the clarity of the request, the relationship between ideas and the impression the tone creates."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.163.section.3": {
     "brief": 163,
-    "heading": "A personal review",
+    "heading": "School resources",
     "paragraphs": [
-      "Agree on the length and deadline before sending work. Use a version without private details and keep responsibility for the final wording."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.163.action": {
     "brief": 163,
-    "heading": "Discuss writing feedback",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
-    "target": "57",
+    "target": "103",
     "related": [
-      "77",
-      "72",
-      "220"
+      "143",
+      "25"
     ]
   },
   "page.164.opening": {
     "brief": 164,
-    "heading": "Speaking resources",
+    "heading": "School resources",
     "paragraphs": [
-      "There’s a difference between speaking alone and having someone interrupt with a question. Both experiences can tell you something about your preparation."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.164.section.1": {
     "brief": 164,
-    "heading": "A place to start",
+    "heading": "School resources",
     "paragraphs": [
-      "The open speaking material centres on an everyday exchange. A rehearsal with a partner can add the pressure of responding in the moment."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.164.section.2": {
     "brief": 164,
-    "heading": "What self-review can tell you",
+    "heading": "School resources",
     "paragraphs": [
-      "You may recognise a pause or a loss of direction yourself. A listener can tell you whether it actually affected the meaning."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.164.section.3": {
     "brief": 164,
-    "heading": "Individual feedback",
+    "heading": "School resources",
     "paragraphs": [
-      "For a real event, describe the audience and timing. Ask for a teacher’s account of what sounded clear and what needed more explanation."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.164.action": {
     "brief": 164,
-    "heading": "Find speaking support",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
-    "target": "58",
+    "target": "103",
     "related": [
-      "52",
-      "73",
-      "92"
+      "143",
+      "25"
     ]
   },
   "page.165.opening": {
     "brief": 165,
-    "heading": "Listening resources",
+    "heading": "School resources",
     "paragraphs": [
-      "Listen privately, return to a passage or follow the text at your own pace. The recording and short checks are open to visitors."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.165.section.1": {
     "brief": 165,
-    "heading": "Finding a suitable check",
+    "heading": "School resources",
     "paragraphs": [
-      "Use the level and language choices for the graded items. The audio sample has its own controls and can be replayed separately."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.165.section.2": {
     "brief": 165,
-    "heading": "Written access",
+    "heading": "School resources",
     "paragraphs": [
-      "The transcript lets you follow details that are difficult to hear on a small speaker. You can keep it open while replaying the recording."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.165.section.3": {
     "brief": 165,
-    "heading": "What the result tells you",
+    "heading": "School resources",
     "paragraphs": [
-      "The feedback concerns the material you selected. For an exam or a regular difficulty on calls, ask about a more focused review."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.165.action": {
     "brief": 165,
-    "heading": "Discuss listening tuition",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
-    "target": "59",
+    "target": "103",
     "related": [
-      "70",
-      "162",
-      "168"
+      "143",
+      "25"
     ]
   },
   "page.166.opening": {
     "brief": 166,
-    "heading": "Reading resources",
+    "heading": "School resources",
     "paragraphs": [
-      "Choose a short comprehension check or spend longer with an article from the Brazil collection."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.166.section.1": {
     "brief": 166,
-    "heading": "Level and interest",
+    "heading": "School resources",
     "paragraphs": [
-      "Select the difficulty of the short items. For longer pieces, the reading room lets you search for a subject that interests you."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.166.section.2": {
     "brief": 166,
-    "heading": "When meaning depends on context",
+    "heading": "School resources",
     "paragraphs": [
-      "The answer notes draw attention to details in the passage. Open the paired edition of a full article if you want to compare how an idea is expressed."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.166.section.3": {
     "brief": 166,
-    "heading": "Taking it further",
+    "heading": "School resources",
     "paragraphs": [
-      "A worksheet can keep your notes together for a future discussion. For a time-sensitive academic paper, ask a teacher about a reading appointment."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.166.action": {
     "brief": 166,
-    "heading": "Visit the reading room",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
-    "target": "148",
+    "target": "103",
     "related": [
-      "106",
-      "56",
-      "69"
+      "143",
+      "25"
     ]
   },
   "page.167.opening": {
     "brief": 167,
-    "heading": "Free study materials",
+    "heading": "School resources",
     "paragraphs": [
-      "You can read, listen and save a worksheet without signing up for lessons or joining a mailing list."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.167.section.1": {
     "brief": 167,
-    "heading": "What’s open",
+    "heading": "School resources",
     "paragraphs": [
-      "The collection includes readings about Brazil, short practice checks and guides to assessment. Choose a single item or return as often as you like."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.167.section.2": {
     "brief": 167,
-    "heading": "A file to keep",
+    "heading": "School resources",
     "paragraphs": [
-      "Download the plain-text reading worksheet for personal use. If you need material in another format, tell us what your device can open."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.167.section.3": {
     "brief": 167,
-    "heading": "Following new writing",
+    "heading": "School resources",
     "paragraphs": [
-      "You can follow the reading feed without giving us contact details. Enquiries about tuition are handled separately from any interest in publications."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.167.action": {
     "brief": 167,
-    "heading": "Browse the library",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
     "target": "103",
     "related": [
-      "106",
-      "109",
-      "168"
+      "143",
+      "25"
     ]
   },
   "page.168.opening": {
     "brief": 168,
-    "heading": "Practice by skill",
+    "heading": "School resources",
     "paragraphs": [
-      "Return to a familiar activity or find a short check for a particular language skill. You can use the collection without a student account."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.168.section.1": {
     "brief": 168,
-    "heading": "Find the right item",
+    "heading": "School resources",
     "paragraphs": [
-      "Choose the language, skill and level together. Clear the selections to bring the full collection back into view."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.168.section.2": {
     "brief": 168,
-    "heading": "Feedback as you go",
+    "heading": "School resources",
     "paragraphs": [
-      "Choose an answer to reveal the explanation. You can change your choice and see how it affects the count for the selected items."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.168.section.3": {
     "brief": 168,
-    "heading": "A note about progress",
+    "heading": "School resources",
     "paragraphs": [
-      "Your answers stay in this browser session. A classroom assessment or a personal report needs a separate review by a teacher."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.168.action": {
     "brief": 168,
-    "heading": "Ask about an assessment",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
-    "target": "116",
+    "target": "103",
     "related": [
-      "159",
-      "169",
-      "103"
+      "143",
+      "25"
     ]
   },
   "page.169.opening": {
     "brief": 169,
-    "heading": "Sample English test",
+    "heading": "School resources",
     "paragraphs": [
-      "Allow about three quiet minutes for this short check. It’s an informal way to see whether a particular question deserves a closer look."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.169.section.1": {
     "brief": 169,
-    "heading": "Before starting",
+    "heading": "School resources",
     "paragraphs": [
-      "The items are independent of an official examination. You can stop without submitting any personal details."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.169.section.2": {
     "brief": 169,
-    "heading": "Reading the result",
+    "heading": "School resources",
     "paragraphs": [
-      "Check your responses for an explanation. The score applies only to these questions and cannot predict an examination result."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.169.action": {
     "brief": 169,
-    "heading": "Consider a timed rehearsal",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
-    "target": "117",
+    "target": "103",
     "related": [
-      "115",
-      "118",
-      "116"
+      "143",
+      "25"
     ]
   },
   "page.170.opening": {
     "brief": 170,
-    "heading": "Video and accessible media",
+    "heading": "School resources",
     "paragraphs": [
-      "There are no public lesson recordings in the collection at present. Audio with written support is available for independent use."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.170.section.1": {
     "brief": 170,
-    "heading": "Looking for a particular subject?",
+    "heading": "School resources",
     "paragraphs": [
-      "Tell us which language, level and activity you had in mind. If it was part of a course, ask the teacher about access to the original material."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.170.section.2": {
     "brief": 170,
-    "heading": "Captions and transcripts",
+    "heading": "School resources",
     "paragraphs": [
-      "If a public recording is difficult to follow, send its title and the format you need. Please leave private class links out of public correspondence."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.170.section.3": {
     "brief": 170,
-    "heading": "Other ways to follow along",
+    "heading": "School resources",
     "paragraphs": [
-      "Use the listening collection for a short recording with text or choose a reading you can keep open alongside its other language edition."
+      "See the student handbook or contact your teacher."
     ],
     "checks": {}
   },
   "page.170.action": {
     "brief": 170,
-    "heading": "Open listening resources",
+    "heading": "School resources",
     "paragraphs": [],
     "checks": {},
-    "target": "165",
+    "target": "103",
     "related": [
-      "107",
-      "148",
-      "216"
+      "143",
+      "25"
     ]
   },
   "page.171.opening": {
@@ -8490,14 +8411,13 @@
   },
   "page.176.action": {
     "brief": 176,
-    "heading": "Send the school your brief",
+    "heading": "Discuss a proposal",
     "paragraphs": [],
     "checks": {},
     "target": "25",
     "related": [
-      "12",
       "61",
-      "131"
+      "12"
     ]
   },
   "page.177.opening": {
@@ -8834,9 +8754,9 @@
   },
   "page.208.opening": {
     "brief": 208,
-    "heading": "Newsletter status",
+    "heading": "Newsletter requests",
     "paragraphs": [
-      "There is no active email newsletter sign-up. No subscription has been confirmed. The public reading collection is available without joining a mailing list."
+      "Submitting a request and confirming a subscription are separate steps. Contact the school if you have questions about your email preferences."
     ],
     "checks": {}
   },
@@ -8860,7 +8780,7 @@
     "brief": 210,
     "heading": "A first enquiry",
     "paragraphs": [
-      "Your contact details let us respond about a course and check a proposed time. A request for information gives no permission to publish your experience."
+      "We use your contact details to answer your question, check availability and arrange the next step. Sharing an experience with us gives us no permission to publish it."
     ],
     "checks": {}
   },
@@ -8940,7 +8860,7 @@
     "brief": 212,
     "heading": "Cookies and browser storage",
     "paragraphs": [
-      "You can read public material without choosing a saved language. A preference becomes useful when several people use the same device in different languages."
+      "The public site uses your browser to remember a dismissed announcement for the current tab. Secure forms use Cloudflare Turnstile to check submissions."
     ],
     "checks": {}
   },
@@ -8948,15 +8868,15 @@
     "brief": 212,
     "heading": "What this browser remembers",
     "paragraphs": [
-      "If you save a language choice, it stays in local storage on this device until you remove it or clear the browser’s site data."
+      "Closing the tab normally clears your announcement choice. The school does not use advertising trackers on these pages."
     ],
     "checks": {}
   },
   "page.212.section.2": {
     "brief": 212,
-    "heading": "Changing your mind",
+    "heading": "Your choice",
     "paragraphs": [
-      "Use the preference controls to remove a saved language. Account access and security checks are separate from that optional choice."
+      "You can clear site data in your browser. If verification is unavailable, you can still contact us directly."
     ],
     "checks": {}
   },
@@ -8976,7 +8896,7 @@
     "brief": 213,
     "heading": "Browser preferences",
     "paragraphs": [
-      "Choose whether this browser remembers your preferred language on future visits."
+      "You can restore a dismissed announcement here. Your Campus record and email choices are separate."
     ],
     "checks": {}
   },
@@ -8984,7 +8904,7 @@
     "brief": 213,
     "heading": "Essential functions",
     "paragraphs": [
-      "Navigation and public reading remain available with no saved choice. Clearing a language preference leaves account details and enrolment records alone."
+      "The site works without saving your announcement preference. If browser storage is unavailable the notice may appear again."
     ],
     "checks": {}
   },
@@ -8992,7 +8912,7 @@
     "brief": 213,
     "heading": "Your choice",
     "paragraphs": [
-      "Select a language to remember, or clear the saved preference if you prefer to choose on each visit."
+      "Use the control below to clear the dismissal for this tab."
     ],
     "checks": {}
   },
@@ -9000,20 +8920,19 @@
     "brief": 213,
     "heading": "On a shared device",
     "paragraphs": [
-      "Changes apply only in this browser. Other devices and browser profiles keep their own settings until you change them there."
+      "Sign out of Campus before leaving a shared device. Clearing an announcement does not sign you out."
     ],
     "checks": {}
   },
   "page.213.action": {
     "brief": 213,
-    "heading": "Read about storage",
+    "heading": "Read the privacy notice",
     "paragraphs": [],
     "checks": {},
-    "target": "212",
+    "target": "210",
     "related": [
-      "223",
-      "210",
-      "217"
+      "212",
+      "25"
     ]
   },
   "page.214.opening": {
@@ -9280,7 +9199,7 @@
     "brief": 221,
     "heading": "Site Atlas",
     "paragraphs": [
-      "Find a school, a course or the right person to ask. The directory includes the public reading collection and practical information for enrolled students."
+      "Looking for a course, an article or someone to contact? Search by name or narrow the list to one school."
     ],
     "checks": {}
   },
@@ -9374,33 +9293,33 @@
   },
   "page.223.opening": {
     "brief": 223,
-    "heading": "Language preferences",
+    "heading": "Website language",
     "paragraphs": [
-      "You can read in English or use the existing Brazilian Portuguese edition. The language you read here is independent of the course you choose."
+      "Our website is currently available in English. You’re welcome to contact the school in English or Portuguese."
     ],
     "checks": {}
   },
   "page.223.section.1": {
     "brief": 223,
-    "heading": "Following a subject",
+    "heading": "English",
     "paragraphs": [
-      "Use the language control on a course or article to open its counterpart. You can also go straight to the directory in either language."
+      "Browse all public pages in English, including information about studying Brazilian Portuguese."
     ],
     "checks": {}
   },
   "page.223.section.2": {
     "brief": 223,
-    "heading": "Saving a choice",
+    "heading": "Português",
     "paragraphs": [
-      "Choose whether to remember a language in this browser. Clear the preference on a shared device if you want the next visitor to choose independently."
+      "A Portuguese edition is planned. In the meantime, you can write to us in Portuguese."
     ],
     "checks": {}
   },
   "page.223.section.3": {
     "brief": 223,
-    "heading": "If wording differs",
+    "heading": "Choosing a course",
     "paragraphs": [
-      "Check course dates, fees and any document requirement in the written arrangement you receive from the school."
+      "The language you use to contact us won’t affect the course you can choose."
     ],
     "checks": {}
   },

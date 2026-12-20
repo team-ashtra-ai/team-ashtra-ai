@@ -50,7 +50,7 @@
     const out=lab.querySelector('output'),input=lab.querySelector('input'),button=lab.querySelector('button');
     switch(lab.dataset.task){
       case 'price':
-        input.oninput=()=>out.textContent=input.validity.valid&&input.value?'US$'+(input.valueAsNumber*25).toLocaleString(document.documentElement.lang):t('Enter 1–750 whole hours.','Informe de 1 a 750 horas inteiras.');
+        input.oninput=()=>out.textContent=input.validity.valid&&input.value?'US$'+(input.valueAsNumber*Number(lab.dataset.rate)).toLocaleString(document.documentElement.lang):t('Enter 1–750 whole hours.','Informe de 1 a 750 horas inteiras.');
         input.oninput();break;
       case 'checklist':
         lab.oninput=()=>{
@@ -79,7 +79,7 @@
           speechSynthesis.speak(voice);
         };break;
       case 'date':{
-        const time=lab.querySelector('select');
+        const time=lab.querySelector('select:not(#booking-school):not(#booking-focus)');
         lab.oninput=()=>{
           const date=new Date(input.value+'T'+time.value+':00-03:00');
           const ok=Number.isFinite(+date)&&date>new Date()&&![0,6].includes(date.getUTCDay());

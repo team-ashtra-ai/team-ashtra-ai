@@ -69,3 +69,19 @@
  .at-dir{grid-template-columns:1fr}
  .at-foot{padding-inline:6vw}
 }
+.at-news form{display:grid;gap:.75rem;grid-template-columns:minmax(0,1fr) auto;flex:1 1 34rem;max-width:48rem;padding:1.25rem;background:#ffffff09;margin:0}
+.at-news form input[type=email]{width:100%;margin:0;padding:.8rem;font:inherit;color:#172930;background:#fffdf8}
+.at-news form label{display:block;color:inherit;margin:0;font:inherit}
+.at-news form label a{display:inline;text-decoration:underline}
+.at-news form input[type=checkbox]{display:inline;width:1.2rem;height:1.2rem;margin:0 .5rem 0 0;vertical-align:middle}
+.at-news form>*{grid-column:1/-1}
+.at-news form button{width:fit-content;padding:.65rem 1.4rem}
+.at-news .at-check:empty,.at-news output:empty{display:none}
+.at-news output{color:var(--gold);font-size:1rem}
+.at .at-dir a{font-size:.94rem}
+.at-alert[hidden],.at [hidden]{display:none!important}
+.at-news:has(form){justify-content:space-between}
+.at-news>div{max-width:22rem}
+.at-news>div a:first-child{font:700 1.65rem var(--serif)}
+.at-news>div a:last-child{text-decoration:underline}
+@media(max-width:420px){.at-news form{padding:.75rem 0;background:none}}

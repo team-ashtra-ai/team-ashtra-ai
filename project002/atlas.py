@@ -138,7 +138,7 @@ def publication(out,rows,release):
                         level='graded' if i in (160,161,165,166,168) else 'mixed'
                         flags=f' data-kind="{kind}" data-target="{target}" data-level="{level}"'
                     if mode=='exam':
-                        exam='ielts' if 64<=i<=73 else 'cambridge' if i==74 else 'toefl' if i==75 else 'celpe'
+                        exam='ielts' if 64<=i<=73 else 'celpe'
                         skill={67:'writing',72:'writing',68:'speaking',73:'speaking',69:'reading',70:'listening'}.get(i,'mixed')
                         flags=f' data-exam="{exam}" data-skill="{skill}"'
                     if mode=='courses':
@@ -163,7 +163,7 @@ def publication(out,rows,release):
                 filters+=choices('level',L('Level','Nível'),dict(graded=L('Graded tasks A1–C1','Atividades A1–C1'),mixed=L('General collection','Acervo geral')))
             if i==118:
                 items=[u for u in items if IDS.get(u) in (*range(64,76),96)]
-                filters+=choices('exam',L('Exam','Exame'),dict(ielts='IELTS',cambridge='Cambridge English',toefl='TOEFL',celpe='Celpe-Bras'))
+                filters+=choices('exam',L('Exam','Exame'),dict(ielts='IELTS',celpe='Celpe-Bras'))
                 filters+=choices('skill',L('Skill','Habilidade'),dict(reading=L('Reading','Leitura'),listening=L('Listening','Escuta'),speaking=L('Speaking','Fala'),writing=L('Writing','Escrita'),mixed=L('Integrated','Integradas')))
             if i==36:
                 for key,label,values in [('lang',L('Language','Idioma'),[('en',L('English','Inglês')),('pt',L('Portuguese','Português'))]),('stage',L('Level','Nível'),[('entry',L('Starting out','Inicial')),('advanced',L('Advanced task','Tarefa avançada'))]),('format',L('Format','Modalidade'),[('online','Online'),('class',L('Classroom enquiry','Consulta presencial')),('group',L('Group enquiry','Consulta em grupo'))]),('rate',L('Rate','Valor'),[('25','US$25/h')])]:

@@ -48,7 +48,13 @@ def header(school):
     return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a></nav></div></header>'
 def footer(credits):
     s='<footer class="at at-foot"><div class="at-inner"><div class="at-sign">'+logo('parent')+'<em>'+e(C['slogan'])+'</em>'+links({'English':'/english/','Portuguese':'/portuguese/','Explore':'/courses/','Book':'/book/'})+'</div>'
-    s+='<div class="at-news"><a href="/newsletter/">Newsletter</a> · <a href="/blog/">Read Letters from Brazil</a></div>'
+    sitekey=json.loads((HERE/'requests.json').read_text())['turnstileSiteKey']
+    s+=f"""<div class="at-news" id="newsletter"><div><a href="/newsletter/">Newsletter</a><p>Occasional news from our schools and stories from Brazil.</p><a href="/blog/">Read Letters from Brazil</a></div>
+<form method="post" data-key="{e(sitekey)}"><label>Email address<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+<input type="hidden" name="source" value="School newsletter">
+<label><input type="checkbox" name="consent" value="Yes" required>I agree to the <a href="/legal/privacy/">privacy notice</a>.</label>
+<label><input type="checkbox" name="consent-marketing" value="Yes" required>Email me school updates. I can unsubscribe at any time.</label>
+<div class="at-check"></div><button type="submit" class="at-action" disabled>Subscribe</button><output role="status"></output></form></div>"""
     s+='<nav class="at-dir" aria-label="Site directory">'
     for group,items in C['directory'].items():
         s+=f'<details><summary>{e(group)}</summary>{links(items)}</details>'

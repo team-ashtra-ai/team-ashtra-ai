@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 from lxml import html
 import json
 import re
-from localized_sections import SOURCE, render as supplement
+from localized_sections import SOURCE
 from inventory228 import HERE, ROOT, SPEC, ALIAS, path, local, public
 from build import ORIGIN
 from discovery import metadata, pathway, archive
@@ -173,13 +173,6 @@ def contents(doc,i):
     if i in (1,24):
         for node in doc.xpath('//main/section[@class="lab" and .//details]'):
             parts.append(html.tostring(node,encoding='unicode',method='html',with_tail=False))
-    if i in (160,163,164,168):
-        if i==160:parts.append(supplement(i,False))
-        if i in (163,164):
-            from atlas import TEXT
-            parts.append('<details><summary>From the study collection</summary><p>'+esc(TEXT[i][2])+'</p><p>'+esc(TEXT[i][-3])+'</p></details>')
-        if i==168:
-            parts.append('<details><summary>From the IELTS practice archive</summary>'+supplement(69,False)+supplement(70,False)+'</details>')
     if i==24:parts.append('<p>'+anchor('/english/faq/','English School questions and answers')+'</p>')
     if i==19:parts.append('<nav class="sources" aria-label="Choose a programme">'+anchor(136,'First lesson')+anchor(68,'IELTS Speaking')+anchor(83,'Conversation')+'</nav>')
     if i==64:parts.append('<nav class="pathways" aria-label="IELTS papers">'+''.join(anchor(x,s) for x,s in zip(range(67,71),['Writing','Speaking','Reading','Listening']))+'</nav>')
@@ -189,9 +182,8 @@ def contents(doc,i):
 def references(doc,i):
     links={a.get('href'):a.text_content().strip() for a in doc.xpath('//main//a[starts-with(@href,"https://")]') if not any(x in a.get('href') for x in ('wikimedia','creativecommons','wikipedia'))}
     if i in (112,119):
-        links.update({'https://ielts.org/take-a-test':'IELTS','https://www.cambridgeenglish.org/exams-and-tests/':'Cambridge English','https://www.ets.org/toefl.html':'TOEFL · ETS','https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/celpe-bras':'Celpe-Bras · Inep'})
+        links.update({'https://ielts.org/take-a-test':'IELTS','https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/celpe-bras':'Celpe-Bras · Inep'})
     if i==114:links['https://www.coe.int/en/web/common-european-framework-reference-languages/level-descriptions']='Council of Europe · CEFR'
-    if i in (14,33):links['https://www.cambridgeenglish.org/teaching-english/teaching-qualifications/celta/']='Cambridge English · CELTA'
     if 64<=i<=73:
         links['https://ielts.org/take-a-test/test-types/ielts-academic-test']='IELTS Academic · official format'
         links['https://ielts.org/take-a-test/test-types/ielts-general-training-test']='IELTS General Training · official format'
