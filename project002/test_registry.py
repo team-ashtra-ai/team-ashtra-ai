@@ -6,7 +6,7 @@ from urllib.parse import urlsplit,urljoin
 from xml.etree import ElementTree as ET
 from lxml import html
 from student_release import ROOT,ORIGIN,URL,MOVED,RATE,STORIES,file
-from bilingual import story_art
+from bilingual import category_art,story_art
 PHOTO_CREDITS={
     'brasilia':('https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
     'gabinete':('https://commons.wikimedia.org/wiki/File:Real_Gabinete_Portugu%C3%AAs_de_Leitura_07.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
@@ -29,6 +29,9 @@ def verify():
     assert set(story_art)==set(STORIES) and {v['number'] for v in story_art.values()}==set(range(1,51))
     assert all(v['treatment'] in {'place','dialogue','essay'} and (v['photo'] is None or v['photo'] in PHOTO_CREDITS)
                for v in story_art.values())
+    assert len(category_art)==10 and all(v['treatment'] in {'place','dialogue','essay'} and
+                                           (v['photo'] is None or v['photo'] in PHOTO_CREDITS)
+                                           for v in category_art.values())
     assert not any((ROOT/'media'/f'worksheet-{loc}.txt').exists() for loc in ['en','pt'])
     redirects=(ROOT/'_redirects').read_text().splitlines()
     for old,new in MOVED.items():
@@ -62,6 +65,13 @@ def verify():
             if direction['photo']:
                 assert len(plates)==1 and direction['photo'] in Path(plates[0]).stem,u
             else:assert not plates,u
+        if en.startswith('/blog/category/'):
+            direction=category_art[en.removeprefix('/blog/category/').strip('/')]
+            hero=doc.xpath('//main/*[contains(concat(" ",normalize-space(@class)," ")," category-cover ")]')
+            assert len(hero)==1 and 'category-cover--'+direction['treatment'] in hero[0].get('class',''),u
+            plates=hero[0].xpath('.//img[@class="plate"]/@src')
+            assert len(plates)==int(direction['photo'] is not None),u
+            if direction['photo']:assert direction['photo'] in Path(plates[0]).stem,u
         assert doc.get('lang')==('pt-BR' if pt else 'en'),u
         assert doc.xpath('//link[@hreflang="pt-BR"]/@href')==[ORIGIN+'/pt-br'+en],u
         assert doc.xpath('//link[@hreflang="en"]/@href')==[ORIGIN+en],u

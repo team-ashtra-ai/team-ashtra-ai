@@ -1,4 +1,4 @@
-/* English edition. The black plates reserve the eventual image crops under live type. */
+/* Shared editorial compositions for the parent, English and Portuguese editions. */
 .prospect{padding:0 0 1rem;--lift:clamp(1.65rem,4vw,4rem);--tint:var(--brand-parent-plum);--wash:var(--brand-parent-deep)}
 [data-school=english] .prospect{--tint:var(--brand-english-forest);--wash:var(--brand-english-pine)}
 [data-school=portuguese] .prospect{--tint:#275362;--wash:var(--brand-portuguese-night)}

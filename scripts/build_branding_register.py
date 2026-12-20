@@ -45,8 +45,7 @@ GROUPS = {
 NOT_APPLICABLE = {
     "Hero video": "No approved school video is in the release asset record. Keep the cover photographic and avoid autoplay, bandwidth cost and motion barriers.",
     "Hero scroll indicator": "The cover is followed immediately by route choices or page content. A persistent prompt would repeat the next-step links and add a control with no destination label.",
-    "Hero numbering": "The public site has no chapter or issue sequence for page openings. Section folios already orient readers without inventing an issue number.",
-    "Hero caption": "Photo attribution is already available in the shared credits area. Add a caption only when an approved location or image fact adds meaning to the page.",
+    "Hero caption": "Photo source and licence are listed on the copyright route and asset register. Add a visible caption only when an approved image fact adds meaning to the page.",
     "Hero trust indicators": "There are no approved guarantees, ratings or trust marks to encode in the cover. Use attributed reviews and source-linked facts in the relevant page sections.",
     "Section subtitle": "The current copy uses a heading followed by a short paragraph. A second subtitle field would duplicate that opening on most pages.",
     "Section eyebrow": "The brief and lead paragraph identify each section. A second, repeated eyebrow would add noise to pages already using numbered folios.",
@@ -85,7 +84,8 @@ IMPLEMENTATIONS = {
     "Hero slogan": "The approved “Education. Culture. Discovery.” signature on the parent opening and shared footer.",
     "Hero value proposition": "Page-specific `.lead p`, with no new outcomes or credentials added.",
     "Hero introduction": "Page-specific `.lead p`; one concise opening that leads into the route choices or detail.",
-    "Hero photography": "Local `.plate` images with intrinsic sizes and responsive source candidates; source credits remain in the shared credits area.",
+    "Hero photography": "Local `.plate` images use responsive source candidates. The 50 Letters from Brazil routes choose a cleared place photograph only where its subject supports the story; the rest use a text-led cover. Sources and licences are recorded on the copyright route.",
+    "Hero numbering": "`.story-folio` numbers the 50 Letters from Brazil covers from 01 / 50 to 50 / 50. The paired English and Brazilian Portuguese editions keep the same sequence.",
     "Hero overlay": "School-token scrims in `navigation.css` with separate parent, English and Portuguese values.",
     "Hero typography composition": "Bodoni Moda display, Cormorant Garamond headings and Source Sans 3 reading text through local font faces.",
     "Hero ornament": "A subdued ASH-TRA logo signature and one hairline rubric rule; no cultural motif pack.",
@@ -174,12 +174,18 @@ def actual(name, category):
     if name in {"Educational icons", "Language icons", "Contact icons", "Social icons", "Primary icon family"}:
         return "Shared interactive utility controls and relevant service/contact interfaces; no icon-only meaning."
     if name == "Hero photography":
-        return "All current photographic `.front` covers, selected by the existing bilingual route direction register."
+        return "Public bilingual covers; the 50 story choices and text-only exceptions are recorded in `project002/story-art-direction.json`."
+    if name == "Hero numbering":
+        return "All 50 Letters from Brazil stories in both languages, using `.story-folio` and the shared editorial cover rules."
     return LOCATIONS[category]
 
 def verification(name):
     if name in NOT_APPLICABLE:
         return "Route inventory and live markup reviewed; no artificial control or content added."
+    if name == "Hero numbering":
+        return "Desktop/mobile English and Portuguese story-cover captures reviewed; registry verifies all 50 paired folios and their order."
+    if name == "Hero photography":
+        return "Photo-led and text-led story covers reviewed at desktop/mobile; the registry verifies each mapped image and no-photo exception."
     return "Chromium visual review on parent, English and Portuguese representative pages; route-wide checks recorded in mission-tracker.md."
 
 def build():

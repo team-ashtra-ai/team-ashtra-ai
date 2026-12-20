@@ -45,6 +45,7 @@ Share navigation, focus behavior, form semantics, type scale, spacing logic, bor
 - Vary chapter-led essays, text-first pages, cover stories, place-led features, indexes, profiles, practical guides, timelines, quiet information pages and conversion pages according to subject. Do not vary a template by changing colour alone.
 - Use asymmetric alignments when they support the reading path. Maintain consistent outer grids and line lengths so the site still feels related.
 - Avoid ornamental repetition. Lines, folios and small marks should connect content or orient the reader. Do not add generic Celtic or Brazilian motif packs.
+- Letters from Brazil uses a numbered 50-story sequence. Choose a credited place photograph only when its subject supports the story; otherwise give the title and opening line a text-led cover. `project002/story-art-direction.json` records each English/Portuguese pair and the reason for its image choice or omission.
 
 ## 3. Colour and surfaces
 

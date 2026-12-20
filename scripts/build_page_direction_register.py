@@ -15,6 +15,7 @@ SAMPLED = {
     '/pt-br/pricing/', '/pt-br/blog/', '/pt-br/portuguese/',
 }
 STORY_ART = json.loads((ROOT / 'project002/story-art-direction.json').read_text())
+CATEGORY_ART = json.loads((ROOT / 'project002/category-art-direction.json').read_text())
 
 
 def text(node):
@@ -64,10 +65,15 @@ def main():
         classes = [v for v in main.get('class', '').split() if v != 'wrap']
         story_route = route.removeprefix('/pt-br')
         story = STORY_ART.get(story_route)
+        category_slug = story_route.removeprefix('/blog/category/').strip('/') if story_route.startswith('/blog/category/') else ''
+        category = CATEGORY_ART.get(category_slug)
         art_direction = ''
         if story:
             image = story['photo'] or 'text-led'
             art_direction = f"{story['number']:02d}/50 · {story['treatment']} · {image} · {story['reason']}"
+        elif category:
+            image = category['photo'] or 'text-led'
+            art_direction = f"Topic · {category['treatment']} · {image} · {category['reason']}"
         sections = main.xpath('.//section')
         class_summary = sorted({v for section in sections for v in section.get('class', '').split() if v})
         srcset = hero_image.get('srcset', '') if hero_image is not None else ''
@@ -92,11 +98,12 @@ def main():
             'section_count': len(sections),
             'content_section_count': len(main.xpath('.//*[@data-content-id]')),
             'logo_asset': logo[0] if logo else '',
-            'visual_evidence': ('Story family sample captured and reviewed at desktop/mobile; individual route critique pending'
-                                if story else 'Sample route captured and reviewed at desktop/mobile'
+            'visual_evidence': ('Story and topic family samples captured and reviewed at desktop/mobile; individual route critique pending'
+                                if story or category else 'Sample route captured and reviewed at desktop/mobile'
                                 if route in SAMPLED else 'Pending route-specific screenshot and critique'),
             'completion': ('Story art direction implemented; individual route critique pending'
-                           if story else 'Partial: structure indexed; page-specific creative review required'),
+                           if story else 'Topic cover direction implemented; individual route critique pending'
+                           if category else 'Partial: structure indexed; page-specific creative review required'),
         })
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open('w', newline='', encoding='utf-8') as stream:

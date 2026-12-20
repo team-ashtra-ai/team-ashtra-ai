@@ -10,6 +10,8 @@ This catalogue describes components present in the current public release. The c
 | Directory menus | `.at-group`, `.at-panel`, `.at-dir`, mobile guide and contact actions in `navigation.css` and `navigation.js` | Native disclosure controls, labelled nav regions, links remain ordinary anchors; mobile help returns focus to its menu control | Mobile guide/WhatsApp and EdBot open/close/focus reviewed at 390px; full 320px and 200% zoom sweep remains |
 | Breadcrumb | `.trail` in `prospectus.css` | Named navigation landmark, current item uses `aria-current="page"`, links exceed 44px minimum height | Ready for page sweep |
 | Editorial cover | `.front` with `.rubric`, `h1`, `.lead`, `.actions` and `.plate` in `prospectus.css` and `navigation.css` | Copy is readable over a school-themed photo scrim; the cover signature is decorative; primary actions are links | Parent, English and Portuguese covers reviewed at 390px and 1440px; route-specific crop review remains |
+| Letters from Brazil cover | `.story-cover--place`, `.story-cover--dialogue`, `.story-cover--essay`, `.story-folio` and `.plate` in `navigation.css` | The 01/50 sequence is language-neutral and decorative; body copy stays in normal flow; only reviewed, credited place images are used | Photo and text variants reviewed in both languages at desktop/mobile; 50 paired route decisions recorded |
+| Topic index cover | `.category-cover--place`, `.category-cover--dialogue`, `.category-cover--essay` in `navigation.css` | Category title and introduction remain semantic text; no forced image where no cleared image fits | Photo-led and text-led variants reviewed in both languages; ten paired route decisions recorded |
 | Chapter sequence | `.chapters`, `.chapter`, `.folio`, `.prose` | Folio text is real text; headings form the document outline; CSS grid collapses to one column | Chapter rhythm, photo panel and parent/mobile examples reviewed at 390px and 1440px |
 | Photograph chapter | `.chapter:has(.plate)` | Image can be decorative; the text remains in normal flow; a school-tinted scrim protects legibility | Representative crop reviewed; each route’s image framing remains in the page sweep |
 | Editorial voice | `.voice`, `blockquote`, `figcaption` | Quote is semantic; speaker/context remains in caption; opening mark is decorative | CSS treatment implemented; existing attributed review content remains unchanged |
@@ -41,8 +43,12 @@ These patterns are identified by real structure and content order, not palette-o
 10. **Chronological sequence** — dates and process pages, `chronology`.
 11. **Comparison and pricing layout with calculator** — pricing and package routes.
 12. **Quiet institutional/legal information page** — privacy, terms, accessibility and operational policies.
+13. **Place-led short story** — selected Brazilian setting images with a source record, title and lead in the photo composition.
+14. **Dialogue-led short story** — title and opening scene share a two-column reading path, collapsing to one column on mobile.
+15. **Text-led cultural essay** — a dark editorial plane gives subjects without a matching cleared image a distinct title and lead hierarchy.
+16. **Topic index with a reviewed cover choice** — selected categories use place photography; the rest open with type before a ruled story directory.
 
-The current set has twelve distinct useful patterns. This is a starting library, below the mission’s suggested 30–50. Do not inflate it with superficial variants; add patterns when a page’s subject and visitor task require a different narrative shape.
+The current set has sixteen distinct useful patterns. This is a starting library, below the mission’s suggested 30–50. Do not inflate it with superficial variants; add patterns when a page’s subject and visitor task require a different narrative shape.
 
 ## Rules for extending the library
 

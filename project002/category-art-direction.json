@@ -1,0 +1,12 @@
+{
+  "nature-geography": {"treatment": "place", "photo": "lencois", "reason": "A credited Brazilian landscape opens the geography category without claiming to represent every region."},
+  "culture-identity": {"treatment": "essay", "photo": null, "reason": "No single photograph can stand for cultural identity. The category heading and introduction lead."},
+  "practical-integration": {"treatment": "dialogue", "photo": null, "reason": "The category concerns varied everyday situations; a text-led cover avoids inventing people or a location."},
+  "language-immersion": {"treatment": "place", "photo": "gabinete", "reason": "A documented Brazilian reading room gives the language category a local cultural setting."},
+  "student-life": {"treatment": "dialogue", "photo": null, "reason": "No approved student photography is available for this category. The cover stays typographic."},
+  "food-everyday-life": {"treatment": "dialogue", "photo": null, "reason": "No cleared food or market image is available. The cover avoids generic food imagery."},
+  "festivals-arts": {"treatment": "place", "photo": "paraty", "reason": "The credited Paraty street has visible festive flags and supports the public arts category without identifying a specific event."},
+  "future-growth": {"treatment": "essay", "photo": null, "reason": "No documentary image fits this reflective category. The heading and lead make the subject clear."},
+  "history-heritage": {"treatment": "place", "photo": "paraty", "reason": "The credited historic street provides a concrete architectural entry into the category."},
+  "cities-regions": {"treatment": "place", "photo": "brasilia", "reason": "The capital landmark gives a concrete city entry while the category copy covers wider regions."}
+}

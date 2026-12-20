@@ -155,6 +155,20 @@
 .story-cover--essay>div{width:min(100%,58rem)}
 .story-cover--essay h1{max-width:23ch}
 .story-cover--essay .intro{max-width:42ch;padding-top:1rem;border-top:1px solid rgb(245 211 158 / 55%);font-family:var(--serif);font-style:italic;font-size:clamp(1.3rem,1.8vw,1.7rem)}
+.category-cover{width:min(100%,74rem);max-width:none;min-height:clamp(24rem,43vh,36rem);margin:clamp(1.5rem,3vw,3rem) 0 0;display:grid;align-items:end}
+.category-cover--place>div{max-width:56rem}
+.category-cover--dialogue,.category-cover--essay{width:100%;min-height:clamp(23rem,40vh,33rem);border-block:1px solid rgb(240 232 216 / 28%)}
+.category-cover--dialogue{background:#14232b}
+.category-cover--dialogue:before{background:radial-gradient(ellipse at 88% 16%,rgb(212 174 104 / 15%),transparent 43%),linear-gradient(112deg,#14232b,#193441 62%,#14232b)}
+.category-cover--dialogue>div{width:min(100%,68rem);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(15rem,.72fr);align-items:end;gap:.6rem clamp(1.5rem,5vw,5.5rem)}
+.category-cover--dialogue .eyebrow{grid-column:1/-1}
+.category-cover--dialogue h1{grid-column:1;max-width:16ch}
+.category-cover--dialogue .intro{grid-column:2;margin:0 0 .35rem;font-style:italic;font-family:var(--serif);font-size:clamp(1.35rem,2vw,1.9rem);line-height:1.34}
+.category-cover--essay{background:#17202a}
+.category-cover--essay:before{background:radial-gradient(ellipse at 91% 12%,rgb(212 174 104 / 13%),transparent 40%),linear-gradient(115deg,#17202a,#1d2932 58%,#17202a)}
+.category-cover--essay>div{width:min(100%,58rem)}
+.category-cover--essay h1{max-width:23ch}
+.category-cover--essay .intro{max-width:42ch;padding-top:1rem;border-top:1px solid rgb(245 211 158 / 55%);font-family:var(--serif);font-style:italic;font-size:clamp(1.3rem,1.8vw,1.7rem)}
 @media(max-width:760px){
  .story-cover{width:100%;min-height:clamp(23rem,55svh,33rem);padding:clamp(5.25rem,18vw,7rem) clamp(1.1rem,5vw,1.75rem) clamp(1.7rem,6vw,2.6rem)}
  .story-cover--dialogue,.story-cover--essay{min-height:clamp(23rem,52svh,31rem)}
@@ -163,6 +177,11 @@
  .story-cover--dialogue .intro{max-width:34ch;margin-top:.5rem}
  .story-cover--essay .intro{padding-top:.8rem}
  .story-cover .story-folio{top:1rem;right:1rem;font-size:.72rem}
+ .category-cover{width:100%;min-height:clamp(23rem,52svh,31rem);padding:clamp(5.25rem,18vw,7rem) clamp(1.1rem,5vw,1.75rem) clamp(1.7rem,6vw,2.6rem)}
+ .category-cover--dialogue>div{grid-template-columns:minmax(0,1fr);gap:.65rem}
+ .category-cover--dialogue .eyebrow,.category-cover--dialogue h1,.category-cover--dialogue .intro{grid-column:1}
+ .category-cover--dialogue .intro{max-width:34ch;margin-top:.5rem}
+ .category-cover--essay .intro{padding-top:.8rem}
 }
 @media(max-width:55rem){
  .prospect .front:before,.dispatch:before{background:linear-gradient(0deg,#07161cef,#091a21ae 80%,#08152177)}

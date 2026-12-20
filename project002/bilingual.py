@@ -32,6 +32,11 @@ categories = {
     'history-heritage':('História e patrimônio','History and heritage'),
     'cities-regions':('Cidades e regiões','Cities and regions')
 }
+category_art = json.loads((HERE/'category-art-direction.json').read_text())
+if set(category_art) != set(categories):
+    raise ValueError('Every reading category needs one reviewed art direction')
+if any(row['photo'] is not None and row['photo'] not in photos for row in category_art.values()):
+    raise ValueError('Category art direction references an unregistered photograph')
 contact = {
     '/english/contact/':['Fale com a Ashlyn','Conte o que vem pela frente em inglês. Pode ser uma entrevista, uma candidatura ou uma etapa do IELTS.'],
     '/portuguese/contact/':['Fale com a escola de português','Onde você vai usar o português? Conte quando quer começar e se precisa de algum documento da escola.']
@@ -63,18 +68,28 @@ def picture(doc,u,i,pt):
     pool={'english':['moher','longroom','lake'],'portuguese':['paraty','mantiqueira','lencois','brasilia','gabinete'],
           'parent':['mantiqueira','lake','paraty','moher','lencois','longroom','gabinete']}[school]
     pick={1:'mantiqueira',62:'moher',84:'paraty',33:'lake',3:'longroom',28:'lencois',12:'lake'}
-    direction=story_art.get(u)
-    names=[]
+    story_direction=story_art.get(u)
+    category_slug=u.removeprefix('/blog/category/').strip('/') if u.startswith('/blog/category/') else ''
+    category_direction=category_art.get(category_slug)
+    direction=story_direction or category_direction
     front=doc.xpath('//main/*[contains(@class,"hero")]')
     if front:
         front[0].classes.add('dispatch')
-        if direction:
+        if story_direction:
             front[0].classes.add('story-cover')
             front[0].classes.add('story-cover--'+direction['treatment'])
             front[0].set('data-story-number',str(direction['number']))
             if not front[0].xpath('.//span[@class="story-folio"]'):
                 front[0].insert(0,html.fromstring(
                     f'<span class="story-folio" aria-hidden="true">{direction["number"]:02d} / 50</span>'))
+            if direction['photo']:
+                if not front[0].xpath('.//img[@class="plate"]'):
+                    front[0].insert(0,html.fromstring('<img class="plate" alt="">'))
+            else:
+                drop(front[0],'.//img[@class="plate"]')
+        elif category_direction:
+            front[0].classes.add('category-cover')
+            front[0].classes.add('category-cover--'+direction['treatment'])
             if direction['photo']:
                 if not front[0].xpath('.//img[@class="plate"]'):
                     front[0].insert(0,html.fromstring('<img class="plate" alt="">'))
@@ -90,7 +105,6 @@ def picture(doc,u,i,pt):
         else:
             name=pick.get(i,pool[(i or sum(map(ord,u)))%len(pool)])
         if k:name=pool[(pool.index(name)+1)%len(pool)]
-        names.append(name)
         folder='edition' if name in ('moher','madeira','mantiqueira','lencois') else 'features'
         base=f'/media/{folder}/{name}'
         img.attrib.update({'src':base+'.webp','srcset':base+'-m.webp 720w, '+base+('.webp 1920w' if folder=='edition' else '.webp 1520w'),
