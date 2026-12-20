@@ -7,6 +7,7 @@ import uuid
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from catalog import INBOX, INTENTS, LANGS, SCHOOLS, SERVICES, PROGRAMMES, tr, estimate, RATE, WEEK
 from correspondence import MAIL, VERSION, render
+from communications_layout import identity
 
 BASE='https://girhytnjqizlklfpynkk.supabase.co/rest/v1/'
 
@@ -49,15 +50,16 @@ def drafts(lead):
     for audience,num,recipient in [('learner',number,lead['email']),('staff',167 if number==16 else 166,INBOX)]:
         title,body=MAIL[num]
         lang='en' if audience=='staff' else locale
-        brand='ASH-TRA English School' if school==SCHOOLS['english'] else 'ASH-TRA Portuguese School'
-        lines=[brand,tr(body,lang),tr('Request reference|Referência do pedido',lang)+' · '+reference,INBOX]
+        school_key='english' if school==SCHOOLS['english'] else 'portuguese'
+        brand=identity(school_key,lang)['name']
+        lines=[brand,tr('Hello,|Olá,',lang),tr(body,lang),tr('Request reference|Referência do pedido',lang)+' · '+reference,tr('Kind regards,\nASH-TRA|Atenciosamente,\nASH-TRA',lang),INBOX]
         if audience=='staff':lines.insert(1,intent+' · '+service+' · '+locale)
         # Stable per lead and audience. Never replace an approved, edited or sent message.
         rows.append(dict(id=str(uuid.uuid5(lead_id,'project002-receipt-'+audience)),lead_id=str(lead_id),
                          channel='email',category='transactional',recipient=recipient,
                          template_key='lead_received',status='draft',
                          payload={'subject':tr(title,lang)+' · ASH-TRA','text':'\n\n'.join(lines),
-                                  'version':VERSION,'template':f'EM-{num:03}','audience':audience}))
+                                  'version':VERSION,'school':school_key,'locale':lang,'template':f'EM-{num:03}','audience':audience}))
     return rows
 
 

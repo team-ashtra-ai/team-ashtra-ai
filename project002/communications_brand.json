@@ -1,0 +1,14 @@
+{
+  "version": "002.3",
+  "name": "ASH-TRA",
+  "site": "https://ash-tra.com",
+  "logo": "https://ash-tra.com/assets/brand/ash-tra-logo.png",
+  "email": "ashtra.hq@gmail.com",
+  "whatsapp": "+55 43 99132-4028",
+  "tagline": {"en": "Education. Culture. Discovery.", "pt-BR": "Educação. Cultura. Descoberta."},
+  "schools": {
+    "parent": {"name": {"en": "ASH-TRA", "pt-BR": "ASH-TRA"}, "night": "#17141C", "surface": "#292330", "accent": "#C5A574", "paper": "#F2EDE4", "ink": "#292330", "route": "/"},
+    "english": {"name": {"en": "ASH-TRA English School", "pt-BR": "ASH-TRA Escola de Inglês"}, "night": "#111D19", "surface": "#1B3027", "accent": "#BE9266", "paper": "#EFEEE4", "ink": "#1B3027", "route": "/english/"},
+    "portuguese": {"name": {"en": "ASH-TRA Portuguese School", "pt-BR": "ASH-TRA Escola de Português"}, "night": "#101D27", "surface": "#193441", "accent": "#D4AE68", "paper": "#F0E8D8", "ink": "#193441", "route": "/portuguese/"}
+  }
+}

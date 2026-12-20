@@ -38,7 +38,7 @@ function translate(){
 function clear(){
  epoch++;clearTimeout(timer);token=caseId=tab='';record=roster=null;
  for(const id of ['people','tabs','view'])el(id).replaceChildren();
- el('desk').hidden=el('logout').hidden=true;el('gate').hidden=false;
+ el('desk').hidden=el('logout').hidden=true;const mast=el('campus-identity');if(mast)mast.remove();el('gate').hidden=false;
  document.body.className='';el('login').reset();say('');
 }
 async function post(path,body,bearer=token){
@@ -54,7 +54,7 @@ async function post(path,body,bearer=token){
 const rpc=(action,lead,input={},request=null)=>post('/rest/v1/rpc/ashtra_campus',{p_action:action,p_lead:lead,p_input:input,p_request:request});
 function failure(){say(token?t('Could not save or load this record. Check the details and refresh before retrying.','Não foi possível salvar ou carregar. Confira os dados e atualize antes de tentar novamente.'):t('Check your login or ask the school to confirm access.','Confira seus dados ou peça à escola que verifique seu acesso.'))}
 async function openCase(id){
- caseId=id;record=null;el('tabs').replaceChildren();el('view').replaceChildren();
+ caseId=id;record=null;el('campus-identity')?.remove();el('tabs').replaceChildren();el('view').replaceChildren();
  if(!id){say(t('No assigned cases.','Nenhum caso atribuído.'));return}
  const data=await rpc('read',id);
  if(id!==caseId)return;
@@ -214,7 +214,11 @@ async function billing(panel,lead){
 }
 function render(){
  const current=roster.people.find(x=>x.id===caseId);
- document.body.className=current?.programme?.startsWith('english_')?'english':'portuguese';
+ document.body.className=current?.programme?.startsWith('english_')?'english':current?.programme?.startsWith('portuguese_')?'portuguese':'';
+ let mast=el('campus-identity');
+ if(!mast){mast=document.createElement('section');mast.id='campus-identity';el('desk').prepend(mast);}
+ const school=document.body.className==='english'?t('English School','Escola de Inglês'):document.body.className==='portuguese'?t('Portuguese School','Escola de Português'):'ASH-TRA';
+ mast.innerHTML='<div class="campus-identity-mark"><img src="/assets/brand/ash-tra-logo.png" alt=""><span>ASH-TRA · Campus</span></div><div><p class="kicker">'+esc(school)+'</p><h2>'+esc(current?.name||t('Your learning space','Seu espaço de aprendizagem'))+'</h2><p>'+t('Private educational environment','Ambiente educacional privado')+'</p></div>';
  const nav=el('tabs');nav.replaceChildren();
  const opts=options();
  for(const [k,v] of Object.entries(opts)){
@@ -240,7 +244,7 @@ function render(){
  }
  if(!record.courses?.length)h+='<p>'+t('No active course yet.','Ainda não há curso ativo.')+'</p>';
  for(const c of record.courses||[])h+=course(c);
- if(tab==='records')h+='<button type="button" id="print">'+t('Print summary','Imprimir resumo')+'</button><section id="billing"></section>';
+ if(tab==='records')h+='<button type="button" id="print">'+t('Print / save PDF summary','Imprimir / salvar resumo em PDF')+'</button><section id="billing"></section>';
  }
  el('view').innerHTML=h;el('view').tabIndex=-1;
  if(el('billing'))billing(el('billing'),caseId);

@@ -171,7 +171,10 @@ MAIL.update({
  185:('Email returned|E-mail devolvido','Pause retries. Verify the address through an agreed contact channel before sending again.|Suspenda as tentativas. Confirme o endereço por um canal combinado antes de reenviar.'),
  186:('Email complaint|Reclamação de e-mail','Stop marketing to this address. Review consent history and the provider suppression record.|Suspenda o marketing para este endereço. Confira o histórico de consentimento e o bloqueio no provedor.')
 })
-VERSION='002.2'
+from communications_copy import ADDITIONAL_MAIL
+from communications_layout import BRAND, layout, review_body
+MAIL.update({k:v for k,v in ADDITIONAL_MAIL.items() if k not in MAIL})
+VERSION=BRAND['version']
 
 
 def render(kind, number, lang, name, ref, facts, school="parent"):
@@ -186,9 +189,7 @@ def render(kind, number, lang, name, ref, facts, school="parent"):
            tr(title,lang), greeting if kind=='mail' else name, ref+' · v'+VERSION]
     if kind=='mail':lines.append(tr(content,lang))
     lines.extend(pairs+[PROVIDER, INBOX])
-    color={'english':'#123f35','portuguese':'#103f61','parent':'#894921'}[school]
-    brand={'english':'ASH-TRA English School','portuguese':'ASH-TRA Portuguese School','parent':'ASH-TRA'}[school]
-    markup=(f'<html lang="{lang}"><meta charset="utf-8"><title>{escape(lines[1])}</title>'
-            f'<body style="max-width:42rem;margin:2rem auto;font:17px/1.55 sans-serif;color:{color}">'
-            f'<header style="background:{color};color:white;padding:20px;font:24px Georgia">{brand}</header>'+''.join('<p>'+escape(x)+'</p>' for x in lines)+'</body></html>')
+    details=[(tr(FIELDS[k],lang),str(facts[k])) for k in (content.split() if kind=='doc' else facts)]
+    main=review_body([lines[0],lines[2],lines[3]]+([tr(content,lang)] if kind=='mail' else []),details,kind=='doc')
+    markup=layout(lines[1],lang,school,main,kind=='doc')
     return {'subject':lines[1],'text':'\n\n'.join(lines),'html':markup,'version':VERSION}
