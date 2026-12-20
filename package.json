@@ -8,6 +8,7 @@
     "check": "python3 docs/setup/check_site.py",
     "seo:build": "python3 scripts/seo_sync.py --local --no-submit",
     "seo:sync": "python3 scripts/seo_sync.py",
+    "visual:inventory": "python3 scripts/build_visual_inventories.py",
     "postdeploy": "python3 scripts/seo_sync.py",
     "phase-a:check": "python3 project002/check.py && node project002/test_ui.cjs && python3 project002/test_http.py && python3 project002/test_offline.py",
     "public:build": "python3 project002/public_site.py --write",

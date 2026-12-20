@@ -23,6 +23,7 @@ Run the current-release checks from the website repository. For the optional ful
 ```sh
 python3 project002/test_registry.py
 python3 project002/release_inventory.py
+npm run visual:inventory
 npm run test:forms
 node project002/test_public_interactions.cjs
 node --check navigation.js

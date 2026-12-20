@@ -130,7 +130,7 @@ Retain canonical URLs, language alternates, valid structured data, unique descri
 
 ## 10. Visual QA and traceability
 
-Each page assessment links a route to its art-direction brief, token/theme, composition, chosen assets, responsive captures, interaction states, accessibility/performance observations, factual checks and outcome. A self-score is only a prompt for critique, never evidence by itself.
+Each page assessment links a route to its art-direction brief, token/theme, composition, chosen assets, responsive captures, interaction states, accessibility/performance observations, factual checks and outcome. `page-direction-register.csv` is the first complete inventory of current page structures and route labels; it is not a substitute for page-specific creative decisions or rendered review. A self-score is only a prompt for critique, never evidence by itself.
 
 The machine-readable image register exists at `asset-manifest.csv`; logo ownership, focal-point, crop approval and page completion records remain incomplete. Capture no less than the nine mission widths; use the same browser, font/image readiness and state for matching comparisons. Document tool and test limits. A browser image is not a screen-reader or physical-device test.
 
