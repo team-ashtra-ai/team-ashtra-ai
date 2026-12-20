@@ -1,5 +1,9 @@
 # ASH-TRA · delivery register
 
+The [English release register](ENGLISH-RELEASE.md) supersedes the baseline below for English publication. Its [machine-readable evidence](english-register.json) tracks every original section, current canonical address and recorded limit.
+
+## Historical bilingual baseline
+
 107/228 signed off in this review (46.9%). 1,200 original requirements. See [individual evidence](register.json) and [original brief](brief.md). A mapped route alone earns no completion credit. The page count requires every section to have evidence and no recorded blocker. Individual mappings describe implementation, not necessarily an end-to-end test. See [release notes](RELEASE-ATLAS.md) for testing limits.
 
 979 / 1,200 section requirements mapped to implementation. 228 / 228 destinations checked on the live domain. The status ‘redirect live’ verifies routing only.
