@@ -56,7 +56,11 @@ def verify():
         if en=='/search/':assert set(doc.xpath('//div[@class="results"]/a/@href'))==scope-{u},u
         assert not re.search('cambridge|toefl|worksheet-|data-task="(?:quiz|audio)"|class="(?:practice|demonstration|phrase)"|Try it yourself|Check your answers',source,re.I),u
         if en!='/pricing/':assert not re.search(r'US\$|\bUSD\b|\$25|data-rate=|data-task="price"',source),u
-        else:assert f'US${RATE}' in source and doc.xpath('//*[@data-task="price"]/@data-rate')==[str(RATE)]
+        else:
+            pricing=json.loads((ROOT/'assets/data/pricing.json').read_text())
+            assert pricing=={'currency':'USD','hourlyRate':RATE,'lessonMinutes':60}
+            assert doc.xpath('//*[@data-task="price"]/@data-rate-source')==['/assets/data/pricing.json']
+            assert doc.xpath('//*[@data-hourly-rate]')
         for img in doc.xpath('//img'):
             assert 'alt' in img.attrib and (ROOT/img.get('src').lstrip('/')).is_file(),(u,img.get('src'))
             photos[img.get('src')].append(u)

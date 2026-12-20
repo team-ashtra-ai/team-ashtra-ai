@@ -18,11 +18,9 @@ The previous navigation commit was d7b8b3f. Its successor 733cf9c had already re
 
 Edit navigation.json for destinations and notice scheduling. Edit english.json and pt-br.txt for brief copy. Use letters.json and cartas.json for the paired stories. The last field of each cartas.json row is the English closing paragraph. The other four are the Portuguese title, lead and two paragraphs. The keys are the original English paths. Update matching labels in labels-pt.txt. The final rendering steps are student_release.py and bilingual.py. Archived planning and lesson sources under project002 are kept behind the source-directory redirect.
 
-Run the following from the website repository. For the optional browser suite, serve the checkout on loopback port 8091 and set CHROMIUM to an installed executable if needed. The test intercepts external requests and does not send student data.
+Run the current-release checks from the website repository. For the optional full browser suite, serve the checkout on loopback port 8091 and set CHROMIUM to an installed executable if needed. That test intercepts external requests and does not send student data.
 
 ```sh
-npm run public:build
-npm run public:check
 python3 project002/test_registry.py
 python3 project002/release_inventory.py
 npm run test:forms
@@ -35,9 +33,11 @@ node --check campus/campus.js
 python3 project002/test_bilingual.py
 ```
 
+**Build source drift:** `npm run public:build` and `npm run public:check` currently point to `project002/public_site.py`, which rebuilds the superseded 104-page preview graph. It does not reproduce `ashtra-bilingual-20261220-4` (472 public pages); a local check first reports generated `prospectus.css` drift. Do not run its write mode against this edition. The current-release checks above validate the committed route inventory and actual public files. A complete clean-build proof remains open until the generator is reconciled with the current release source.
+
 ## Verification and remaining evidence
 
-The local clean build matched the tracked output. The registry checked all 472 public pages for metadata, alternate language links, pricing, menu structure, media files, internal destinations, fragments and teaching exclusions. All had incoming links in their own language. The 30 account and transaction paths retained their signed-out entry screens. The checks also cover the English system pages.
+The registry checked all 472 public pages for metadata, alternate language links, pricing, menu structure, media files, internal destinations, fragments and teaching exclusions. All had incoming links in their own language. The 30 account and transaction paths retained their signed-out entry screens. The checks also cover the English system pages. The clean-build proof is currently blocked by the source drift described above.
 
 A Chromium layout sweep at 360, 768, 1280 and 1536 CSS pixels found no document-width overflow, measured heading, paragraph or field overflow, or uncaught script errors. The sweep suppressed remote calls and image downloads. Sample pages were also inspected with photography enabled. This was automated coverage with selected visual checks, not an individual visual or assistive-technology review of every page. Safari, Firefox and physical devices still need independent testing.
 
