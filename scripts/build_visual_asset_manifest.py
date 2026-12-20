@@ -10,6 +10,16 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'docs/visual-transformation/asset-manifest.csv'
 EXTENSIONS = {'.svg', '.webp', '.jpg', '.jpeg', '.png', '.gif'}
+CREDIT_LABELS = {
+    'lencois': 'Lençóis Maranhenses',
+    'mantiqueira': 'Serra da Mantiqueira',
+    'moher': 'Cliffs of Moher',
+    'brasilia': 'Catedral Metropolitana de Brasília',
+    'gabinete': 'Real Gabinete Português de Leitura, Rio de Janeiro',
+    'lake': 'Glendalough, Wicklow',
+    'longroom': 'Long Room, Trinity College Dublin',
+    'paraty': 'Paraty, Rio de Janeiro',
+}
 
 
 def local_path(value):
@@ -40,7 +50,7 @@ def main():
     public_routes = {urlsplit(item.text).path for item in ET.parse(ROOT / 'sitemap.xml').findall('.//{*}loc')}
     files = {p.resolve() for top in ('assets', 'media') for p in (ROOT / top).rglob('*')
              if p.is_file() and p.suffix.lower() in EXTENSIONS}
-    uses = {path: {'routes': set(), 'alts': set()} for path in files}
+    uses = {path: {'routes': set(), 'alts': set(), 'credits': {}} for path in files}
     for page in ROOT.rglob('*.html'):
         if any(part in {'.git', 'node_modules'} for part in page.parts):
             continue
@@ -55,11 +65,25 @@ def main():
                 route = '/'
         if route not in public_routes:
             continue
+        credits = {}
+        for paragraph in doc.xpath('//details[contains(concat(" ",normalize-space(@class)," ")," credits ")]/p'):
+            links = paragraph.xpath('.//a[@href]')
+            if len(links) >= 2:
+                label = ' '.join(links[0].itertext()).strip()
+                credits[label] = {
+                    'text': ' '.join(' '.join(paragraph.itertext()).split()),
+                    'source': links[0].get('href'),
+                    'license': links[1].get('href'),
+                }
         for element in doc.xpath('//img[@src]'):
             path = local_path(element.get('src'))
             if path in uses:
                 uses[path]['routes'].add(route)
                 uses[path]['alts'].add(element.get('alt', '[missing alt]'))
+                stem = path.stem[:-2] if path.stem.endswith('-m') else path.stem
+                label = CREDIT_LABELS.get(stem)
+                if label in credits:
+                    uses[path]['credits'][label] = credits[label]
         for element in doc.xpath('//source[@srcset]|//img[@srcset]'):
             for item in element.get('srcset', '').split(','):
                 path = local_path(item.strip().split(' ')[0])
@@ -67,6 +91,10 @@ def main():
                     uses[path]['routes'].add(route)
                     alt = element.getparent().xpath('string(./img/@alt)') if element.tag.lower() == 'source' else element.get('alt', '')
                     uses[path]['alts'].add(alt or '[responsive source]')
+                    stem = path.stem[:-2] if path.stem.endswith('-m') else path.stem
+                    label = CREDIT_LABELS.get(stem)
+                    if label in credits:
+                        uses[path]['credits'][label] = credits[label]
     rows = []
     for path in sorted(files):
         size, fmt = dimensions(path)
@@ -76,6 +104,13 @@ def main():
         variant = 'mobile' if path.stem.endswith('-m') else 'wide' if has_mobile else 'single'
         relative = path.relative_to(ROOT)
         purpose = 'Brand mark or icon' if relative.parts[:2] == ('assets', 'brand') else 'Local site media'
+        credit = use['credits'].get(CREDIT_LABELS.get(stem), {})
+        if use['routes'] and credit:
+            rights_record = 'Public page includes linked attribution, source and Creative Commons license; image mapping is confirmed by the matching credit label.'
+        elif use['routes']:
+            rights_record = 'Publicly used image without a matched footer credit; rights follow-up required.'
+        else:
+            rights_record = 'Not referenced by the public sitemap; do not reuse without provenance review.'
         rows.append({
             'path': '/' + path.relative_to(ROOT).as_posix(),
             'purpose': purpose,
@@ -87,12 +122,16 @@ def main():
             'public_reference_count': len(use['routes']),
             'public_routes': ' | '.join(sorted(use['routes'])),
             'alt_texts': ' | '.join(sorted(use['alts'])),
-            'rights_record': 'Source, permission and attribution require reconciliation; see docs/phase-a/media.md',
+            'credit_subject': CREDIT_LABELS.get(stem, ''),
+            'attribution': credit.get('text', ''),
+            'source_url': credit.get('source', ''),
+            'license_url': credit.get('license', ''),
+            'rights_record': rights_record,
             'focal_point_and_crop': 'Not yet recorded',
         })
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open('w', newline='', encoding='utf-8') as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
     print(f'Inventoried {len(rows)} image files at {OUTPUT.relative_to(ROOT)}')

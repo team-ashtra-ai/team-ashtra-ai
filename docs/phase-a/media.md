@@ -1,5 +1,7 @@
 # Original asset register
 
+**Scope note:** this is the historical review-baseline register, not the active public-image inventory. The current sitemap-referenced images and their route credits are recorded in `docs/visual-transformation/asset-manifest.csv`. The current eight photographic source/licence pairs are linked from public-page credit disclosures and checked by `project002/test_registry.py`. The large unused image collection below is retained for audit only; local presence alone does not clear those unused assets for reuse.
+
 All 198 tracked assets from the review baseline, including legacy scripts and CSS. SHA values are Git blob identifiers. Each active asset is for internal review. The historical SVG register does not establish licensing for these PNGs. Confirm the copyright holder, source licence, attribution and any model release before public use. Unused assets stay in source only.
 
 | Path | Pixel size | Bytes | Git blob | Disposition |

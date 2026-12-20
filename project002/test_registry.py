@@ -1,10 +1,21 @@
 """Check what a signed-out visitor can find, including shared markup and retired URLs."""
 import json,re
 from collections import defaultdict
+from pathlib import Path
 from urllib.parse import urlsplit,urljoin
 from xml.etree import ElementTree as ET
 from lxml import html
 from student_release import ROOT,ORIGIN,URL,MOVED,RATE,STORIES,file
+PHOTO_CREDITS={
+    'brasilia':('https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
+    'gabinete':('https://commons.wikimedia.org/wiki/File:Real_Gabinete_Portugu%C3%AAs_de_Leitura_07.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
+    'lake':('https://commons.wikimedia.org/wiki/File:Glendalough_Upper_Lake,_Wicklow_Ireland.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
+    'lencois':('https://commons.wikimedia.org/wiki/File:Len%C3%A7%C3%B3is_Maranhenses_2018.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
+    'longroom':('https://commons.wikimedia.org/wiki/File:Long_Room_Interior,_Trinity_College_Dublin,_Ireland_-_Diliff.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
+    'mantiqueira':('https://commons.wikimedia.org/wiki/File:Montanhas_da_Serra_da_mantiqueira.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
+    'moher':('https://commons.wikimedia.org/wiki/File:Cliffs_of_Moher_seen_from_water.jpg','https://creativecommons.org/licenses/by/4.0/'),
+    'paraty':('https://commons.wikimedia.org/wiki/File:Ruas_de_Paraty.jpg','https://creativecommons.org/licenses/by-sa/3.0/'),
+}
 def verify():
     paths=[n.text.removeprefix(ORIGIN) for n in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc')]
     visible=set(paths)
@@ -52,6 +63,19 @@ def verify():
         assert len(doc.xpath('//footer//nav[@class="at-dir"]/details'))==16,u
         assert len(doc.xpath('//header//nav[@id="at-menu"]'))==1,u
         assert doc.xpath('//footer//form//input[@name="consent-marketing" and @required]'),u
+        credit_paragraphs=doc.xpath('//footer//details[contains(concat(" ",normalize-space(@class)," ")," credits ")]/p')
+        if u in visible:
+            credit_links={a.get('href') for p in credit_paragraphs for a in p.xpath('.//a[@href]')}
+            assert any(x.startswith('https://commons.wikimedia.org/wiki/File:') for x in credit_links),u
+            assert any(x.startswith('https://creativecommons.org/licenses/') for x in credit_links),u
+            image_paths=[x for x in doc.xpath('//img/@src')]
+            image_paths += [part.strip().split()[0] for srcset in doc.xpath('//@srcset') for part in srcset.split(',')]
+            for image_path in image_paths:
+                stem=Path(urlsplit(image_path).path).stem.removesuffix('-m')
+                if stem not in PHOTO_CREDITS:continue
+                source_link,license_link=PHOTO_CREDITS[stem]
+                assert any(p.xpath('.//a[@href=$link]',link=source_link) for p in credit_paragraphs),(u,image_path,source_link)
+                assert any(p.xpath('.//a[@href=$link]',link=license_link) for p in credit_paragraphs),(u,image_path,license_link)
         if en=='/sitemap/':assert set(doc.xpath('//*[@id="atlas-list"]/a/@href'))==scope,u
         if en=='/search/':assert set(doc.xpath('//div[@class="results"]/a/@href'))==scope-{u},u
         assert not re.search('cambridge|toefl|worksheet-|data-task="(?:quiz|audio)"|class="(?:practice|demonstration|phrase)"|Try it yourself|Check your answers',source,re.I),u

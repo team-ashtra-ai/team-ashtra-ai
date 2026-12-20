@@ -114,7 +114,7 @@ Every interactive control needs a visible focus state, keyboard operation, touch
 
 ## 8. Image and asset governance
 
-The asset register is the source of truth for every shipped photograph, illustration, logo, icon, font and texture. Each record includes stable ID, brand, route/section, purpose, source/provenance and permission, dimensions, crop/aspect, focal point, alt text, format, responsive versions and status. Use meaningful alt text for informational images and empty alt for genuinely decorative images. The initial image inventory is `asset-manifest.csv`; it maps files, route uses, dimensions, variants and current alt values, but does not yet establish rights or focal-point records.
+The asset register is the source of truth for every shipped photograph, illustration, logo, icon, font and texture. Each record includes stable ID, brand, route/section, purpose, source/provenance and permission, dimensions, crop/aspect, focal point, alt text, format, responsive versions and status. Use meaningful alt text for informational images and empty alt for genuinely decorative images. `asset-manifest.csv` maps all image files, public route uses, dimensions, variants, current alt values and available footer credit links. The public photo source/licence links are covered by `project002/test_registry.py`; the logo ownership record and asset-specific focal-point/crop records still need work.
 
 Do not use images with unverified provenance. Preserve credits and licence links. A placeholder must be clearly private/internal, visually neutral and never shipped on a public route. Replace unresolved art direction with a documented real blocker, not generated documentary imagery.
 
@@ -132,7 +132,7 @@ Retain canonical URLs, language alternates, valid structured data, unique descri
 
 Each page assessment links a route to its art-direction brief, token/theme, composition, chosen assets, responsive captures, interaction states, accessibility/performance observations, factual checks and outcome. A self-score is only a prompt for critique, never evidence by itself.
 
-The initial machine-readable image register exists at `asset-manifest.csv`; rights, focal-point, crop approval and page completion records remain incomplete. Capture no less than the nine mission widths; use the same browser, font/image readiness and state for matching comparisons. Document tool and test limits. A browser image is not a screen-reader or physical-device test.
+The machine-readable image register exists at `asset-manifest.csv`; logo ownership, focal-point, crop approval and page completion records remain incomplete. Capture no less than the nine mission widths; use the same browser, font/image readiness and state for matching comparisons. Document tool and test limits. A browser image is not a screen-reader or physical-device test.
 
 ### Code mapping and required refinement
 
