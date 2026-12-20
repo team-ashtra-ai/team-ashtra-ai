@@ -48,7 +48,7 @@ def header(school):
     cta='Apply' if school=='portuguese' else 'Book'
     return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a></nav></div></header>'
 def footer(credits):
-    s='<footer class="at at-foot"><div class="at-inner"><div class="at-sign">'+logo('parent')+'<em>'+e(C['slogan'])+'</em>'+links({'English':'/english/','Portuguese':'/portuguese/','Explore':'/courses/','Book':'/book/'})+'</div>'
+    s='<footer class="at at-foot"><div class="at-inner"><div class="at-sign">'+logo('parent')+'<em class="at-tagline">'+e(C['slogan'])+'</em></div>'
     s+='<nav class="at-dir" aria-label="Site directory">'
     for group,items in C['directory'].items():
         s+=f'<details><summary>{e(group)}</summary>{links(items)}</details>'
