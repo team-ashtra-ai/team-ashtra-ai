@@ -103,6 +103,13 @@ def verify(root=ROOT):
         assert doc.xpath('//link[@hreflang="pt-BR"]/@href')==[ORIGIN+'/pt-br'+en],u
         assert doc.xpath('//link[@hreflang="en"]/@href')==[ORIGIN+en],u
         assert set(doc.xpath('//header//a[@class="read-language"]/@href'))=={en if pt else '/pt-br'+en},u
+        switch = doc.xpath('//header//a[@class="read-language"]')[0]
+        assert switch.get('aria-label') and not switch.text_content().strip() and switch.xpath('./svg'), u
+        current = doc.xpath('//header//span[@class="current-language"]')
+        assert len(current)==1 and current[0].get('aria-current')=='true' and current[0].get('aria-label'), u
+        assert not current[0].text_content().strip() and current[0].xpath('./svg'), u
+        assert not doc.xpath('//a[@class="at-logo"]//small[normalize-space()="Languages" or normalize-space()="Idiomas"]'), u
+        assert doc.xpath('//a[@class="skip"][@href="#main"]'), u
         assert not doc.xpath('//main//img[contains(@src,"/assets/pages/")]'),u
         scope=visible-english if pt else english
         assert len(doc.xpath('//main//h1'))==1,u

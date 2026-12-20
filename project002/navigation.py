@@ -25,9 +25,10 @@ def menus(school):
             'CELPE-Bras':{'Assessment':a['Assessment']},
             'Documents':{'Documentation':dict(a['Documentation'],Requests='/students/request-documents/')},'Pricing':prices}
 def logo(school):
-    title={'parent':'Languages','english':'English School','portuguese':'Portuguese School'}[school]
+    title={'parent':'','english':'English School','portuguese':'Portuguese School'}[school]
+    subtitle=f'<small>{title}</small>' if title else ''
     home='/' if school=='parent' else '/'+school+'/'
-    return f'<a class="at-logo" href="{home}"><img src="/assets/brand/ash-tra-logo.png" width="52" height="52" alt=""><span>ASH-TRA<small>{title}</small></span></a>'
+    return f'<a class="at-logo" href="{home}"><img src="/assets/brand/ash-tra-logo.png" width="52" height="52" alt=""><span>ASH-TRA{subtitle}</span></a>'
 def header(school):
     notice=C.get('notice')
     s='<header class="at at-head">'

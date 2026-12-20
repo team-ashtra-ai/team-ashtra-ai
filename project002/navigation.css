@@ -82,7 +82,7 @@ main .copy-photo-credits p{margin:0}
  .at-group{display:grid;grid-template-columns:1fr 48px;border-top:1px solid var(--rim)}
  .at-group>details{display:contents}
  .at-group>details>summary{grid-column:2;width:46px}
- .at-panel,.at-panel.at-1,.at-panel.at-2{position:static;grid-column:1/-1;width:auto;max-height:none;box-shadow:none;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));padding:1rem;border:0;background:#ffffff09}
+ .at-panel,.at-panel.at-1,.at-panel.at-2{position:static;grid-column:1/-1;width:auto;max-height:none;box-shadow:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem clamp(.55rem,3vw,1.25rem);padding:.75rem clamp(.4rem,2vw,.9rem);border:0;background:#ffffff09}
 
 
  .at-dir{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -100,8 +100,6 @@ main .copy-photo-credits p{margin:0}
  .at-dir summary:after{content:"+";flex:0 0 auto;color:var(--gold);font-size:1rem;line-height:1}
  .at-dir details[open]>summary:after{content:"−"}
  .at .at-dir details>a{min-height:44px;padding:.5rem .2rem .5rem 0;border-top:1px solid #ffffff14;font-size:.82rem;line-height:1.35}
- .at .at-mobile-contact{display:flex;width:100%;min-height:48px;margin-top:.55rem;padding:.7rem 1rem;justify-content:center;background:#24473e;color:#faf4e8;border:1px solid #7fa797;font-weight:700}
- .at .at-mobile-contact:is(:hover,:focus-visible){background:#31594e;color:#fff;text-decoration:underline}
  .at-foot{padding-inline:6vw}
 }
 .at-news form{display:grid;gap:.75rem;grid-template-columns:minmax(0,1fr) auto;flex:1 1 34rem;max-width:48rem;padding:1.25rem;background:#ffffff09;margin:0}
@@ -210,10 +208,7 @@ main .copy-photo-credits p{margin:0}
 @media(min-width:80rem){.prospect.coverstory .front{margin-inline:calc(50% - 49vw);padding-inline:max(7vw,calc((98vw - 1200px)/2))}}
 .at .quick-contact{display:none}
 @media(max-width:395px){
- .at .at-mobile-contact{display:flex}
- .at .at-logo{font-size:1.22rem;gap:.45rem}
- .at .at-logo small{font-size:.55rem;letter-spacing:.08em}
- .at-base .at-logo img{width:34px;height:34px}
+ .at .at-logo small{font-size:.58rem;letter-spacing:.1em}
 }
 .trail span{font-size:.92rem;color:var(--text);overflow-wrap:anywhere}
 .journal-index{display:flex;gap:.5rem 1.5rem;margin-block:2rem;flex-wrap:wrap}
@@ -277,8 +272,8 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
  .prospect .front:after{inset-block-start:1rem;inset-inline-end:1rem;width:3.5rem;height:3.5rem;opacity:.17}
 }
 @media(max-width:74rem){
- .at .at-mobile-whatsapp{display:flex;width:100%;min-height:48px;margin-top:.45rem;padding:.7rem 1rem;align-items:center;justify-content:center;background:var(--surface-raised);color:var(--ink);border:1px solid var(--accent);font:700 1rem/1.4 var(--sans);text-align:center;text-decoration:none;cursor:pointer}
- .at .at-mobile-whatsapp:is(:hover,:focus-visible){color:var(--ink);background:var(--accent);text-decoration:underline}
+ .at .at-mobile-whatsapp{display:flex;width:100%;min-height:48px;margin-top:.45rem;padding:.7rem 1rem;align-items:center;justify-content:center;background:var(--cta-whatsapp);color:var(--cta-whatsapp-text);border:1px solid var(--cta-whatsapp);font:700 1rem/1.4 var(--sans);text-align:center;text-decoration:none;cursor:pointer}
+ .at .at-mobile-whatsapp:is(:hover,:focus-visible){color:var(--cta-whatsapp-text);background:var(--cta-whatsapp-hover);text-decoration:underline}
 }
 @media(prefers-reduced-motion:reduce){.at :is(a,button,summary),.ashtra-tool{transition:none!important}}
 
@@ -290,12 +285,35 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
 .at-head .at-account>summary{min-height:44px;padding-inline:0}
 .at-head .at-account>div{left:0;right:auto}
 .at-head .at-util{padding-left:0;font-size:.875rem}
-.at-head .read-language{flex-basis:auto;white-space:nowrap;padding-inline:0}
+.at-head .read-language,.at-head .current-language{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;min-height:44px;margin:0;padding:0;flex:0 0 44px}
+.at-head .current-language svg{width:24px;height:16px;border-radius:2px;outline:2px solid var(--gold);outline-offset:3px}
+.at-head .read-language svg{box-shadow:0 0 0 1px #ffffff55}
+.at-head .read-language:hover svg{outline:2px solid var(--gold);outline-offset:3px}
+.at-head .at-util>div{gap:.65rem}
+.at .at-logo{gap:.5rem}
+.at-logo span{white-space:nowrap}
+.at-sign .at-logo img{width:68px;height:68px}
+.at-sign .at-logo span{font-size:2rem}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
+.skip:focus{clip-path:none;width:auto;height:auto;overflow:visible}
+
 .at-head .at-alert :focus-visible{outline-color:var(--paper)}
 .skip:focus{z-index:50;color:var(--ink)}
 @media(max-width:74rem){
  .at-head :is(.at-util,#at-menu) :is(a[href$="/help/"],a[href$="/search/"],a[href$="/verify/"]){display:none}
- .at .at-mobile-contact{display:flex;justify-content:center;min-height:48px;margin-top:.5rem;border:1px solid var(--line)}
+ .at-head{--padX:clamp(.65rem,2.5vw,1.5rem)}
+ .at-base{min-height:70px;gap:.15rem}
+ .at-base .at-logo{padding-block:0;font-size:clamp(1.65rem,5vw,2.15rem);gap:.35rem}
+ .at-base .at-logo img{width:clamp(52px,15vw,68px);height:clamp(52px,15vw,68px)}
+ .at-base .at-logo small{font-size:.58rem;margin-top:.1rem}
+ .at .at-toggle{min-width:64px;justify-content:flex-end;gap:.4rem}
+ #at-menu{box-sizing:border-box;max-height:min(68dvh,max(9rem,calc(100dvh - 10rem)));padding:0 .25rem max(1.25rem,calc(env(safe-area-inset-bottom) + 1rem));scroll-padding-block: .5rem 1.25rem;overscroll-behavior:contain}
+ .at-panel>div{min-width:0}
+ .at-panel b{font-size:.76rem;letter-spacing:.06em;overflow-wrap:anywhere}
+ .at-panel a{font-size:.94rem;line-height:1.25;min-height:44px;padding:.35rem .15rem;border-bottom:1px solid #ffffff12}
+ .at-panel.at-1>div{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(.55rem,3vw,1.25rem)}
+ .at-panel.at-1 b{grid-column:1/-1}
+ .at .at-mobile-contact{display:flex;justify-content:center;width:100%;min-height:48px;margin-top:.65rem;padding:.7rem 1rem;border:1px solid var(--brand-parent-mauve);font-weight:700}
 }
 @media(max-width:42rem){
  .at-head .at-util{font-size:.82rem}
@@ -306,3 +324,17 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
 @media(max-width:74rem) and (scripting:enabled){
  .at-toggle[hidden]+#at-menu{display:none}
 }
+
+/* Contact is a secondary action; keep school-specific primary conversion colours. */
+.at .at-mobile-contact, .at .quick-contact,
+main :is(a.button,a.invitation,a.planner)[href*="/contact/"],
+.edbot-panel a.edbot-cta{
+ background:var(--cta-contact);color:var(--cta-contact-text);border-color:var(--brand-parent-mauve)
+}
+.at .at-mobile-contact:is(:hover,:focus-visible),.at .quick-contact:is(:hover,:focus-visible),
+main :is(a.button,a.invitation,a.planner)[href*="/contact/"]:is(:hover,:focus-visible),
+.edbot-panel a.edbot-cta:is(:hover,:focus-visible){
+ background:var(--cta-contact-hover);color:var(--cta-contact-text);border-color:var(--brand-parent-mauve);text-decoration:underline
+}
+main[data-layout] .front .invitation[href*="/contact/"]:only-child{background:var(--cta-contact);border-color:var(--brand-parent-mauve);color:var(--cta-contact-text)}
+main[data-layout] .front .invitation[href*="/contact/"]:only-child:hover{background:var(--cta-contact-hover)}

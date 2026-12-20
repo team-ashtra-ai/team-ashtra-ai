@@ -29,15 +29,29 @@ def verify(browser, prefix):
             assert min(bounds['width'], bounds['height']) >= 44, bounds
             assert tool.evaluate('el => parseFloat(getComputedStyle(el,":before").width) >= 20')
             tool.tap(trial=True)
+        assert actions.first.evaluate('el => getComputedStyle(el.parentElement).flexDirection') == 'column'
+        assert actions.first.evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(37, 211, 102)'
+        assert page.locator('.read-language').inner_text().strip() == ''
+        expect(page.locator('.current-language')).to_have_attribute('aria-current', 'true')
+        assert page.locator('.skip').evaluate('el => getComputedStyle(el).clipPath') != 'none'
         if compact:
             toggle.tap()
             expect(menu).to_be_visible()
             for region in page.locator('#at-menu details').all():
                 region.locator('summary').tap()
                 expect(region).to_have_attribute('open', '')
+                grid = region.locator('.at-panel')
+                assert len(grid.evaluate('el => getComputedStyle(el).gridTemplateColumns').split()) == 2
+                assert grid.evaluate('el => el.scrollWidth <= el.clientWidth + 2')
                 for key in ['help','verify','search']:
                     expect(page.locator(f'.at-head a[href$="/{key}/"]:visible')).to_have_count(0)
                 page.keyboard.press('Escape')
+            contact = menu.locator('.at-mobile-contact')
+            contact.scroll_into_view_if_needed()
+            assert contact.evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(80, 61, 77)'
+            assert menu.locator('.at-mobile-whatsapp').evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(37, 211, 102)'
+            assert menu.evaluate('el => parseFloat(getComputedStyle(el).paddingBottom) >= 20')
+            expect(contact).to_be_in_viewport(ratio=1)
             page.keyboard.press('Escape')
             expect(toggle).to_be_focused()
         else:

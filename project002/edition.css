@@ -22,6 +22,8 @@
   --paper:var(--brand-parent-night);--surface:var(--brand-parent-deep);--soft:var(--brand-parent-deep);--surface-raised:var(--brand-parent-plum);
   --ink:var(--brand-parent-chalk);--text:var(--brand-parent-linen);--quiet:#C7BBC9;
   --accent:var(--brand-parent-brass);--foil:var(--accent);--line:rgb(232 223 207 / 25%);
+  --cta-contact:var(--brand-parent-plum);--cta-contact-hover:#67516A;--cta-contact-text:var(--brand-parent-chalk);
+  --cta-whatsapp:#25D366;--cta-whatsapp-hover:#48E17E;--cta-whatsapp-text:#092A16;
   --focus:#F5DDA9;--success:#A8CFB5;--warning:#E7CA8E;--danger:#F0A7A0;--info:#A6C9D7;
   --pine:var(--ink);--sea:var(--ink);
   --serif:cormorant-garamond,Georgia,serif;--sans:source-sans-3,system-ui,sans-serif;--display:bodoni-moda,Georgia,serif;

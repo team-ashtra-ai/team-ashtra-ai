@@ -255,16 +255,28 @@ def group(u,pt):
     pair={'english':('English School','Escola de inglês'),'portuguese':('Portuguese School','Escola de português'),'blog':('Letters from Brazil','Cartas do Brasil'),'students':('Student support','Atendimento ao aluno'),'courses':('Courses','Cursos'),'legal':('Policies','Políticas'),'policies':('Policies','Políticas'),'about':('About','Sobre'),'school':('Schools','Escolas')}.get(name,('ASH-TRA','ASH-TRA'))
     return pair[pt]
 
+def language_flag(en):
+    flag = ('<path fill="#fff" d="M0 0h24v16H0z"/><path fill="#169b62" d="M0 0h8v16H0z"/>'
+            '<path fill="#ff883e" d="M16 0h8v16h-8z"/>' if en else
+            '<path fill="#009b3a" d="M0 0h24v16H0z"/><path fill="#ffdf00" d="m12 1 10 7-10 7L2 8z"/>'
+            '<circle cx="12" cy="8" r="4.2" fill="#002776"/>')
+    return html.fromstring(f'<svg viewBox="0 0 24 16" aria-hidden="true" focusable="false">{flag}</svg>')
+
+
 def language_link(link, pt, url):
     label = 'English · Mudar para inglês' if pt else 'Português · Switch to Portuguese'
     link.attrib.update({'href':url, 'hreflang':'en' if pt else 'pt-BR',
                         'class':'read-language', 'aria-label':label, 'title':label})
-    settext(link, 'English' if pt else 'Português')
-    flag = ('<path fill="#fff" d="M0 0h24v16H0z"/><path fill="#169b62" d="M0 0h8v16H0z"/>'
-            '<path fill="#ff883e" d="M16 0h8v16h-8z"/>' if pt else
-            '<path fill="#009b3a" d="M0 0h24v16H0z"/><path fill="#ffdf00" d="m12 1 10 7-10 7L2 8z"/>'
-            '<circle cx="12" cy="8" r="4.2" fill="#002776"/>')
-    link.append(html.fromstring(f'<svg viewBox="0 0 24 16" aria-hidden="true" focusable="false">{flag}</svg>'))
+    settext(link, '')
+    link.append(language_flag(pt))
+    current_label = 'Português · idioma atual' if pt else 'English · current language'
+    current = html.Element('span', {'class':'current-language', 'role':'img',
+                           'aria-label':current_label, 'title':current_label, 'aria-current':'true'})
+    current.append(language_flag(not pt))
+    if pt:
+        link.addnext(current)
+    else:
+        link.addprevious(current)
 
 
 def pricing(doc, pt):

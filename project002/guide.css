@@ -23,8 +23,10 @@
 .astra-whatsapp{--icon:url("/assets/icons/whatsapp.svg")}
 .astra-edbot{--icon:url("/assets/icons/circle-help.svg")}
 .astra-top{--icon:url("/assets/icons/arrow-up.svg")}
+.ashtra-tools .astra-whatsapp{background:var(--cta-whatsapp);color:var(--cta-whatsapp-text)}
 .ashtra-tools .astra-edbot{background:var(--accent);color:var(--paper)}
 .ashtra-tools .ashtra-tool:is(:hover,:focus-visible){color:var(--paper);background:var(--ink)}
+.ashtra-tools .astra-whatsapp:is(:hover,:focus-visible){background:var(--cta-whatsapp-hover);color:var(--cta-whatsapp-text)}
 .ashtra-tools :focus-visible,.edbot-panel :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .ashtra-tools :focus-visible{z-index:1}
 html:has(.edbot-panel[open]){overflow:hidden}
@@ -69,10 +71,12 @@ html:has(.edbot-panel[open]){overflow:hidden}
 .edbot-form button:hover{background:var(--ink)}
 .edbot-privacy{font-size:.875rem;color:var(--quiet)}
 @media(max-width:74rem),(max-height:32rem){
- .ashtra-tools{flex-direction:row}
- html{scroll-padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
- .at-foot{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
- #at-menu{scroll-padding-bottom:5rem}
+ .ashtra-tools{flex-direction:column}
+ html{scroll-padding-bottom:calc(10rem + env(safe-area-inset-bottom))}
+ .at-foot{padding-bottom:calc(10rem + env(safe-area-inset-bottom))}
+ /* The menu occupies the same screen area; restore launchers once closed. */
+ body:has(.at-toggle[aria-expanded=true]) .ashtra-tools{visibility:hidden}
+ body:has(main form :focus) .ashtra-tools{visibility:hidden}
 }
 @media(max-width:32rem){
  .edbot-panel{inset:auto .5rem max(.5rem,env(safe-area-inset-bottom)) auto;width:calc(100% - 1rem)}

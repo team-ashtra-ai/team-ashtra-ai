@@ -25,7 +25,8 @@
     bar.querySelector('button').onclick = () => {
       bar.hidden = true;
       try { sessionStorage.setItem(key,'1'); } catch {}
-      head.querySelector('.at-util a').focus();
+      const next = [...head.querySelectorAll('.at-accountbar summary,.at-util a')].find(node => node.getClientRects().length);
+      next?.focus();
     };
   }
   const menu = head.querySelector('#at-menu');

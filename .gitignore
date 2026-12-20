@@ -33,3 +33,6 @@ portfolio-sites/
 .env.local
 apps/web/.env
 apps/web/.env.local
+
+# Temporary generated browser capture scripts
+/tmp????????.cjs
