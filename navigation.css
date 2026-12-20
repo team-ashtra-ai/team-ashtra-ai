@@ -158,6 +158,7 @@
 @media(min-width:80rem){.prospect.coverstory .front{margin-inline:calc(50% - 49vw);padding-inline:max(7vw,calc((98vw - 1200px)/2))}}
 .at .quick-contact{display:none}
 @media(max-width:395px){
+ .at .at-mobile-contact{display:flex}
  .at .at-logo{font-size:1.22rem;gap:.45rem}
  .at .at-logo small{font-size:.55rem;letter-spacing:.08em}
  .at-base .at-logo img{width:34px;height:34px}
@@ -166,3 +167,7 @@
 .journal-index{display:flex;gap:.5rem 1.5rem;margin-block:2rem;flex-wrap:wrap}
 .journal-index a{display:flex;min-height:44px;align-items:center}
 .editorial-note h2{margin:2.5rem 0 .8rem;color:var(--accent)}
+
+/* EdBot: local-first bilingual site guide */
+.edbot-shell{position:fixed;right:1rem;bottom:1rem;z-index:1400;font:inherit;color:#17212b}.edbot-launch{width:3.6rem;height:3.6rem;border:2px solid #e5b54f;border-radius:50%;background:#10243a;box-shadow:0 8px 28px #0004;display:grid;place-items:center;cursor:pointer}.edbot-launch img{width:2.75rem;height:2.75rem}.edbot-panel{position:absolute;right:0;bottom:4.25rem;width:min(23rem,calc(100vw - 2rem));max-height:min(38rem,calc(100vh - 7rem));overflow:auto;background:#fff;border:1px solid #d6dee6;border-radius:1rem;box-shadow:0 16px 48px #0003}.edbot-panel[hidden]{display:none}.edbot-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.65rem;padding:.7rem .85rem;background:#10243a;color:#fff}.edbot-header img{width:2.4rem;height:2.4rem}.edbot-header strong{flex:1}.edbot-close{border:0;background:transparent;color:white;font-size:1.5rem;cursor:pointer}.edbot-content{padding:1rem;display:grid;gap:.8rem}.edbot-intro,.edbot-answer p,.edbot-privacy{margin:0;line-height:1.5}.edbot-topics{display:flex;flex-wrap:wrap;gap:.4rem}.edbot-topics button,.edbot-form button{border:1px solid #cad5df;border-radius:999px;background:#f4f7fa;color:#142536;padding:.48rem .7rem;font:inherit;cursor:pointer}.edbot-answer a{display:inline-block;margin-top:.45rem;font-weight:700;color:#075e83}.edbot-cta{display:block;text-align:center;text-decoration:none;font-weight:700;color:#17212b;background:#f4c95d;border-radius:.6rem;padding:.7rem}.edbot-form{display:flex;gap:.4rem}.edbot-form input{min-width:0;flex:1;border:1px solid #aab8c5;border-radius:.55rem;padding:.65rem;font:inherit}.edbot-form button{border-radius:.55rem;background:#10243a;color:#fff}.edbot-privacy{font-size:.75rem;color:#516170}.edbot-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:480px){.edbot-shell{right:.7rem;bottom:.7rem}.edbot-launch{width:3.25rem;height:3.25rem}.edbot-panel{bottom:3.8rem;max-height:calc(100vh - 6rem)}}

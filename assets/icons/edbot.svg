@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-labelledby="title">
-  <title id="title">EdBot guide mark</title>
-  <path d="M8 11.5c5.8-2.2 11.5-1.5 16 2.2 4.5-3.7 10.2-4.4 16-2.2v22c-5.8-2.2-11.5-1.5-16 2.2-4.5-3.7-10.2-4.4-16-2.2v-22Z" stroke="#F4C95D" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M24 14v21.7M12 17.2c3.1-.7 5.9-.3 8.3 1.1M12 22c3.1-.7 5.9-.3 8.3 1.1M28 18.2c2.4-1.4 5.2-1.8 8.3-1.1" stroke="#DCE7F1" stroke-width="1.7" stroke-linecap="round"/>
-  <path d="M31.5 28.4a7.2 7.2 0 1 1 5.6-2.7l3.2 3.1h-7.1" stroke="#70D5E8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="m31.5 20.3 1.8 3.4-3.5 1.4 1.7-4.8Z" fill="#F4C95D"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-labelledby="title"><title id="title">EdBot question mark</title><circle cx="24" cy="24" r="21" fill="#10243A" stroke="#F4C95D" stroke-width="2.5"/><path d="M16.5 18a7.7 7.7 0 1 1 13 5.6c-3.3 3.1-5.5 3.7-5.5 7.2" stroke="#F4C95D" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="37" r="2.2" fill="#70D5E8"/></svg>
