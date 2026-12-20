@@ -344,11 +344,33 @@ footer a,footer .logo{color:inherit}
 @font-face{font-family:charis-sil;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/charis-sil-latin-ext-400-normal.woff2) format("woff2")}
 /* Public editorial layer. Shared templates inherit their school colours. */
 @media screen {
-:root{color-scheme:dark;--paper:#17141C;--ink:#F2EDE4;--text:#E8DFCF;--soft:#292330;--accent:#C5A574;--foil:var(--accent);--quiet:var(--text);--pine:var(--ink);--sea:var(--ink);--line:#ffffff40;--serif:cormorant-garamond,Georgia,serif;--sans:source-sans-3,system-ui,sans-serif;--display:bodoni-moda,Georgia,serif;--radius:2px;--gutter:clamp(16px,5vw,72px)}
-:root[data-school=english],.choices .english{--paper:#111D19;--soft:#1B3027;--ink:#EFEEE4;--text:#DDD8C8;--accent:#BE9266}
-:root[data-school=portuguese],.choices .portuguese{--paper:#101D27;--soft:#193441;--ink:#F0E8D8;--text:#F0E8D8;--accent:#D4AE68}
+:root{
+  color-scheme:dark;
+  --brand-parent-night:#17141C;--brand-parent-deep:#292330;--brand-parent-plum:#503D4D;
+  --brand-parent-mauve:#89768D;--brand-parent-brass:#C5A574;--brand-parent-linen:#E8DFCF;--brand-parent-chalk:#F2EDE4;
+  --brand-english-night:#111D19;--brand-english-pine:#1B3027;--brand-english-forest:#304D3E;
+  --brand-english-sage:#71876A;--brand-english-oak:#BE9266;--brand-english-stone:#DDD8C8;--brand-english-chalk:#EFEEE4;
+  --brand-portuguese-night:#101D27;--brand-portuguese-coast:#193441;--brand-portuguese-paper:#F0E8D8;--brand-portuguese-brass:#D4AE68;
+  --paper:var(--brand-parent-night);--surface:var(--brand-parent-deep);--soft:var(--brand-parent-deep);--surface-raised:var(--brand-parent-plum);
+  --ink:var(--brand-parent-chalk);--text:var(--brand-parent-linen);--quiet:var(--brand-parent-mauve);
+  --accent:var(--brand-parent-brass);--foil:var(--accent);--line:rgb(232 223 207 / 25%);
+  --pine:var(--brand-english-pine);--sea:var(--brand-portuguese-coast);
+  --serif:cormorant-garamond,Georgia,serif;--sans:source-sans-3,system-ui,sans-serif;--display:bodoni-moda,Georgia,serif;
+  --gutter:clamp(16px,5vw,72px);--content-max:1440px;--reading-width:72ch;
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-6:1.5rem;--space-8:2rem;--space-12:3rem;
+  --radius:2px;--radius-control:2px;--motion-fast:160ms;--motion-standard:260ms;
+  --ease-standard:cubic-bezier(.22,.61,.36,1);--layer-header:3;--layer-menu:5;--layer-dialog:10
+}
+:root[data-school=english],.choices .english{
+  --paper:var(--brand-english-night);--surface:var(--brand-english-pine);--soft:var(--brand-english-pine);--surface-raised:var(--brand-english-forest);
+  --ink:var(--brand-english-chalk);--text:var(--brand-english-stone);--quiet:var(--brand-english-sage);--accent:var(--brand-english-oak);
+}
+:root[data-school=portuguese],.choices .portuguese{
+  --paper:var(--brand-portuguese-night);--surface:var(--brand-portuguese-coast);--soft:var(--brand-portuguese-coast);--surface-raised:#275362;
+  --ink:var(--brand-portuguese-paper);--text:var(--brand-portuguese-paper);--quiet:#ADC0BE;--accent:var(--brand-portuguese-brass);
+}
 body{font-size:clamp(17px,1.3vw,19px);line-height:1.65;font-synthesis:none}
-.wrap{width:min(1440px,100% - var(--gutter)*2)}
+.wrap{width:min(var(--content-max),100% - var(--gutter)*2)}
 h1,main .hero h1{font:400 clamp(2.375rem,5.6vw,5.5rem)/1.05 var(--display);letter-spacing:-.02em}
 h2,.home h2{font:500 clamp(2rem,4vw,3.75rem)/1.1 var(--serif);letter-spacing:-.012em}
 h3,summary{font:600 clamp(1.625rem,2.7vw,2.625rem)/1.18 var(--serif)}

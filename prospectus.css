@@ -1,7 +1,7 @@
 /* English edition. The black plates reserve the eventual image crops under live type. */
-.prospect{padding:0 0 1rem;--lift:clamp(1.65rem,4vw,4rem);--tint:#412d42;--wash:#241d2b}
-[data-school=english] .prospect{--tint:#274c37;--wash:#152b23}
-[data-school=portuguese] .prospect{--tint:#185264;--wash:#102939}
+.prospect{padding:0 0 1rem;--lift:clamp(1.65rem,4vw,4rem);--tint:var(--brand-parent-plum);--wash:var(--brand-parent-deep)}
+[data-school=english] .prospect{--tint:var(--brand-english-forest);--wash:var(--brand-english-pine)}
+[data-school=portuguese] .prospect{--tint:#275362;--wash:var(--brand-portuguese-night)}
 .prospect :where(p,h1,h2,div,section,nav){min-width:0}
 .prospect a{transition:color .16s ease,border-color .16s ease;text-underline-offset:.24em}
 .prospect a:hover{color:var(--ink)}
