@@ -49,6 +49,7 @@ def verify(browser, prefix, width):
     page.fill('[data-task=date] input','2099-01-05')
     page.select_option('[data-task=date] select:not([id])','09:00')
     page.click('.planner')
+    page.wait_for_load_state('load')
     assert page.url.startswith(ROOT+prefix+'/portuguese/contact/?')
     assert page.input_value('[name=day]')=='2099-01-05'
     assert page.input_value('[name=hour]')=='09:00'

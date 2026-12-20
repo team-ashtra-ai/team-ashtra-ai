@@ -352,10 +352,10 @@ footer a,footer .logo{color:inherit}
   --brand-english-sage:#71876A;--brand-english-oak:#BE9266;--brand-english-stone:#DDD8C8;--brand-english-chalk:#EFEEE4;
   --brand-portuguese-night:#101D27;--brand-portuguese-coast:#193441;--brand-portuguese-paper:#F0E8D8;--brand-portuguese-brass:#D4AE68;
   --paper:var(--brand-parent-night);--surface:var(--brand-parent-deep);--soft:var(--brand-parent-deep);--surface-raised:var(--brand-parent-plum);
-  --ink:var(--brand-parent-chalk);--text:var(--brand-parent-linen);--quiet:var(--brand-parent-mauve);
+  --ink:var(--brand-parent-chalk);--text:var(--brand-parent-linen);--quiet:#C7BBC9;
   --accent:var(--brand-parent-brass);--foil:var(--accent);--line:rgb(232 223 207 / 25%);
   --focus:#F5DDA9;--success:#A8CFB5;--warning:#E7CA8E;--danger:#F0A7A0;--info:#A6C9D7;
-  --pine:var(--brand-english-pine);--sea:var(--brand-portuguese-coast);
+  --pine:var(--ink);--sea:var(--ink);
   --serif:cormorant-garamond,Georgia,serif;--sans:source-sans-3,system-ui,sans-serif;--display:bodoni-moda,Georgia,serif;
   --gutter:clamp(16px,5vw,72px);--content-max:1440px;--reading-width:72ch;
   --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-6:1.5rem;--space-8:2rem;--space-12:3rem;
@@ -364,7 +364,7 @@ footer a,footer .logo{color:inherit}
 }
 :root[data-school=english],.choices .english{
   --paper:var(--brand-english-night);--surface:var(--brand-english-pine);--soft:var(--brand-english-pine);--surface-raised:var(--brand-english-forest);
-  --ink:var(--brand-english-chalk);--text:var(--brand-english-stone);--quiet:var(--brand-english-sage);--accent:var(--brand-english-oak);
+  --ink:var(--brand-english-chalk);--text:var(--brand-english-stone);--quiet:#B4C4AE;--accent:var(--brand-english-oak);
   --focus:#F5D7B3;--success:#A9D1B5;--warning:#E9C68C;--danger:#E9A19A;--info:#A8C8D5;
 }
 :root[data-school=portuguese],.choices .portuguese{
@@ -543,6 +543,10 @@ header .atlas-link{min-width:44px;justify-content:center}
 .field-study details p{font:500 26px/1.4 var(--serif)}
 [data-school=portuguese] .field-study figure{order:1}
 #request-desk{margin-block:24px 48px}
+/* Keep the following sidebar out of the first viewport while the form initialises. */
+@media screen and (scripting:enabled){
+ .copy:has(> #request-desk[hidden][data-key]:not([data-key=""])){min-block-size:min(100svh,50rem)}
+}
 #request-desk form{margin-top:24px;padding:clamp(16px,3vw,36px)}
 #request-desk fieldset{display:grid;gap:20px;border:none;border-top:1px solid var(--line);min-width:0;padding:20px 0;margin:0 0 24px}
 #request-desk legend{font:500 30px/1.2 var(--serif);color:var(--accent);padding-right:16px}

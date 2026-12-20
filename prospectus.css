@@ -100,7 +100,7 @@
  .prospect.course .front{min-height:25rem;align-content:space-between}
  .prospect:is(.catalogue,.appointment,.recovery,.reference) .front{padding:clamp(2rem,3.6vw,4.25rem) clamp(2rem,4vw,4.5rem);align-items:center}
  .prospect:is(.catalogue,.appointment,.recovery,.reference) h1{font-size:clamp(3rem,4.6vw,4.85rem)}
- .prospect :is(.pathways,.sources){grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+ .prospect :is(.pathways,.sources){grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
  .prospect .pathways a{font-size:1.1rem}
  .front .lead p{font-size:clamp(1.23rem,1.52vw,1.5rem)}
  .prospect .chapter h2{max-width:19ch}
@@ -219,3 +219,121 @@ html[data-school=portuguese] .prospect .finish{background:linear-gradient(100deg
  html[data-school=portuguese] .prospect .finish{background:linear-gradient(180deg,rgb(212 174 104 / 8%),transparent 75%)}
 }
 @media(prefers-reduced-motion:reduce){.prospect :is(a,button,summary){transition:none!important}}
+
+/* Page compositions, keyed by the paired editorial register. */
+main[data-layout]{
+ --measure:clamp(1.3rem,4.5vw,4.5rem);
+ --trim:clamp(1.4rem,3vw,3.25rem);
+ --opening:clamp(2.12rem,4.5vw,4.85rem);
+}
+main[data-layout] .front:not(:has(.plate)){
+ background:var(--paper);box-shadow:none;border:0;border-block:1px solid var(--line);
+ padding:var(--trim) 0;min-height:0;align-items:start;
+}
+main[data-layout] .front:not(:has(.plate))::before,
+main[data-layout] .front:not(:has(.plate))::after{display:none}
+main[data-layout] .front:not(:has(.plate)) h1{color:var(--ink);font-size:var(--opening)}
+main[data-layout] .front:not(:has(.plate)) .rubric{color:var(--accent)}
+main[data-layout] .front:not(:has(.plate)) .lead p{color:var(--text)}
+main[data-layout] .front .lead p{overflow-wrap:anywhere}
+main[data-layout] .lead .actions:not(:has(a)){display:none}
+main[data-layout] .chapter:not(:has(.plate)){background:none}
+main[data-layout] .editorial-note{position:relative}
+main[data-layout] .front .invitation{max-width:100%}
+main[data-layout] .front .invitation:only-child{background:var(--accent);border-color:var(--accent);color:var(--paper);flex:0 1 auto}
+main[data-layout] .front .invitation:only-child:hover{background:var(--ink);border-color:var(--ink)}
+main[data-layout] .front:has(.plate) .rubric{color:var(--hero-emphasis)}
+/* A view across both schools, a low Atlantic horizon, and an inset street. */
+main[data-layout=horizon] .front:before,
+main[data-layout=atlantic] .front:before,
+main[data-layout=passage] .front:before{
+ background:linear-gradient(0deg, color-mix(in srgb,var(--paper) 94%,transparent),color-mix(in srgb,var(--paper) 76%,transparent) 54%,transparent 108%)
+}
+main[data-layout=atlantic] .front{align-content:end;padding-top:clamp(10rem,18vw,18rem)}
+main[data-layout=atlantic] .front .plate{object-position:43% 36%}
+main[data-layout=passage] .front{align-content:end;min-height:clamp(22rem,35vw,34rem);padding:clamp(7rem,15vw,14rem) var(--measure) var(--measure)}
+main[data-layout=passage] .front h1{font-size:clamp(2.3rem,5.25vw,5.4rem)}
+main:is([data-layout=portrait],[data-layout=street]) .front{
+ grid-template-columns:minmax(0,1fr);align-content:center;align-items:center;
+ margin-inline:0;padding:0 0 var(--trim);min-height:0;gap:1.2rem;
+ background:var(--surface);border:0
+}
+main:is([data-layout=portrait],[data-layout=street]) .front:before,
+main:is([data-layout=portrait],[data-layout=street]) .front:after{display:none}
+main:is([data-layout=portrait],[data-layout=street]) .front .plate{
+ position:static;z-index:auto;display:block;width:100%;height:clamp(9rem,36vw,19rem);object-fit:cover
+}
+main:is([data-layout=portrait],[data-layout=street]) .front :is(.mast,.lead){padding-inline:var(--measure)}
+main[data-layout=portrait] .front h1{font-size:var(--opening)}
+main[data-layout=street] .front .plate{object-position:45% 42%}
+main[data-layout=street] .front .lead{padding-bottom:0}
+/* A signed letter, spoken question, student voice or working brief. */
+main:is([data-layout=letter],[data-layout=testimony]) .front:not(:has(.plate)){
+ grid-template-columns:minmax(0,1fr);gap:1.5rem;max-width:62rem;
+ margin-inline:auto;padding-block:var(--measure);border-top:0
+}
+main[data-layout=letter] .front .lead p{font-family:var(--serif);font-size:clamp(1.5rem,2.6vw,2.3rem);line-height:1.35}
+main[data-layout=testimony] .front .lead{padding-left:var(--trim);border-left:2px solid var(--accent)}
+main[data-layout=testimony] .front .lead p{font:italic 500 clamp(1.6rem,3vw,2.6rem)/1.3 var(--serif)}
+main[data-layout=dialogue] .front:not(:has(.plate)){
+ padding:var(--measure);align-items:baseline;background:var(--surface);border-top:1px solid var(--accent)
+}
+main[data-layout=dialogue] .front:not(:has(.plate)) .lead p{font:italic 500 clamp(1.45rem,2.3vw,2.05rem)/1.32 var(--serif);color:var(--ink)}
+main[data-layout=studio] .front:not(:has(.plate)){border-top:3px solid var(--accent);padding-block:var(--measure)}
+main[data-layout=studio] .chapter .folio{border-bottom:1px solid var(--accent);padding-bottom:var(--space-2);width:fit-content}
+main[data-layout=studio] .chapter .folio:after{display:none}
+/* Compact entries let the user act before the supporting chapters. */
+main:is([data-layout=desk],[data-layout=directory]) .front:not(:has(.plate)){
+ gap:var(--space-4);padding-block:var(--trim);align-items:center;border-bottom:0
+}
+main[data-layout=desk] .hero{margin:0 0 1rem;max-width:58rem;padding-block:var(--trim);border-bottom:1px solid var(--line)}
+main[data-layout=desk] .hero h1{font-size:var(--opening)}
+main:is([data-layout=desk],[data-layout=directory]) .reader{padding-top:var(--space-4)}
+main[data-layout=directory] .front:not(:has(.plate)){background:var(--surface);padding-inline:var(--trim);border-left:3px solid var(--accent)}
+main[data-layout=directory] .reader .filters{border-top:1px solid var(--accent)}
+main[data-layout=desk] .reader .lab[data-task=price]{max-width:none}
+main[data-layout=desk] [data-hourly-rate]{color:var(--accent);white-space:nowrap}
+main[data-layout=desk] [data-task=price] output{font:400 clamp(2rem,4vw,3.25rem)/1.3 var(--display);overflow-wrap:anywhere}
+main[data-layout=record] .front:not(:has(.plate)){border-top:0;border-bottom-color:var(--accent)}
+main[data-layout=record] .front:not(:has(.plate)) h1{font:600 clamp(2.4rem,4.5vw,4.8rem)/1.05 var(--serif)}
+main[data-layout=record] .reader .copy{max-width:var(--reading-width)}
+main[data-layout=record] .editorial-note p{font:400 1.2rem/1.65 var(--sans)}
+main[data-layout=steps] .chapter{border:0;border-left:1px solid var(--line);padding-inline-start:var(--trim)}
+main[data-layout=steps] .chapter:before{content:"";position:absolute;left:-.3rem;top:clamp(2rem,4vw,4.25rem);width:.55rem;height:.55rem;background:var(--accent);border-radius:50%}
+main[data-layout=steps] .front:not(:has(.plate)){border-bottom:0}
+main[data-layout=steps] .editorial-note{border-left:1px solid var(--accent);padding-inline-start:var(--trim)}
+@media(min-width:1010px){
+ main:is([data-layout=portrait],[data-layout=street]) .front{
+  grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto;
+  gap:var(--space-6) 0;min-height:clamp(27rem,38vw,40rem);padding-block:var(--measure)
+ }
+ main:is([data-layout=portrait],[data-layout=street]) .front .mast{align-self:end;grid-column:1}
+ main:is([data-layout=portrait],[data-layout=street]) .front .lead{align-self:start;grid-column:1}
+ main:is([data-layout=portrait],[data-layout=street]) .front .plate{
+  position:absolute;inset:0 0 0 auto;width:44%;height:100%
+ }
+ main[data-layout=street] .front{grid-template-columns:1fr 1.25fr;min-height:clamp(32rem,44vw,44rem)}
+ main[data-layout=street] .front .plate{inset:0 auto 0 0}
+ main[data-layout=street] .front :is(.mast,.lead){grid-column:2}
+ main[data-layout=atlantic] .front{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+ main[data-layout=record] .front:not(:has(.plate)){grid-template-columns:1fr 1.4fr}
+ main[data-layout=desk] .reader .lab[data-task=price]{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:1.6rem}
+ main[data-layout=desk] [data-task=price] h2{grid-column:1/-1}
+ main[data-layout=desk] [data-task=price] a{justify-self:end}
+}
+@media(max-width:63rem){
+ main[data-layout=horizon] .front,main[data-layout=atlantic] .front{align-content:end;min-height:0;padding-block:clamp(6rem,16vw,10rem) var(--trim)}
+ main[data-layout] .front .lead p{line-height:1.45}
+ main[data-layout] .front:has(.plate) .actions{margin-top:var(--space-6)}
+}
+@media(max-width:42rem){
+ main[data-layout] .front:not(:has(.plate)){gap:var(--space-4)}
+ main[data-layout] .front .rubric{margin-bottom:var(--space-3)}
+ main[data-layout] .front .lead p{font-size:1.1rem}
+ main[data-layout=street] .front .plate{height:clamp(10rem,43vw,16rem)}
+ main[data-layout] .front h1{hyphens:manual}
+}
+@media(min-width:80rem){
+ main.prospect[data-layout=street] .front{margin-inline:0;padding-inline:0}
+ main.prospect[data-layout=street] .front h1{font-size:clamp(3rem,4.85vw,5.4rem)}
+}

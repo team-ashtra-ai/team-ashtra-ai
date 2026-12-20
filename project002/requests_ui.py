@@ -19,7 +19,7 @@ def export_request_assets(out):
         headers=out/'_headers'
         policy=headers.read_text()
         if "connect-src 'none'" not in policy:raise ValueError('Review the current CSP before enabling')
-        headers.write_text(policy.replace("connect-src 'none'", "connect-src https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))
+        headers.write_text(policy.replace("connect-src 'none'", "connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))
     (out/'requests.js').write_text(js)
 
 def insert_request(s,path,root,T):

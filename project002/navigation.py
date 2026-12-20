@@ -33,8 +33,10 @@ def header(school):
     s='<header class="at at-head">'
     if notice:
         attrs=' '.join(f'data-{k}="{e(notice[k])}"' for k in ('id','start','expiry','theme'))
-        s+=f'<div class="at-alert" {attrs} hidden><span>{e(notice["text"])}</span>{link(notice["cta"],notice["url"])}<button type="button" aria-label="Dismiss announcement">×</button></div>'
-    s+=f'<nav class="at-util" aria-label="School and account"><div>{links(C["utility"])}</div><div>{links(C["tools"])}<details class="at-account"><summary>Login</summary><div>{links(C["login"])}</div></details></div></nav>'
+        # Reserve the undated announcement before deferred scripts run.
+        hidden=' hidden' if notice['start'] or notice['expiry'] else ''
+        s+=f'<div class="at-alert" {attrs}{hidden}><span>{e(notice["text"])}</span>{link(notice["cta"],notice["url"])}<button type="button" aria-label="Dismiss announcement">×</button></div>'
+    s+=f'<nav class="at-accountbar" aria-label="Account access"><div><details class="at-account"><summary>Login</summary><div>{links(C["login"])}</div></details></div></nav><nav class="at-util" aria-label="Quick links"><div>{links(C["tools"])}</div></nav>'
     s+='<div class="at-base">'+logo(school)+'<a class="quick-contact" href="/contact/">Contact</a>'+'<button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main"><a class="at-mobile" href="/">Home</a>'
     for title,groups in menus(school).items():
         url=next(iter(next(iter(groups.values())).values()))
@@ -44,16 +46,15 @@ def header(school):
         for name,items in groups.items():
             s+=f'<div><b>{e(name)}</b>{links(items)}</div>'
         s+='</div></details></div>'
-    s+='<div class="at-mobile">'+links(C['tools'])+links(C['login'])+'</div>'
     cta='Apply' if school=='portuguese' else 'Book'
-    return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a></nav></div></header>'
+    return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a><a class="at-mobile-contact" href="/contact/">Contact</a></nav></div></header>'
 def footer(credits):
     s='<footer class="at at-foot"><div class="at-inner"><div class="at-sign">'+logo('parent')+'<em class="at-tagline">'+e(C['slogan'])+'</em></div>'
     s+='<nav class="at-dir" aria-label="Site directory">'
     for group,items in C['directory'].items():
         s+=f'<details><summary>{e(group)}</summary>{links(items)}</details>'
-    s+='</nav><div class="at-social"><a href="mailto:ashtra.hq@gmail.com">ashtra.hq@gmail.com</a></div>'
-    return s+'<div class="at-bottom"><span>© ASH-TRA · Londrina, Brazil · CNPJ 46.304.161/0001-70</span>'+links(C['bottom'])+'</div>'+credits+'</div></footer>'
+    s+='</nav><div class="at-social"><a href="mailto:ashtra.hq@gmail.com">ashtra.hq@gmail.com</a><a href="#top">Back to top ↑</a></div>'
+    return s+'<div class="at-bottom"><span>© ASH-TRA 2012–<span data-copyright-year>2026</span> · CNPJ 46.304.161/0001-70</span>'+links(C['bottom'])+'</div>'+credits+'</div></footer>'
 def apply(out):
     directory={}
     for name,group in C['campus'].items():

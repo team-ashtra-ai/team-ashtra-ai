@@ -1,7 +1,13 @@
 """Project 002 public facts. Prices are integer USD, durations are teaching hours."""
 from dataclasses import dataclass
 
-RATE = 25
+import json
+from pathlib import Path
+
+PRICING = json.loads((Path(__file__).resolve().parents[1] / 'assets/data/pricing.json').read_text())
+RATE = PRICING['hourlyRate']
+if PRICING['currency'] != 'USD' or PRICING['lessonMinutes'] != 60 or type(RATE) is not int or RATE <= 0:
+    raise ValueError('Expected a positive whole USD rate per teaching hour')
 WEEK = 15
 CORE = 40
 MIN_WEEKS, MAX_WEEKS = 12, 50

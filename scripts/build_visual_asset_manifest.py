@@ -23,6 +23,18 @@ CREDIT_LABELS = {
 }
 
 
+CROPS = {
+    'mantiqueira':'Keep the ridge across the centre. Use the sky above the skyline for breathing room.',
+    'lake':'Centred valley, retain the lake between slopes. Use beside the text or under the lower scrim.',
+    'moher':'Atlantic cover at 43% 36% to hold the cliff edge. Centre the standalone inset.',
+    'paraty':'Street cover at 45% 42% to retain flags and architecture. Centre shorter insets.',
+    'lencois':'Keep the central curve between dune and water. Protect lower copy with the cover scrim.',
+    'gabinete':'Centre the facade and arched windows. Use beside copy or under a story scrim.',
+    'brasilia':'Keep the cathedral spires on the central axis. Preserve negative space near the roof.',
+    'longroom':'Keep the aisle centred and the vaulted perspective visible in horizontal and vertical crops.',
+}
+
+
 def local_path(value):
     if not value or value.startswith(('data:', 'http:', 'https:', '//')):
         return None
@@ -64,6 +76,12 @@ def main():
                 'source': links[0].get('href'),
                 'license': links[1].get('href'),
             }
+    # The three dock icons are CSS masks rather than images injected by JS.
+    masks = re.findall(r'--icon:url\("([^"]+)"\)', (ROOT/'navigation.css').read_text())
+    for src in masks:
+        use = uses[local_path(src)]
+        use['routes'].update(public_routes)
+        use['alts'].add('[decorative mask on a labelled control]')
     for page in ROOT.rglob('*.html'):
         if any(part in {'.git', 'node_modules'} for part in page.parts):
             continue
@@ -74,7 +92,7 @@ def main():
         route = '/' + str(page.relative_to(ROOT).as_posix())
         if page.name == 'index.html':
             route = '/' + str(page.parent.relative_to(ROOT).as_posix()).strip('/') + '/'
-            if route == '//':
+            if route in ('//', '/./'):
                 route = '/'
         if route not in public_routes:
             continue
@@ -126,7 +144,7 @@ def main():
         elif use['routes'] and credit:
             rights_record = 'Public page includes linked attribution, source and Creative Commons license; image mapping is confirmed by the matching credit label.'
         elif use['routes']:
-            rights_record = 'Publicly used image without a matched footer credit; rights follow-up required.'
+            rights_record = 'Existing brand asset. Ownership evidence remains to be confirmed before reuse.'
         else:
             rights_record = 'Not referenced by the public sitemap; do not reuse without provenance review.'
         rows.append({
@@ -145,7 +163,8 @@ def main():
             'source_url': credit.get('source', ''),
             'license_url': credit.get('license', ''),
             'rights_record': rights_record,
-            'focal_point_and_crop': 'Not applicable to a vector UI icon' if relative.parts[:2] == ('assets', 'icons') else 'Not yet recorded',
+            'focal_point_and_crop': 'Not applicable to a vector UI icon' if relative.parts[:2] == ('assets', 'icons') else
+                CROPS.get(stem, 'Keep entire logo in frame' if use['routes'] else 'Unused in public layout'),
         })
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open('w', newline='', encoding='utf-8') as stream:

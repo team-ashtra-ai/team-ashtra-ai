@@ -126,7 +126,8 @@ def revise(doc,u,i):
         for el in m.xpath('.//a[@class="invitation"]'):el.set('href','/blog/feed.xml');el.text='Open the reading feed'
     if i==12:
         lab=m.xpath('.//*[@data-task="price"]')[0]
-        lab.set('data-rate',str(RATE))
+        lab.attrib.pop('data-rate',None)
+        lab.set('data-rate-source','/assets/data/pricing.json')
         for a in lab.xpath('./a'):a.drop_tree()
         lab.xpath('./output')[0].tail=''
         lab.append(html.fromstring('<a href="/book/">Ask for a time</a>'))
@@ -240,15 +241,14 @@ def project(out):
     navigation_js=out/'navigation.js'
     navigation_source=navigation_js.read_text()
     student_ui=(HERE/'student-site.js').read_text()
-    marker='/* EdBot: bilingual, local-first navigation and lead guidance for the current site. */'
-    if marker in navigation_source:
-        navigation_source=navigation_source[:navigation_source.index(marker)]
-    navigation_js.write_text(navigation_source+student_ui)
+    navigation_js.write_text(navigation_source.rstrip()+'\n\n'+student_ui)
+    with (out/'navigation.css').open('a') as style:
+        style.write('\n'+(HERE/'guide.css').read_text())
     (out/'requests.js').write_text((HERE/'intake.js').read_text()+'\n'+(HERE/'requests.js').read_text())
     headers=out/'_headers'
-    headers.write_text(headers.read_text().replace("connect-src 'none'","connect-src https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))
+    headers.write_text(headers.read_text().replace("connect-src 'none'","connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))
     release=json.loads((out/'release.json').read_text())
-    release.update(routes=2*len(visible),release='ashtra-bilingual-20261220-4',articles=2*len(STORIES),languages=['en','pt-BR'])
+    release.update(routes=2*len(visible),release='ashtra-bilingual-20261220-5',articles=2*len(STORIES),languages=['en','pt-BR'])
     (out/'release.json').write_text(json.dumps(release)+'\n')
     return redirects
 if __name__=='__main__':project(ROOT)

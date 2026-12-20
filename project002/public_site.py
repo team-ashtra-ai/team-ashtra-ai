@@ -102,6 +102,13 @@ if (context) {
     publish(out)
     from student_release import project
     retired=project(out)
+    # The three customised authentication shells and the Campus are maintained
+    # independently. Never deploy the intermediate preview's sign-in screens.
+    from student_release import URL, file
+    for i in range(180, 210):
+        target = file(out, URL[i])
+        if target.is_file():
+            target.unlink()
     return retired
 
 
@@ -141,7 +148,7 @@ def verify(out,rows):
         for href in doc.xpath('//a/@href'):
             url=urlsplit(urljoin(ORIGIN+path,href))
             require(href.startswith(('https://commons.wikimedia.org/wiki/File:', 'https://creativecommons.org/licenses/')) or href=='mailto:'+INBOX or (url.netloc=='ash-tra.com' and url.path in paths|{'/blog/feed.xml','/campus/'}),href)
-    print('Verified public release',RELEASE,len(paths),'pages')
+    print('Verified intermediate pages',RELEASE,len(paths),'pages')
 
 
 if __name__=='__main__':
@@ -151,6 +158,8 @@ if __name__=='__main__':
     with TemporaryDirectory() as tmp:
         out=Path(tmp)/'site'
         retired=generate(out)
+        from test_registry import verify as verify_release
+        verify_release(out)
         if args.write:
             for u in retired:(ROOT/u[1:]/"index.html").unlink(missing_ok=True)
             for lang in ("en","pt"):(ROOT/"media"/f"worksheet-{lang}.txt").unlink(missing_ok=True)
@@ -162,4 +171,4 @@ if __name__=='__main__':
                     dest.parent.mkdir(exist_ok=True,parents=True)
                     shutil.copyfile(path,dest)
                 else:
-                    require(dest.read_bytes()==path.read_bytes(),('Generated file drift',str(dest)))
+                    require(dest.is_file() and dest.read_bytes()==path.read_bytes(),('Generated file drift',str(dest)))

@@ -1,11 +1,14 @@
 """Publish matching public editions. Account and transaction screens stay private."""
 from copy import deepcopy
 from html import escape
+import csv
 import json
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
-from lxml import html
+from lxml import html, etree
+from PIL import Image
+from functools import cache
 from catalog import ORIGIN, RATE
 from requests_ui import insert_request
 from inventory228 import HERE
@@ -60,57 +63,67 @@ def translate(node):
             leaf.tail=leaf.tail.replace(leaf.tail.strip(),labels[leaf.tail.strip()])
         aria=leaf.get('aria-label')
         if aria:
-            if aria.endswith(' links'):aria=aria[:-6]
+            if aria not in labels and aria.endswith(' links'):aria=aria[:-6]
             leaf.set('aria-label',labels.get(aria,aria))
 
+with (HERE/'page-art-direction.csv').open() as stream:
+    page_art = {row['route']: row for row in csv.DictReader(stream)}
+
+# Cropping is relative to each responsive source. No text is embedded in a photo.
+@cache
+def photo_source(name):
+    folder = 'edition' if name in ('moher','mantiqueira','lencois') else 'features'
+    base = f'/media/{folder}/{name}'
+    with Image.open(HERE.parent / (base[1:]+'.webp')) as original:
+        width, height = original.size
+    return base, width, height
+
+
+def plate(name, *, chapter=False, narrow=False):
+    base, width, height = photo_source(name)
+    sizes = '(min-width: 1010px) 42vw, 100vw' if narrow or chapter else '100vw'
+    img = html.Element('img', {
+        'class':'plate', 'src':base+'.webp', 'alt':'', 'width':str(width), 'height':str(height),
+        'srcset':f'{base}-m.webp 720w, {base}.webp {width}w', 'sizes':sizes,
+        'loading':'lazy' if chapter else 'eager', 'decoding':'async', 'aria-hidden':'true',
+    })
+    if not chapter:
+        img.set('fetchpriority','high')
+    return img
+
+
 def picture(doc,u,i,pt):
-    school=doc.get('data-school')
-    pool={'english':['moher','longroom','lake'],'portuguese':['paraty','mantiqueira','lencois','brasilia','gabinete'],
-          'parent':['mantiqueira','lake','paraty','moher','lencois','longroom','gabinete']}[school]
-    pick={1:'mantiqueira',62:'moher',84:'paraty',33:'lake',3:'longroom',28:'lencois',12:'lake'}
-    story_direction=story_art.get(u)
-    category_slug=u.removeprefix('/blog/category/').strip('/') if u.startswith('/blog/category/') else ''
-    category_direction=category_art.get(category_slug)
-    direction=story_direction or category_direction
-    front=doc.xpath('//main/*[contains(@class,"hero")]')
-    if front:
-        front[0].classes.add('dispatch')
-        if story_direction:
-            front[0].classes.add('story-cover')
-            front[0].classes.add('story-cover--'+direction['treatment'])
-            front[0].set('data-story-number',str(direction['number']))
-            if not front[0].xpath('.//span[@class="story-folio"]'):
-                front[0].insert(0,html.fromstring(
-                    f'<span class="story-folio" aria-hidden="true">{direction["number"]:02d} / 50</span>'))
-            if direction['photo']:
-                if not front[0].xpath('.//img[@class="plate"]'):
-                    front[0].insert(0,html.fromstring('<img class="plate" alt="">'))
-            else:
-                drop(front[0],'.//img[@class="plate"]')
-        elif category_direction:
-            front[0].classes.add('category-cover')
-            front[0].classes.add('category-cover--'+direction['treatment'])
-            if direction['photo']:
-                if not front[0].xpath('.//img[@class="plate"]'):
-                    front[0].insert(0,html.fromstring('<img class="plate" alt="">'))
-            else:
-                drop(front[0],'.//img[@class="plate"]')
-        elif not front[0].xpath('.//img[@class="plate"]'):
-            front[0].insert(0,html.fromstring('<img class="plate" alt="">'))
-    for k,img in enumerate(doc.xpath('//main//img[@class="plate"]')):
-        if direction:
-            name=direction['photo']
-            if not name:
-                continue
-        else:
-            name=pick.get(i,pool[(i or sum(map(ord,u)))%len(pool)])
-        if k:name=pool[(pool.index(name)+1)%len(pool)]
-        folder='edition' if name in ('moher','madeira','mantiqueira','lencois') else 'features'
-        base=f'/media/{folder}/{name}'
-        img.attrib.update({'src':base+'.webp','srcset':base+'-m.webp 720w, '+base+('.webp 1920w' if folder=='edition' else '.webp 1520w'),
-                           'sizes':'100vw','loading':'lazy' if k else 'eager','decoding':'async'})
-        if not k:img.set('fetchpriority','high')
+    main = doc.xpath('//main')[0]
+    drop(main, './/img[@class="plate"]')
     drop(doc,'//footer//details[contains(@class,"credits")]')
+    if u in page_art:
+        row = page_art[u]
+        layout = row['layout']
+        main.set('data-layout', layout)
+        front = main.xpath('./div[@class="front"]|./section[contains(@class,"hero")]')[0]
+        if row['photo']:
+            front.insert(0, plate(row['photo'], narrow=layout in ('portrait','street')))
+        # Only use secondary pictures with a specific chapter subject.
+        chapter_photo = {1:'paraty', 62:'longroom', 84:'mantiqueira'}.get(i)
+        if chapter_photo:
+            for section in main.xpath('./div[@class="chapters"]/section[2]/div[@class="prose"]'):
+                section.append(plate(chapter_photo, chapter=True))
+        return
+    story = story_art.get(u)
+    slug = u.removeprefix('/blog/category/').strip('/')
+    direction = story or category_art.get(slug)
+    if not direction:
+        return  # Unindexed system pages use the plain recovery masthead.
+    front = main.xpath('./section[contains(@class,"hero")]')[0]
+    kind = 'story-cover' if story else 'category-cover'
+    front.classes.update(['dispatch',kind,kind+'--'+direction['treatment']])
+    if direction['photo']:
+        front.insert(0,plate(direction['photo']))
+    if story:
+        front.set('data-story-number',str(story['number']))
+        front.insert(0,html.fromstring(
+            f'<span class="story-folio" aria-hidden="true">{story["number"]:02d} / 50</span>'))
+
 
 def portuguese(doc,u,i,info):
     doc.set('lang','pt-BR')
@@ -242,6 +255,53 @@ def group(u,pt):
     pair={'english':('English School','Escola de inglês'),'portuguese':('Portuguese School','Escola de português'),'blog':('Letters from Brazil','Cartas do Brasil'),'students':('Student support','Atendimento ao aluno'),'courses':('Courses','Cursos'),'legal':('Policies','Políticas'),'policies':('Policies','Políticas'),'about':('About','Sobre'),'school':('Schools','Escolas')}.get(name,('ASH-TRA','ASH-TRA'))
     return pair[pt]
 
+def language_link(link, pt, url):
+    label = 'English · Mudar para inglês' if pt else 'Português · Switch to Portuguese'
+    link.attrib.update({'href':url, 'hreflang':'en' if pt else 'pt-BR',
+                        'class':'read-language', 'aria-label':label, 'title':label})
+    settext(link, 'English' if pt else 'Português')
+    flag = ('<path fill="#fff" d="M0 0h24v16H0z"/><path fill="#169b62" d="M0 0h8v16H0z"/>'
+            '<path fill="#ff883e" d="M16 0h8v16h-8z"/>' if pt else
+            '<path fill="#009b3a" d="M0 0h24v16H0z"/><path fill="#ffdf00" d="m12 1 10 7-10 7L2 8z"/>'
+            '<circle cx="12" cy="8" r="4.2" fill="#002776"/>')
+    link.append(html.fromstring(f'<svg viewBox="0 0 24 16" aria-hidden="true" focusable="false">{flag}</svg>'))
+
+
+def pricing(doc, pt):
+    # Keep the rate readable before JS and share the same data with the calculator.
+    lead = doc.xpath('//main//div[@class="lead"]/p')[0]
+    before, after = lead.text.split(f'US${RATE}')
+    lead.text = before
+    rate = etree.SubElement(lead, 'strong', {'data-hourly-rate':''})
+    rate.text, rate.tail = f'US${RATE}', after
+    description = ('Consulte a tarifa horária de aulas individuais de inglês ou português e estime o valor para o total de horas desejado.'
+                   if pt else 'See the hourly rate for English or Brazilian Portuguese and estimate the total for any number of teaching hours.')
+    for node in doc.xpath('//meta[@name="description" or @property="og:description" or @name="twitter:description"]'):
+        node.set('content', description)
+    for script in doc.xpath('//script[@type="application/ld+json"]'):
+        schema = json.loads(script.text)
+        for item in schema.get('@graph', [schema]):
+            if item.get('@type') == 'WebPage':
+                item['description'] = description
+        script.text = json.dumps(schema, ensure_ascii=False, separators=(',',':')).replace('<',r'\u003c')
+
+
+def acknowledgements(doc, pt):
+    section = etree.SubElement(doc.xpath('//main')[0], 'section', {'class':'copy-photo-credits'})
+    etree.SubElement(section, 'h2').text = 'Créditos das fotografias' if pt else 'Photo acknowledgements'
+    listing = etree.SubElement(section, 'ul')
+    for name in ('mantiqueira','lake','lencois','longroom','gabinete','moher','paraty','brasilia'):
+        photo = photos[name]
+        credit = etree.SubElement(etree.SubElement(listing, 'li'), 'p')
+        source = etree.SubElement(credit, 'a', href=quote(photo['provenance'], safe=':/,_'))
+        source.text = photo['alt']
+        source.tail = ' · © ' + photo['credit'] + ' · '
+        licence = etree.SubElement(credit, 'a', href=photo['rights'])
+        kind, version = photo['rights'].strip('/').split('/')[-2:]
+        licence.text = f'{kind.upper()} {version} · Creative Commons'
+        licence.tail = ' · Recorte e compressão' if pt else ' · Cropped and compressed'
+
+
 def release(out,visible,ids,urls):
     from student_release import file
     info={urls[i]:v for i,v in copy.items()}
@@ -249,6 +309,9 @@ def release(out,visible,ids,urls):
     info.update({u:v[:4] for u,v in stories.items()})
     for slug,(pt,en) in categories.items():
         info['/blog/category/'+slug+'/']=[pt,'Crônicas de Cartas do Brasil sobre '+pt[0].lower()+pt[1:]+'.']
+    expected = set(visible) - story_art.keys() - {'/blog/category/'+k+'/' for k in categories}
+    if expected != page_art.keys():
+        raise ValueError(f'Missing or obsolete page art directions: {expected ^ page_art.keys()}')
     states=[urls[i] for i in range(224,229)]
     assert set(info)==set(visible+states),set(visible+states)^set(info)
     feed=ET.parse(out/'blog/feed.xml')
@@ -296,10 +359,11 @@ def release(out,visible,ids,urls):
                 a=doc.xpath('//main/nav[@class="pathways"]/a')[0]
                 a.set('href','/');settext(a,'English')
             for link in doc.xpath('//header//a[@href="/language/" or @href="/pt-br/language/"]'):
-                link.set('href',u if pt else '/pt-br'+u)
-                link.set('hreflang','en' if pt else 'pt-BR')
-                link.set('class','read-language')
-                settext(link,'English' if pt else 'Português')
+                language_link(link, pt, u if pt else '/pt-br'+u)
+            if i == 12:
+                pricing(doc, pt)
+            if i == 218:
+                acknowledgements(doc, pt)
             for lang,target in [('en',u),('pt-BR','/pt-br'+u),('x-default',u)]:
                 doc.xpath('//head')[0].append(html.fromstring(f'<link rel="alternate" hreflang="{lang}" href="{ORIGIN+target}">',parser=html.HTMLParser()).xpath('//link')[0])
             if i==221:organise_atlas(doc,pt,ids)
@@ -312,6 +376,15 @@ def release(out,visible,ids,urls):
             for crumb in doc.xpath('//nav[@class="trail"]'):
                 crumb.append(html.fromstring('<span aria-current="page">'+escape(doc.xpath('string(//h1)'))+'</span>'))
             picture(doc,u,i,pt)
+            fonts = ['source-sans-3-latin-400-normal','bodoni-moda-latin-400-normal']
+            if i in (1,62,84):
+                fonts.append('bodoni-moda-latin-400-italic')
+            style = doc.xpath('//link[@rel="stylesheet"]')[0]
+            for font in fonts:
+                style.addprevious(html.Element('link', {
+                    'rel':'preload', 'as':'font', 'type':'font/woff2', 'crossorigin':'anonymous',
+                    'href':f'/media/edition/{font}.woff2'
+                }))
             dest=file(out,addr)
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_text(html.tostring(doc,encoding='unicode',doctype='<!doctype html>'))

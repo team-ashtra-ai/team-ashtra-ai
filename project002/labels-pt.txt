@@ -266,3 +266,5 @@ IELTS papers=Partes do IELTS
 Related IELTS services=Outras opções para o IELTS
 5 out of 5 stars=5 de 5 estrelas
 Choose a programme=Escolha um curso
+Account access=Conta e acesso
+Quick links=Atalhos

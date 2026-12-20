@@ -2,6 +2,9 @@
   const head = document.querySelector('.at-head');
   if (!head) return;
   const br = document.documentElement.lang === 'pt-BR';
+  document.querySelectorAll('[data-copyright-year]').forEach(node => {
+    node.textContent = String(new Date().getFullYear());
+  });
   // Preserve only public form context when switching languages.
   for (const link of head.querySelectorAll('.read-language')) {
     const url = new URL(link.href);
@@ -27,6 +30,16 @@
   }
   const menu = head.querySelector('#at-menu');
   const toggle = head.querySelector('.at-toggle');
+  if (menu && !menu.querySelector('.at-mobile-whatsapp')) {
+    const whatsapp = document.createElement('a');
+    whatsapp.className = 'at-mobile-whatsapp';
+    whatsapp.href = 'https://wa.me/5543991324028';
+    whatsapp.target = '_blank';
+    whatsapp.rel = 'noopener';
+    whatsapp.textContent = 'WhatsApp';
+    const contact = menu.querySelector('.at-mobile-contact');
+    menu.insertBefore(whatsapp, contact || null);
+  }
   const small = matchMedia('(max-width:74rem)');
   const boxes = [...head.querySelectorAll('details')];
   const close = except => boxes.forEach(box => { if (box !== except) box.open = false; });
@@ -68,4 +81,78 @@
     e.preventDefault();
     stops[(index + (['ArrowDown','ArrowRight'].includes(e.key) ? 1 : -1) + stops.length) % stops.length].focus();
   });
+})();
+(() => {
+  const br = document.documentElement.lang === 'pt-BR';
+  const text = (en, pt) => br ? pt : en;
+  const reset = document.querySelector('[data-reset-notice]');
+  if (reset) reset.onclick = () => {
+    try {
+      sessionStorage.removeItem('ashtra.notice.' + document.querySelector('.at-alert').dataset.id);
+      location.reload();
+    } catch { reset.textContent = text('Storage is unavailable in this browser','O armazenamento está indisponível neste navegador.'); }
+  };
+  const route = document.querySelector('#booking-school');
+  if(route){
+    const focus = document.querySelector('#booking-focus');
+    const next = document.querySelector('.planner');
+    const teacher = document.querySelector('#booking-teacher');
+    const programmes = br ? {
+      english: ['IELTS','Universidade e escrita acadêmica','Entrevistas e trabalho','Conversação','Preciso de orientação'],
+      portuguese: ['Português cotidiano','Português profissional','CELPE-Bras','Curso intensivo','Preciso de orientação']
+    } : {
+      english: ['IELTS','University and academic writing','Interviews and work','Conversation','Help me choose'],
+      portuguese: ['Everyday Portuguese','Professional Portuguese','CELPE-Bras','Intensive study','Help me choose']
+    };
+    function carry(){
+      const url = new URL(next.href);
+      url.pathname = (br ? '/pt-br/' : '/') + route.value + '/contact/';
+      url.searchParams.set('focus',focus.value);
+      next.href = url.href;
+      next.textContent = text('Request this time','Solicitar este horário');
+      const lab = route.closest('[data-task]');
+      const date = lab.querySelector('input[type=date]');
+      const time = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
+      for (const link of document.querySelectorAll('.read-language')) {
+        const target = new URL(link.href);
+        target.searchParams.set('school',route.value);
+        target.searchParams.set('programme',focus.selectedIndex);
+        target.searchParams.set('day',date.value);
+        target.searchParams.set('hour',time.value);
+        link.href=target.href;
+      }
+    }
+    function choose(){
+      teacher.textContent = route.value === 'english' ? text('Teacher · Ashlyn','Professora · Ashlyn') : text('The Portuguese School will confirm your teacher before you book.','A escola confirma o professor de português antes da reserva.');
+      focus.replaceChildren(...programmes[route.value].map(v => new Option(v,v)));
+      carry();
+    }
+    route.onchange = choose;
+    focus.onchange = carry;
+    const params = new URLSearchParams(location.search);
+    if (params.get('school') === 'portuguese') route.value='portuguese';
+    choose();
+    const lab = route.closest('[data-task]');
+    const day = lab.querySelector('input[type=date]');
+    const hour = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
+    if (/^[0-4]$/.test(params.get('programme'))) focus.selectedIndex=Number(params.get('programme'));
+    if (params.has('day')) day.value=params.get('day');
+    if ([...hour.options].some(o=>o.value===params.get('hour'))) hour.value=params.get('hour');
+    if (day.value) day.dispatchEvent(new Event('input',{bubbles:true}));
+    lab.addEventListener('input',carry);
+    next.addEventListener('click',e=>{
+      if (!new URL(next.href).searchParams.has('day')) {
+        e.preventDefault();
+        day.setCustomValidity(text('Choose a future weekday.','Escolha um dia útil futuro.'));
+        day.reportValidity();
+        day.setCustomValidity('');
+      }
+    });
+    carry();
+  }
+  const form = document.querySelector('#study-request');
+  if (form) {
+    const focus = new URLSearchParams(location.search).get('focus');
+    if(focus && focus.length <= 70 && !form.elements.goal.value) form.elements.goal.value = focus + ' — ';
+  }
 })();

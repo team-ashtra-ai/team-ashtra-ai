@@ -10,7 +10,8 @@
 - No new font or asset dependency will be introduced until license, language coverage, local availability and ongoing cost are established.
 - The supplied brief says it names 83 elements, but its hero, section, component and icon lists name 85. The implementation register includes every named item and records intentional non-use decisions instead of adding placeholder components.
 - The cover signature reuses the current local ASH-TRA mark. It is decorative and subordinate to page copy; no new cultural or national motif was introduced.
-- Parent, English and Portuguese mastheads now use their existing deep-ground and accent tokens. Below 74rem the floating dock is hidden to keep it clear of reading and calls to action; the expanded mobile menu exposes the local guide, WhatsApp and contact actions.
-- The public help panel now uses the existing small circle-help icon instead of a 3.5 MB embedded artwork file. Its toolbar uses the same local line-icon style for help and back-to-top.
-- Newsletter routes now say email sign-up is unavailable and point to the public reading feed. Navigation labels are neutral in both languages, and the source copy matches the published pages.
-
+- Parent, English and Portuguese mastheads share their school’s ink and accent. The founder’s latest direction keeps the floating controls visible at all sizes. The compact header holds account and language links in one row and omits the Help, Verify and Search destinations. The menu retains WhatsApp and Contact.
+- EdBot opens only from the centre button on compact screens or the middle button at the right on desktop. The local dialog uses the current school theme and native focus handling. Quick answers link to the corresponding reading language. Questions are processed locally.
+- Newsletter routes explain that sign-up is unavailable and link to published reading.
+- [Milestone 05](milestone-05/README.md) resolves the build drift documented at milestone 04. All 236 page pairs now have a recorded cover choice. The limited collection of credited photographs is used where the subject fits. Practical and policy pages lead directly into the task or record.
+- The production builder verifies the final bilingual files before publishing to the checkout. Keep `assets/data/pricing.json` authoritative and preserve the independently maintained Campus and account screens.

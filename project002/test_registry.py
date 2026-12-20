@@ -6,7 +6,7 @@ from urllib.parse import urlsplit,urljoin
 from xml.etree import ElementTree as ET
 from lxml import html
 from student_release import ROOT,ORIGIN,URL,MOVED,RATE,STORIES,file
-from bilingual import category_art,story_art
+from bilingual import category_art,story_art,page_art,photo_source
 PHOTO_CREDITS={
     'brasilia':('https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
     'gabinete':('https://commons.wikimedia.org/wiki/File:Real_Gabinete_Portugu%C3%AAs_de_Leitura_07.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
@@ -17,25 +17,32 @@ PHOTO_CREDITS={
     'moher':('https://commons.wikimedia.org/wiki/File:Cliffs_of_Moher_seen_from_water.jpg','https://creativecommons.org/licenses/by/4.0/'),
     'paraty':('https://commons.wikimedia.org/wiki/File:Ruas_de_Paraty.jpg','https://creativecommons.org/licenses/by-sa/3.0/'),
 }
-def verify():
-    paths=[n.text.removeprefix(ORIGIN) for n in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc')]
+def verify(root=ROOT):
+    # Resolve generated pages only in the build. Shared assets and protected
+    # screens are versioned separately and must already exist in the checkout.
+    def target_file(path):
+        if path.endswith('/'):
+            return file(ROOT if path in protected or path.startswith('/campus/') else root, path)
+        return (ROOT if path.startswith('/assets/') else root) / path.lstrip('/')
+    protected = {URL[i] for i in range(180, 210)}
+    paths=[n.text.removeprefix(ORIGIN) for n in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
     visible=set(paths)
-    assert len(paths)==len(visible)==json.loads((ROOT/'release.json').read_text())['routes']
+    assert len(paths)==len(visible)==472==json.loads((root/'release.json').read_text())['routes']
     english={u for u in visible if not u.startswith('/pt-br/')}
     assert visible==english|{'/pt-br'+u for u in english}
-    assert len(ET.parse(ROOT/'pt-br/blog/feed.xml').findall('.//item'))==len(STORIES)
+    assert len(ET.parse(root/'pt-br/blog/feed.xml').findall('.//item'))==len(STORIES)
     assert set(STORIES)<=visible and len(STORIES)==50
-    assert len(ET.parse(ROOT/'blog/feed.xml').findall('.//item'))==len(STORIES)
+    assert len(ET.parse(root/'blog/feed.xml').findall('.//item'))==len(STORIES)
     assert set(story_art)==set(STORIES) and {v['number'] for v in story_art.values()}==set(range(1,51))
     assert all(v['treatment'] in {'place','dialogue','essay'} and (v['photo'] is None or v['photo'] in PHOTO_CREDITS)
                for v in story_art.values())
     assert len(category_art)==10 and all(v['treatment'] in {'place','dialogue','essay'} and
                                            (v['photo'] is None or v['photo'] in PHOTO_CREDITS)
                                            for v in category_art.values())
-    assert not any((ROOT/'media'/f'worksheet-{loc}.txt').exists() for loc in ['en','pt'])
-    redirects=(ROOT/'_redirects').read_text().splitlines()
+    assert not any((root/'media'/f'worksheet-{loc}.txt').exists() for loc in ['en','pt'])
+    redirects=(root/'_redirects').read_text().splitlines()
     for old,new in MOVED.items():
-        assert not file(ROOT,old).exists() and old not in visible,old
+        assert not file(root,old).exists() and old not in visible,old
         assert f'{old} {new} 301' in redirects and new in visible,(old,new)
     for i,p in URL.items():
         assert (p in visible)==(i<224 and not 180<=i<=209 and p not in MOVED),p
@@ -44,10 +51,18 @@ def verify():
             assert gate.xpath('//form[@id="login"]') and gate.xpath('//html/@data-entry'),p
             assert gate.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+p],p
             assert 'noindex' in gate.xpath('//meta[@name="robots"]/@content')[0],p
+    policy = (root/'_headers').read_text().split('/media/*')[0]
+    assert "connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake;" in policy
+    assert len(page_art) == 176
+    assert set(page_art) == english - set(STORIES) - {f'/blog/category/{slug}/' for slug in category_art}
+    layouts = {'atlantic','street','horizon','passage','portrait','testimony','letter','studio',
+               'steps','dialogue','directory','record','desk'}
+    assert all(item['layout'] in layouts and item['reason'] for item in page_art.values())
     photos=defaultdict(list)
     titles=set();descriptions=set();fragments={};links=set()
-    for u in sorted(visible|{URL[i] for i in range(224,229)}):
-        source=file(ROOT,u).read_text()
+    states = {URL[i] for i in range(224,229)}
+    for u in sorted(visible | states | {'/pt-br' + p for p in states}):
+        source=file(root,u).read_text()
         doc=html.fromstring(source)
         ids=doc.xpath('//@id')
         assert len(ids)==len(set(ids)),u
@@ -56,6 +71,18 @@ def verify():
         assert doc.xpath('//meta[@name="robots"]/@content')==(['index,follow'] if u in visible else ['noindex,nofollow']),u
         pt=u.startswith('/pt-br/')
         en=u[6:] if pt else u
+        if en in page_art:
+            plan = page_art[en]
+            assert doc.xpath('//main/@data-layout') == [plan['layout']], u
+            actual = doc.xpath('//main/*[contains(@class,"front") or contains(@class,"hero")]/img/@src')
+            expected = [photo_source(plan['photo'])[0]+'.webp'] if plan['photo'] else []
+            assert actual == expected, (u,actual,expected)
+        for plate in doc.xpath('//main//img[@class="plate"]'):
+            name = Path(plate.get('src')).stem
+            assert name in PHOTO_CREDITS, (u,name)
+            _, width, height = photo_source(name)
+            assert (plate.get('width'),plate.get('height')) == (str(width),str(height)),u
+            assert plate.get('sizes') and plate.get('srcset'),u
         if en in story_art:
             direction=story_art[en]
             hero=doc.xpath('//main/*[contains(concat(" ",normalize-space(@class)," ")," story-cover ")]')
@@ -91,7 +118,7 @@ def verify():
         assert mobile_contact==(['/pt-br/contact/'] if pt else ['/contact/']),u
         for footer_form in doc.xpath('//footer//form'):
             assert footer_form.xpath('.//input[@name="consent-marketing" and @required]'),u
-        credit_paragraphs=html.parse(str(ROOT/('pt-br' if pt else '')/'legal/copyright'/'index.html')).xpath('//main//section[contains(@class,"copy-photo-credits")]//p')
+        credit_paragraphs=html.parse(str(root/('pt-br' if pt else '')/'legal/copyright'/'index.html')).xpath('//main//section[contains(@class,"copy-photo-credits")]//p')
         if u in visible:
             assert not doc.xpath('//footer//details[contains(concat(" ",normalize-space(@class)," ")," credits ")]'),u
             credit_links={a.get('href') for p in credit_paragraphs for a in p.xpath('.//a[@href]')}
@@ -113,16 +140,16 @@ def verify():
             pricing=json.loads((ROOT/'assets/data/pricing.json').read_text())
             assert pricing=={'currency':'USD','hourlyRate':RATE,'lessonMinutes':60}
             assert doc.xpath('//*[@data-task="price"]/@data-rate-source')==['/assets/data/pricing.json']
-            assert doc.xpath('//*[@data-hourly-rate]')
+            assert doc.xpath('//*[@data-hourly-rate]/text()') == [f'US${RATE}']
         for img in doc.xpath('//img'):
-            assert 'alt' in img.attrib and (ROOT/img.get('src').lstrip('/')).is_file(),(u,img.get('src'))
+            assert 'alt' in img.attrib and target_file(img.get('src')).is_file(),(u,img.get('src'))
             photos[img.get('src')].append(u)
         for item in doc.xpath('//*[@srcset]/@srcset'):
-            for part in item.split(','):assert (ROOT/part.strip().split()[0].lstrip('/')).is_file(),item
-        for target in doc.xpath('//a/@href|//script/@src|//link[@rel="stylesheet"]/@href'):
+            for part in item.split(','):assert target_file(part.strip().split()[0]).is_file(),item
+        for target in doc.xpath('//a/@href|//script/@src|//link[@rel="stylesheet" or @rel="preload"]/@href'):
             if target.startswith(('/','#')):
                 split=urlsplit(urljoin(u,target))
-                dest=file(ROOT,split.path) if split.path.endswith('/') else ROOT/split.path.lstrip('/')
+                dest=target_file(split.path)
                 assert dest.is_file(),(u,target)
                 if split.fragment:links.add((split.path,split.fragment))
         for schema in doc.xpath('//script[@type="application/ld+json"]/text()'):json.loads(schema)

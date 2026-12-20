@@ -10,10 +10,9 @@ from lxml import html
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'docs/visual-transformation/page-direction-register.csv'
-SAMPLED = {
-    '/', '/about/', '/english/', '/portuguese/', '/pricing/', '/blog/',
-    '/pt-br/pricing/', '/pt-br/blog/', '/pt-br/portuguese/',
-}
+with (ROOT/'project002/page-art-direction.csv').open() as stream:
+    PAGE_ART = {r['route']: r for r in csv.DictReader(stream)}
+PHOTOS = json.loads((ROOT/'project002/photography.json').read_text())
 STORY_ART = json.loads((ROOT / 'project002/story-art-direction.json').read_text())
 CATEGORY_ART = json.loads((ROOT / 'project002/category-art-direction.json').read_text())
 
@@ -55,9 +54,8 @@ def main():
             final_action = main.xpath('.//*[contains(concat(" ",normalize-space(@class)," ")," destination ")]')
         if not final_action:
             final_action = main.xpath('.//a[contains(concat(" ",normalize-space(@class)," ")," button ")]')
-        credits = doc.xpath('//footer//details[contains(concat(" ",normalize-space(@class)," ")," credits ")]/p')
-        source_links = sorted({a.get('href') for p in credits for a in p.xpath('.//a[@href]')
-                               if 'wikimedia.org/wiki/File:' in a.get('href', '')})
+        source_links = sorted({PHOTOS[Path(urlsplit(src).path).stem]['provenance']
+                               for src in main.xpath('.//img[@class="plate"]/@src')})
         h2 = [text(el) for el in main.xpath('.//h2') if text(el)]
         paragraph = doc.xpath('//meta[@name="description"]/@content')
         logo = doc.xpath('//header//img[contains(@src,"logo")]/@src')
@@ -74,10 +72,16 @@ def main():
         elif category:
             image = category['photo'] or 'text-led'
             art_direction = f"Topic · {category['treatment']} · {image} · {category['reason']}"
+        else:
+            plan = PAGE_ART[story_route]
+            image = plan['photo'] or 'text-led'
+            art_direction = f"{plan['layout']} · {image} · {plan['reason']}"
         sections = main.xpath('.//section')
         class_summary = sorted({v for section in sections for v in section.get('class', '').split() if v})
         srcset = hero_image.get('srcset', '') if hero_image is not None else ''
         mobile = next((item.split()[0] for item in srcset.split(',') if re.search(r'\s(?:480|720)w$', item.strip())), '')
+        if not final_action:
+            final_action = main.xpath('.//form[@id="study-request"]//button|.//nav[@class="sources"]/a[last()]')
         rows.append({
             'route': route,
             'language': root.get('lang', ''),
@@ -98,12 +102,9 @@ def main():
             'section_count': len(sections),
             'content_section_count': len(main.xpath('.//*[@data-content-id]')),
             'logo_asset': logo[0] if logo else '',
-            'visual_evidence': ('Story and topic family samples captured and reviewed at desktop/mobile; individual route critique pending'
-                                if story or category else 'Sample route captured and reviewed at desktop/mobile'
-                                if route in SAMPLED else 'Pending route-specific screenshot and critique'),
-            'completion': ('Story art direction implemented; individual route critique pending'
-                           if story else 'Topic cover direction implemented; individual route critique pending'
-                           if category else 'Partial: structure indexed; page-specific creative review required'),
+            'visual_evidence': 'test_public_layout.py --captures DIR → ' +
+                (route.strip('/').replace('/', '_') or 'home') + '-{390,1440}.jpg',
+            'completion': 'Paired cover implemented. See milestone-05 for review scope.',
         })
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open('w', newline='', encoding='utf-8') as stream:

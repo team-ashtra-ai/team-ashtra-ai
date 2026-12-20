@@ -58,7 +58,6 @@ NOT_APPLICABLE = {
     "Tabs": "Current public tasks work with links, filters and native disclosures. Tabs would duplicate navigation and require additional keyboard state.",
     "Comparison components": "The public pricing content can be read with its existing rate, package and calculator layout. The schools should not be positioned against each other.",
     "Carousels": "Stories, reviews and destinations are available as readable lists. No content needs a carousel or auto-advancing interaction.",
-    "Modal windows": "EdBot is a non-modal, labelled help panel. Public journeys do not require a modal overlay.",
     "Tooltips": "Essential information is shown in text. No function depends on hover-only disclosure.",
     "Badges": "The school has no verified award or accreditation badges in the current release. Course identity stays in headings and navigation.",
     "Pagination": "The current public index and reading routes use direct destination links and filters, not paged result sets.",
@@ -77,6 +76,7 @@ LOCATIONS = {
 }
 
 IMPLEMENTATIONS = {
+    "Modal windows": "EdBot uses a native labelled dialog opened exclusively from the floating dock. Escape or close restores focus to its button.",
     "Hero brand mark": "`.at-logo` plus the restrained cover signature in `.prospect .front::after` (`navigation.css`).",
     "Hero eyebrow": "`.rubric` in both reading languages; the shared line accent is restored in `navigation.css`.",
     "Hero headline": "One semantic `h1` in `.front`; Bodoni Moda display face and responsive wrap rules.",

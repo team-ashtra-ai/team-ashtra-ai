@@ -1,44 +1,124 @@
-/* EdBot: bilingual, local-first navigation and lead guidance for the current site. */
-(function(){
-  'use strict';
-  if(document.getElementById('edbot')) return;
-  const pt=document.documentElement.lang.toLowerCase().startsWith('pt');
-  const T=pt?{
-    title:'EdBot · Guia ASH-TRA', open:'Abrir o guia ASH-TRA', close:'Fechar', intro:'Olá! Posso ajudar você a encontrar informações sobre os cursos de inglês e português brasileiro.', placeholder:'Digite sua dúvida…', send:'Enviar', topics:'Escolha um assunto ou escreva sua pergunta.', course:'Cursos', price:'Valores', apply:'Inscrição', consult:'Primeira conversa', contact:'Contato', faq:'Perguntas frequentes', support:'Ajuda e suporte',
-    answers:{course:['A ASH-TRA oferece aulas individuais de inglês e português brasileiro, com opções para diferentes objetivos.','/pt-br/courses/','Ver cursos'],price:['Consulte os valores por hora, pacotes e opções de pagamento.','/pt-br/pricing/','Ver valores'],apply:['Veja os requisitos e as etapas para começar sua inscrição.','/pt-br/admissions/how-to-apply/','Como se inscrever'],consult:['Converse com a equipe sobre seus objetivos e o próximo passo.','/pt-br/consultation/','Marcar primeira conversa'],contact:['Fale com a equipe pelo formulário de contato.','/pt-br/contact/','Ir para contato'],faq:['Encontre respostas sobre aulas, inscrições, pagamentos e suporte.','/pt-br/faq/','Abrir perguntas frequentes'],support:['Acesse ajuda geral ou suporte para alunos.','/pt-br/help/','Abrir ajuda']},fallback:'Ainda não encontrei essa informação. Tente “curso”, “valor”, “inscrição” ou fale com a equipe.',cta:'Fale com a equipe', privacy:'Este guia usa correspondência local no navegador; sua mensagem não é enviada nem armazenada.'
-  }:{
-    title:'EdBot · ASH-TRA guide', open:'Open the ASH-TRA guide', close:'Close', intro:'Hi! I can help you find information about English and Brazilian Portuguese courses.', placeholder:'Type your question…', send:'Send', topics:'Choose a topic or type your question.', course:'Courses', price:'Prices', apply:'Apply', consult:'First conversation', contact:'Contact', faq:'FAQs', support:'Help and support',
-    answers:{course:['ASH-TRA offers individual English and Brazilian Portuguese lessons for a range of goals.','/courses/','Explore courses'],price:['See hourly pricing, lesson packages and payment options.','/pricing/','View prices'],apply:['Review the requirements and steps to begin your application.','/admissions/how-to-apply/','How to apply'],consult:['Talk with the team about your goals and next steps.','/consultation/','Book a first conversation'],contact:['Reach the team through the contact form.','/contact/','Go to contact'],faq:['Find answers about lessons, applications, payments and support.','/faq/','Open FAQs'],support:['Visit general help or student support.','/help/','Open help']},fallback:'I could not find that information yet. Try “course”, “price”, “apply”, or contact the team.',cta:'Contact the team', privacy:'This guide matches topics locally in your browser; your message is not sent or stored.'
-  };
-  const icon='/assets/icons/circle-help.svg';
-  const shell=document.createElement('div'); shell.className='edbot-shell';
-  shell.innerHTML=`<button class="edbot-launch" type="button" aria-controls="edbot" aria-expanded="false" aria-label="${T.open}"><img src="${icon}" alt=""></button><section class="edbot-panel" id="edbot" role="dialog" aria-label="${T.title}" aria-modal="false" hidden><header class="edbot-header"><img src="${icon}" alt=""><strong>${T.title}</strong><button class="edbot-close" type="button" aria-label="${T.close}">×</button></header><div class="edbot-content"><p class="edbot-intro"></p><nav class="edbot-topics" aria-label="${T.topics}"></nav><div class="edbot-answer" aria-live="polite"></div><a class="edbot-cta" href="${pt?'/pt-br/contact/':'/contact/'}">${T.cta}</a><form class="edbot-form"><label class="edbot-sr" for="edbot-question">${T.placeholder}</label><input id="edbot-question" name="question" maxlength="300" placeholder="${T.placeholder}" autocomplete="off"><button type="submit">${T.send}</button></form><p class="edbot-privacy">${T.privacy}</p></div></section>`;
-  const tools=document.createElement('div');tools.className='ashtra-tools';tools.innerHTML=`<a class="ashtra-tool astra-whatsapp" href="https://wa.me/5543991324028" target="_blank" rel="noopener" aria-label="WhatsApp ASH-TRA"><img src="/assets/icons/whatsapp.svg" alt=""></a><button class="ashtra-tool astra-edbot" type="button" aria-label="${T.open}"><img src="/assets/icons/circle-help.svg" alt=""></button><button class="ashtra-tool astra-top" type="button" aria-label="Back to top"><img src="/assets/icons/arrow-up.svg" alt=""></button>`;document.body.append(tools);shell.classList.add('ashtra-chat');document.body.append(shell);
-  const launch=shell.querySelector('.edbot-launch'), panel=shell.querySelector('.edbot-panel'), close=shell.querySelector('.edbot-close'), topics=shell.querySelector('.edbot-topics'), answer=shell.querySelector('.edbot-answer'), form=shell.querySelector('.edbot-form'), input=form.elements.question;
-  const toolLauncher=tools.querySelector('.astra-edbot'), menu=document.querySelector('#at-menu'), menuToggle=document.querySelector('.at-toggle');
-  let returnToMenu=false;
-  launch.hidden=true;
-  toolLauncher.setAttribute('aria-controls','edbot');
-  toolLauncher.setAttribute('aria-expanded','false');
-  toolLauncher.addEventListener('click',()=>{returnToMenu=false;launch.click()});
-  tools.querySelector('.astra-top').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
-  if(menu && !menu.querySelector('.at-mobile-guide')){
-    const guide=document.createElement('button');
-    guide.className='at-mobile-guide';
-    guide.type='button';
-    guide.textContent=pt?'Abrir o guia ASH-TRA':'Open the ASH-TRA guide';
-    guide.addEventListener('click',()=>{
-      if(menuToggle && !menu.hidden){menuToggle.click();returnToMenu=true;}
-      launch.click();
-    });
-    menu.insertBefore(guide,menu.querySelector('.at-mobile-whatsapp')||menu.querySelector('.at-mobile-contact')||null);
+/* EdBot is a local guide. Only a visitor following a link leaves this page. */
+(() => {
+  if (document.getElementById('edbot')) return;
+  const pt = document.documentElement.lang === 'pt-BR';
+  const t = (en, br) => pt ? br : en;
+  const path = route => (pt ? '/pt-br' : '') + route;
+  const topics = [
+    ['price', /pric|cost|fee|payment|how much|preco|valor|custa|custo|pagamento|pacote/,
+      t('Tuition', 'Valores'), '/pricing/', t('Calculate tuition', 'Calcular o valor'),
+      t('Both schools charge by the hour. Enter your planned hours to see the total.', 'As duas escolas cobram por hora. Informe o número de horas para ver o total.')],
+    ['exam', /ielts|celpe|exam|prova/,
+      t('Exam prep', 'Provas'), '/examinations/', t('Compare exams', 'Conhecer as provas'),
+      t('For English, explore IELTS preparation with Ashlyn. For Portuguese, ask about CELPE-Bras.', 'Para o inglês, conheça a preparação para o IELTS com a Ashlyn. Para o português, consulte a escola sobre o CELPE-Bras.')],
+    ['book', /book|schedule|time|slot|availab|horario|agend|disponib|reserv/,
+      t('Book a lesson', 'Agendar aula'), '/book/', t('Choose a time', 'Escolher um horário'),
+      t('Choose your school and a weekday in Brasília time. The school will confirm availability.', 'Escolha a escola e um dia útil, no horário de Brasília. A escola vai confirmar a disponibilidade.')],
+    ['apply', /apply|application|admission|enrol|inscri|matric|requisito|admiss/,
+      t('Admissions', 'Matrícula'), '/admissions/how-to-apply/', t('How to apply', 'Como se inscrever'),
+      t('Start with your study goal, preferred dates and any documents you need from the school.', 'Comece pelo seu objetivo, as datas de preferência e os documentos que precisa solicitar à escola.')],
+    ['support', /help|support|student|ajuda|suporte|aluno|campus|login/,
+      t('Student support', 'Apoio ao aluno'), '/students/support/', t('Find support', 'Buscar atendimento'),
+      t('For timetable changes, records or technical help, start with student services.', 'Para mudar um horário, pedir documentos ou resolver problemas técnicos, fale com o atendimento ao aluno.')],
+    ['course', /course|class|lesson|english|portugu|aula|curso|ingles|brasileiro/,
+      t('Courses', 'Cursos'), '/courses/', t('Explore courses', 'Conhecer os cursos'),
+      t('Choose English or Brazilian Portuguese, then look for a goal that fits your plans.', 'Escolha inglês ou português brasileiro e procure uma opção que combine com seus objetivos.')],
+    ['consult', /consult|conversation|talk|conversa|orienta/, '', '/consultation/', t('First conversation', 'Primeira conversa'),
+      t('A first conversation can help you decide which school and schedule suit you.', 'Uma primeira conversa pode ajudar a escolher a escola e o horário.')],
+    ['faq', /faq|frequent|question|duvida|pergunta/, '', '/faq/', t('Read the FAQs', 'Ver perguntas frequentes'),
+      t('Find answers about classes, enrolment and school records.', 'Consulte as dúvidas sobre aulas, matrícula e documentos.')],
+    ['contact', /contact|email|speak to|contato|falar|equipe/, '', '/contact/', t('Contact the school', 'Falar com a escola'),
+      t('Choose a school to send your question directly to the team.', 'Escolha uma escola para enviar sua dúvida à equipe.')]
+  ];
+  const openLabel = t('Open EdBot', 'Abrir EdBot');
+  const topLabel = t('Back to top', 'Voltar ao início');
+  const tools = document.createElement('div');
+  tools.className = 'ashtra-tools';
+  tools.setAttribute('role','group');
+  tools.setAttribute('aria-label',t('Quick actions', 'Ações rápidas'));
+  tools.innerHTML = `
+    <a class="ashtra-tool astra-whatsapp" href="https://wa.me/5543991324028" target="_blank" rel="noopener" aria-label="WhatsApp ASH-TRA" title="WhatsApp"></a>
+    <button class="ashtra-tool astra-edbot" type="button" aria-label="${openLabel}" title="${openLabel}" aria-controls="edbot" aria-haspopup="dialog" aria-expanded="false"></button>
+    <button class="ashtra-tool astra-top" type="button" aria-label="${topLabel}" title="${topLabel}"></button>`;
+  const panel = document.createElement('dialog');
+  panel.id = 'edbot';
+  panel.className = 'edbot-panel';
+  panel.setAttribute('aria-labelledby','edbot-name');
+  panel.innerHTML = `
+    <div class="edbot-header">
+      <img src="/assets/brand/ash-tra-logo.png" width="36" height="36" alt="">
+      <strong id="edbot-name">EdBot <span>ASH-TRA</span></strong>
+      <button type="button" class="edbot-close" aria-label="${t('Close', 'Fechar')}" autofocus>×</button>
+    </div>
+    <div class="edbot-content">
+      <h2>${t('How can I help?', 'Como posso ajudar?')}</h2>
+      <div class="edbot-topics"></div>
+      <div class="edbot-answer" aria-live="polite" aria-atomic="true"></div>
+      <form class="edbot-form" method="dialog">
+        <label for="edbot-question">${t('Ask EdBot', 'Pergunte ao EdBot')}</label>
+        <div><input id="edbot-question" name="question" maxlength="300" required autocomplete="off"
+          placeholder="${t('Try “IELTS” or “prices”', 'Digite “IELTS” ou “valores”')}">
+        <button type="submit">${t('Ask', 'Enviar')}</button></div>
+      </form>
+      <p class="edbot-privacy">${t('EdBot looks up topics on this device. Your question stays here.', 'O EdBot busca assuntos neste aparelho. Sua pergunta fica aqui.')}</p>
+      <a class="edbot-cta" href="${path('/contact/')}">${t('Contact the school','Falar com a escola')} <span aria-hidden="true">→</span></a>
+    </div>`;
+  document.body.append(tools, panel);
+  const launcher = tools.querySelector('.astra-edbot');
+  const answer = panel.querySelector('.edbot-answer');
+  const choices = panel.querySelector('.edbot-topics');
+  const form = panel.querySelector('form');
+  const input = form.elements.question;
+
+  function show(topic) {
+    for (const button of choices.children) {
+      button.setAttribute('aria-pressed', String(button.dataset.topic === topic?.[0]));
+    }
+    const body = document.createElement('p');
+    body.textContent = topic ? topic[5] : t('Try a topic above or ask the school directly.', 'Escolha um assunto acima ou fale com a escola.');
+    answer.replaceChildren(body);
+    if (topic && topic[0] !== 'contact') {
+      const link = document.createElement('a');
+      link.href = path(topic[3]);
+      link.textContent = topic[4];
+      answer.append(link);
+    }
+    answer.scrollIntoView({block:'nearest'});
   }
-  shell.querySelector('.edbot-intro').textContent=T.intro;
-  const entries=[['course',T.course],['price',T.price],['apply',T.apply],['consult',T.consult],['faq',T.faq],['support',T.support]];
-  function show(key){const item=T.answers[key]; if(!item){answer.textContent=T.fallback;return} answer.replaceChildren();const p=document.createElement('p');p.textContent=item[0];const a=document.createElement('a');a.href=item[1];a.textContent=item[2];answer.append(p,a)}
-  function match(q){q=q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const groups={course:['course','class','lesson','english','portuguese','portugues','aula','curso','ingles','brasileiro'],price:['price','cost','fee','payment','preco','valor','custo','pagamento','pacote'],apply:['apply','application','admission','enrol','inscri','matric','requisito'],consult:['consult','conversation','talk','conversa','orienta'],contact:['contact','email','speak to','contato','falar','equipe'],faq:['faq','frequent','question','duvida','pergunta'],support:['help','support','student','ajuda','suporte','aluno']};for(const [key,words] of Object.entries(groups))if(words.some(w=>q.includes(w)))return key;return null}
-  for(const [key,label] of entries){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>show(key));topics.append(b)}
-  function setOpen(value){panel.hidden=!value;launch.setAttribute('aria-expanded',String(value));toolLauncher.setAttribute('aria-expanded',String(value));if(value)input.focus();else if(returnToMenu && menuToggle){returnToMenu=false;menuToggle.click();menu.querySelector('.at-mobile-guide')?.focus()}else toolLauncher.focus()}
-  launch.addEventListener('click',()=>setOpen(panel.hidden));close.addEventListener('click',event=>{event.stopPropagation();setOpen(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)setOpen(false)});
-  form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;const key=match(q);show(key);if(!key){const a=document.createElement('a');a.href=pt?'/pt-br/contact/':'/contact/';a.textContent=T.cta;answer.append(' ',a)}input.value=''});
+  for (const topic of topics) {
+    if (!topic[2]) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = topic[2];
+    button.dataset.topic = topic[0];
+    button.setAttribute('aria-pressed','false');
+    button.addEventListener('click', () => show(topic));
+    choices.append(button);
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const q = input.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    if (!q) return;
+    show(topics.find(topic => topic[1].test(q)));
+    input.value = '';
+  });
+  launcher.addEventListener('click', () => {
+    panel.showModal();
+    launcher.setAttribute('aria-expanded','true');
+  });
+  panel.querySelector('.edbot-close').addEventListener('click', () => panel.close());
+  panel.addEventListener('click', event => {
+    if (event.target !== panel) return;
+    const rect = panel.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) panel.close();
+  });
+  panel.addEventListener('close', () => {
+    launcher.setAttribute('aria-expanded','false');
+    launcher.focus({preventScroll:true});
+  });
+  tools.querySelector('.astra-top').addEventListener('click', () => {
+    document.querySelector('.skip, .at-head a')?.focus({preventScroll:true});
+    window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
 })();

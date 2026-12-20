@@ -50,8 +50,30 @@
     const out=lab.querySelector('output'),input=lab.querySelector('input'),button=lab.querySelector('button');
     switch(lab.dataset.task){
       case 'price':
-        input.oninput=()=>out.textContent=input.validity.valid&&input.value?'US$'+(input.valueAsNumber*Number(lab.dataset.rate)).toLocaleString(document.documentElement.lang):t('Enter 1–750 whole hours.','Informe de 1 a 750 horas inteiras.');
-        input.oninput();break;
+        {
+          const rateNodes=all('[data-hourly-rate]');
+          let hourlyRate=null;
+          const render=()=>{
+            if(hourlyRate===null)return;
+            out.textContent=input.validity.valid&&input.value
+              ?'US$'+(input.valueAsNumber*hourlyRate).toLocaleString(document.documentElement.lang)
+              :t('Enter 1–750 whole hours.','Informe de 1 a 750 horas inteiras.');
+          };
+          input.oninput=render;
+          fetch(lab.dataset.rateSource,{credentials:'same-origin'})
+            .then(response=>{if(!response.ok)throw new Error('Rate unavailable');return response.json()})
+            .then(data=>{
+              if(data.currency!=='USD'||data.lessonMinutes!==60||!Number.isFinite(data.hourlyRate)||data.hourlyRate<=0)throw new Error('Invalid public rate');
+              hourlyRate=data.hourlyRate;
+              rateNodes.forEach(node=>node.textContent='US$'+hourlyRate.toLocaleString(document.documentElement.lang));
+              render();
+            })
+            .catch(()=>{
+              rateNodes.forEach(node=>node.textContent=t('Ask us for the current rate','Consulte a tarifa horária'));
+              out.textContent=t('The calculator could not load the current rate. Please contact the school.','Não foi possível carregar a tarifa atual. Entre em contato com a escola.');
+            });
+        }
+        break;
       case 'checklist':
         lab.oninput=()=>{
           const n=all('input:checked',lab).length;

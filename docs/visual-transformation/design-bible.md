@@ -1,6 +1,6 @@
 # ASH-TRA master design bible
 
-**Status:** Authoritative Project 002 visual system. Read with the [master transformation mission](master-visual-transformation-mission.md), [route/brief reconciliation](previous-requirements-reconciliation.md), [branding implementation register](branding-implementation-register.csv), and the factual records referenced there. The active root `school.css`, `prospectus.css` and `navigation.css` implement this system; `project002/` still contains the superseded preview build and must not overwrite the current release.
+This is the Project 002 visual system. Read it with the [master transformation mission](master-visual-transformation-mission.md), [route reconciliation](previous-requirements-reconciliation.md) and [branding implementation register](branding-implementation-register.csv). The [public build](../../project002/PUBLIC-SCHOOLS.md) assembles `school.css`, `prospectus.css`, `navigation.css` and their scripts from the maintained sources in `project002/`.
 
 ## 1. Brand architecture
 
@@ -45,7 +45,8 @@ Share navigation, focus behavior, form semantics, type scale, spacing logic, bor
 - Vary chapter-led essays, text-first pages, cover stories, place-led features, indexes, profiles, practical guides, timelines, quiet information pages and conversion pages according to subject. Do not vary a template by changing colour alone.
 - Use asymmetric alignments when they support the reading path. Maintain consistent outer grids and line lengths so the site still feels related.
 - Avoid ornamental repetition. Lines, folios and small marks should connect content or orient the reader. Do not add generic Celtic or Brazilian motif packs.
-- Letters from Brazil uses a numbered 50-story sequence. Choose a credited place photograph only when its subject supports the story; otherwise give the title and opening line a text-led cover. `project002/story-art-direction.json` records each English/Portuguese pair and the reason for its image choice or omission.
+- The 176 general page pairs use `project002/page-art-direction.csv`. Each row gives a composition, a reason and, where relevant, a place photograph. The [catalogue](component-catalogue.md) describes how each composition adapts to touch screens.
+- Letters from Brazil uses a numbered 50-story sequence. Choose a credited place photograph when its subject supports the story. Otherwise give the title and opening line a text-led cover. `project002/story-art-direction.json` and `project002/category-art-direction.json` record the choices for the stories and ten topic pairs.
 
 ## 3. Colour and surfaces
 
@@ -101,7 +102,9 @@ On small screens reconsider picture placement and crop, text order, chapter rhyt
 
 Use accessible native elements first: links for navigation, buttons for actions, `<details>` for simple disclosure, labels connected to fields, outputs for calculated/async feedback, and lists for grouped destinations. Shared components should define all school themes, states, keyboard behavior, 320px layout and reduced motion.
 
-Current component trace points include announcement/utility/header/footer (`navigation.css` and `navigation.js`), cover and chapter (`school.css` and `prospectus.css`), breadcrumbs, pathways/connections, galleries, reviews, forms, pricing calculator, course/index entries, accordions and the Campus handoff. The cover signature reuses the local ASH-TRA mark as decorative imagery. Below 74rem the floating dock is hidden; the expanded mobile menu exposes the help guide, WhatsApp and contact actions, and the footer retains a back-to-top link. Desktop keeps the three-action dock. Inventory actual HTML classes before consolidating; do not remove functioning private/account journeys.
+The root navigation styles and script cover the header, footer, menu disclosures, floating controls and EdBot. Account and language access share one row. At 74rem and below, omit Help, Verify and Search from both the utility strip and the menu. WhatsApp and Contact remain in the menu. Only the floating button can open EdBot.
+
+Keep WhatsApp, EdBot and Back to top visible with 44–56px targets, visible focus, safe-area insets and sufficient footer space. Use a row on compact or short screens and a column at the desktop edge. Use the local school palette, emblem, serif title and ruled topic list in the native dialog. Keep the close control visible and the content scrollable on short screens. Restore focus to the launcher after closing. Keep typed questions on the device.
 
 Use a composition register rather than a target count. Meaningful options include: parent destination opening, cinematic cover story, full-width place plate with compact copy, offset image/text chapter, text-first editorial chapter, profile with portrait and credentials, subject index with a strong directory, timeline, quotation with attribution, quiet legal/reference structure, working calculator, question-led enquiry, bookable next-step panel and a full-width final invitation. Audit neighboring sections for rhythm and change repeated compositions where they lack a reason.
 
@@ -115,7 +118,7 @@ Every interactive control needs a visible focus state, keyboard operation, touch
 
 ## 8. Image and asset governance
 
-The asset register is the source of truth for every shipped photograph, illustration, logo, icon, font and texture. Each record includes stable ID, brand, route/section, purpose, source/provenance and permission, dimensions, crop/aspect, focal point, alt text, format, responsive versions and status. Use meaningful alt text for informational images and empty alt for genuinely decorative images. `asset-manifest.csv` maps all image files, public route uses, dimensions, variants, current alt values and available footer credit links. The public photo source/licence links are covered by `project002/test_registry.py`; the logo ownership record and asset-specific focal-point/crop records still need work.
+The [asset manifest](asset-manifest.csv) maps image files, public route uses, dimensions, variants, focal and crop notes, current alt values, attribution and source links. `project002/test_registry.py` verifies the source and licence links on the two copyright pages. Logo ownership, usage records for the WhatsApp mark and disposition of older unreferenced files still require review.
 
 Do not use images with unverified provenance. Preserve credits and licence links. A placeholder must be clearly private/internal, visually neutral and never shipped on a public route. Replace unresolved art direction with a documented real blocker, not generated documentary imagery.
 
