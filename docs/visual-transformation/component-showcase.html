@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-school="parent">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ASH-TRA component and composition review</title>
+  <link rel="stylesheet" href="/school.css">
+  <link rel="stylesheet" href="/prospectus.css">
+  <link rel="stylesheet" href="/navigation.css">
+  <style>
+    body{margin:0;background:#17141c;color:#f2ede4}
+    .showcase-label{margin:2.5rem 0 .65rem;color:var(--accent);font:700 .76rem/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+    .showcase-note{max-width:70ch;color:var(--muted)}
+    .showcase-section{padding-block:1rem 3rem;border-bottom:1px solid var(--line)}
+    .showcase-state{display:grid;gap:1rem;max-width:48rem;padding:1.4rem;border:1px solid var(--line);background:var(--surface)}
+    .showcase-state label{display:grid;gap:.45rem}
+    .showcase-state input{min-height:48px;padding:.7rem .8rem;border:1px solid var(--line);background:var(--paper);color:#17141c;font:inherit}
+    .showcase-state :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+    .showcase-state .error{color:#ffb5a8}
+    #parent-title em{display:block;color:var(--brand-parent-brass)}
+    .showcase-switch{display:flex;gap:1rem;flex-wrap:wrap;margin-block:1.2rem}
+    .showcase-switch button{min-height:44px;padding:.7rem 1rem;border:1px solid var(--line);background:transparent;color:inherit;font:600 1rem var(--sans);cursor:pointer}
+    .showcase-switch button[aria-pressed="true"]{background:var(--accent);color:#17141c}
+    #english>.prospect{--paper:var(--brand-english-night);--surface:var(--brand-english-pine);--soft:var(--brand-english-pine);--ink:var(--brand-english-chalk);--text:var(--brand-english-stone);--quiet:var(--brand-english-sage);--accent:var(--brand-english-oak);--tint:var(--brand-english-forest);--wash:var(--brand-english-pine)}
+    #portuguese>.prospect{--paper:var(--brand-portuguese-night);--surface:var(--brand-portuguese-coast);--soft:var(--brand-portuguese-coast);--ink:var(--brand-portuguese-paper);--text:var(--brand-portuguese-paper);--quiet:#adc0be;--accent:var(--brand-portuguese-brass);--tint:#275362;--wash:var(--brand-portuguese-night)}
+    @media(max-width:40rem){.showcase-label{margin-top:1.6rem}.showcase-state{padding:1rem}}
+  </style>
+</head>
+<body>
+<header class="at at-head">
+  <div class="at-inner"><div class="at-base">
+    <a class="at-logo" href="#main"><img src="/assets/brand/ash-tra-logo.png" width="52" height="52" alt=""><span>ASH-TRA<small>Languages</small></span></a>
+    <nav aria-label="Component examples" class="showcase-switch">
+      <a href="#parent">Parent</a><a href="#english">English School</a><a href="#portuguese">Portuguese School</a>
+    </nav>
+  </div></div>
+</header>
+<main id="main" class="wrap prospect">
+  <nav class="trail" aria-label="Breadcrumb"><a href="#main">Review</a><span aria-current="page">Components and compositions</span></nav>
+    <p class="showcase-label">Internal creative review · production CSS and local media</p>
+  <h1>ASH-TRA component and composition review</h1>
+  <p class="showcase-note">This fixture is served from the project checkout and is excluded from the public sitemap. Use it to compare shared component anatomy with the three school identities and current site photography. Check the asset records before approving an image for further use.</p>
+
+  <section id="parent" class="showcase-section" aria-labelledby="parent-title">
+    <p class="showcase-label">Parent · A World of Knowledge</p>
+    <div class="front coverstory" style="--wash:#292330;--tint:#503d4d">
+      <img class="plate" src="/media/features/lake.webp" srcset="/media/features/lake-m.webp 720w,/media/features/lake.webp 1520w" sizes="100vw" width="1520" height="640" alt="" loading="eager" decoding="async">
+      <p class="rubric">Education · Culture · Discovery</p>
+      <h2 id="parent-title">A world of knowledge. <em>A place for you.</em></h2>
+      <div class="lead"><p>Two language schools share one welcoming institution. Start with the language, place or next step that matters to you.</p></div>
+      <div class="actions"><a class="invitation" href="/english/">Explore the English School</a><a class="invitation" href="/portuguese/">Explore the Portuguese School</a></div>
+    </div>
+    <div class="chapters">
+      <article class="chapter"><p class="folio">01 · A clear beginning</p><h2>Choose your direction</h2><div class="prose"><p>Learn about the schools, meet the teacher and compare the way lessons fit around your plans.</p></div></article>
+      <article class="chapter"><p class="folio">02 · A human conversation</p><h2>Talk through the details</h2><div class="prose"><p>Share your goals and possible times. The school can answer questions before you decide.</p></div></article>
+      <article class="chapter"><p class="folio">03 · Make a plan</p><h2>See the cost before you book</h2><div class="prose"><p>Individual online tuition is listed clearly, with a calculator for the hours you are considering.</p></div></article>
+    </div>
+  </section>
+
+  <section id="english" class="showcase-section" aria-labelledby="english-title">
+    <div class="prospect">
+    <p class="showcase-label">English School · Atlantic Heritage</p>
+    <div class="front profile" style="--wash:#1b3027;--tint:#304d3e">
+      <img class="plate" src="/media/features/longroom.webp" srcset="/media/features/longroom-m.webp 720w,/media/features/longroom.webp 1520w" sizes="100vw" width="1520" height="640" alt="" loading="eager" decoding="async">
+      <p class="rubric">English with Ashlyn</p>
+      <h2 id="english-title">Words for the conversation <em>you are about to have.</em></h2>
+      <div class="lead"><p>Individual English lessons for adults preparing for IELTS, academic work, interviews and the next conversation at work.</p></div>
+      <div class="actions"><a class="invitation" href="/english/ielts/">Explore IELTS preparation</a><a class="invitation" href="/english/contact/">Ask Ashlyn a question</a></div>
+    </div>
+    <div class="services" aria-label="English School service examples">
+      <a class="service" href="/english/academic-writing/"><span class="index">01</span><span><strong>Academic writing</strong><span>Plan an essay, application or research text with individual guidance.</span></span><span aria-hidden="true">↗</span></a>
+      <a class="service" href="/english/interview-preparation/"><span class="index">02</span><span><strong>Interview preparation</strong><span>Work through examples and practise speaking with more confidence.</span></span><span aria-hidden="true">↗</span></a>
+    </div>
+    </div>
+  </section>
+
+  <section id="portuguese" class="showcase-section" lang="pt-BR" aria-labelledby="portuguese-title">
+    <div class="prospect">
+    <p class="showcase-label">Portuguese School · Brazilian Vitality</p>
+    <div class="front feature" style="--wash:#193441;--tint:#275362">
+      <img class="plate" src="/media/features/paraty.webp" srcset="/media/features/paraty-m.webp 720w,/media/features/paraty.webp 1520w" sizes="100vw" width="1520" height="640" alt="" loading="eager" decoding="async">
+      <p class="rubric">Português brasileiro · aulas on-line</p>
+      <h2 id="portuguese-title">A vida acontece <em>entre as palavras.</em></h2>
+      <div class="lead"><p>Aprenda português brasileiro para as conversas, relações e decisões que tornam o cotidiano no Brasil mais familiar.</p></div>
+      <div class="actions"><a class="invitation" href="/pt-br/portuguese/">Conheça a escola</a><a class="invitation" href="/pt-br/portuguese/celpe-bras/">Preparação para o CELPE-Bras</a></div>
+    </div>
+    <div class="chapters">
+      <article class="chapter"><p class="folio">01 · Conversas do cotidiano</p><h2>Mais à vontade nos detalhes</h2><div class="prose"><p>Desenvolva a língua a partir dos lugares e das situações que fazem parte da sua vida no Brasil.</p></div></article>
+      <article class="chapter"><p class="folio">02 · Contexto cultural</p><h2>Entenda além das palavras</h2><div class="prose"><p>Conheça referências culturais e contextos locais que fazem parte das conversas pelo Brasil.</p></div></article>
+    </div>
+    </div>
+  </section>
+
+  <section class="showcase-section" aria-labelledby="states-title">
+    <p class="showcase-label">Shared interface · focus, form and status states</p>
+    <h2 id="states-title">A request begins with one clear question</h2>
+    <div class="showcase-state">
+      <label for="goal">What would you like help with?<input id="goal" name="goal" autocomplete="off" placeholder="For example, an upcoming interview"></label>
+      <p class="showcase-note">Helper text stays close to its field. Use a secure channel if you need to share sensitive documents.</p>
+      <p class="error" role="alert">Example error: Please check this field before continuing.</p>
+      <button class="at-action" type="button">Continue to the enquiry form</button>
+    </div>
+  </section>
+
+  <section class="finish" aria-label="Conversion section example">
+    <a class="destination" href="/pricing/">See pricing and calculate your tuition</a>
+    <nav class="connections" aria-label="Related information"><a href="/english/">English School</a><a href="/portuguese/">Portuguese School</a><a href="/book/">Ask for a time</a></nav>
+  </section>
+</main>
+<footer class="at at-foot"><div class="at-inner"><div class="at-sign"><a class="at-logo" href="#main"><img src="/assets/brand/ash-tra-logo.png" width="52" height="52" alt=""><span>ASH-TRA<small>Languages</small></span></a><em>Education. Culture. Discovery.</em><a href="/english/">English</a><a href="/portuguese/">Portuguese</a><a href="/pricing/">Pricing</a></div><p class="showcase-note">Internal review fixture · no public indexing</p></div></footer>
+</body>
+</html>
