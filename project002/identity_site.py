@@ -13,12 +13,16 @@ def apply_identity(doc,i,pt):
     lang='pt-BR' if pt else 'en'
     slug=key+('-pt' if pt else '')
     head=doc.find('head')
-    manifest='/site.webmanifest' if slug=='parent' else f'/assets/brand/metadata/{slug}.webmanifest'
+    # Shared ASH-TRA branding uses the parent manifest and favicon in both editions.
+    manifest='/site.webmanifest'
+    for old in head.xpath('link[@rel="icon"]|link[@rel="apple-touch-icon"]|link[@rel="manifest"]'):
+        old.drop_tree()
     for tag,attrs in [
         ('link',dict(rel='manifest',href=manifest)),
         ('link',dict(rel='apple-touch-icon',href='/assets/brand/apple-touch-icon.png')),
-        ('link',dict(rel='icon',type='image/svg+xml',href=f'/assets/brand/symbols/{key}-tab.svg')),
-        ('meta',dict(name='theme-color',content=b['night'])),
+        ('link',dict(rel='icon',type='image/svg+xml',href='/assets/brand/symbols/parent-tab.svg')),
+        ('link',dict(rel='icon',type='image/png',sizes='32x32',href='/assets/brand/favicon-32.png')),
+        ('meta',dict(name='theme-color',content=BRAND['schools']['parent']['night'])),
         ('meta',dict(name='application-name',content=b['name'][lang])),
         ('meta',dict(property='og:image:width',content='1200')),
         ('meta',dict(property='og:image:height',content='630')),
