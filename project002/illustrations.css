@@ -1,3 +1,4 @@
+.responsive-plate{display:contents}
 /* Plates have no overlaid copy. In compact reference pages the scene is a
    small marginal detail, leaving forms and search tools near the heading. */
 main .front:has(.print-frame) :is(.lead,.mast):after{display:none!important}

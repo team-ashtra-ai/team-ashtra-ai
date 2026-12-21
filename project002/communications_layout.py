@@ -1,10 +1,7 @@
 """Shared ASH-TRA communications styling, including printable review documents."""
-import json
-from pathlib import Path
 from html import escape
-from catalog import PROVIDER
+from catalog import BRAND, PROVIDER
 
-BRAND = json.loads(Path(__file__).with_name("communications_brand.json").read_text())
 def identity(school, lang):
     b=BRAND["schools"][school].copy()
     b["name"]=b["name"][lang]

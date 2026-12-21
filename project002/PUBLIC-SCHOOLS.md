@@ -1,6 +1,6 @@
-# ASH-TRA public schools · 20 December 2026
+# ASH-TRA public schools · 21 December 2026
 
-Release `ashtra-bilingual-20261220-9` contains 236 English destinations and their Brazilian Portuguese counterparts. Each edition includes 50 short stories, ten category pages and the blog home. The earlier 228 briefs describe the project history.
+Release `ashtra-static-20261221-1` contains 236 English destinations and their Brazilian Portuguese counterparts. Each edition includes 50 short stories, ten category pages and the blog home. The earlier 228 briefs describe the project history.
 
 ## What changed
 
@@ -16,15 +16,17 @@ The current builder renders and validates both public editions. The older 104-pa
 
 ## Page and section artwork
 
-The public [brand studio](https://ash-tra.com/assets/brand/studio/#prints) offers local PNG export for each page and section. Choose the organisation or school, reading language, page and section. The active scenes are mapped in `illustrations.json` and rendered by `illustrations.py`. Each of the seven generated WebP sheets contains six illustrations, with a matching small-screen variant. The build refreshes both studio catalogues from the pages. The original black placement register under `original/` is historical. Signed-out Campus views use the same illustrations without pulling private records into the public catalogue.
+The public [brand studio](https://ash-tra.com/assets/brand/studio/#prints) offers local PNG export for each page and section. Choose the organisation or school, reading language, page and section. The active scenes are mapped in `illustrations.json` and rendered by `illustrations.py`. The studio uses seven full sheets for exports. Public pages select individual 224 or 496 pixel frames. To regenerate these files, the masthead and the eight mobile AVIF crops after replacing originals, run `node project002/web_images.mjs` with ImageMagick 6 and FFmpeg with libaom installed. Keep the original WebP sources and their credits. The build refreshes both studio catalogues from the pages. The original black placement register under `original/` is historical. Signed-out Campus views use the same illustrations without pulling private records into the public catalogue.
 
 ## Maintaining the edition
 
-Edit navigation.json for destinations and notice scheduling. Edit english.json and pt-br.txt for brief copy. Use letters.json and cartas.json for the paired stories. The last field of each cartas.json row is the English closing paragraph. The other four are the Portuguese title, lead and two paragraphs. The keys are the original English paths. Update matching labels in labels-pt.txt. The final rendering steps are student_release.py and bilingual.py. Archived planning and lesson sources under project002 are kept behind the source-directory redirect.
+Edit navigation.json for destinations and notice scheduling. Edit english.json and pt-br.txt for brief copy. Use letters.json and cartas.json for the paired stories. The last field of each cartas.json row is the English closing paragraph. The other four are the Portuguese title, lead and two paragraphs. The keys are the original English paths. Update matching labels in labels-pt.txt. The public renderer uses student_release.py and bilingual.py. The final pass in static_site.py assembles the shared head, image sources and versioned assets. Archived planning and lesson sources under project002 are kept behind the source-directory redirect.
 
 Edit `page-art-direction.csv` for the 176 general route pairs, `story-art-direction.json` for the 50 stories and `category-art-direction.json` for the ten topic pairs. Shared navigation lives in `project002/navigation.{py,css,js}`. The build includes `guide.css` and `student-site.js` in the delivered navigation files. Use `edition.css` and `prospectus.css` in this directory for base and page styles.
 
-Run `npm run public:build` to update generated files after editing sources. The build uses a temporary directory and checks the final pages before copying. The 30 shared sign-in routes and Campus are maintained separately. `npm run public:check` compares the staged output with the checkout without writing it. Run these checks from the repository root. For the last three scripts, serve the checkout separately with `python3 -m http.server 8091 --bind 127.0.0.1`, use Python Playwright and set `CHROMIUM` to an installed executable if needed. Browser tests intercept external requests.
+Run `npm ci` before building. The Node tools only run locally during generation. `optimise.mjs` retains the CSS cascade in one public stylesheet, drops selectors for absent classes and minifies the scripts. Keep dynamic class names as full strings or register them in the build. The page tools in `page-tools.js` load only where needed. Booking controls live in `prospectus.js` and protected requests use `intake.js` and `requests.js`. Generated styles and scripts use a content digest in the URL. Private routes keep their no-store policy.
+
+Run `npm run public:build` to update generated files after editing sources. The build uses a temporary directory and checks the final pages before copying. The Campus and 30 signed-out entry routes share `gates.py`, `gates.json` and `gate.html`. Edit `campus-app.js` and `campus-directory.js` for private behaviour. Only signed-out markup is generated. `npm run public:check` compares the staged output with the checkout without writing it. Run these checks from the repository root. For the last three scripts, serve the checkout separately with `python3 -m http.server 8091 --bind 127.0.0.1`, use Python Playwright and set `CHROMIUM` to an installed executable if needed. Browser tests intercept external requests.
 
 ```sh
 npm run public:check
@@ -49,7 +51,7 @@ Pass `--captures DIR` to `test_public_layout.py` to save phone and desktop views
 
 ## Verification and remaining evidence
 
-The registry checks 472 public pages, paired system states, canonical and alternate links, pricing, navigation, image sizes and credits, fragments, internal destinations and teaching exclusions. Every public page has an incoming link from its own language. A clean build regenerated 472 public pages and 16 other outputs with byte-for-byte agreement.
+The registry checks 472 public pages, paired system states, canonical and alternate links, pricing, navigation, image sizes and credits, fragments, internal destinations and teaching exclusions. Every public page has an incoming link from its own language. The build comparison includes versioned bundles and all 31 private entry screens.
 
 [Milestone 05](../docs/visual-transformation/milestone-05/README.md) records the Chromium viewport checks, visual review, accessibility sampling and outstanding evidence. Firefox, WebKit and physical-device review remain open.
 

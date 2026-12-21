@@ -4,6 +4,10 @@ from html import escape as e
 import json,re,shutil
 HERE=Path(__file__).parent
 C=json.loads((HERE/'navigation.json').read_text())
+from catalog import BRAND
+C['slogan']=BRAND['tagline']['en']
+EMAIL=e(BRAND['email'])
+WHATSAPP='https://wa.me/'+re.sub(r'\D','',BRAND['whatsapp'])
 P=C['primary']
 def link(label,path):
     if path in C['hidden']:return ''
@@ -28,7 +32,7 @@ def logo(school):
     title={'parent':'','english':'English School','portuguese':'Portuguese School'}[school]
     subtitle=f'<small>{title}</small>' if title else ''
     home='/' if school=='parent' else '/'+school+'/'
-    return f'<a class="at-logo" href="{home}"><img src="/assets/brand/ash-tra-logo.png" width="52" height="52" alt=""><span>ASH-TRA{subtitle}</span></a>'
+    return f'<a class="at-logo" href="{home}"><img src="{e(BRAND["masthead"])}" width="52" height="52" alt=""><span>ASH-TRA{subtitle}</span></a>'
 def header(school):
     notice=C.get('notice')
     s='<header class="at at-head">'
@@ -38,7 +42,7 @@ def header(school):
         hidden=' hidden' if notice['start'] or notice['expiry'] else ''
         s+=f'<div class="at-alert" {attrs}{hidden}><span>{e(notice["text"])}</span>{link(notice["cta"],notice["url"])}<button type="button" aria-label="Dismiss announcement">×</button></div>'
     s+=f'<nav class="at-accountbar" aria-label="Account access"><div><details class="at-account"><summary>Login</summary><div>{links(C["login"])}</div></details></div></nav><nav class="at-util" aria-label="Quick links"><div>{links(C["tools"])}</div></nav>'
-    s+='<div class="at-base">'+logo(school)+'<a class="quick-contact" href="/contact/">Contact</a>'+'<button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main"><a class="at-mobile" href="/">Home</a>'
+    s+='<div class="at-base">'+logo(school)+'<a class="quick-contact" href="/contact/">Contact</a>'+'<a class="at-fallback" href="#at-menu">Menu</a><button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main"><a class="at-mobile" href="/">Home</a>'
     for title,groups in menus(school).items():
         url=next(iter(next(iter(groups.values())).values()))
         if school=='english' and title=='IELTS':url='/english/ielts/'
@@ -48,14 +52,14 @@ def header(school):
             s+=f'<div><b>{e(name)}</b>{links(items)}</div>'
         s+='</div></details></div>'
     cta='Apply' if school=='portuguese' else 'Book'
-    return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a><a class="at-mobile-contact" href="/contact/">Contact</a></nav></div></header>'
+    return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a><a class="at-mobile-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><a class="at-mobile-contact" href="/contact/">Contact</a></nav></div></header>'
 def footer(credits):
     s='<footer class="at at-foot"><div class="at-inner"><div class="at-sign">'+logo('parent')+'<em class="at-tagline">'+e(C['slogan'])+'</em></div>'
     s+='<nav class="at-dir" aria-label="Site directory">'
     for group,items in C['directory'].items():
         s+=f'<details><summary>{e(group)}</summary>{links(items)}</details>'
-    s+='</nav><div class="at-social"><a href="mailto:ashtra.hq@gmail.com">ashtra.hq@gmail.com</a><a href="#top">Back to top ↑</a></div>'
-    return s+'<div class="at-bottom"><span>© ASH-TRA 2012–<span data-copyright-year>2026</span> · CNPJ 46.304.161/0001-70</span>'+links(C['bottom'])+'</div>'+credits+'</div></footer>'
+    s+=f'</nav><div class="at-social"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="#top">Back to top ↑</a></div>'
+    return s+f'<div class="at-bottom"><span>© ASH-TRA 2012–<span data-copyright-year>2026</span> · CNPJ {e(BRAND["cnpj"])}</span>'+links(C['bottom'])+'</div>'+credits+'</div></footer>'
 def apply(out):
     directory={}
     for name,group in C['campus'].items():
@@ -67,17 +71,18 @@ def apply(out):
                 pane=re.search('data-entry="(.*?)"',page)[1]
                 if pane in ('profile','settings'):pane='help'
             directory[name][label]=[url,pane]
-    app=HERE.parent/'campus/campus.js'
+    app=HERE/'campus-app.js'
     dest=out/'campus/campus.js'
     dest.parent.mkdir(exist_ok=True)
     marker='// ASH-TRA student directory'
-    source=app.read_text().split(marker)[0].rstrip()
+    source=app.read_text().rstrip()
     widget=(HERE/'campus-directory.js').read_text().replace('__GROUPS__',json.dumps(directory,ensure_ascii=False))
     from bilingual import labels
     widget=widget.replace('__CAMPUS_LABELS__',json.dumps(labels,ensure_ascii=False,separators=(',',':')))
     dest.write_text(source+chr(10)+marker+chr(10)+widget)
-    for ext in ('js','css'):
-        shutil.copyfile(HERE/('navigation.'+ext),out/('navigation.'+ext))
+    shutil.copyfile(HERE/'navigation.js',out/'navigation.js')
+    css=(HERE/'navigation.css').read_text().replace('__MASTHEAD__', BRAND['masthead'])
+    (out/'navigation.css').write_text(css)
     paths=re.findall('<loc>https://ash-tra.com(/.*?)</loc>',(out/'sitemap.xml').read_text())
     for path in paths+['/403/','/404/','/500/','/status/','/maintenance/']:
         if path.startswith('/pt-br/'):continue

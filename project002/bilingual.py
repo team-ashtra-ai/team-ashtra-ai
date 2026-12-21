@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 from lxml import html, etree
 from PIL import Image
 from functools import cache
-from catalog import ORIGIN, RATE
+from catalog import ORIGIN, RATE, INBOX
 from identity_site import apply_identity
 from illustrations import decorate, catalogue
 from requests_ui import insert_request
@@ -203,14 +203,14 @@ def portuguese(doc,u,i,info):
             note.append(html.fromstring('<p>'+escape(paragraph)+'</p>'))
     if u in contact:
         drop(m,'./section[contains(@class,"testimonial") or @class="student-reviews"]')
-        for p in m.xpath('./p[@class="email"]'):settext(p,'E-mail da escola · ashtra.hq@gmail.com')
+        for p in m.xpath('./p[@class="email"]'):settext(p,'E-mail da escola · '+INBOX)
     if u in stories:
         drop(m,".//article/p[3]")
         for el,para in zip(m.xpath('.//article/p'),body):settext(el,para)
         settext(m.xpath('.//section[@class="reader-end"]/h2')[0],'Vai morar no Brasil?')
         settext(m.xpath('.//section[@class="reader-end"]/p')[0],'Conte em que situação gostaria de falar português com mais autonomia.')
     translate(doc)
-    for el in m.xpath('.//a[@href="mailto:ashtra.hq@gmail.com"]'):settext(el,'ashtra.hq@gmail.com')
+    for el in m.xpath('.//a[@href=$mail]',mail='mailto:'+INBOX):settext(el,INBOX)
     for el in m.xpath('.//a[@href]'):
         url=urlsplit(el.get('href'))
         path=url.path

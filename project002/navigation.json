@@ -1,5 +1,4 @@
 {
-  "slogan": "Education. Culture. Discovery.",
   "notice": {
     "id": "discover-1",
     "text": "Discover ASH-TRA’s English and Brazilian Portuguese schools.",
@@ -231,7 +230,7 @@
         "Trial": "/trial/"
       },
       "Assistance": {
-        "Information": "/request-information/",
+        "Request information": "/request-information/",
         "Documents": "/portuguese/documentation/",
         "FAQs": "/faq/",
         "Support": "/support/",
@@ -253,7 +252,7 @@
     "Contact": {
       "Contact": {
         "Enquiries": "/contact/",
-        "Information": "/request-information/",
+        "Request information": "/request-information/",
         "Consultation": "/consultation/",
         "Support": "/support/",
         "Feedback": "/feedback/",
@@ -460,7 +459,7 @@
       "Students": "/students/support/",
       "Technical": "/students/technical-support/",
       "FAQs": "/faq/",
-      "Information": "/request-information/",
+      "Request information": "/request-information/",
       "Quotes": "/request-quote/",
       "Feedback": "/feedback/",
       "Complaints": "/complaints/",

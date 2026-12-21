@@ -77,7 +77,7 @@
   
   const failure=text('No receipt. Your details are still here. Retry verification or contact us by email.','Sem confirmação. Seus dados continuam aqui. Tente verificar novamente ou fale conosco por e-mail.');
   const retry=by('retry-verification');
-  const cannotVerify=text('Verification is unavailable. Retry or email ashtra.hq@gmail.com. Your details are still here.','A verificação está indisponível. Tente de novo ou escreva para ashtra.hq@gmail.com. Seus dados continuam aqui.');
+  const cannotVerify=text('Verification is unavailable. Retry or email __INBOX__. Your details are still here.','A verificação está indisponível. Tente de novo ou escreva para __INBOX__. Seus dados continuam aqui.');
   function verified(value){
     retry.hidden=!!value||busy;
     proof=value;
@@ -141,7 +141,7 @@
   });
   edit.onclick=()=>{
     if(busy)return;
-    review.hidden=true;form.hidden=false;by('manual-send').hidden=true;
+    review.hidden=true;form.hidden=false;
     result.textContent='';intent.focus();
   };
   send.onclick=async()=>{
@@ -162,4 +162,21 @@
   };
   desk.hidden=false;
   loadVerification();
+})();
+
+// Resolve the programme carried over from booking after the form is ready.
+(() => {
+  const form = document.querySelector('#study-request');
+  if (form) {
+    const params=new URLSearchParams(location.search);
+    const service=form.elements.service;
+    const programme=params.get('programme');
+    const index=[...service.options].findIndex(opt=>
+      programme ? (opt.dataset.programme || opt.value)===programme : opt.textContent===params.get('focus'));
+    if(index>=0){
+      service.selectedIndex=index;
+      if(index && !form.elements.goal.value) form.elements.goal.value=service.options[index].textContent+' — ';
+      service.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  }
 })();

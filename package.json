@@ -26,5 +26,10 @@
     "phase-b:preview": "python3 project002/review.py",
     "phase-a:preview": "python3 project002/review.py",
     "test:forms": "node scripts/check_form_handlers.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "postcss": "8.5.12",
+    "postcss-selector-parser": "7.1.0"
   }
 }

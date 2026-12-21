@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const read = f => fs.readFileSync(f,'utf8');
-const school = read('school.js');
+const school = read('project002/page-tools.js');
 const lab = async (task, input, rate) => {
   const output = {};
   const rateNode = {};

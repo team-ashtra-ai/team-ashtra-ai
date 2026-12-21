@@ -232,26 +232,21 @@ def project(out):
     feed.write(out/'blog/feed.xml',encoding='utf-8',xml_declaration=True)
     from bilingual import release as publish_languages
     publish_languages(out,visible,ids,URL)
-    school=out/'school.js'
-    js=school.read_text()
-    js=js[:js.index("const calc =")]+ "const calc=null;\nconst query=new URLSearchParams(location.search);\n"+js[js.index('const form=null;'):]
-    js=js[:js.index("      case 'quiz':")]+js[js.index("      case 'date':"):]
-    js=js[:js.index("      case 'language':")]+"    }\n  }\n})();\n"
-    school.write_text(js.replace('input.valueAsNumber*25','input.valueAsNumber*Number(lab.dataset.rate)'))
+    (out/'school.js').write_text((HERE/'page-tools.js').read_text())
     navigation_js=out/'navigation.js'
     navigation_source=navigation_js.read_text()
-    student_ui=(HERE/'student-site.js').read_text()
+    student_ui=(HERE/'student-site.js').read_text().replace('__WHATSAPP__',navigation.WHATSAPP).replace('__MASTHEAD__',navigation.BRAND['masthead'])
     navigation_js.write_text(navigation_source.rstrip()+'\n\n'+student_ui)
     with (out/'navigation.css').open('a') as style:
         style.write('\n'+(HERE/'guide.css').read_text())
-    (out/'requests.js').write_text((HERE/'intake.js').read_text()+'\n'+(HERE/'requests.js').read_text())
+    (out/'requests.js').write_text((HERE/'intake.js').read_text()+'\n'+(HERE/'requests.js').read_text().replace('__INBOX__',navigation.BRAND['email']))
     with (out/'prospectus.css').open('a') as css:
         for source in (ROOT/'assets/brand/identity.css', ROOT/'assets/brand/illustrations/prints.css', HERE/'illustrations.css'):
             css.write('\n'+source.read_text())
     headers=out/'_headers'
     headers.write_text(headers.read_text().replace("connect-src 'none'","connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))
     release=json.loads((out/'release.json').read_text())
-    release.update(routes=2*len(visible),release='ashtra-bilingual-20261220-9',articles=2*len(STORIES),languages=['en','pt-BR'])
+    release.update(routes=2*len(visible),release='ashtra-static-20261221-1',articles=2*len(STORIES),languages=['en','pt-BR'])
     (out/'release.json').write_text(json.dumps(release)+'\n')
     # Keep legacy image addresses ahead of Pages' wildcard routing.
     rules.write_text(''.join(f'/assets/brand/{name}.svg /assets/brand/ashtra-mark.svg 301\n'

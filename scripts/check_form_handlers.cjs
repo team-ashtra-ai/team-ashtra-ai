@@ -49,3 +49,20 @@ vm.runInNewContext(handler,{
   assert.ok(form.cleared);
   console.log('Single intake, consent, verification and retry checks passed.');
 })().catch(err=>{console.error(err);process.exitCode=1;});
+
+// Check the generated bilingual enquiry flow as well as the archived adapter.
+const bundle = read('requests.js');
+assert.equal(bundle.split(endpoint).length - 1, 1);
+assert.ok(bundle.includes('https://challenges.cloudflare.com/turnstile/'));
+assert.doesNotMatch(bundle, /api\.resend\.com|mailto:|__INBOX__/i);
+for (const language of ['', 'pt-br/']) {
+  for (const page of ['english/contact','portuguese/contact','consultation','apply']) {
+    const markup = read(language + page + '/index.html');
+    assert.equal(markup.match(/src="\/requests\.js\?v=[0-9a-f]+"/g)?.length, 1);
+    assert.match(markup, /id="request-desk"[^>]*data-key="[^"]+"[^>]*hidden/);
+    assert.match(markup, /id="verification"/);
+    assert.match(markup, /id="request-result" role="status"/);
+    assert.match(markup, /name="privacy"[^>]*required/);
+    assert.doesNotMatch(markup, /<form[^>]*action=/i);
+  }
+}

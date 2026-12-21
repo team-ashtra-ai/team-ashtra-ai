@@ -45,7 +45,7 @@ def apply_identity(doc,i,pt):
       <div class="place-caption"><p class="rubric">{escape(f["place"][pt])}</p>
       <h2 id="place-title"{lang_title}>{escape(f["title"][pt])}</h2>
       <p>{escape(f["text"][pt])}</p></div>
-      <figure><video controls="" playsinline="" muted="" preload="none" width="{608 if key=='portuguese' else 1088}" height="{912 if key=='portuguese' else 544}" aria-label="{label} · {alt}" poster="/assets/brand/films/{key}.webp"><source src="/assets/brand/films/{key}.webm" type="video/webm"><source src="/assets/brand/films/{key}.mp4" type="video/mp4">{alt}</video>
+      <figure><video controls="" playsinline="" muted="" loading="lazy" preload="none" width="{608 if key=='portuguese' else 1088}" height="{912 if key=='portuguese' else 544}" aria-label="{label} · {alt}" poster="/assets/brand/films/{key}.webp"><source src="/assets/brand/films/{key}.webm" type="video/webm"><source src="/assets/brand/films/{key}.mp4" type="video/mp4">{alt}</video>
       <figcaption><a href="{f['source']}">{escape(f['credit'])}</a> · <a href="{f['rights']}">{escape(f['licence'])}</a> · {credit}</figcaption></figure>
     </section>''')
     doc.xpath('//main/div[@class="finish"]')[0].addprevious(node)

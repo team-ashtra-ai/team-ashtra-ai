@@ -37,7 +37,7 @@
   tools.setAttribute('role','complementary');
   tools.setAttribute('aria-label',t('Quick actions', 'Ações rápidas'));
   tools.innerHTML = `
-    <a class="ashtra-tool astra-whatsapp" href="https://wa.me/5543991324028" target="_blank" rel="noopener" aria-label="WhatsApp ASH-TRA" title="WhatsApp"></a>
+    <a class="ashtra-tool astra-whatsapp" href="__WHATSAPP__" target="_blank" rel="noopener" aria-label="WhatsApp ASH-TRA" title="WhatsApp"></a>
     <button class="ashtra-tool astra-edbot" type="button" aria-label="${openLabel}" title="${openLabel}" aria-controls="edbot" aria-haspopup="dialog" aria-expanded="false"></button>
     <button class="ashtra-tool astra-top" type="button" aria-label="${topLabel}" title="${topLabel}"></button>`;
   const panel = document.createElement('dialog');
@@ -46,7 +46,7 @@
   panel.setAttribute('aria-labelledby','edbot-name');
   panel.innerHTML = `
     <div class="edbot-header">
-      <img src="/assets/brand/ash-tra-logo.png" width="36" height="36" alt="">
+      <img src="__MASTHEAD__" width="36" height="36" alt="">
       <strong id="edbot-name">EdBot <span>ASH-TRA</span></strong>
       <button type="button" class="edbot-close" aria-label="${t('Close', 'Fechar')}" autofocus>×</button>
     </div>

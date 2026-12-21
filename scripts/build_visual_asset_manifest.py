@@ -10,7 +10,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'docs/visual-transformation/asset-manifest.csv'
-EXTENSIONS = {'.svg', '.webp', '.jpg', '.jpeg', '.png', '.gif'}
+EXTENSIONS = {'.svg', '.webp', '.avif', '.jpg', '.jpeg', '.png', '.gif'}
 CREDIT_LABELS = {
     'lencois': 'Lençóis Maranhenses',
     'mantiqueira': 'Serra da Mantiqueira',
@@ -77,7 +77,7 @@ def main():
                 'license': links[1].get('href'),
             }
     # The three dock icons are CSS masks rather than images injected by JS.
-    masks = re.findall(r'--icon:url\("([^"]+)"\)', (ROOT/'navigation.css').read_text())
+    masks = re.findall(r'--icon:url\("([^"]+)"\)', (ROOT/'project002/guide.css').read_text())
     for src in masks:
         use = uses[local_path(src)]
         use['routes'].update(public_routes)
@@ -139,7 +139,10 @@ def main():
         relative = path.relative_to(ROOT)
         purpose = 'Brand mark or icon' if relative.parts[:2] in {('assets', 'brand'), ('assets', 'icons')} else 'Local site media'
         credit = use['credits'].get(CREDIT_LABELS.get(stem), {})
-        if relative.parts[:4] == ('assets', 'brand', 'illustrations', 'prints'):
+        if relative.parts[:4] == ('assets', 'brand', 'illustrations', 'frames'):
+            purpose = 'Responsive editorial illustration'
+            rights_record = 'Derived from ASH-TRA generated print sheets by project002/web_images.mjs. No student imagery.'
+        elif relative.parts[:4] == ('assets', 'brand', 'illustrations', 'prints'):
             purpose = 'Editorial print sheet'
             rights_record = 'Created with OpenAI image generation for ASH-TRA. Illustrative scenes only. No student imagery.'
         elif use['routes'] and relative.parts[:2] == ('assets', 'icons') and path.name not in {'whatsapp.svg', 'edbot.svg'}:

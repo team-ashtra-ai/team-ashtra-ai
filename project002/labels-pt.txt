@@ -285,3 +285,4 @@ Settings=Configurações
 Logout=Sair
 ASH-TRA · Student directory=ASH-TRA · Área do aluno
 Close=Fechar
+Request information=Solicitar informações

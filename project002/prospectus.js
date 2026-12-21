@@ -73,3 +73,74 @@
   });
   draw();
 })();
+
+// Keep the selected lesson and programme when switching reading language.
+(() => {
+  const br = document.documentElement.lang === 'pt-BR';
+  const text = (en, pt) => br ? pt : en;
+  const route = document.querySelector('#booking-school');
+  if(route){
+    const focus = document.querySelector('#booking-focus');
+    const next = document.querySelector('.planner');
+    const teacher = document.querySelector('#booking-teacher');
+    const programmes = br ? {
+      english: ['IELTS','Universidade e escrita acadêmica','Entrevistas e trabalho','Conversação','Preciso de orientação'],
+      portuguese: ['Português cotidiano','Português profissional','CELPE-Bras','Curso intensivo','Preciso de orientação']
+    } : {
+      english: ['IELTS','University and academic writing','Interviews and work','Conversation','Help me choose'],
+      portuguese: ['Everyday Portuguese','Professional Portuguese','CELPE-Bras','Intensive study','Help me choose']
+    };
+    const keys = {
+      english:['ielts','academic-writing','interview-preparation','advanced-communication','choose'],
+      portuguese:['everyday','professional','celpe','study','choose']
+    };
+    function carry(){
+      const url = new URL(next.href);
+      url.pathname = (br ? '/pt-br/' : '/') + route.value + '/contact/';
+      url.searchParams.set('programme',keys[route.value][focus.selectedIndex]);
+      url.searchParams.delete('focus');
+      next.href = url.href;
+      next.textContent = text('Request this time','Solicitar este horário');
+      const lab = route.closest('[data-task]');
+      const date = lab.querySelector('input[type=date]');
+      const time = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
+      for (const link of document.querySelectorAll('.read-language')) {
+        const target = new URL(link.href);
+        target.searchParams.set('school',route.value);
+        target.searchParams.set('programme',focus.selectedIndex);
+        target.searchParams.set('day',date.value);
+        target.searchParams.set('hour',time.value);
+        link.href=target.href;
+      }
+    }
+    function choose(){
+      teacher.textContent = route.value === 'english' ? text('Teacher · Ashlyn','Professora · Ashlyn') : text('The Portuguese School will confirm your teacher before you book.','A escola confirma o professor de português antes da reserva.');
+      focus.replaceChildren(...programmes[route.value].map(v => new Option(v,v)));
+      carry();
+    }
+    route.onchange = choose;
+    focus.onchange = carry;
+    const params = new URLSearchParams(location.search);
+    if (params.get('school') === 'portuguese') route.value='portuguese';
+    choose();
+    const lab = route.closest('[data-task]');
+    const day = lab.querySelector('input[type=date]');
+    const hour = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
+    if (/^[0-4]$/.test(params.get('programme'))) focus.selectedIndex=Number(params.get('programme'));
+    if (params.has('day')) day.value=params.get('day');
+    if ([...hour.options].some(o=>o.value===params.get('hour'))) hour.value=params.get('hour');
+    if (day.value) day.dispatchEvent(new Event('input',{bubbles:true}));
+    lab.addEventListener('input',carry);
+    // A select emits input before change. Refresh programmes before deriving keys.
+    route.addEventListener('input',choose);
+    next.addEventListener('click',e=>{
+      if (!new URL(next.href).searchParams.has('day')) {
+        e.preventDefault();
+        day.setCustomValidity(text('Choose a future weekday.','Escolha um dia útil futuro.'));
+        day.reportValidity();
+        day.setCustomValidity('');
+      }
+    });
+    carry();
+  }
+})();

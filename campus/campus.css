@@ -65,3 +65,11 @@ nav:not(.at nav){padding:18px 0;margin-bottom:24px;border-bottom:1px solid var(-
 .study-journal{display:inline-flex;align-items:center;min-height:44px;margin-top:1rem;text-underline-offset:.25em}
 @media print{.study-journal{display:none}}
 .campus-home{display:inline-flex;gap:.3rem;align-items:center}.campus-home img{width:48px;height:48px;object-fit:contain}
+
+#skip-campus:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#skip-campus:focus{position:fixed;top:1rem;left:1rem;z-index:9999;background:var(--canvas);color:white;padding:1rem}
+#gate .responsive-plate{display:contents}
+#gate label input{max-width:100%;min-width:0}
+#gate>*,#desk,#view{min-width:0}
+#view{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

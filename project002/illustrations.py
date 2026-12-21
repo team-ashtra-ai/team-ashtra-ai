@@ -4,7 +4,7 @@ import re
 from lxml import html
 from inventory228 import HERE
 
-PRINTS = '/assets/brand/illustrations/prints/'
+PRINTS = '/assets/brand/illustrations/frames/'
 ART = json.loads((HERE / 'illustrations.json').read_text())
 COVERS = ART['covers']
 TILES = {name:(sheet,index) for sheet,items in ART['sheets'].items()
@@ -54,18 +54,21 @@ def subject(title, text, fallback, used):
         ('heart-handshake','chairs'),('languages','sphere')] if key not in used),('book-open',fallback))
 
 def print_node(name, style, *, eager=False, small=False):
-    sheet,index=TILES[name]
-    path=PRINTS+sheet
-    frame=html.Element('span',{'class':f'print-frame print-{index} {style}',
+    if name not in TILES:
+        raise ValueError(name)
+    path=PRINTS+name
+    frame=html.Element('span',{'class':f'print-frame {style}',
                                'aria-hidden':'true','data-print':name})
-    frame.append(html.Element('img',{
-        'src':path+('-m' if small else '')+'.webp','width':'768' if small else '1536',
-        'height':'512' if small else '1024','alt':'','decoding':'async',
+    image=html.Element('img',{
+        'src':path+'-m.webp','width':'224','height':'224','alt':'','decoding':'async',
         'loading':'eager' if eager else 'lazy',
-    }))
+    })
     if not small:
-        frame[0].set('srcset',path+'-m.webp 768w, '+path+'.webp 1536w')
-        frame[0].set('sizes','(max-width: 42rem) 75vw, 990px')
+        image.set('srcset',path+'-m.webp 224w, '+path+'.webp 496w')
+        image.set('sizes','(max-width: 42rem) 52vw, 336px' if style=='frontispiece'
+                  else '(max-width: 42rem) 75vw, 320px')
+        if eager:image.set('fetchpriority','high')
+    frame.append(image)
     return frame
 
 def symbol(icon):

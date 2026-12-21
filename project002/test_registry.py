@@ -6,6 +6,7 @@ from urllib.parse import urlsplit,urljoin
 from xml.etree import ElementTree as ET
 from lxml import html
 from student_release import ROOT,ORIGIN,URL,MOVED,RATE,STORIES,file
+from navigation import WHATSAPP
 from bilingual import category_art,story_art,page_art,photo_source
 PHOTO_CREDITS={
     'brasilia':('https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
@@ -18,13 +19,11 @@ PHOTO_CREDITS={
     'paraty':('https://commons.wikimedia.org/wiki/File:Ruas_de_Paraty.jpg','https://creativecommons.org/licenses/by-sa/3.0/'),
 }
 def verify(root=ROOT):
-    # Resolve generated pages only in the build. Shared assets and protected
-    # screens are versioned separately and must already exist in the checkout.
+    # Public pages and all private entry gates must be present in staging.
     def target_file(path):
         if path.endswith('/'):
-            return file(ROOT if path in protected or path.startswith(('/campus/', '/assets/')) else root, path)
+            return file(ROOT if path.startswith('/assets/') else root, path)
         return (ROOT if path.startswith('/assets/') else root) / path.lstrip('/')
-    protected = {URL[i] for i in range(180, 210)}
     paths=[n.text.removeprefix(ORIGIN) for n in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]
     visible=set(paths)
     assert len(paths)==len(visible)==472==json.loads((root/'release.json').read_text())['routes']
@@ -47,8 +46,12 @@ def verify(root=ROOT):
     for i,p in URL.items():
         assert (p in visible)==(i<224 and not 180<=i<=209 and p not in MOVED),p
         if 180<=i<=209:
-            gate=html.parse(file(ROOT,p))
+            gate=html.parse(file(root,p))
             assert gate.xpath('//form[@id="login"]') and gate.xpath('//html/@data-entry'),p
+            assert gate.xpath('//*[@id="desk" and @hidden]') and gate.xpath('//button[@id="enter" and @disabled]'),p
+            assert len(gate.xpath('//*[@id="language"]'))==len(gate.xpath('//*[@id="logout"]'))==1,p
+            for image in gate.xpath('//img/@src'):
+                assert target_file(image).is_file(),(p,image)
             assert gate.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+p],p
             assert 'noindex' in gate.xpath('//meta[@name="robots"]/@content')[0],p
     policy = (root/'_headers').read_text().split('/media/*')[0]
@@ -64,6 +67,14 @@ def verify(root=ROOT):
     for u in sorted(visible | states | {'/pt-br' + p for p in states}):
         source=file(root,u).read_text()
         doc=html.fromstring(source)
+        assert not doc.xpath('//img[not(@alt) or not(@height) or not(@width)]'),u
+        assert not doc.xpath('//script[@src and not(@defer)]|//script[not(@src) and not(@type="application/ld+json")]'),u
+        assert doc.xpath('//header//a[@class="at-mobile-whatsapp"]/@href')==[WHATSAPP],u
+        assets=doc.xpath('//script/@src|//link[@rel="stylesheet"]/@href')
+        assert doc.xpath('count(//link[@rel="stylesheet"])')==1,u
+        assert len(assets)==len(set(assets)) and all('?v=' in a for a in assets),u
+        assert any(a.startswith('/prospectus.js?') for a in assets) or not doc.xpath('//*[@id="booking-school"]'),u
+        assert any(a.startswith('/requests.js?') for a in assets)==bool(doc.xpath('//form[@id="study-request"]')),u
         ids=doc.xpath('//@id')
         assert len(ids)==len(set(ids)),u
         fragments[u]=set(ids)
@@ -74,7 +85,7 @@ def verify(root=ROOT):
         if en in page_art:
             plan = page_art[en]
             assert doc.xpath('//main/@data-layout') == [plan['layout']], u
-            actual = doc.xpath('//main/*[contains(@class,"front") or contains(@class,"hero")]/img/@src')
+            actual = doc.xpath('//main/*[contains(@class,"front") or contains(@class,"hero")]/picture/img/@src')
             expected = [photo_source(plan['photo'])[0]+'.webp'] if plan['photo'] else []
             assert actual == expected, (u,actual,expected)
         for plate in doc.xpath('//main//img[@class="plate"]'):
@@ -162,7 +173,7 @@ def verify(root=ROOT):
         for schema in doc.xpath('//script[@type="application/ld+json"]/text()'):json.loads(schema)
     missing=[(u,k) for u,k in links if k and k not in fragments.get(u,set())]
     assert not missing,missing[:10]
-    assert 'noindex' in (ROOT/'campus/index.html').read_text()
+    assert 'noindex' in (root/'campus/index.html').read_text()
     print(len(paths),'public URLs, unique metadata, navigation, fragments, assets, pricing, teaching and private exclusions passed')
     return photos
 if __name__=='__main__':verify()

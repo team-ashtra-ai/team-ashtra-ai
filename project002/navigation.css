@@ -256,7 +256,7 @@ html[data-school=english] .prospect{--hero-scrim:rgba(17,29,25,.9);--hero-mid:rg
 html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid:rgba(16,29,39,.62);--hero-edge:rgba(16,29,39,.25)}
 .prospect .front:after{
  display:block;content:"";position:absolute;inset-block-start:clamp(1rem,3vw,2.6rem);inset-inline-end:clamp(1rem,4vw,4rem);
- width:clamp(4.2rem,8.5vw,7rem);height:clamp(4.2rem,8.5vw,7rem);background:url("/assets/brand/ash-tra-logo.png") center/contain no-repeat;
+ width:clamp(4.2rem,8.5vw,7rem);height:clamp(4.2rem,8.5vw,7rem);background:url("__MASTHEAD__") center/contain no-repeat;
  opacity:.2;filter:saturate(.75);pointer-events:none;
 }
 .prospect .rubric:before{display:block;width:clamp(1.5rem,2.8vw,2.4rem);height:1px;background:var(--accent);}
@@ -319,10 +319,14 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
  .at-head .at-util{font-size:.82rem}
  .at-foot .at-bottom>a{white-space:normal}
 }
-/* Prevent a flash of the full menu before the compact toggle is initialised.
-   Without scripting the native navigation remains available. */
-@media(max-width:74rem) and (scripting:enabled){
- .at-toggle[hidden]+#at-menu{display:none}
+/* A native fragment link keeps the menu usable even if the script fails. */
+.at .at-fallback{display:none}
+@media(max-width:74rem){
+ .at .at-fallback:has(+.at-toggle[hidden]){display:flex;align-items:center;min-height:44px;margin-left:auto}
+ .at-toggle[hidden]+#at-menu:not(:target){display:none}
+}
+@supports not selector(:has(*)){
+ .at-toggle[hidden]+#at-menu:not(:target){display:block}
 }
 
 /* Contact is a secondary action; keep school-specific primary conversion colours. */

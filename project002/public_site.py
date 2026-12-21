@@ -102,13 +102,8 @@ if (context) {
     publish(out)
     from student_release import project
     retired=project(out)
-    # The three customised authentication shells and the Campus are maintained
-    # independently. Never deploy the intermediate preview's sign-in screens.
-    from student_release import URL, file
-    for i in range(180, 210):
-        target = file(out, URL[i])
-        if target.is_file():
-            target.unlink()
+    from static_site import finish
+    finish(out)
     return retired
 
 
@@ -161,6 +156,9 @@ if __name__=='__main__':
         from test_registry import verify as verify_release
         verify_release(out)
         if args.write:
+            from static_site import LAYERS
+            for name in LAYERS:
+                (ROOT/name).unlink(missing_ok=True)
             for u in retired:(ROOT/u[1:]/"index.html").unlink(missing_ok=True)
             for lang in ("en","pt"):(ROOT/"media"/f"worksheet-{lang}.txt").unlink(missing_ok=True)
         for path in out.rglob('*'):

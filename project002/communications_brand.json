@@ -1,6 +1,8 @@
 {
   "version": "002.3",
   "name": "ASH-TRA",
+  "cnpj": "46.304.161/0001-70",
+  "masthead": "/assets/brand/masthead.webp",
   "site": "https://ash-tra.com",
   "logo": "https://ash-tra.com/assets/brand/ash-tra-logo.png",
   "email": "ashtra.hq@gmail.com",
