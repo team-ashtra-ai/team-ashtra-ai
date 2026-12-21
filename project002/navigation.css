@@ -309,19 +309,14 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
  .at-base .at-logo img{width:clamp(52px,15vw,68px);height:clamp(52px,15vw,68px)}
  .at-base .at-logo small{font-size:.58rem;margin-top:.1rem}
  .at .at-toggle{min-width:64px;justify-content:flex-end;gap:.4rem}
- #at-menu{box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:0 .6rem;width:100%;max-height:none;overflow:visible;padding:0 .1rem .6rem;scroll-padding:0;overscroll-behavior:auto}
+ #at-menu{box-sizing:border-box;width:100%;max-height:none;overflow:visible;padding:0 .25rem .65rem;scroll-padding:0;overscroll-behavior:auto}
  #at-menu[hidden]{display:none}
- #at-menu>.at-mobile{grid-column:1/-1;min-height:40px}
- #at-menu>.at-group{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;min-width:0;border-top:1px solid var(--rim)}
- #at-menu>.at-group>a:first-child{grid-column:1;min-width:0;line-height:1.2}
- #at-menu>.at-group>details>summary{grid-column:2;width:34px;min-width:34px;min-height:42px}
  .at-panel>div{min-width:0}
  .at-panel b{font-size:.76rem;letter-spacing:.06em;overflow-wrap:anywhere}
  .at-panel a{font-size:.94rem;line-height:1.25;min-height:44px;padding:.35rem .15rem;border-bottom:1px solid #ffffff12}
  .at-panel.at-1>div{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(.55rem,3vw,1.25rem)}
  .at-panel.at-1 b{grid-column:1/-1}
- #at-menu>.at-action{grid-column:1}
- #at-menu>.at-mobile-whatsapp{grid-column:2;margin-top:.45rem}
+ #at-menu>.at-action{width:100%;margin-top:.45rem}
 }
 @media(max-width:42rem){
  .at-head .at-util{font-size:.72rem}
