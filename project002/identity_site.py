@@ -25,9 +25,7 @@ def apply_identity(doc,i,pt):
         ('meta',dict(property='og:image:alt',content=b['name'][lang]+' · '+b['description'][lang])),
         ('meta',dict(name='twitter:image:alt',content=b['name'][lang]+' · '+b['description'][lang]))]:
         head.append(html.Element(tag,attrs))
-    if key!='parent':
-        for img in doc.xpath('//header//a[@class="at-logo"]/img'):
-            img.set('src',f'/assets/brand/symbols/{key}-gold.svg')
+    # The shared site header always uses the parent ASH-TRA masthead mark.
     if i==218:
         dest='/assets/brand/studio/'+('?lang=pt' if pt else '')
         label='Acervo de marcas e créditos' if pt else 'Brand library and credits'

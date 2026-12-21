@@ -64,7 +64,7 @@ def verify(root=ROOT):
                'steps','dialogue','directory','record','desk'}
     assert all(item['layout'] in layouts and item['reason'] for item in page_art.values())
     photos=defaultdict(list)
-    titles=set();descriptions=set();fragments={};links=set()
+    titles=set();descriptions=set();fragments={};links=set();menu_shape=None
     states = {URL[i] for i in range(224,229)}
     for u in sorted(visible | states | {'/pt-br' + p for p in states}):
         source=file(root,u).read_text()
@@ -134,7 +134,13 @@ def verify(root=ROOT):
             assert len(value)==1 and value[0] and value[0] not in collection,(u,value)
             collection.add(value[0])
         assert len(doc.xpath('//footer//nav[@class="at-dir"]/details'))==16,u
-        assert len(doc.xpath('//header//nav[@id="at-menu"]'))==1,u
+        menus=doc.xpath('//header//nav[@id="at-menu"]')
+        assert len(menus)==1,u
+        groups=menus[0].xpath('./div[@class="at-group"]')
+        shape=tuple((len(group.xpath('./a')),len(group.xpath('./details/div[contains(concat(" ",normalize-space(@class)," ")," at-panel ")]/div'))) for group in groups)
+        assert shape and all(primary==1 and columns for primary,columns in shape),u
+        if menu_shape is None:menu_shape=shape
+        assert shape==menu_shape,(u,shape,menu_shape)
         assert len(doc.xpath('//header/nav[@class="at-accountbar"]/following-sibling::nav[@class="at-util"]'))==1,u
         assert not doc.xpath('//header//nav[@id="at-menu"]//div[contains(concat(" ",normalize-space(@class)," ")," at-mobile-tools ")]'),u
         assert not doc.xpath('//header//nav[@id="at-menu"]//a[@class="at-mobile-contact"]'),u

@@ -235,7 +235,8 @@ main .copy-photo-credits p{margin:0}
 }
 
 /* Theme the shared masthead and utility controls from the active school tokens. */
-.at{--night:var(--paper);--gold:var(--accent);--rim:rgb(242 237 228 / 20%)}
+.at{--night:var(--brand-parent-night);--gold:var(--brand-parent-gold);--rim:rgb(242 237 228 / 20%)}
+.at-head{--paper:var(--brand-parent-night);--accent:var(--brand-parent-gold);--surface-raised:var(--brand-parent-plum);--ink:var(--brand-parent-ink)}
 .at-util{background:color-mix(in srgb,var(--paper) 78%,#05090b);}
 .at-accountbar{background:color-mix(in srgb,var(--paper) 88%,#05090b);}
 .at-alert[data-theme=gold]{background:var(--accent);color:var(--paper)}

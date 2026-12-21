@@ -35,13 +35,6 @@ MOVED={path(i):route(i) for i in ALIAS}
 REVERSE={v:k for k,v in MOVED.items()}
 LABELS={1:'Home',2:'About',6:'Values',28:'Our school',36:'All courses',62:'English School',84:'Portuguese School',100:'Journal',103:'Resources',123:'Admissions',141:'Student services',25:'Contact',221:'Site Atlas',222:'Search'}
 DIRECT={'/english/contact/':'English enquiries','/portuguese/contact/':'Portuguese enquiries','/blog/feed.xml':'Article feed'}
-MENU=[
-    ('About',[2,3,6,28,29,33,20,25]),
-    ('Schools',[62,84,32,35,14]),
-    ('Courses',[36,39,64,76,86,96,12]),
-    ('Resources',[103,100,112,115,118,168]),
-    ('Admissions',[123,125,134,130,141,171,25])
-]
 def anchor(to,label=None,cls=''):
     to=str(to)
     if to.isdigit():
@@ -55,29 +48,9 @@ def anchor(to,label=None,cls=''):
     return f'<a{style} href="{esc(to)}">{esc(label)}</a>'
 
 def header(source,school=None,current=None):
-    head=re.search('<header>.*?</header>',source,re.S)[0]
-    rail=''
-    for title,items in MENU:
-        rail+=f'<details name="navigation"><summary>{title}</summary><div>'+''.join(anchor(t) for t in items)+'</div></details>'
-    rail='<nav class="rail" aria-label="Main">'+rail+'</nav>'
-    head=re.sub('<nav class="rail".*?</nav>',lambda m:rail,head,flags=re.S)
-    if school:
-        # Use the same identity and local links on new and established school pages.
-        label=school.title()+' School'
-        head=re.sub(r'(<span class="signature">.*?<small>).*?</small>',lambda m:m[1]+label+'</small>',head,count=1,flags=re.S)
-        entries=([(62,"English School"),(64,"IELTS"),(76,"Academic"),(78,"Business"),(82,"Interviews"),(33,"Ashlyn"),(20,"Reviews"),(12,"Fees"),('/english/contact/',"Enquire")] if school=='english' else
-                 [(84,"Portuguese School"),(86,"Getting started"),(91,"Daily life"),(88,"Immigration"),(96,"Celpe-Bras"),(99,"Records"),(12,"Fees"),('/portuguese/contact/',"Enquire")])
-        items=''.join(anchor(x,name).replace('<a ', '<a aria-current="page" ' if current==(route(x) if isinstance(x,int) else x) else '<a ') for x,name in entries)
-        bar=f'<nav class="sub" aria-label="{label}"><div class="wrap">{items}</div></nav><details class="school-menu"><summary>{label}</summary><nav class="wrap" aria-label="{label}">{items}</nav></details>'
-        head=re.sub(r'<nav class="sub".*?(?=<details class="edition-menu")','',head,flags=re.S)
-        head=head.replace('<details class="edition-menu">',bar+'<details class="edition-menu">')
-    else:
-        head=re.sub(r'<nav class="sub".*?(?=<details class="edition-menu")','',head,flags=re.S)
-        head=re.sub(r'(<span class="signature">.*?<small>).*?</small>',lambda m:m[1]+'Languages</small>',head,count=1,flags=re.S)
-    panels=[('Quick links',[1,222,221,25,134,12,141]),('Schools and courses',[62,84,36,39,64,76,86,96]),('About ASH-TRA',[2,3,6,28,29,32,33,20]),('Reading and resources',[103,100,112,115,118,168]),('Admissions and support',[123,124,125,130,143,153,171,24])]
-    overlay=''.join('<strong class="menu-label">'+name+'</strong>'+''.join(map(anchor,ids)) for name,ids in panels)
-    head=re.sub('(<nav aria-label="Menu">).*?</nav>',lambda m:m[1]+overlay+'</nav>',head,flags=re.S)
-    return head
+    """Use the same navigation source while rendering intermediate pages."""
+    from navigation import header as shared_header
+    return shared_header(school or 'parent')
 
 def fixlinks(source):
     def replacement(m):

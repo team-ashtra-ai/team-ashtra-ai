@@ -14,20 +14,9 @@ def link(label,path):
     return f'<a href="{e(path)}">{e(label)}</a>'
 def links(items):
     return ''.join(link(k,v) for k,v in items.items())
-def menus(school):
-    if school=='parent':return P
-    prices={'Pricing':{'Rates':'/pricing/','Packages':'/packages/','Availability':'/availability/','Payments':'/payment-information/'}}
-    if school=='english':
-        a=P['English']
-        return {'About':{'School':dict(a['School'],Qualifications='/about/qualifications/')},
-                'IELTS':{'IELTS':a['IELTS'],'Assessment':a['Assessment']},
-                'Academic':{'Academic':a['Academic']},'Professional':{'Professional':a['Professional']},
-                'Conversation':{'Communication':a['Communication']},'Pricing':prices}
-    a=P['Portuguese']
-    return {'About':{'School':a['School']},'Immigration':{'Immigration':a['Immigration']},
-            'Courses':{k:a[k] for k in ('Language','Professional')},
-            'CELPE-Bras':{'Assessment':a['Assessment']},
-            'Documents':{'Documentation':dict(a['Documentation'],Requests='/students/request-documents/')},'Pricing':prices}
+def menus():
+    """Return the one public navigation tree for every school and language."""
+    return P
 def logo(school):
     title={'parent':'','english':'English School','portuguese':'Portuguese School'}[school]
     subtitle=f'<small>{title}</small>' if title else ''
@@ -45,16 +34,14 @@ def header(school):
     language=C['tools']['Language']
     s+=f'<nav class="at-accountbar" aria-label="Account access"><div><details class="at-account"><summary>Login</summary><div>{links(C["login"])}</div></details></div></nav>'
     s+=f'<nav class="at-util" aria-label="Quick links and language"><div class="at-utility-links">{links(utility)}</div><div class="at-language-switch">{link("Language",language)}</div></nav>'
-    s+='<div class="at-base">'+logo(school)+'<a class="quick-contact" href="/contact/">Contact</a>'+'<a class="at-fallback" href="#at-menu">Menu</a><button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main"><a class="at-mobile" href="/">Home</a>'
-    for title,groups in menus(school).items():
+    s+='<div class="at-base">'+logo('parent')+'<a class="quick-contact" href="/contact/">Contact</a>'+'<a class="at-fallback" href="#at-menu">Menu</a><button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main"><a class="at-mobile" href="/">Home</a>'
+    for title,groups in menus().items():
         url=next(iter(next(iter(groups.values())).values()))
-        if school=='english' and title=='IELTS':url='/english/ielts/'
-        if title=='About' and school!='parent':url='/'+school+'/about/'
         s+='<div class="at-group">'+link(title,url)+f'<details><summary aria-label="{e(title)} links"></summary><div class="at-panel at-{min(4,len(groups))}">'
         for name,items in groups.items():
             s+=f'<div><b>{e(name)}</b>{links(items)}</div>'
         s+='</div></details></div>'
-    cta='Apply' if school=='portuguese' else 'Book'
+    cta='Book'
     return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a><a class="at-mobile-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a></nav></div></header>'
 def footer(credits):
     s='<footer class="at at-foot"><div class="at-inner"><div class="at-sign">'+logo('parent')+'</div>'
