@@ -12,12 +12,12 @@
 <div class="lead"><p>Choose English with Ashlyn or Portuguese for life in Brazil. Your application starts a conversation about the course, hours and fee.</p><div class="actions"></div></div></div><div class="reader" id="options"><nav class="pathways" aria-label="Choose the school"><a href="/english/contact/?intent=application">English with Ashlyn</a><a href="#request-desk">Brazilian Portuguese · form below</a></nav><div class="copy" id="application-form"><div id="apply-form"></div>
 <section id="request-desk" data-key="0x4AAAAAAG44PT98VVqgXTNr" data-intent="application" hidden>
 <h2>Your request</h2><p>Review your details, then select “Send my request”. A receipt confirms that we received your enquiry. We’ll check availability before confirming a time.</p>
-<form id="study-request" method="post" autocomplete="on">
+<form id="study-request" method="post" autocomplete="on" data-tuition-rate="25">
 <fieldset><legend>Study plans</legend>
 <label>How can we help?<select name="intent"><option value="contact">Ask a question</option><option value="consultation">Request a consultation</option><option value="lesson">Plan a lesson</option><option value="quote">Request a quote</option><option value="application">Apply to study</option><option value="interest">Express interest in a course</option><option value="support">Student support</option></select></label>
-<label>Area of study<select name="service"><option value="help">Help me choose</option><option value="study">Intensive Portuguese</option><option value="help">Regular private lessons</option><option value="help">Everyday Portuguese</option><option value="help">Professional Portuguese</option><option value="help">CELPE-Bras</option></select></label>
+<label>Area of study<select name="service"><option value="help" data-programme="choose">Help me choose</option><option value="study">Intensive Portuguese</option><option value="help" data-programme="private">Regular private lessons</option><option value="help" data-programme="everyday">Everyday Portuguese</option><option value="help" data-programme="professional">Professional Portuguese</option><option value="help" data-programme="celpe">CELPE-Bras</option></select></label>
 <label hidden>Number of weeks<input name="units" type="number" min="12" max="50" step="1"></label>
-<output id="estimate"></output><label>Will you need school records?<select name="documents"><option value="unsure">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+<output id="estimate" aria-live="polite"></output><label>Will you need school records?<select name="documents"><option value="unsure">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
 <label>Your goals, current level or question<textarea rows="4" name="goal" required minlength="3" maxlength="500" aria-describedby="request-help"></textarea></label>
 <small id="request-help">Please leave out personal documents, medical information and payment details.</small>
 </fieldset>
@@ -36,7 +36,7 @@
 <div id="verification"></div>
 <button type="submit">Review request</button>
 </form>
-<section hidden id="review-request"><h3 tabindex="-1">Check your details</h3><p class="draft"></p>
+<button type="button" id="retry-verification" hidden="">Retry verification</button><section hidden id="review-request"><h3 tabindex="-1">Check your details</h3><p class="draft"></p>
 <button type="button" id="edit-request">Edit</button>
 <button type="button" id="confirm-request"></button>
 <p id="manual-send" hidden><a href="mailto:ashtra.hq@gmail.com">ashtra.hq@gmail.com</a>.</p></section>

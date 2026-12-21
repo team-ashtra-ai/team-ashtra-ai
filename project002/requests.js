@@ -23,7 +23,11 @@
   const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
   const brTime=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   let proof='',widget,request,signature='',busy=false;
+  const dateParts=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
+  const unitLabel=units.parentElement.firstChild;
+  const estimate=by('estimate');
   function timing(){
+    day.min=dateParts.format(new Date());
     day.setCustomValidity('');
     by('local-time').textContent='';
     if(day.disabled||!day.value||!hour.value)return;
@@ -44,13 +48,27 @@
     const quote=intent.value==='quote';
     units.parentElement.hidden=units.disabled=!quote;
     units.required=false;
-    by('estimate').textContent='';
+    const intensive=!english && service.value==='study';
+    unitLabel.textContent=intensive?text('Number of weeks','Número de semanas'):text('Teaching hours','Horas de aula');
+    units.min=intensive?'12':'1';
+    units.max=intensive?'50':'750';
+    estimate.textContent='';
+    if(quote && intensive)estimate.textContent=text('We’ll confirm the intensive timetable and the full fee with you.','Vamos confirmar a carga horária do intensivo e o valor total com você.');
+    else if(quote&&units.value&&units.validity.valid){
+      const amount=Number(form.dataset.tuitionRate)*units.valueAsNumber;
+      if(amount>0)estimate.textContent=text('Estimated tuition · ','Estimativa das aulas · ')+'US$'+amount.toLocaleString(locale);
+    }
     accurate.parentElement.hidden=accurate.disabled=intent.value!=='application';
     accurate.required=!accurate.disabled;
     full.setCustomValidity(full.value&&full.value.trim().length<2?text('Enter your name.','Informe seu nome.'):'');
     goal.setCustomValidity(goal.value&&goal.value.trim().length<3?text('Please add details.','Acrescente detalhes.'):'');
     timing();
   }
+  let weekly=service.value==='study';
+  service.addEventListener('change',()=>{
+    if(weekly!==(service.value==='study'))units.value='';
+    weekly=service.value==='study';
+  });
   form.addEventListener('input',update);
   form.addEventListener('change',update);
   update();
@@ -58,7 +76,10 @@
   const school=english?text('English School','Escola de inglês'):text('Portuguese School','Escola de português');
   
   const failure=text('No receipt. Your details are still here. Retry verification or contact us by email.','Sem confirmação. Seus dados continuam aqui. Tente verificar novamente ou fale conosco por e-mail.');
+  const retry=by('retry-verification');
+  const cannotVerify=text('Verification is unavailable. Retry or email ashtra.hq@gmail.com. Your details are still here.','A verificação está indisponível. Tente de novo ou escreva para ashtra.hq@gmail.com. Seus dados continuam aqui.');
   function verified(value){
+    retry.hidden=!!value||busy;
     proof=value;
     send.disabled=busy||!proof;
     if(!busy&&value)result.textContent='';
@@ -67,29 +88,42 @@
     verified('');
     if(widget!==undefined)window.turnstile.reset(widget);
   }
-  if(sitekey){
+  function unavailable(){
+    if(busy)return;
+    verified('');
+    if(!review.hidden)edit.click();
+    result.textContent=cannotVerify;
+  }
+  function loadVerification(){
     const script=document.createElement('script');
     script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.onload=()=>{widget=window.turnstile.render('#verification',{
-      sitekey,action:'student_intake',size:'flexible',language:locale,callback:verified,
+    script.onload=()=>{try{widget=window.turnstile.render('#verification',{
+      sitekey,action:'student_intake',size:by('verification').clientWidth<300?'compact':'flexible',language:locale,callback:verified,
       'expired-callback':()=>{
         verified('');
         if(!busy&&!review.hidden)edit.click();
         result.textContent=text('Please verify again before sending.','Faça a verificação novamente antes de enviar.');
-      },'error-callback':()=>{verified('');result.textContent=failure}
-    })};
-    script.onerror=()=>{result.textContent=failure};
+      },'error-callback':unavailable,'timeout-callback':unavailable
+    })}catch{unavailable()}};
+    script.onerror=()=>{script.remove();unavailable()};
     document.head.append(script);
   }
+  retry.onclick=()=>{
+    if(busy)return;
+    result.textContent=text('Verifying…','Verificando…');
+    retry.hidden=true;
+    if(widget!==undefined && window.turnstile)window.turnstile.reset(widget);
+    else loadVerification();
+  };
   form.addEventListener('submit',event=>{
     event.preventDefault();
     update();
     if(busy||!form.reportValidity())return;
-    if(sitekey&&!proof){result.textContent=failure;return}
+    if(!proof){unavailable();retry.focus();return}
     const windowText=day.disabled||!day.value?'':day.value+' '+hour.value+' America/Sao_Paulo';
-    const detail=units.disabled||!units.value?(!day.disabled?alternative.value.trim():''):units.value+text(english?' teaching hours':' weeks',english?' horas de aula':' semanas');
+    const detail=units.disabled||!units.value?(!day.disabled?alternative.value.trim():''):units.value+(service.value==='study'?text(' weeks',' semanas'):text(' teaching hours',' horas de aula'));
     const docs=fields.documents;
-    const data={name:full.value.trim(),email:email.value.trim(),locale,goal:(service.value==='help' && service.selectedIndex>0 ? selected(service)+' · ' : '') + goal.value.trim(),service:service.value,intent:intent.value,privacy:privacy.checked,
+    const data={name:full.value.trim(),email:email.value.trim(),locale,goal:(service.value==='help' && service.selectedIndex>0 && !goal.value.trim().startsWith(selected(service)+' —') ? selected(service)+' · ' : '') + goal.value.trim(),service:service.value,intent:intent.value,privacy:privacy.checked,
       accurate:accurate.required&&accurate.checked,window:windowText,detail,documents:docs?.value};
     if(data.goal.length>500){result.textContent=text('Please shorten your message by a few words.','Reduza um pouco a sua mensagem.');return;}
     const snapshot=JSON.stringify(data);
@@ -127,4 +161,5 @@
     }
   };
   desk.hidden=false;
+  loadVerification();
 })();

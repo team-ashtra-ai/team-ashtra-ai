@@ -1,3 +1,5 @@
+/assets/brand/logo.svg /assets/brand/ashtra-mark.svg 301
+/assets/brand/mark.svg /assets/brand/ashtra-mark.svg 301
 /school/teachers/ashlyn-merrigan/ /school/teachers/ashlyn/ 301
 /index.htm / 301
 /AGENTS.md / 302
@@ -21,6 +23,7 @@
 /.tmp/* / 302
 /assets/js/* / 302
 /assets/css/* / 302
+/booking/ /book/ 301
 /english/pricing/ /pricing/ 301
 /prices/ /pricing/ 301
 /payments/ /payment-information/ 301
@@ -67,6 +70,7 @@
 /terms/ /legal/terms/ 301
 /cookies/ /legal/cookies/ 301
 /accessibility/ /legal/accessibility/ 301
+/pt-br/booking/ /pt-br/book/ 301
 /pt-br/english/pricing/ /pt-br/pricing/ 301
 /pt-br/prices/ /pt-br/pricing/ 301
 /pt-br/payments/ /pt-br/payment-information/ 301
@@ -114,5 +118,3 @@
 /pt-br/cookies/ /pt-br/legal/cookies/ 301
 /pt-br/accessibility/ /pt-br/legal/accessibility/ 301
 /pt-br/school/teachers/ashlyn-merrigan/ /pt-br/school/teachers/ashlyn/ 301
-/assets/brand/logo.svg /assets/brand/ashtra-mark.svg 301
-/assets/brand/mark.svg /assets/brand/ashtra-mark.svg 301

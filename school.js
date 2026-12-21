@@ -171,8 +171,16 @@ if(readingProgress){
     }
     controls.hidden=false;
     input.value=query.get('q')||'';
-    controls.addEventListener('input',()=>{limit=12;update()});
-    controls.querySelector('.clear').onclick=()=>{input.value='';filters.forEach(el=>el.value='');limit=12;update();input.focus()};
+    const syncQuery=()=>{
+      for(const link of all('.read-language')){
+        const url=new URL(link.href);
+        const q=input.value.trim();
+        if(q)url.searchParams.set('q',q);else url.searchParams.delete('q');
+        link.href=url.href;
+      }
+    };
+    controls.addEventListener('input',()=>{limit=12;update();syncQuery()});
+    controls.querySelector('.clear').onclick=()=>{input.value='';filters.forEach(el=>el.value='');limit=12;update();syncQuery();input.focus()};
     more.onclick=()=>{const start=limit;limit+=12;update();all('a:not([hidden])',list)[start]?.focus()};
     update();
   }

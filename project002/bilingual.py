@@ -244,9 +244,33 @@ def portuguese(doc,u,i,info):
         if key=='og:locale':meta.set('content','pt_BR')
         if key.endswith(':image'):meta.set('content',meta.get('content').replace('-en.jpg','-pt.jpg'))
     for script in doc.xpath('//script[@type="application/ld+json"]'):
-        data={'@context':'https://schema.org','@type':'Article' if u in stories else 'WebPage','name':title,'description':lead,'inLanguage':'pt-BR','url':ORIGIN+'/pt-br'+u,'publisher':{'@type':'EducationalOrganization','name':'ASH-TRA','url':ORIGIN+'/pt-br/'}}
-        if u in stories:data['headline']=title
-        script.text=json.dumps(data,ensure_ascii=False).replace('<',r'\u003c')
+        # Keep the institutional IDs shared, but localise all page-level references.
+        data=json.loads(script.text)
+        for node in data.get('@graph',[data]):
+            kind=node['@type']
+            if kind=='EducationalOrganization':
+                continue
+            if kind=='WebSite':
+                node['inLanguage']=['en','pt-BR']
+                continue
+            url=ORIGIN+'/pt-br'+u
+            if '@id' in node:node['@id']=node['@id'].replace(ORIGIN+u,url,1)
+            if kind=='BreadcrumbList':
+                for crumb in node['itemListElement']:
+                    route=crumb['item'].removeprefix(ORIGIN)
+                    crumb['item']=ORIGIN+'/pt-br'+route
+                    crumb['name']=title if route==u else short.get(route,info.get(route,['ASH-TRA'])[0])
+                continue
+            node.update(name=title,description=lead,inLanguage='pt-BR',url=url)
+            if 'breadcrumb' in node:node['breadcrumb']={'@id':url+'#breadcrumb'}
+            if 'image' in node:node['image']=doc.xpath('string(//meta[@property="og:image"]/@content)')
+            if kind=='Article':
+                node.update(headline=title,mainEntityOfPage={'@id':url})
+            entity=node.get('mainEntity',{})
+            if '@id' in entity:entity['@id']=entity['@id'].replace(ORIGIN+u,url,1)
+            if entity.get('@type')=='Course':entity.update(name=title,description=lead)
+            if entity.get('@type')=='Person':entity.update(jobTitle='Professora de inglês',url=url)
+        script.text=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
 
 short={'/':'Início','/about/':'Sobre','/english/':'Inglês','/portuguese/':'Português','/school/':'Escolas','/pricing/':'Valores','/book/':'Solicitar horário','/apply/':'Inscrição','/courses/':'Cursos','/blog/':'Cartas do Brasil','/contact/':'Contato','/admissions/':'Admissão','/english/ielts/':'IELTS','/portuguese/celpe-bras/':'CELPE-Bras','/reviews/':'Avaliações','/school/teachers/ashlyn/':'Conheça a Ashlyn'}
 action={**short,'/english/':'Conheça a escola de inglês','/portuguese/':'Conheça a escola de português','/pricing/':'Calcular o valor das aulas','/contact/':'Fale com a escola','/apply/':'Solicitar matrícula'}
@@ -398,6 +422,22 @@ def release(out,visible,ids,urls):
                     'rel':'preload', 'as':'font', 'type':'font/woff2', 'crossorigin':'anonymous',
                     'href':f'/media/edition/{font}.woff2'
                 }))
+            for form in doc.xpath('//*[@id="study-request"]'):
+                form.set('data-tuition-rate',str(RATE))
+                # Service codes are fixed by the existing intake contract. Separate
+                # programme IDs distinguish the choices sharing the "help" code.
+                english=doc.get('data-school')=='english'
+                options=form.xpath('.//select[@name="service"]/option')
+                fallback=(['choose','reading','listening','mock','business'] if english else
+                          ['choose','private','everyday','professional','celpe'])
+                for opt,key in zip([o for o in options if o.get('value')=='help'],fallback,strict=True):
+                    opt.set('data-programme',key)
+                if english:
+                    options[0].addnext(html.fromstring('<option value="help" data-programme="ielts">IELTS</option>'))
+                for output in form.xpath('.//output[@id="estimate"]'):
+                    output.set('aria-live','polite')
+                if form.xpath('.//*[@id="verification"]'):
+                    form.addnext(html.fromstring('<button type="button" id="retry-verification" hidden="">'+('Tentar verificar novamente' if pt else 'Retry verification')+'</button>'))
             apply_identity(doc,i,pt)
             dest=file(out,addr)
             dest.parent.mkdir(parents=True,exist_ok=True)

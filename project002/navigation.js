@@ -9,7 +9,7 @@
   for (const link of head.querySelectorAll('.read-language')) {
     const url = new URL(link.href);
     const query = new URLSearchParams(location.search);
-    for (const key of ['intent','service','day','hour','focus','units','topic','school','q']) {
+    for (const key of ['intent','service','day','hour','focus','units','topic','school','q','programme']) {
       if (query.has(key)) url.searchParams.set(key,query.get(key));
     }
     link.href = url.href;
@@ -105,10 +105,15 @@
       english: ['IELTS','University and academic writing','Interviews and work','Conversation','Help me choose'],
       portuguese: ['Everyday Portuguese','Professional Portuguese','CELPE-Bras','Intensive study','Help me choose']
     };
+    const keys = {
+      english:['ielts','academic-writing','interview-preparation','advanced-communication','choose'],
+      portuguese:['everyday','professional','celpe','study','choose']
+    };
     function carry(){
       const url = new URL(next.href);
       url.pathname = (br ? '/pt-br/' : '/') + route.value + '/contact/';
-      url.searchParams.set('focus',focus.value);
+      url.searchParams.set('programme',keys[route.value][focus.selectedIndex]);
+      url.searchParams.delete('focus');
       next.href = url.href;
       next.textContent = text('Request this time','Solicitar este horário');
       const lab = route.closest('[data-task]');
@@ -141,6 +146,8 @@
     if ([...hour.options].some(o=>o.value===params.get('hour'))) hour.value=params.get('hour');
     if (day.value) day.dispatchEvent(new Event('input',{bubbles:true}));
     lab.addEventListener('input',carry);
+    // A select emits input before change. Refresh programmes before deriving keys.
+    route.addEventListener('input',choose);
     next.addEventListener('click',e=>{
       if (!new URL(next.href).searchParams.has('day')) {
         e.preventDefault();
@@ -153,7 +160,15 @@
   }
   const form = document.querySelector('#study-request');
   if (form) {
-    const focus = new URLSearchParams(location.search).get('focus');
-    if(focus && focus.length <= 70 && !form.elements.goal.value) form.elements.goal.value = focus + ' — ';
+    const params=new URLSearchParams(location.search);
+    const service=form.elements.service;
+    const programme=params.get('programme');
+    const index=[...service.options].findIndex(opt=>
+      programme ? (opt.dataset.programme || opt.value)===programme : opt.textContent===params.get('focus'));
+    if(index>=0){
+      service.selectedIndex=index;
+      if(index && !form.elements.goal.value) form.elements.goal.value=service.options[index].textContent+' — ';
+      service.dispatchEvent(new Event('change',{bubbles:true}));
+    }
   }
 })();

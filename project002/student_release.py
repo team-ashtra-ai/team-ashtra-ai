@@ -12,7 +12,7 @@ COPY=json.loads((HERE/'english.json').read_text())
 STORIES=json.loads((HERE/'letters.json').read_text())
 URL={i:v['requested'].replace('{teacher-slug}','ashlyn') for i,v in SPEC.items()}
 def path(v):return URL[int(v)] if str(v).isdigit() else v
-MOVED={'/english/pricing/':'/pricing/','/prices/':'/pricing/','/payments/':'/payment-information/',
+MOVED={'/booking/':'/book/','/english/pricing/':'/pricing/','/prices/':'/pricing/','/payments/':'/payment-information/',
        '/english/advanced-communication/':'/english/conversation/','/english/faq/':'/faq/',
        '/english/getting-started/':'/english/about/','/schools/':'/school/','/study/':'/portuguese/',
        '/process/':'/admissions/how-to-apply/','/questions/':'/faq/','/brazil/':'/blog/',
@@ -250,10 +250,10 @@ def project(out):
     headers=out/'_headers'
     headers.write_text(headers.read_text().replace("connect-src 'none'","connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))
     release=json.loads((out/'release.json').read_text())
-    release.update(routes=2*len(visible),release='ashtra-bilingual-20261220-7',articles=2*len(STORIES),languages=['en','pt-BR'])
+    release.update(routes=2*len(visible),release='ashtra-bilingual-20261220-8',articles=2*len(STORIES),languages=['en','pt-BR'])
     (out/'release.json').write_text(json.dumps(release)+'\n')
-    with (out/'_redirects').open('a') as redirects_file:
-        for name in ('logo.svg','mark.svg'):
-            redirects_file.write(f'/assets/brand/{name} /assets/brand/ashtra-mark.svg 301\n')
+    # Keep legacy image addresses ahead of Pages' wildcard routing.
+    rules.write_text(''.join(f'/assets/brand/{name}.svg /assets/brand/ashtra-mark.svg 301\n'
+                             for name in ('logo','mark')) + rules.read_text())
     return redirects
 if __name__=='__main__':project(ROOT)

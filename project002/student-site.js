@@ -34,7 +34,7 @@
   const topLabel = t('Back to top', 'Voltar ao início');
   const tools = document.createElement('div');
   tools.className = 'ashtra-tools';
-  tools.setAttribute('role','group');
+  tools.setAttribute('role','complementary');
   tools.setAttribute('aria-label',t('Quick actions', 'Ações rápidas'));
   tools.innerHTML = `
     <a class="ashtra-tool astra-whatsapp" href="https://wa.me/5543991324028" target="_blank" rel="noopener" aria-label="WhatsApp ASH-TRA" title="WhatsApp"></a>
@@ -118,7 +118,7 @@
     launcher.focus({preventScroll:true});
   });
   tools.querySelector('.astra-top').addEventListener('click', () => {
-    document.querySelector('.skip, .at-head a')?.focus({preventScroll:true});
+    document.querySelector('.at-head .at-logo')?.focus({preventScroll:true});
     window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   });
 })();

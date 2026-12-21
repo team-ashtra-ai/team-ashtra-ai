@@ -25,7 +25,10 @@ def verify(browser, prefix, width):
         page.goto(ROOT+prefix+path)
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     visit('/')
-    if width<1184:page.click('.at-toggle')
+    if width<1184:
+        assert page.evaluate('''() => [...document.querySelectorAll('.front .actions a')].every(a=>
+            a.getBoundingClientRect().right <= document.querySelector('.ashtra-tools').getBoundingClientRect().left)''')
+        page.click('.at-toggle')
     first=page.locator('.at-group summary').first
     first.focus()
     first.press('ArrowDown')
@@ -54,6 +57,7 @@ def verify(browser, prefix, width):
     assert page.input_value('[name=day]')=='2099-01-05'
     assert page.input_value('[name=hour]')=='09:00'
     assert 'CELPE-Bras' in page.input_value('[name=goal]')
+    assert page.inner_text('[name=service] option:checked')=='CELPE-Bras'
     page.click('#study-request button')
     assert page.is_visible('#study-request') and not sent
     page.fill('[name=full]','Test Student')
@@ -73,6 +77,10 @@ def verify(browser, prefix, width):
     assert '09:00' in sent[1]['fields']['preferred-start']
     visit('/english/contact/?intent=contact&service=ielts-writing')
     assert page.input_value('[name=service]')=='ielts-writing'
+    visit('/portuguese/contact/?intent=quote&units=4')
+    assert 'US$100' in page.inner_text('#estimate')
+    page.select_option('[name=service]','study')
+    assert not page.input_value('[name=units]') and 'US$' not in page.inner_text('#estimate')
     assert not errors,errors
     page.close()
     print(prefix or '/en',width,'passed')

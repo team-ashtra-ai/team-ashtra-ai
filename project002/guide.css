@@ -88,3 +88,45 @@ html:has(.edbot-panel[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.edbot-panel *,.ashtra-tools .ashtra-tool{transition:none}}
 @media print{.ashtra-tools,.edbot-panel{display:none}}
+
+/* Keep the vertical controls in the margin, clear of copy and hit areas. */
+@media screen and (max-width:102rem){
+ body:has(>.ashtra-tools){
+  --tool-margin:calc(clamp(44px,39px + 1.1vw,56px) + clamp(.6rem,1.15vw,1.25rem) + 18px + env(safe-area-inset-right));
+ }
+ body:has(>.ashtra-tools) main.wrap{
+  width:min(var(--content-max),100% - var(--gutter) - max(var(--gutter),var(--tool-margin)));
+  margin-left:max(var(--gutter), (100% - var(--content-max)) / 2)
+ }
+ body:has(>.ashtra-tools) .at-foot{padding-right:max(var(--padX),var(--tool-margin));padding-bottom:calc(2rem + env(safe-area-inset-bottom))}
+}
+@media screen and (max-width:40rem){
+ body:has(>.ashtra-tools){--gutter:clamp(10px,3.5vw,18px);--tool-margin:calc(59px + env(safe-area-inset-right))}
+ .ashtra-tools{--edge:3px;gap:2px;padding:1px;border-radius:13px;box-shadow:none}
+ .at-foot :is(.at-bottom,.at-sign,.at-social){flex-wrap:wrap}
+ main.wrap[data-layout] .front{--measure:clamp(.75rem,3.5vw,1.2rem)}
+
+ main.wrap:is([data-layout=portrait],[data-layout=street]) .front:has(.plate){padding-inline:0}
+ main.wrap .front :is(h1,.rubric),main.wrap .chapter h2{overflow-wrap:anywhere}
+ main.wrap #request-desk :is(form,fieldset){min-inline-size:0;padding-inline:0}
+ main.wrap #request-desk{padding-inline:0}
+ main.wrap #verification{max-width:100%}
+}
+@media screen and (max-width:24rem){
+ main.wrap[data-layout] .front h1{font-size:clamp(1.85rem,8.5vw,2.2rem)}
+ main.wrap .front .lead p{font-size:1.05rem}
+ main.wrap .front .invitation{padding-inline:.65rem;gap:.5rem}
+}
+body:has(.at-head details[open]) .ashtra-tools{visibility:hidden}
+main.wrap #request-desk fieldset{grid-template-columns:minmax(0,1fr)}
+#request-desk :is(small,.check span,.draft,#request-result){min-width:0;overflow-wrap:anywhere}
+#request-desk select{max-width:100%;text-overflow:ellipsis}
+#request-desk #retry-verification{margin-block:.5rem}
+@media screen and (max-width:40rem){
+ main.wrap:is([data-layout=horizon],[data-layout=atlantic],[data-layout=passage]) .front:has(.plate){
+  margin-inline:calc(-1 * var(--gutter)) calc(-1 * var(--tool-margin, var(--gutter)));
+  padding-inline:calc(var(--gutter) + .35rem) var(--tool-margin,var(--gutter))
+ }
+
+ main.wrap[data-layout=horizon] .front h1 em{display:inline}
+}
