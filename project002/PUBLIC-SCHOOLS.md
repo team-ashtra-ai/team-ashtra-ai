@@ -1,6 +1,6 @@
 # ASH-TRA public schools · 20 December 2026
 
-Release `ashtra-bilingual-20261220-6` contains 236 English destinations and their Brazilian Portuguese counterparts. Each edition includes 50 short stories, ten category pages and the blog home. The earlier 228 briefs describe the project history.
+Release `ashtra-bilingual-20261220-9` contains 236 English destinations and their Brazilian Portuguese counterparts. Each edition includes 50 short stories, ten category pages and the blog home. The earlier 228 briefs describe the project history.
 
 ## What changed
 
@@ -13,6 +13,10 @@ The current builder renders and validates both public editions. The older 104-pa
 - The build and the calculator share `assets/data/pricing.json` and the public policy allows same-origin requests. Both pricing pages display the hourly fee even with scripting disabled. Exam preparation is limited to IELTS and CELPE-Bras. No promise of a particular teacher for Portuguese, admission, visa outcome or official result is made.
 - English and Brazilian Portuguese use independent copy. The Portuguese edition is more concise. Original reviews appear in the language in which students wrote them. The same 50 story URLs exist in both editions and include onward reading.
 - Public forms use the existing Turnstile and school intake. A successful acknowledgement requires HTTP 202 and an affirmative receipt. Failed submissions preserve the draft and reuse the request identifier. An acknowledgement does not confirm scheduling, enrolment, payment or newsletter activation.
+
+## Page and section artwork
+
+The public [brand studio](https://ash-tra.com/assets/brand/studio/#prints) offers local PNG export for each page and section. Choose the organisation or school, reading language, page and section. The active scenes are mapped in `illustrations.json` and rendered by `illustrations.py`. Each of the seven generated WebP sheets contains six illustrations, with a matching small-screen variant. The build refreshes both studio catalogues from the pages. The original black placement register under `original/` is historical. Signed-out Campus views use the same illustrations without pulling private records into the public catalogue.
 
 ## Maintaining the edition
 

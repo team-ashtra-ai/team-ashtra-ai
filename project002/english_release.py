@@ -98,7 +98,7 @@ def audit(browser,production):
     assert all(browser['passed'][u]==browser['widths'] for u in browser['passed'])
     assert production and all(status=='pass' for status in production.values())
     baseline=json.loads((HERE/'register.json').read_text())
-    assets=json.loads((HERE/'asset-slots.json').read_text())['slots']
+    assets=json.loads((HERE/'original'/'asset-slots.json').read_text())['slots']
     sitemap={n.text.removeprefix(ORIGIN) for n in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc')}
     previous={r['number']:r for r in baseline}
     atlas=html.parse(file(ROOT,route(221)))
@@ -187,7 +187,7 @@ def write(rows):
         f'{live} of 228 English destinations verified on ash-tra.com. {complete} of 228 ({complete/2.28:.1f}%) passed the scoped release checks with no remaining recorded blocker. This is a conservative operational count. It excludes pages which depend on external evidence, staff processes or unverified provider features. It does not certify legal or accessibility compliance.','',
         'The [section register](english-register.json) maps all 1,200 original requirements to the rendered copy, a linked action or a protected workflow. A section reference identifies where a decision is addressed. A reference alone does not establish fulfilment of every original feature. Review the limits column alongside it. The latest commercial scope replaces new lesson prompts. Existing practice and articles remain available.','',
         'The 193 public destinations appear in search, the Atlas, the sitemap and each public footer. There are 30 protected or transactional entry routes and five system destinations. Twelve older English addresses retain a noindex copy and a canonical link. The teacher template resolves to Ashlyn. The 12 existing Portuguese counterparts changed only their references to English addresses.','',
-        'English copy is in [english.json](english.json). The [slot list](asset-slots.json) records dimensions, future subjects and all black placeholders. Existing photos on archive pages and existing social metadata were retained. No further translation or photography is included.','',
+        'English copy is in [english.json](english.json). The [slot list](original/asset-slots.json) records dimensions, future subjects and all black placeholders. Existing photos on archive pages and existing social metadata were retained. No further translation or photography is included.','',
         'Local checks cover deterministic generation, internal links, assets, headings, identifiers, metadata, intercepted Campus and request flows, menus, calendar, review filters, and eight Chromium widths. Provider contracts use intercepted calls. A signed-in live transaction, a sent email, a certificate, and a real booking are outside this evidence.','',
         '## What remains','',
         '- Configure the public Turnstile key and validate an authorised submission before enabling intake. Requests currently use clearly labelled drafts. The protected Resend contract was tested without sending messages.',

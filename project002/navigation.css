@@ -338,3 +338,7 @@ main :is(a.button,a.invitation,a.planner)[href*="/contact/"]:is(:hover,:focus-vi
 }
 main[data-layout] .front .invitation[href*="/contact/"]:only-child{background:var(--cta-contact);border-color:var(--brand-parent-mauve);color:var(--cta-contact-text)}
 main[data-layout] .front .invitation[href*="/contact/"]:only-child:hover{background:var(--cta-contact-hover)}
+
+/* Current page and keyboard focus must keep the action's foreground contrast. */
+.at .at-action[aria-current]{color:var(--paper);text-decoration:none}
+.at .at-action[aria-current]:focus-visible{outline-color:var(--ink)}

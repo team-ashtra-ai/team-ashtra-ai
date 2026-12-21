@@ -139,7 +139,10 @@ def main():
         relative = path.relative_to(ROOT)
         purpose = 'Brand mark or icon' if relative.parts[:2] in {('assets', 'brand'), ('assets', 'icons')} else 'Local site media'
         credit = use['credits'].get(CREDIT_LABELS.get(stem), {})
-        if use['routes'] and relative.parts[:2] == ('assets', 'icons') and path.name in {'arrow-up.svg', 'circle-help.svg'}:
+        if relative.parts[:4] == ('assets', 'brand', 'illustrations', 'prints'):
+            purpose = 'Editorial print sheet'
+            rights_record = 'Created with OpenAI image generation for ASH-TRA. Illustrative scenes only. No student imagery.'
+        elif use['routes'] and relative.parts[:2] == ('assets', 'icons') and path.name not in {'whatsapp.svg', 'edbot.svg'}:
             rights_record = 'Lucide-derived icon with its local ISC/MIT license record at /assets/icons/LICENSE.txt.'
         elif use['routes'] and credit:
             rights_record = 'Public page includes linked attribution, source and Creative Commons license; image mapping is confirmed by the matching credit label.'
@@ -164,6 +167,7 @@ def main():
             'license_url': credit.get('license', ''),
             'rights_record': rights_record,
             'focal_point_and_crop': 'Not applicable to a vector UI icon' if relative.parts[:2] == ('assets', 'icons') else
+                'Six square scenes, three columns by two rows. Select by name in project002/illustrations.json.' if purpose == 'Editorial print sheet' else
                 CROPS.get(stem, 'Keep entire logo in frame' if use['routes'] else 'Unused in public layout'),
         })
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

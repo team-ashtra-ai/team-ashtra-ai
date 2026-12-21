@@ -246,14 +246,22 @@ def project(out):
         style.write('\n'+(HERE/'guide.css').read_text())
     (out/'requests.js').write_text((HERE/'intake.js').read_text()+'\n'+(HERE/'requests.js').read_text())
     with (out/'prospectus.css').open('a') as css:
-        css.write('\n'+(ROOT/'assets/brand/identity.css').read_text())
+        for source in (ROOT/'assets/brand/identity.css', ROOT/'assets/brand/illustrations/prints.css', HERE/'illustrations.css'):
+            css.write('\n'+source.read_text())
     headers=out/'_headers'
     headers.write_text(headers.read_text().replace("connect-src 'none'","connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))
     release=json.loads((out/'release.json').read_text())
-    release.update(routes=2*len(visible),release='ashtra-bilingual-20261220-8',articles=2*len(STORIES),languages=['en','pt-BR'])
+    release.update(routes=2*len(visible),release='ashtra-bilingual-20261220-9',articles=2*len(STORIES),languages=['en','pt-BR'])
     (out/'release.json').write_text(json.dumps(release)+'\n')
     # Keep legacy image addresses ahead of Pages' wildcard routing.
     rules.write_text(''.join(f'/assets/brand/{name}.svg /assets/brand/ashtra-mark.svg 301\n'
                              for name in ('logo','mark')) + rules.read_text())
+    # Cloudflare recognises exact redirects before wildcard/parameter rules.
+    # Otherwise the tail of the Portuguese alias list exceeds the dynamic limit.
+    exact=[]; dynamic=[]
+    for line in rules.read_text().splitlines(True):
+        source=line.split()[0]
+        (dynamic if '*' in source or ':' in source else exact).append(line)
+    rules.write_text(''.join(exact+dynamic))
     return redirects
 if __name__=='__main__':project(ROOT)

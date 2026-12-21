@@ -26,7 +26,7 @@ function paint(){
  for(const button of get('teams').children){
    button.setAttribute('aria-pressed',String(button.dataset.brand===school));button.textContent=names[button.dataset.brand];
  }
- const headings={marks:t('Logos and symbols','Logotipos e símbolos'),type:t('Type and colour','Tipografia e cores'),art:t('Illustrations and details','Ilustrações e detalhes'),film:t('Photography and film','Fotografia e vídeo'),posts:t('Social media','Redes sociais'),paper:t('Print and email','Impressos e e-mail')};
+ const headings={prints:t('Page and section artwork','Artes das páginas e seções'),marks:t('Logos and symbols','Logotipos e símbolos'),type:t('Type and colour','Tipografia e cores'),art:t('Illustrations and details','Ilustrações e detalhes'),film:t('Photography and film','Fotografia e vídeo'),posts:t('Social media','Redes sociais'),paper:t('Print and email','Impressos e e-mail')};
  const lead=asset+'illustrations/'+school+'.webp';
  const description={
    parent:t('Globe, compass and open notebook','Globo, bússola e caderno aberto'),
@@ -38,6 +38,7 @@ function paint(){
    '<a class="bundle" href="'+bundle+'" download>'+t('Download bilingual kit','Baixar kit bilíngue')+' <span>ZIP ↓</span></a></div></div>'+
    '<p class="note">'+link(lead,description)+' · '+t('AI-generated editorial illustration','Ilustração editorial gerada com IA')+'</p>';
  html+='<nav class="tabs" aria-label="'+t('Library sections','Seções da biblioteca')+'">'+Object.entries(headings).map(([id,name])=>'<a href="#'+id+'">'+name+'</a>').join('')+'</nav>';
+ html+=section('prints',headings.prints,'<div class="press"></div>');
  const logoNames=[t('Horizontal','Horizontal'),t('Stacked','Vertical'),t('Symbol','Símbolo'),t('Seal','Selo'),t('Monogram','Monograma'),t('Wordmark','Nome')];
  html+=section('marks',headings.marks,group([l,l+'-stacked',s,s+'-seal',asset+'symbols/monogram',asset+'logos/wordmark'].map((base,i)=>preview(base+'-gold.svg',logoNames[i],i>1&&i<5?'small':'',links(['gold','ink','reverse'].map((tone,j)=>link(base+'-'+tone+'.svg',[t('Gold','Dourado'),t('Ink','Escuro'),t('Light','Claro')][j]))))))+links([link(asset+'ash-tra-logo.png',t('Original ASH-TRA logo','Logotipo original ASH-TRA')),link(s+'-tab.svg','Favicon'),link(asset+'cards/'+file+'.vcf',t('Contact card','Cartão de contato'))]));
  html+=section('type',headings.type,'<div class="samples"><p>Bodoni Moda · '+b.headline[lang][0]+'</p><p>Cormorant Garamond · '+b.headline[lang][1]+'</p><p>Source Sans 3 · '+tagline[lang]+'</p></div><div class="inks">'+['night','surface','accent','paper'].map(k=>'<div class="tone-'+k+'">'+b[k]+'</div>').join('')+'</div><details><summary>'+t('Font files and licences','Arquivos de fontes e licenças')+'</summary>'+links([...fonts,...['bodoni-moda','charis-sil','cormorant-garamond','pinyon-script','source-sans-3'].map(x=>x+'.txt')].map(name=>link('/media/edition/'+name,name)))+'</details>');
@@ -51,6 +52,7 @@ function paint(){
  html+=section('web',t('Web and editorial layouts','Web e composição editorial'),links([link(asset+'identity.css','CSS · '+t('artwork and motion','arte e movimento')),link(asset+'studio/tokens.css','CSS · '+t('type and colour','tipografia e cor')),link(key==='parent'?'/site.webmanifest':asset+'metadata/'+key+'.webmanifest','Web manifest'),link('/media/features/'+school+'-'+t('en','pt')+'.jpg','Open Graph')])+
    '<nav class="tabs" aria-label="'+t('Examples on the site','Exemplos no site')+'">'+[[b.route,t('School cover','Capa')],['/about/',t('Profile','Perfil')],['/blog/',t('Editorial','Editorial')],['/pricing/',t('Tuition','Valores')],['/contact/',t('Contact','Contato')]].map(([path,title])=>'<a href="'+prefix+path+'">'+title+'</a>').join('')+'</nav>');
  get('library').innerHTML=html;
+ editionPress(get('prints').querySelector('.press'),school,pt);
 }
 function change(){
  const url=new URL(location.href);url.searchParams.set('school',school);url.searchParams.set('lang',pt?'pt':'en');history.replaceState(null,'',url);paint();

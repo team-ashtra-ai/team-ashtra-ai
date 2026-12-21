@@ -4,13 +4,14 @@ from html import escape
 import csv
 import json
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlsplit, parse_qsl, urlencode
 from xml.etree import ElementTree as ET
 from lxml import html, etree
 from PIL import Image
 from functools import cache
 from catalog import ORIGIN, RATE
 from identity_site import apply_identity
+from illustrations import decorate, catalogue
 from requests_ui import insert_request
 from inventory228 import HERE
 
@@ -341,6 +342,7 @@ def acknowledgements(doc, pt):
 
 def release(out,visible,ids,urls):
     from student_release import file
+    register=[[],[]]
     info={urls[i]:v for i,v in copy.items()}
     info.update(contact)
     info.update({u:v[:4] for u,v in stories.items()})
@@ -438,10 +440,18 @@ def release(out,visible,ids,urls):
                     output.set('aria-live','polite')
                 if form.xpath('.//*[@id="verification"]'):
                     form.addnext(html.fromstring('<button type="button" id="retry-verification" hidden="">'+('Tentar verificar novamente' if pt else 'Retry verification')+'</button>'))
+            if pt:
+                for link in doc.xpath('//a[starts-with(@href,"/portal/") or starts-with(@href,"/campus/")]'):
+                    parsed=urlsplit(link.get('href'))
+                    params=dict(parse_qsl(parsed.query))
+                    params['lang']='pt'
+                    link.set('href',parsed._replace(query=urlencode(params)).geturl())
             apply_identity(doc,i,pt)
+            if u in visible:decorate(doc,u,pt,register)
             dest=file(out,addr)
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_text(html.tostring(doc,encoding='unicode',doctype='<!doctype html>'))
+    catalogue(out,register)
     (out/'404.html').write_text(file(out,'/404/').read_text())
 
 def organise_atlas(doc,pt,ids):

@@ -13,13 +13,13 @@
 body{margin:0;background:var(--canvas);color:#f2ede4;font:18px/1.55 source-sans-3,sans-serif;overflow-wrap:anywhere}
 body.english{--canvas:#111d19;--panel:#1b3027;--metal:#d8ad82}
 body.portuguese{--canvas:#101d27;--panel:#193441;--metal:#d4ae68}
-header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,nav:not(.at nav),.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 header{padding:18px 5vw;border-bottom:1px solid var(--border)}
-.at-head{display:block;padding:0;border-bottom:1px solid var(--rim)}
+.at-head{display:block;padding:0;gap:0;border-bottom:1px solid var(--rim)}
 .at-head>.at-util,.at-head>.at-accountbar{margin:0;padding-inline:var(--padX)}
-.at-head #at-menu{margin:0;padding:0}
-header a{font:26px bodoni-moda,serif;text-decoration:none;color:inherit}
-header span,.kicker{letter-spacing:.13em;text-transform:uppercase;color:var(--metal);font-size:14px}
+.at-head #at-menu{margin:0}
+header:not(.at-head) a{font:26px bodoni-moda,serif;text-decoration:none;color:inherit}
+header:not(.at-head) span,.kicker{letter-spacing:.13em;text-transform:uppercase;color:var(--metal);font-size:14px}
 #language{margin-left:auto}
 main{width:min(1180px,90%);margin:4vw auto}
 #gate{display:grid;grid-template-columns:4fr 5fr;gap:7vw;align-items:center}
@@ -41,12 +41,12 @@ button:disabled{cursor:wait;opacity:.75}
 :focus-visible{outline:2px solid #e6ce94;outline-offset:4px}
 #notice:not(:empty){padding:1em;background:var(--panel);border-left:3px solid var(--metal)}
 details,article{border-top:1px solid var(--border);padding-block:14px;margin-top:22px}
-nav{padding:18px 0;margin-bottom:24px;border-bottom:1px solid var(--border)}
+nav:not(.at nav){padding:18px 0;margin-bottom:24px;border-bottom:1px solid var(--border)}
 #view{max-width:860px}
 #view form{background:var(--panel);padding:18px;margin:16px 0}
 #view p{white-space:pre-line}
 #people label{width:min(100%,440px)}
-@media(max-width:750px){#gate{grid-template-columns:100%}header{gap:8px}header a{font-size:20px}header span{font-size:11px}button{padding:8px 10px}img{height:30vh}main{margin-block:30px}}
+@media(max-width:750px){#gate{grid-template-columns:100%}header:not(.at-head){gap:8px}header a{font-size:20px}header:not(.at-head) span{font-size:11px}button{padding:8px 10px}img{height:30vh}main{margin-block:30px}}
 @media print{header,form,nav,button,#gate{display:none}body{background:white;color:black}}
 
 .at-head .campus-language{justify-content:center;min-width:40px;flex:0 0 40px;padding:.4rem .5rem;background:transparent;border:0}

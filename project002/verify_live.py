@@ -10,7 +10,7 @@ BASE='https://ash-tra.com'
 public=[n.text.removeprefix(BASE) for n in ET.parse(ROOT/'sitemap.xml').findall('.//{*}loc')]
 private=[local(path(i),pt) for i in range(224,229) for pt in [False,True]]
 gates=[route(i) for i in range(180,210)]
-assets=[slot['url'] for slot in json.loads((ROOT/'project002/asset-slots.json').read_text())['slots']]
+assets=['/'+str(f.relative_to(ROOT)) for f in (ROOT/'assets/brand/illustrations/prints').glob('*.webp')]
 redirects={s.split()[0]:s.split()[1:] for s in (ROOT/'_redirects').read_text().splitlines() if s.startswith('/') and len(s.split())==3 and not any(char in s.split()[0] for char in '*:') and (s.endswith(' 301') or '/campus/?' in s)}
 other=['/prospectus.css','/prospectus.js','/release.json','/school.js','/school.css','/requests.js','/campus/campus.js','/sitemap.xml','/campus/','/ashtra-release-check-missing/']
 def check(folder,subset):

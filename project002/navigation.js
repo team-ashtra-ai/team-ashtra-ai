@@ -49,7 +49,7 @@
     toggle.hidden = !small.matches;
     toggle.setAttribute('aria-expanded', String(expanded));
     menu.hidden = small.matches && !expanded;
-    toggle.textContent = expanded ? (br ? 'Fechar' : 'Close') : 'Menu';
+    toggle.textContent = expanded ? (document.documentElement.lang==='pt-BR' ? 'Fechar' : 'Close') : 'Menu';
   }
   display(false);
   small.addEventListener('change', () => display(false));

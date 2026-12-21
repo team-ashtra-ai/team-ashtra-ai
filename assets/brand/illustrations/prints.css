@@ -1,0 +1,23 @@
+/* Each local sheet holds six hand-directed scenes. Keep the frame square
+   while clipping a small bleed, including on high-density screens. */
+.print-frame{
+ --column:0;--row:0;
+ display:block;position:relative;isolation:isolate;overflow:hidden;
+ aspect-ratio:1;width:100%;min-width:0;background:var(--surface,#292330);
+ pointer-events:none
+}
+.print-frame:is(.print-1,.print-4){--column:1}
+.print-frame:is(.print-2,.print-5){--column:2}
+.print-frame:is(.print-3,.print-4,.print-5){--row:1}
+.print-frame[class] img{
+ display:block;position:absolute;max-width:none;width:309%;height:206%;
+ left:calc(-1.5% - var(--column)*103%);top:calc(-1.5% - var(--row)*103%);
+ object-fit:fill;margin:0;border:0;opacity:1
+}
+.print-frame:after{content:"";position:absolute;inset:0;border:1px solid #f2eddf45}
+#gate .gate-art{width:100%;margin:0}
+#gate .gate-art .print-frame{border-radius:50% 50% 0 0}
+@media(max-width:750px){
+ #gate .gate-art{margin:auto;width:min(100%,16rem);order:2}
+}
+@media print{.print-frame{display:none}}

@@ -73,6 +73,8 @@ def apply(out):
     marker='// ASH-TRA student directory'
     source=app.read_text().split(marker)[0].rstrip()
     widget=(HERE/'campus-directory.js').read_text().replace('__GROUPS__',json.dumps(directory,ensure_ascii=False))
+    from bilingual import labels
+    widget=widget.replace('__CAMPUS_LABELS__',json.dumps(labels,ensure_ascii=False,separators=(',',':')))
     dest.write_text(source+chr(10)+marker+chr(10)+widget)
     for ext in ('js','css'):
         shutil.copyfile(HERE/('navigation.'+ext),out/('navigation.'+ext))

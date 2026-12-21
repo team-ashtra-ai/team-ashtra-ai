@@ -84,16 +84,6 @@ def fixlinks(source):
         return m[1]+MOVED.get(m[2],m[2])
     return re.sub(r'(href="(?:https://ash-tra\.com)?)(/[^"?#]*)',replacement,source)
 
-def asset(out,registry,i,part,w,h,subject):
-    stem=route(i).strip('/').replace('/','-') or 'home'
-    serial=len(registry)+1
-    src=f'/assets/pages/{i:03d}-{stem}/{stem}-{part}-{serial:04d}.svg'
-    f=out/src[1:]
-    f.parent.mkdir(exist_ok=True,parents=True)
-    f.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect width="100%" height="100%" fill="#000"/></svg>\n')
-    registry.append(dict(number=serial,brief=i,page=route(i),section=part,url=src,width=w,height=h,alt='',futureSubject=subject))
-    return f'<img class="plate" src="{src}" alt="" width="{w}" height="{h}" aria-hidden="true">'
-
 def family(i):
     if i in (1,28,62,84):return 'coverstory'
     if i in (3,8,26,29,31,126,137,140):return 'chronology'
@@ -196,7 +186,7 @@ def related(i):
     links=SOURCE[key(i)+'action']['related']
     return '<nav class="connections" aria-label="Related information">'+''.join(anchor(num) for num in links)+'</nav>'
 
-def hero(out,registry,i,cta,tools):
+def hero(i,cta,tools):
     title,lead,b=info(i)
     kind=family(i)
     name,hub=chapter(i)
@@ -206,10 +196,6 @@ def hero(out,registry,i,cta,tools):
         if 65<=i<=73:items.append(anchor(62))
         if hub!=i and hub!=1:items.append(anchor(hub))
         crumb='<nav class="trail" aria-label="Breadcrumb">'+''.join(items)+'</nav>'
-    scene={'parent':'Library interiors and architectural detail','english':'Ireland · Atlantic coast in evening light','portuguese':'Brazil · mountain scenery and native forest'}[b]
-    if i==33:scene='Approved professional portrait of Ashlyn only'
-    if i in (12,25,123,125,134,135):scene='Study desk and appointment book'
-    image=asset(out,registry,i,'hero',1920,1000 if kind in ('coverstory','profile','course') else 640,scene)
     primary=anchor(cta['target'],cta['heading'],'invitation')
     if i==1:primary=anchor(62,'English School','invitation')+anchor(84,'Portuguese School','invitation')
     if i in (25,175,176):primary=''
@@ -219,11 +205,11 @@ def hero(out,registry,i,cta,tools):
     if i in (1,62,84):
         first,last={1:('Language for the','life you’re building'),62:('English','with Ashlyn'),84:('Portuguese','for life in Brazil')}[i]
         opening=first+' <em>'+last+'</em>'
-    return f'''{crumb}<div class="front" data-content-id="{key(i)}opening">{image}
+    return f'''{crumb}<div class="front" data-content-id="{key(i)}opening">
 <div class="mast"><p class="rubric">{esc(name)}</p><h1>{opening}</h1></div>
 <div class="lead"><p>{esc(lead)}</p><div class="actions">{primary}</div></div></div>'''
 
-def render(out,registry,i,source):
+def render(i,source):
     doc=html.fromstring(source)
     title,lead,b=info(i)
     original=path(i)
@@ -249,7 +235,7 @@ def render(out,registry,i,source):
 <body><a class="skip" href="#main">Skip to content</a>{header(source,b if b!="parent" else None,u)}
 <main class="wrap prospect {kind}" id="main" tabindex="-1">'''
     tools=contents(doc,i)
-    s+=hero(out,registry,i,cta,tools)
+    s+=hero(i,cta,tools)
     if 65<=i<=73:
         s+='<nav class="pathways" aria-label="Related IELTS services">'+''.join(anchor(x,n) for x,n in [(67,'Writing'),(68,'Speaking'),(69,'Reading'),(70,'Listening'),(71,'Mock assessment')] if x!=i)+'</nav>'
 
@@ -270,8 +256,6 @@ def render(out,registry,i,source):
     sections.sort(key=lambda pair:int(pair[0].split('.')[-1]))
     for n,(k,v) in enumerate(sections,1):
         side=review(i,n)
-        if kind in ('coverstory','profile','feature') and n==2:
-            side+=asset(out,registry,i,'section-02',1000,1240,'Study materials · '+v['heading'])
         counter=f'<span class="folio" aria-hidden="true">{n:02}</span>'
         text=''.join('<p>'+esc(p)+'</p>' for p in v['paragraphs'])
         s+=f'<section class="chapter" id="chapter-{n}" data-content-id="{k}">{counter}<h2>{esc(v["heading"])}</h2><div class="prose">{text}{side}</div></section>'
@@ -296,21 +280,18 @@ def render(out,registry,i,source):
     return s
 
 
-def campus_page(out,registry,i,view):
+def campus_page(i,view):
     title,lead,_=info(i)
     source=(ROOT/'campus/index.html').read_text()
     source=source.replace('<html lang="en">',f'<html lang="en" data-entry="{esc(view)}" data-brief="{i}">')
     source=re.sub('<title>.*?</title>',lambda m:f'<title>{esc(title)} · ASH-TRA Campus</title><meta name="description" content="{esc(lead)}"><link rel="canonical" href="{ORIGIN+route(i)}">',source)
     source=re.sub('<h1 id="title">.*?</h1>',lambda m:f'<h1 id="title">{esc(title)}</h1>',source)
     source=re.sub('<p id="intro">.*?</p>',lambda m:f'<p id="intro">{esc(lead)}</p>',source)
-    image=asset(out,registry,i,'access',900,1200,'Library shelves · private Campus')
-    source=re.sub('<figure>.*?</figure>',lambda m:'<figure>'+image+'</figure>',source,count=1,flags=re.S)
     return source
 
 def publish(out):
     from atlas import PORTAL,file
     import shutil
-    registry=[]
     shutil.copyfile(HERE/'prospectus.js',out/'prospectus.js')
     shutil.copyfile(HERE/'prospectus.css',out/'prospectus.css')
     urls=ET.parse(out/'sitemap.xml')
@@ -327,10 +308,10 @@ def publish(out):
         dest=file(out,route(i))
         dest.parent.mkdir(exist_ok=True,parents=True)
         if private(i):
-            dest.write_text(campus_page(out,registry,i,PORTAL[i-180]))
+            dest.write_text(campus_page(i,PORTAL[i-180]))
             continue
         old=file(out,path(i))
-        source=fixlinks(render(out,registry,i,old.read_text()))
+        source=fixlinks(render(i,old.read_text()))
         if public(i):source=metadata(source,i)
         dest.write_text(source)
         if route(i)!=path(i):
@@ -359,6 +340,3 @@ def publish(out):
     policy=h.split('/campus/*')[1]
     prefixes=sorted({'/'+u.split('/')[1]+'/*' if u.startswith(('/portal/','/payment/')) else u+'*' for u in protected})
     headers.write_text(h+''.join(p+policy for p in prefixes))
-    index={'rights':'Black SVG layout placeholders created for ASH-TRA. Decorative only. No external photography. Future subjects require separate selection and licensing.','slots':registry}
-    (out/'project002').mkdir(exist_ok=True)
-    (out/'project002/asset-slots.json').write_text(json.dumps(index,ensure_ascii=False,indent=2)+'\n')

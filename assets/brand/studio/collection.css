@@ -55,3 +55,15 @@ figcaption a,.note a{color:inherit}
 .hero .bundle span{font-size:.85em;white-space:nowrap}
 .hero .bundle:hover,.hero .bundle:focus-visible{background:var(--ink)}
 @media(max-width:560px){.hero .bundle{font-size:1rem;max-width:100%;gap:.8rem}.hero{min-height:28rem}.hero:after{background:linear-gradient(0deg,rgba(9,10,13,.98),rgba(9,10,13,.72) 58%,rgba(9,10,13,.06))}}
+
+.press{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:2rem}
+.press-fields{display:grid;gap:1rem;min-width:0}
+.press label{font-weight:600;min-width:0}
+.press select{display:block;width:100%;min-width:0;min-height:48px;padding:.6rem;margin-top:.4rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:400 1.05rem/1.4 var(--sans);text-overflow:ellipsis}
+.press canvas{max-width:100%;width:100%;height:auto;max-height:680px;object-fit:contain;object-position:top center}
+.press canvas[aria-busy=true]{opacity:.45}
+.press .save{background:var(--accent);color:var(--paper);font-weight:600;min-height:48px;padding:.7rem 1.3rem;justify-content:center}
+.press .save:disabled{opacity:.6;cursor:wait}
+.press .site{min-height:44px;display:flex;align-items:center}
+.press p{margin:0}
+@media(min-width:52rem){.press{grid-template-columns:minmax(16rem,1fr) minmax(0,1.8fr);gap:clamp(1.5rem,5vw,5rem)}}

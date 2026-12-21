@@ -130,3 +130,12 @@ main.wrap #request-desk fieldset{grid-template-columns:minmax(0,1fr)}
 
  main.wrap[data-layout=horizon] .front h1 em{display:inline}
 }
+
+body:has(>.ashtra-tools) main:has(>#gate){
+ width:min(1180px,100% - var(--gutter) - max(var(--gutter),var(--tool-margin,var(--gutter))));
+ margin-left:max(var(--gutter),(100% - 1180px) / 2)
+}
+body:has(>.ashtra-tools) #gate :is(form,details,div,input){min-width:0}
+body:has(>.ashtra-tools) #gate input{box-sizing:border-box}
+.at-head .at-util #language.campus-language{display:flex;align-items:center;justify-content:center;padding:0;min-width:44px}
+.at-head .at-util #language.campus-language svg{flex:none;display:block;width:24px;height:16px}
