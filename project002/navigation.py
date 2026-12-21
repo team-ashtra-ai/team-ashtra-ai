@@ -34,7 +34,7 @@ def header(school):
     language=C['tools']['Language']
     s+=f'<nav class="at-accountbar" aria-label="Account access"><div><details class="at-account"><summary>Login</summary><div>{links(C["login"])}</div></details></div></nav>'
     s+=f'<nav class="at-util" aria-label="Quick links and language"><div class="at-utility-links">{links(utility)}</div><div class="at-language-switch">{link("Language",language)}</div></nav>'
-    s+='<div class="at-base">'+logo('parent')+'<a class="quick-contact" href="/contact/">Contact</a>'+'<a class="at-fallback" href="#at-menu">Menu</a><button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main"><a class="at-mobile" href="/">Home</a>'
+    s+='<div class="at-base">'+logo('parent')+'<a class="quick-contact" href="/contact/">Contact</a>'+'<a class="at-fallback" href="#at-menu">Menu</a><button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main">'+link('Home','/')
     for title,groups in menus().items():
         url=next(iter(next(iter(groups.values())).values()))
         s+='<div class="at-group">'+link(title,url)+f'<details><summary aria-label="{e(title)} links"></summary><div class="at-panel at-{min(4,len(groups))}">'

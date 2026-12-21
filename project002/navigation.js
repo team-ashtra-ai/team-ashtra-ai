@@ -57,8 +57,10 @@
   for (const box of boxes) {
     box.addEventListener('toggle', () => { if (box.open) close(box); });
   }
+  const currentPath = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/';
   for(const a of document.querySelectorAll('.at a[href^="/"]')) {
-    if(a.pathname === location.pathname) a.setAttribute('aria-current','page');
+    const targetPath = a.pathname.endsWith('/') ? a.pathname : a.pathname + '/';
+    if(targetPath === currentPath) a.setAttribute('aria-current','page');
   }
   for(const event of ['click','focusin']) document.addEventListener(event, e => {
     if (!head.contains(e.target)) display(false);

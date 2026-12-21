@@ -3,6 +3,7 @@
 .at-head{position:relative;z-index:30;border-bottom:1px solid var(--rim)}
 .at a,.at summary,.at button{color:inherit;text-decoration:none;letter-spacing:normal;min-height:44px;display:flex;align-items:center;font:inherit;border:0;padding:.45rem 0;gap:.5rem;background:transparent}
 .at :is(a,summary,button):is(:hover,:focus-visible),.at details[open]>summary,.at a[aria-current]{color:var(--gold);text-decoration:underline;text-underline-offset:.34em}
+.at :is(#at-menu>a[aria-current],.at-dir a[aria-current],.at-bottom>a[aria-current]){background:var(--brand-parent-plum);color:var(--paper);text-decoration:none;outline:1px solid color-mix(in srgb,var(--brand-parent-gold) 72%,transparent);outline-offset:1px;padding-inline:.45rem}
 .at :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .at details{margin:0;padding:0;border:0}
 .at .at-alert{display:flex;align-items:center;justify-content:center;gap:1rem;padding:0 var(--padX);background:#24473e;font-size:.9rem}
