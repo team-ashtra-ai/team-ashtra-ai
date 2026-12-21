@@ -83,6 +83,15 @@ def finish(out):
             classes.update(names.split())
         pages[page] = prepare(doc)
     versions = optimise(out,classes)
+    # Publish the shared, optimised site bundles from the conventional asset tree.
+    asset_bundles={'school.css':'assets/css/site.css','navigation.js':'assets/js/site.js'}
+    for source,target in asset_bundles.items():
+        destination=out/target
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        (out/source).replace(destination)
+        versions['/'+target]=versions.pop('/'+source)
+        for page in pages:
+            pages[page]=pages[page].replace(f'"/{source}"',f'"/{target}"')
     for page, source in pages.items():
         for path, version in versions.items():
             source = source.replace(f'"{path}"', f'"{path}?v={version}"')
