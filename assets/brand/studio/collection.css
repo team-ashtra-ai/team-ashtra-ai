@@ -49,3 +49,9 @@ figcaption a,.note a{color:inherit}
 #library figure.photo>a{display:block}
 #library .grid img{min-height:0}
 #library .grid figure>a{height:auto;grid-template-rows:minmax(0,1fr)}
+
+.hero:after{background:linear-gradient(22deg,rgba(8,8,12,.97) 2%,rgba(8,8,12,.76) 35%,rgba(8,8,12,.03) 90%)}
+.hero .bundle{display:inline-flex;align-items:center;gap:1.35rem;min-height:48px;padding:.8rem 1.2rem;margin-top:1.6rem;color:var(--paper);background:var(--accent);font:600 1.04rem/1.25 var(--sans);text-decoration:none}
+.hero .bundle span{font-size:.85em;white-space:nowrap}
+.hero .bundle:hover,.hero .bundle:focus-visible{background:var(--ink)}
+@media(max-width:560px){.hero .bundle{font-size:1rem;max-width:100%;gap:.8rem}.hero{min-height:28rem}.hero:after{background:linear-gradient(0deg,rgba(9,10,13,.98),rgba(9,10,13,.72) 58%,rgba(9,10,13,.06))}}

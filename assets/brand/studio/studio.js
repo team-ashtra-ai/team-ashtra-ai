@@ -17,7 +17,8 @@ function paint(){
  const root=document.documentElement;
  root.lang=lang;root.dataset.school=school;
  document.title=b.name[lang]+' · '+t('Brand library','Acervo da marca');
- get('home').href=prefix+'/';
+ get('home').href=prefix+b.route;
+ document.querySelector('link[rel=icon]').href=s+'-tab.svg';
  get('locale').textContent=pt?'🇮🇪':'🇧🇷';
  get('locale').setAttribute('aria-label',pt?'Switch to English':'Mudar para português');
  get('teams').setAttribute('aria-label',t('Brand','Marca'));
@@ -26,8 +27,16 @@ function paint(){
    button.setAttribute('aria-pressed',String(button.dataset.brand===school));button.textContent=names[button.dataset.brand];
  }
  const headings={marks:t('Logos and symbols','Logotipos e símbolos'),type:t('Type and colour','Tipografia e cores'),art:t('Illustrations and details','Ilustrações e detalhes'),film:t('Photography and film','Fotografia e vídeo'),posts:t('Social media','Redes sociais'),paper:t('Print and email','Impressos e e-mail')};
- const lead=photos[b.social.square];
- let html='<div class="hero"><img src="'+lead.src+'" alt=""><div><div class="eyebrow">'+t('Brand library','Acervo da marca')+' · '+b.name[lang]+'</div><h1>'+b.theme[lang]+'</h1><p>'+b.description[lang]+'</p></div></div><p class="note">'+lead.alt+' · '+photoCredit(lead)+' · '+t('crop','recorte')+'</p>';
+ const lead=asset+'illustrations/'+school+'.webp';
+ const description={
+   parent:t('Globe, compass and open notebook','Globo, bússola e caderno aberto'),
+   english:t('Atlantic cove beneath slate headlands','Enseada atlântica entre falésias de ardósia'),
+   portuguese:t('Morning in a hillside town','Manhã numa cidade entre as montanhas')
+ }[school];
+ const bundle=asset+'downloads/ash-tra-'+school+'.zip';
+ let html='<div class="hero"><img src="'+lead+'" alt=""><div><div class="eyebrow">'+t('Brand library','Acervo da marca')+' · '+b.name[lang]+'</div><h1>'+b.theme[lang]+'</h1><p>'+b.description[lang]+'</p>'+
+   '<a class="bundle" href="'+bundle+'" download>'+t('Download bilingual kit','Baixar kit bilíngue')+' <span>ZIP ↓</span></a></div></div>'+
+   '<p class="note">'+link(lead,description)+' · '+t('AI-generated editorial illustration','Ilustração editorial gerada com IA')+'</p>';
  html+='<nav class="tabs">'+Object.entries(headings).map(([id,name])=>'<a href="#'+id+'">'+name+'</a>').join('')+'</nav>';
  const logoNames=[t('Horizontal','Horizontal'),t('Stacked','Vertical'),t('Symbol','Símbolo'),t('Seal','Selo'),t('Monogram','Monograma'),t('Wordmark','Nome')];
  html+=section('marks',headings.marks,group([l,l+'-stacked',s,s+'-seal',asset+'symbols/monogram',asset+'logos/wordmark'].map((base,i)=>preview(base+'-gold.svg',logoNames[i],i>1&&i<5?'small':'',links(['gold','ink','reverse'].map((tone,j)=>link(base+'-'+tone+'.svg',[t('Gold','Dourado'),t('Ink','Escuro'),t('Light','Claro')][j]))))))+links([link(asset+'ash-tra-logo.png',t('Original ASH-TRA logo','Logotipo original ASH-TRA')),link(s+'-tab.svg','Favicon'),link(asset+'cards/'+file+'.vcf',t('Contact card','Cartão de contato'))]));
@@ -36,7 +45,7 @@ function paint(){
  const labels={meridian:t('Meridian','Meridiano'),library:t('Library','Biblioteca'),sound:t('Atlantic','Atlântico'),quill:t('Quill','Pena'),portal:t('Archway','Portal'),voice:t('Voice','Voz')};
  html+=section('art',headings.art,group([...pieces.map(x=>preview(asset+'illustrations/'+x+'.svg',labels[x])),preview(asset+'ornaments/'+school+'-rule.svg',t('Divider','Divisor')),preview(asset+'ornaments/'+school+'-corner.svg',t('Corner','Canto'),'small'),preview(asset+'patterns/'+school+'.svg',t('Pattern','Padrão'),'tile'),preview(asset+'textures/'+school+'.svg',t('Texture','Textura'),'tile')])+'<h3>'+t('Icons','Ícones')+'</h3><div class="icons">'+icons.map(x=>'<a download href="/assets/icons/'+x+'.svg"><img loading="lazy" alt="" src="/assets/icons/'+x+'.svg">'+x+'</a>').join('')+'</div>'+links([link('/assets/icons/LICENSE.txt',t('Licence','Licença'))]));
  const f=films[school],film=asset+'films/'+school;
- html+=section('film',headings.film,'<video class="film" controls muted playsinline preload="none" poster="'+film+'.webp" src="'+film+'.mp4" aria-label="'+f.alt[+pt]+'"></video><p class="note">'+f.place[+pt]+' · <a href="'+f.source+'">'+f.credit+'</a> · <a href="'+f.rights+'">'+f.licence+'</a> · '+t('edited excerpt','trecho editado')+'</p>'+links([link(film+'.mp4','MP4'),link(film+'.webm','WebM'),link(film+'.webp','WebP'),link(asset+'films/credits.json',t('Film credits','Créditos dos vídeos'))])+group(Object.values(photos).map(p=>preview(p.src,p.alt,'photo',' · '+photoCredit(p)+' · '+t('crop','recorte')))));
+ html+=section('film',headings.film,'<video class="film" controls muted playsinline preload="none" poster="'+film+'.webp" aria-label="'+f.alt[+pt]+'"><source src="'+film+'.webm" type="video/webm"><source src="'+film+'.mp4" type="video/mp4"></video><p class="note">'+f.place[+pt]+' · <a href="'+f.source+'">'+f.credit+'</a> · <a href="'+f.rights+'">'+f.licence+'</a> · '+t('edited excerpt','trecho editado')+'</p>'+links([link(film+'.mp4','MP4'),link(film+'.webm','WebM'),link(film+'.webp','WebP'),link(asset+'films/credits.json',t('Film credits','Créditos dos vídeos'))])+group(Object.values(photos).map(p=>preview(p.src,p.alt,'photo',' · '+photoCredit(p)+' · '+t('crop','recorte')))));
  html+=section('posts',headings.posts,group(['square','story','banner'].map((fmt,i)=>preview(asset+'social/'+file+'-'+fmt+'.jpg',['1080 × 1080','1080 × 1920','1200 × 630'][i],'',' · '+photoCredit(photos[b.social[fmt]])+' · '+t('crop and layout','recorte e composição')))));
  html+=section('paper',headings.paper,links(['letterhead','journal','certificate'].map((kind,i)=>link(asset+'print/'+file+'-'+kind+'.pdf',[t('Letterhead','Papel timbrado'),t('Learning journal','Diário de aprendizagem'),t('Certificate for review','Certificado para revisão')][i]+' · PDF')))+links([link(asset+'email/'+file+'.html',t('Email signature','Assinatura de e-mail')),link(asset+'cards/'+file+'.vcf',t('Contact card','Cartão de contato'))])+'<p class="note">'+t('For ASH-TRA use. Keep the source, author, changes and licence with each reused photograph and film. Certificate samples have no official validity.','Para uso da ASH-TRA. Ao reutilizar fotos e vídeos, mantenha a fonte, a autoria, as alterações e a licença. Os modelos de certificado não têm validade oficial.')+'</p>');
  html+=section('web',t('Web and editorial layouts','Web e composição editorial'),links([link(asset+'identity.css','CSS · '+t('artwork and motion','arte e movimento')),link(asset+'studio/tokens.css','CSS · '+t('type and colour','tipografia e cor')),link(key==='parent'?'/site.webmanifest':asset+'metadata/'+key+'.webmanifest','Web manifest'),link('/media/features/'+school+'-'+t('en','pt')+'.jpg','Open Graph')])+
