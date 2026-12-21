@@ -2,8 +2,7 @@
 .at{--night:#121d20;--gold:#efca8b;--rim:#ffffff30;--padX:max(4vw,(100% - 1320px)/2);color:#faf4e8;background:var(--night);font:400 1rem/1.45 var(--sans);isolation:isolate}
 .at-head{position:relative;z-index:30;border-bottom:1px solid var(--rim)}
 .at a,.at summary,.at button{color:inherit;text-decoration:none;letter-spacing:normal;min-height:44px;display:flex;align-items:center;font:inherit;border:0;padding:.45rem 0;gap:.5rem;background:transparent}
-.at :is(a,summary,button):is(:hover,:focus-visible),.at details[open]>summary,.at a[aria-current]{color:var(--gold);text-decoration:underline;text-underline-offset:.34em}
-.at :is(#at-menu>a[aria-current],.at-dir a[aria-current],.at-bottom>a[aria-current]){background:var(--brand-parent-plum);color:#fff;text-decoration:none;outline:1px solid color-mix(in srgb,var(--brand-parent-brass) 72%,transparent);outline-offset:1px;padding-inline:.45rem}
+.at :is(a,summary,button):is(:hover,:focus-visible),.at details[open]>summary,.at a[aria-current]{color:var(--gold)}
 .at :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .at details{margin:0;padding:0;border:0}
 .at-util,.at-base,.at-util>div{display:flex;align-items:center;justify-content:space-between;gap:1.3rem}
@@ -20,7 +19,7 @@
 .at-accountbar .at-account>div{top:100%;right:0}
 
 .at .read-language{justify-content:center;min-width:44px;flex:0 0 44px;padding:.45rem .55rem;color:inherit}
-.at .read-language svg{display:block;width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px #ffffff55}
+.at .read-language svg{display:block;width:24px;height:16px;border-radius:2px}
 .at .at-account>summary{font-size:.88rem}
 main .copy-photo-credits{margin:3rem 0;padding:1.5rem;border:1px solid var(--line);background:#ffffff08}
 main .copy-photo-credits h2{margin:0 0 1rem;color:var(--accent);font-family:var(--serif)}
@@ -254,8 +253,8 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
 .at-head .at-panel a{min-height:2.35rem;font-size:.88rem}
 .at-head #at-menu>.quick-contact,.at-head #at-menu>.at-action{min-height:2.65rem;padding:.55rem .85rem;justify-content:center;font-size:.82rem;font-weight:650;line-height:1.2}
 .at-head #at-menu>.quick-contact{border:1px solid var(--brand-parent-mauve)}
-.at-head #at-menu>.at-action{padding-inline:1.1rem;background:var(--brand-parent-brass);color:var(--brand-parent-night)}
-.at-head #at-menu>.at-action:hover{background:var(--brand-parent-chalk);color:var(--brand-parent-night);text-decoration:none}
+.at-head #at-menu>.at-action{padding-inline:1.1rem;background:var(--gold);color:var(--brand-parent-night)}
+.at-head #at-menu>.at-action:hover{background:var(--gold);color:var(--brand-parent-night);text-decoration:none}
 .at-head .at-mobile-services,.at-head .at-toggle,.at-head .at-fallback{display:none}
 .at-head :is(a,button,summary){transition:color .16s ease,background-color .16s ease,border-color .16s ease}
 @media(max-width:78rem){
@@ -315,8 +314,8 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
 .at-head .at-util>div{width:auto;gap:0}
 .at-head .at-util .at-utility-links{margin-right:auto;gap:clamp(.7rem,1.6vw,1.5rem)}
 .at-head .read-language{display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:34px;min-height:30px;margin:0;padding:0;flex:0 0 34px}
-.at-head .read-language svg{width:18px;height:12px;border-radius:1px;box-shadow:0 0 0 1px #ffffff40}
-.at-head .read-language:hover svg{outline:1px solid var(--gold);outline-offset:2px}
+.at-head .read-language svg{width:18px;height:12px;border-radius:1px}
+.at-head .read-language{position:relative}
 .at .at-logo{gap:.5rem}
 .at-logo span{white-space:nowrap}
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
@@ -617,6 +616,24 @@ body:has(>.ashtra-tools) main.wrap[data-layout=parent-home]{width:100%;max-width
  .home-journal-list{grid-template-columns:minmax(0,1fr)}
  .home-contact{grid-template-columns:minmax(0,1fr);gap:1.5rem}
 }
+
+/* Navigation uses a single gold text underline for hover, focus and current
+   routes. The filled Book action remains the one prominent conversion button. */
+.at :is(#at-menu a:not(.at-action):not(.at-mobile-whatsapp),.at-group>details>summary,.at-utility-links a,.at-account>summary,.at-dir a,.at-bottom a,.at-shortcuts a,.at-contacts a,.at-dir summary){
+ background-color:transparent;border-color:transparent;text-decoration-line:underline;text-decoration-color:transparent;
+ text-decoration-thickness:1px;text-underline-offset:.32em;transition:text-decoration-color .18s ease,color .18s ease
+}
+.at :is(#at-menu a:not(.at-action):not(.at-mobile-whatsapp),.at-group>details>summary,.at-utility-links a,.at-account>summary,.at-dir a,.at-bottom a,.at-shortcuts a,.at-contacts a,.at-dir summary):is(:hover,:focus-visible,[aria-current]),
+.at details[open]>summary{color:var(--gold);text-decoration-color:var(--gold)}
+.at #at-menu>.quick-contact{background:transparent;color:inherit;border:0;text-decoration-line:underline;text-decoration-color:transparent}
+.at #at-menu>.quick-contact:is(:hover,:focus-visible,[aria-current]){color:var(--gold);text-decoration-color:var(--gold)}
+.at #at-menu>.at-action,.at #at-menu>.at-action:is(:hover,:focus-visible,[aria-current]){
+ background:var(--gold);color:var(--brand-parent-night);border-color:transparent;text-decoration:none
+}
+.at .at-logo[aria-current]{text-decoration:none}
+.at-head .read-language:after{content:"";position:absolute;inset-inline:.3rem;bottom:.2rem;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .18s ease}
+.at-head .read-language:is(:hover,:focus-visible,[aria-current]):after{transform:scaleX(1)}
+@media(prefers-reduced-motion:reduce){.at-head .read-language:after{transition:none}}
 @media(max-width:42rem) and (max-height:40rem){
  .at-base{min-height:62px}
  #at-menu{padding-bottom:.1rem}
