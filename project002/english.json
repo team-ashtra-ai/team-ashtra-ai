@@ -35,7 +35,7 @@
     "brief": 1,
     "heading": "A school with roots in two countries",
     "paragraphs": [
-      "Ashlyn began teaching English in Dublin in 2012. She later worked with migrant communities in Brazil. Today she runs ASH-TRA from Londrina, Paraná."
+      "Ashlyn began teaching English in Ireland in 2012 and later worked with migrant communities in Brazil. Her experience across both countries helped shape ASH-TRA."
     ],
     "checks": {}
   },
@@ -63,7 +63,7 @@
     "brief": 2,
     "heading": "About ASH-TRA",
     "paragraphs": [
-      "Our school began with a question Ashlyn kept hearing from international students in Dublin. When something important lands in your inbox in another language, who can you ask to sit down with you?"
+      "Our school began with a question Ashlyn kept hearing from international students in Ireland. When something important lands in your inbox in another language, who can you ask to sit down with you?"
     ],
     "checks": {}
   },
@@ -85,7 +85,7 @@
   },
   "page.002.section.3": {
     "brief": 2,
-    "heading": "Two schools in Londrina",
+    "heading": "Two schools for adults",
     "paragraphs": [
       "Today, Ashlyn teaches English online. Our Portuguese School works with adults who want to participate more fully in everyday life, work and study in Brazil."
     ],
@@ -113,7 +113,7 @@
   },
   "page.003.opening": {
     "brief": 3,
-    "heading": "From Dublin to Londrina",
+    "heading": "From Ireland to Brazil",
     "paragraphs": [
       "A university offer, a first job abroad, a call you’ve been putting off. The questions students bring to ASH-TRA have followed Ashlyn across two countries."
     ],
@@ -121,7 +121,7 @@
   },
   "page.003.section.1": {
     "brief": 3,
-    "heading": "Dublin, 2012",
+    "heading": "Ireland, 2012",
     "paragraphs": [
       "Ashlyn began teaching English in Ireland. Work in student administration brought her close to the practical concerns of international students, from enrolment questions to the pressure of an exam deadline."
     ],
@@ -145,7 +145,7 @@
   },
   "page.003.section.4": {
     "brief": 3,
-    "heading": "Today in Londrina",
+    "heading": "The school today",
     "paragraphs": [
       "The schools connect with adults online. Our ambition is to keep the personal attention of a small school as the reading collection and range of student services grow."
     ],
@@ -452,7 +452,7 @@
     "brief": 10,
     "heading": "Who runs ASH-TRA?",
     "paragraphs": [
-      "Ashlyn leads the school from Londrina. If you have a question about a teaching decision or an arrangement you’ve been offered, you can ask her to review it."
+      "Ashlyn leads the school from Brazil. If you have a question about a teaching decision or an arrangement you’ve been offered, you can ask her to review it."
     ],
     "checks": {}
   },
@@ -460,7 +460,7 @@
     "brief": 10,
     "heading": "A teacher at the head of the school",
     "paragraphs": [
-      "Ashlyn’s experience includes teaching English in Dublin, working as a student officer and chief administrator, and co-directing an international programme in Brazil."
+      "Ashlyn’s experience includes teaching English in Ireland, working as a student officer and chief administrator, and co-directing an international programme in Brazil."
     ],
     "checks": {}
   },
@@ -1557,9 +1557,9 @@
   },
   "page.033.section.1": {
     "brief": 33,
-    "heading": "Teaching in Dublin",
+    "heading": "Teaching in Ireland",
     "paragraphs": [
-      "I started teaching English in Dublin in 2012. Working as a student officer and chief administrator also gave me a close view of what international students face outside class."
+      "I started teaching English in Ireland in 2012. Working as a student officer and chief administrator also gave me a close view of what international students face outside class."
     ],
     "checks": {}
   },
@@ -3070,7 +3070,7 @@
     "brief": 63,
     "heading": "Inside the English School",
     "paragraphs": [
-      "In Dublin, Ashlyn worked with international students both in class and behind the admissions desk. That experience still shapes the questions she asks a new student."
+      "In Ireland, Ashlyn worked with international students both in class and behind the admissions desk. That experience still shapes the questions she asks a new student."
     ],
     "checks": {}
   },
@@ -4884,7 +4884,7 @@
     "brief": 97,
     "heading": "Many versions of Brazil",
     "paragraphs": [
-      "The expressions you hear in Paraná may surprise a friend from another region. A local story or broadcast can offer a closer look at the place you live."
+      "Expressions vary across Brazil and may surprise a friend from another region. A local story or broadcast can offer a closer look at the place you live."
     ],
     "checks": {}
   },
@@ -5024,7 +5024,7 @@
     "brief": 100,
     "heading": "Letters from Brazil",
     "paragraphs": [
-      "A seat at Sunday lunch, a walk in Londrina, a familiar face at the bakery. Fifty short stories about making a life in Brazil."
+      "A seat at Sunday lunch, a familiar face at the bakery and small discoveries along the way. Fifty short stories about making a life in Brazil."
     ],
     "checks": {}
   },
@@ -5046,9 +5046,9 @@
   },
   "page.100.section.3": {
     "brief": 100,
-    "heading": "A view from Paraná",
+    "heading": "A view across Brazil",
     "paragraphs": [
-      "Some of our favourite stories begin close to the school, by the lake in Londrina or over a cup of coffee on the road through Paraná."
+      "Some of our favourite stories begin with an everyday detail: a quiet walk, a familiar cup of coffee or a journey through Brazil."
     ],
     "checks": {}
   },
@@ -5075,7 +5075,7 @@
     "brief": 101,
     "heading": "School news",
     "paragraphs": [
-      "Our collection of fifty short stories, Letters from Brazil, is now available to read in English. Explore life in Londrina, culture across Brazil and the discoveries that come with living abroad."
+      "Our collection of fifty short stories, Letters from Brazil, is now available to read in English. Explore everyday life, culture across Brazil and the discoveries that come with living abroad."
     ],
     "checks": {}
   },
@@ -8860,7 +8860,7 @@
     "brief": 212,
     "heading": "Cookies and browser storage",
     "paragraphs": [
-      "The public site uses your browser to remember a dismissed announcement for the current tab. Secure forms use Cloudflare Turnstile to check submissions."
+      "This browser remembers when you dismiss the announcement bar. Secure forms use Cloudflare Turnstile to check submissions."
     ],
     "checks": {}
   },
@@ -8868,7 +8868,7 @@
     "brief": 212,
     "heading": "What this browser remembers",
     "paragraphs": [
-      "Closing the tab normally clears your announcement choice. The school does not use advertising trackers on these pages."
+      "The bar stays hidden until you restore it in browser preferences or clear site data. The school does not use advertising trackers on these pages."
     ],
     "checks": {}
   },
@@ -8912,7 +8912,7 @@
     "brief": 213,
     "heading": "Your choice",
     "paragraphs": [
-      "Use the control below to clear the dismissal for this tab."
+      "Use the restore button to show announcements again in this browser."
     ],
     "checks": {}
   },
@@ -8947,7 +8947,7 @@
     "brief": 214,
     "heading": "Business identification",
     "paragraphs": [
-      "ASH-TRA · CNPJ 46.304.161/0001-70 · Londrina, Paraná, Brazil. For the registered billing name, refer to your agreement or request the details privately."
+      "ASH-TRA · CNPJ 46.304.161/0001-70 · Brazil. For the registered billing name, refer to your agreement or request the details privately."
     ],
     "checks": {}
   },

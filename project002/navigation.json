@@ -1,12 +1,18 @@
 {
   "notice": {
-    "id": "discover-1",
-    "text": "Discover ASH-TRA’s English and Brazilian Portuguese schools.",
-    "start": "",
-    "expiry": "",
-    "theme": "gold",
-    "cta": "Explore",
-    "url": "/courses/"
+    "intervalSeconds": 12,
+    "items": [
+      {"icon": "message", "url": "/request-information/", "priority": 0, "en": ["Thinking about learning a language?", "Get started"], "pt": ["Pensando em aprender um idioma?", "Começar"]},
+      {"icon": "clock", "url": "/availability/", "priority": 0, "en": ["Find a lesson time that suits your schedule.", "Check availability"], "pt": ["Encontre um horário de aula que combine com a sua rotina.", "Ver horários"]},
+      {"icon": "exam", "url": "/examinations/", "priority": 0, "en": ["Preparing for IELTS or CELPE-Bras?", "Explore preparation"], "pt": ["Vai fazer o IELTS ou o Celpe-Bras?", "Ver preparação"]},
+      {"icon": "school", "url": "/school/", "priority": 0, "en": ["Discover our independent language schools.", "Our schools"], "pt": ["Conheça nossas escolas independentes de idiomas.", "Nossas escolas"]},
+      {"icon": "person", "url": "/school/teachers/ashlyn/", "priority": 0, "en": ["Get to know the person behind ASH-TRA.", "Meet Ashlyn"], "pt": ["Conheça a fundadora da ASH-TRA.", "Conheça a Ashlyn"]},
+      {"icon": "calculator", "url": "/pricing/", "priority": 0, "en": ["Planning your language studies?", "Explore tuition fees"], "pt": ["Planejando seus estudos de idiomas?", "Consultar valores"]},
+      {"icon": "mail", "url": "/contact/", "priority": 0, "en": ["Have a question before getting started?", "Talk to us"], "pt": ["Tem alguma dúvida antes de começar?", "Fale conosco"]},
+      {"icon": "quote", "url": "/reviews/", "priority": 0, "en": ["Discover what our students say about their lessons.", "Read reviews"], "pt": ["Veja o que nossos alunos dizem sobre as aulas.", "Ler avaliações"]},
+      {"icon": "book", "url": "/blog/", "priority": 0, "en": ["Discover language, culture and life beyond the classroom.", "Read our journal"], "pt": ["Descubra o idioma, a cultura e a vida além da sala de aula.", "Ler o diário"]},
+      {"icon": "globe", "url": "/about/", "priority": 0, "en": ["Independent education. International perspectives.", "Discover ASH-TRA"], "pt": ["Educação independente. Perspectivas internacionais.", "Conheça a ASH-TRA"]}
+    ]
   },
   "hidden": [
     "/about/awards/",

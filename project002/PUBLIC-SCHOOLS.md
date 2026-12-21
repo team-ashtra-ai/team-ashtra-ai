@@ -1,5 +1,11 @@
 # ASH-TRA public schools · 21 December 2026
 
+### Announcement bar
+
+Edit `notice` in `project002/navigation.json` and rebuild both editions. Each item has an icon from `NOTICE_ICONS` in `navigation.py`, a canonical English URL, and English and Portuguese pairs of message and button text. The build localises public links. Higher numeric `priority` comes first, with file order breaking ties. Optional `start` (inclusive) and `expiry` (exclusive) use ISO 8601 timestamps with a time zone, such as `2027-01-01T00:00:00-03:00`. Keep an undated item for readers without scripting. Scheduling controls visibility only. All copy ships in the public HTML.
+
+`intervalSeconds` defaults to 12 with a five-second minimum. Reduced motion starts paused. Dismissal applies across both languages until restored under Browser preferences or site data is cleared.
+
 Release `ashtra-static-20261221-1` contains 236 English destinations and their Brazilian Portuguese counterparts. Each edition includes 50 short stories, ten category pages and the blog home. The earlier 228 briefs describe the project history.
 
 ## What changed

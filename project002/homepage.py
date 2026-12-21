@@ -90,8 +90,8 @@ def render(root):
         interview=etree.SubElement(bio,'div',**{'class':'home-interview'})
         etree.SubElement(interview,'h3',**{'class':'home-interview-heading'}).text='A conversation with Ashlyn' if not pt else 'Uma conversa com Ashlyn'
         for question,answer in INTERVIEW[lang]:
-            exchange=etree.SubElement(interview,'article',**{'class':'home-interview-exchange'})
-            etree.SubElement(exchange,'h4').text=question
+            exchange=etree.SubElement(interview,'details',**{'class':'home-interview-exchange'})
+            etree.SubElement(exchange,'summary').text=question
             etree.SubElement(exchange,'p').text=answer
         a=etree.SubElement(bio,'a',href=founder_info[3],**{'class':'home-text-link'});a.text=founder_info[4]+' →'
         essay=etree.SubElement(main,'section',**{'class':'home-essay'})

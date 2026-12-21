@@ -44,7 +44,7 @@ python3 project002/english_release.py /tmp/ashtra-browser.json /tmp/ashtra-produ
 |---|---|---|---|---|
 | 001 | [Language for the life you’re building](https://ash-tra.com/) | coverstory | Verified live | — |
 | 002 | [About ASH-TRA](https://ash-tra.com/about/) | profile | Verified live | — |
-| 003 | [From Dublin to Londrina](https://ash-tra.com/about/story/) | chronology | Verified live | — |
+| 003 | [From Ireland to Brazil](https://ash-tra.com/about/story/) | chronology | Verified live | — |
 | 004 | [Our mission](https://ash-tra.com/about/mission/) | feature | Verified live | Individual experience only. No cohort claims. |
 | 005 | [What we want to build](https://ash-tra.com/about/vision/) | profile | Verified live | — |
 | 006 | [Our values](https://ash-tra.com/about/values/) | feature | Verified live | — |

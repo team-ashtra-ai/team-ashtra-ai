@@ -87,7 +87,8 @@ if (context) {
     with (out/'_redirects').open('a') as f:
         f.write('\n# Source and operations directories are outside the public website.\n')
         for pattern in ['project002/*','docs/*','scripts/*','partials/*','.tmp/*','assets/js/*','assets/css/*',
-                        'AGENTS.md','README.md','package.json','package-lock.json','tmp2bu62pak.cjs','tmpiecjdfud.cjs','tmpirsmruu3.cjs']:
+                        'AGENTS.md','README.md','ABOUT-PAGES-PLAN.md','FOUNDER-HOMEPAGE-REVIEW.md',
+                        'package.json','package-lock.json','tmp2bu62pak.cjs','tmpiecjdfud.cjs','tmpirsmruu3.cjs']:
             f.write('/'+pattern+' / 302\n')
     from edition import edition
     for folder in ("edition","features"):
@@ -109,6 +110,8 @@ if (context) {
     verify_homepage(out)
     from static_site import finish
     finish(out)
+    from public_places import scrub as scrub_public_copy
+    scrub_public_copy(out)
     verify_homepage_bundle(out)
     return retired
 

@@ -38,6 +38,12 @@ def normal(s):return s.replace('[rate]',str(RATE)).replace('Celpe-Bras','CELPE-B
 def entry(i,n):return COPY[f'page.{i:03}.'+n]
 def details(u):
     if u in STORIES:return STORIES[u][:2]
+    from about_pages import PAGES as ABOUT_PAGES
+    translated=u.startswith('/pt-br/')
+    base=u[6:] if translated else u
+    if base in ABOUT_PAGES:
+        title,lead=ABOUT_PAGES[base]['pt' if translated else 'en'][:2]
+        return title,lead
     if u in ids:
         v=entry(ids[u],'opening')
         return normal(v['heading']),normal(v['paragraphs'][0])
@@ -241,7 +247,10 @@ def project(out):
     navigation_js=out/'navigation.js'
     navigation_source=navigation_js.read_text()
     student_ui=(HERE/'student-site.js').read_text().replace('__WHATSAPP__',navigation.WHATSAPP).replace('__MASTHEAD__',navigation.BRAND['masthead'])
-    navigation_js.write_text(navigation_source.rstrip()+'\n\n'+student_ui)
+    # Keep review filters and public-page interactions inside the shared site
+    # script so those pages do not need their own JavaScript requests.
+    public_tools='\n\n'.join((HERE/name).read_text() for name in ('page-tools.js','prospectus.js'))
+    navigation_js.write_text(navigation_source.rstrip()+'\n\n'+student_ui+'\n\n'+public_tools)
     with (out/'navigation.css').open('a') as style:
         style.write('\n'+(HERE/'guide.css').read_text())
     (out/'requests.js').write_text((HERE/'intake.js').read_text()+'\n'+(HERE/'requests.js').read_text().replace('__INBOX__',navigation.BRAND['email']))

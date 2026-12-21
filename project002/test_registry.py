@@ -75,7 +75,9 @@ def verify(root=ROOT):
         assets=doc.xpath('//script/@src|//link[@rel="stylesheet"]/@href')
         assert doc.xpath('count(//link[@rel="stylesheet"])')==1,u
         assert len(assets)==len(set(assets)) and all('?v=' in a for a in assets),u
-        assert any(a.startswith('/prospectus.js?') for a in assets) or not doc.xpath('//*[@id="booking-school"]'),u
+        if doc.xpath('//*[@id="booking-school"]'):
+            assert any(a.startswith('/assets/js/site.js?') for a in assets),u
+            assert not any(a.startswith('/prospectus.js?') for a in assets),u
         assert any(a.startswith('/requests.js?') for a in assets)==bool(doc.xpath('//form[@id="study-request"]')),u
         ids=doc.xpath('//@id')
         assert len(ids)==len(set(ids)),u

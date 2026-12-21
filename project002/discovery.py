@@ -9,7 +9,7 @@ from build import ORIGIN
 ORG=ORIGIN+'/#school'
 SITE=ORIGIN+'/#website'
 SCHOOL={'@type':'EducationalOrganization','@id':ORG,'name':'ASH-TRA','url':ORIGIN+'/',
-        'email':'ashtra.hq@gmail.com','address':{'@type':'PostalAddress','addressLocality':'Londrina','addressRegion':'PR','addressCountry':'BR'}}
+        'email':'ashtra.hq@gmail.com','address':{'@type':'PostalAddress','addressCountry':'BR'}}
 WEBSITE={'@type':'WebSite','@id':SITE,'name':'ASH-TRA','url':ORIGIN+'/','publisher':{'@id':ORG},'inLanguage':['en','pt-BR']}
 SPECIAL={2:'AboutPage',25:'ContactPage',33:'ProfilePage',36:'CollectionPage',100:'CollectionPage',
          102:'CollectionPage',103:'CollectionPage',118:'CollectionPage',148:'CollectionPage',221:'CollectionPage'}

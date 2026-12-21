@@ -95,7 +95,7 @@ def widgets(i,L,a,url,pt):
     related={1:[36,33,123],2:[3,4,5,6,9],4:[7,8],12:[176,177],19:[67,68],25:[141,135],28:[29,30,32],36:[62,84],62:[63,64,76,78,83],64:[65,66,67,68,69,70,71,72,73],84:[85,86,88,90,96,99],100:[102,105],103:[159,160,161,162,163,164,165,166,168],112:[64,96],123:[124,125,126,127,139,140],141:[143,149,152,153,157,158],153:[138,154,155,156],171:[172,173,174],212:[213],221:[222,223]}
     if i in related:output+='<div class="tool-links">'+''.join(a(k) for k in related[i])+'</div>'
     if i==1:
-        output+=lab(L('Teaching experience','Experiência docente'),'<p>'+L('Ashlyn began teaching in Dublin in 2012. She holds the CELTA and teaches adults online from Brazil.','Ashlyn começou a ensinar em Dublin em 2012. Tem o CELTA e dá aulas online para adultos a partir do Brasil.')+'</p>'+a(14))
+        output+=lab(L('Teaching experience','Experiência docente'),'<p>'+L('Ashlyn began teaching in Ireland in 2012. She holds the CELTA and teaches adults online from Brazil.','Ashlyn começou a ensinar na Irlanda em 2012. Tem o CELTA e dá aulas on-line para adultos a partir do Brasil.')+'</p>'+a(14))
     if i==212:
         output+=lab(L('Optional language preference','Preferência opcional de idioma'),'<p>'+L('If you save a language, this browser keeps it in local storage until you clear it. Campus keeps an active session in memory and clears it when you leave.','Ao salvar um idioma, o navegador guarda sua escolha no armazenamento local até você apagá-la. O Campus mantém a sessão em memória e a encerra ao sair da página.')+'</p>')
     if i==210:

@@ -26,18 +26,98 @@
   }
   const bar = head.querySelector('.at-alert');
   if (bar) {
-    const {id,start,expiry} = bar.dataset;
-    const key = 'ashtra.notice.' + id;
-    let dismissed = false;
-    try { dismissed = sessionStorage.getItem(key) === '1'; } catch {}
-    bar.hidden = dismissed || (start && !(Date.parse(start) <= Date.now())) ||
-      (expiry && !(Date.parse(expiry) > Date.now())) || false;
-    bar.querySelector('button').onclick = () => {
-      bar.hidden = true;
-      try { sessionStorage.setItem(key,'1'); } catch {}
+    const key = 'ashtra.notice.dismissed';
+    const slides = [...bar.querySelectorAll('.at-story')];
+    const controls = bar.querySelector('.at-controls');
+    const pause = bar.querySelector('[data-pause]');
+    const dismiss = bar.querySelector('[data-dismiss]');
+    const feedback = bar.querySelector('.at-feedback');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const interval = Math.max(5000, Number(bar.dataset.interval) * 1000 || 12000);
+    let dismissed = false, paused = motion.matches;
+    let hovering = matchMedia('(hover: hover)').matches && bar.matches(':hover');
+    let active, available = [], rotation, boundary;
+    try { dismissed = localStorage.getItem(key) === '1'; } catch {}
+
+    function schedule() {
+      clearTimeout(rotation);
+      if (bar.hidden || paused || hovering || document.hidden ||
+          bar.contains(document.activeElement) || available.length < 2) return;
+      rotation = setTimeout(() => move(1), interval);
+    }
+    function show(slide, manual = false) {
+      active = slide;
+      for (const item of slides) item.setAttribute('aria-hidden', String(item !== active));
+      feedback.textContent = manual ? slide.querySelector('span').textContent + ' ' + slide.querySelector('a').textContent : '';
+      schedule();
+    }
+    function move(step, manual = false) {
+      const count = available.length;
+      if (count > 1) show(available[(available.indexOf(active) + step + count) % count], manual);
+    }
+    function focusHeader() {
       const next = [...head.querySelectorAll('.at-accountbar summary,.at-util a')].find(node => node.getClientRects().length);
       next?.focus();
+    }
+    function refresh() {
+      clearTimeout(boundary);
+      const now = Date.now();
+      let next = Infinity;
+      available = slides.filter(item => {
+        const start = item.dataset.start ? Date.parse(item.dataset.start) : -Infinity;
+        const end = item.dataset.expiry ? Date.parse(item.dataset.expiry) : Infinity;
+        if (start > now) next = Math.min(next, start);
+        if (end > now) next = Math.min(next, end);
+        return start <= now && now < end;
+      });
+      const focused = document.activeElement;
+      bar.hidden = dismissed || !available.length;
+      controls.hidden = available.length < 2;
+      dismiss.hidden = false;
+      if (bar.contains(focused)) {
+        if (bar.hidden) focusHeader();
+        else if ((controls.hidden && controls.contains(focused)) ||
+                 (active?.contains(focused) && !available.includes(active))) dismiss.focus();
+      }
+      show(available.includes(active) ? active : available[0]);
+      if (!dismissed && Number.isFinite(next)) {
+        boundary = setTimeout(refresh, Math.min(next - now, 2147483647));
+      }
+    }
+    function setPaused(value) {
+      paused = value;
+      pause.setAttribute('aria-pressed', String(paused));
+      schedule();
+    }
+    bar.querySelector('[data-prev]').onclick = () => move(-1, true);
+    bar.querySelector('[data-next]').onclick = () => move(1, true);
+    pause.onclick = () => setPaused(!paused);
+    motion.addEventListener('change', () => { if (motion.matches) setPaused(true); });
+    bar.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'touch') { hovering = true; schedule(); }
+    });
+    bar.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+    bar.addEventListener('focusin', schedule);
+    bar.addEventListener('focusout', () => queueMicrotask(schedule));
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('storage', e => {
+      if (e.key === key || e.key === null) { dismissed = e.newValue === '1'; refresh(); }
+    });
+    dismiss.onclick = () => {
+      dismissed = true;
+      try { localStorage.setItem(key, '1'); } catch {}
+      refresh();
+      if (!head.contains(document.activeElement)) focusHeader();
     };
+    const reset = document.querySelector('[data-reset-notice]');
+    if (reset) reset.onclick = () => {
+      dismissed = false;
+      try { localStorage.removeItem(key); } catch {}
+      refresh();
+      if (!bar.hidden) active.querySelector('a').focus();
+    };
+    refresh();
+    setPaused(paused);
   }
   const menu = head.querySelector('#at-menu');
   const toggle = head.querySelector('.at-toggle');
@@ -78,21 +158,10 @@
     const vertical = ['ArrowDown','ArrowUp'].includes(e.key);
     if (vertical && box && !box.open) box.open = true;
     const root = vertical && box ? box : head;
-    const stops = [...root.querySelectorAll('summary,button,a')].filter(x => x.getClientRects().length && (vertical || !x.closest('details') || x.tagName==='SUMMARY'));
+    const stops = [...root.querySelectorAll('summary,button,a')].filter(x => !x.closest('[aria-hidden="true"]') && x.getClientRects().length && (vertical || !x.closest('details') || x.tagName==='SUMMARY'));
     const index = stops.indexOf(e.target);
     if(index < 0 || !stops.length) return;
     e.preventDefault();
     stops[(index + (['ArrowDown','ArrowRight'].includes(e.key) ? 1 : -1) + stops.length) % stops.length].focus();
   });
-})();
-(() => {
-  const br = document.documentElement.lang === 'pt-BR';
-  const text = (en, pt) => br ? pt : en;
-  const reset = document.querySelector('[data-reset-notice]');
-  if (reset) reset.onclick = () => {
-    try {
-      sessionStorage.removeItem('ashtra.notice.' + document.querySelector('.at-alert').dataset.id);
-      location.reload();
-    } catch { reset.textContent = text('Storage is unavailable in this browser','O armazenamento está indisponível neste navegador.'); }
-  };
 })();

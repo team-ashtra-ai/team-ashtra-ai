@@ -206,9 +206,9 @@ def portuguese(doc,u,i,info):
           1:[('Inglês com a Ashlyn','Se você sabe explicar um projeto por escrito, mas trava nas perguntas da entrevista, podemos trabalhar justamente essa conversa.'),('Português para o cotidiano','Mudar de país traz decisões pequenas e urgentes. Uma ligação para a imobiliária pode ser o assunto mais importante da semana.')],
           62:[('Sua próxima entrevista','Ouvindo sua resposta, consigo perceber qual foi sua contribuição ou só o que a equipe fez? É um bom ponto de partida para nossa conversa.'),('Uma data de prova','Se já tem uma meta para o IELTS, diga qual nota precisa em cada habilidade. Você pode pedir uma avaliação antes de decidir quantas aulas fazer.')],
           84:[('Seu primeiro mês no Brasil','Se o mais urgente é conversar com a escola dos filhos ou com a equipe do trabalho, comece por aí. Você pode explicar a situação em inglês.'),('Comprovantes de estudo','Se outra instituição pediu um documento, consulte a escola sobre o que pode ser comprovado antes de confirmar o curso.')],
-          33:[('Antes de vir para o Brasil','Comecei a dar aulas de inglês em Dublin em 2012. No atendimento a estudantes internacionais, conheci também as dificuldades fora da sala de aula.'),('Formação docente','Tenho o CELTA e o certificado TEFL de nível 5, com 168 horas. Também fiz a formação para professores de IELTS da IDP.')],
+          33:[('Antes de vir para o Brasil','Comecei a dar aulas de inglês na Irlanda em 2012. No atendimento a estudantes internacionais, conheci também as dificuldades fora da sala de aula.'),('Formação docente','Tenho o CELTA e o certificado TEFL de nível 5, com 168 horas. Também fiz a formação para professores de IELTS da IDP.')],
           14:[('Ensino de inglês','Ashlyn tem o CELTA e o certificado TEFL de nível 5, de 168 horas, da London Teacher Training Academy.'),('Preparação para o IELTS','Ashlyn concluiu a formação Preparation to Teach IELTS da IDP IELTS Australia. Só a organização do exame pode emitir o resultado oficial.')],
-          63:[('Experiência','Ashlyn começou a ensinar em Dublin em 2012. Sua formação inclui CELTA, TEFL de nível 5 e preparação de professores para o IELTS pela IDP.')],
+          63:[('Experiência','Ashlyn começou a ensinar na Irlanda em 2012. Sua formação inclui CELTA, TEFL de nível 5 e preparação de professores para o IELTS pela IDP.')],
           19:[('Comentários originais','Nas avaliações de inglês, você pode buscar por nome ou assunto e ler cada comentário no idioma em que foi enviado.')],
           21:[('Experiências individuais','Uma nota de prova mencionada por um aluno descreve a trajetória daquela pessoa. O tempo de preparação e o ponto de partida variam.')]
         }
@@ -225,6 +225,12 @@ def portuguese(doc,u,i,info):
         settext(m.xpath('.//section[@class="reader-end"]/h2')[0],'Vai morar no Brasil?')
         settext(m.xpath('.//section[@class="reader-end"]/p')[0],'Conte em que situação gostaria de falar português com mais autonomia.')
     translate(doc)
+    from navigation import announcement_bar
+    for bar in doc.xpath('//header/div[@class="at-alert"]'):
+        localized=html.fromstring(announcement_bar('pt'))
+        translate(localized)
+        bar.getparent().replace(bar,localized)
+    settext(doc.xpath('//footer//div[@class="at-sign"]/h2/em')[0], "online")
     for el in m.xpath('.//a[@href=$mail]',mail='mailto:'+INBOX):settext(el,INBOX)
     for el in m.xpath('.//a[@href]'):
         url=urlsplit(el.get('href'))
@@ -354,6 +360,7 @@ def acknowledgements(doc, pt):
 
 def release(out,visible,ids,urls):
     from student_release import file
+    from about_pages import apply as apply_about_page
     register=[[],[]]
     info={urls[i]:v for i,v in copy.items()}
     info.update(contact)
@@ -406,6 +413,10 @@ def release(out,visible,ids,urls):
         for pt,doc in enumerate([en,deepcopy(en)]):
             addr=('/pt-br' if pt else '')+u
             if pt:portuguese(doc,u,i,info)
+            # Organisation, teacher, school and experience pages share a complete
+            # editorial structure in both languages. The older Portuguese intro
+            # records remain in use for other routes only.
+            apply_about_page(doc,u,pt)
             if i==223 and pt:
                 a=doc.xpath('//main/nav[@class="pathways"]/a')[0]
                 a.set('href','/');settext(a,'English')

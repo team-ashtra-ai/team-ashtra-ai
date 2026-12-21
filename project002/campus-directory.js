@@ -62,7 +62,7 @@
     for(const [node,en,br] of translations)node.data=pt?br:en;
     for(const [a,en,br] of links)a.href=pt?br:en;
     for(const logo of document.querySelectorAll('.at-logo'))logo.href=pt?'/pt-br/':'/';
-    for(const item of document.querySelectorAll('.at-panel,.at-util,.at-head,.at-accountbar,.at-base,.at-dir,.at-alert button')){
+    for(const item of document.querySelectorAll('.at-panel,.at-util,.at-head,.at-accountbar,.at-base,.at-dir,.at-alert,.at-alert button')){
       const key=item.dataset.originalLabel||item.getAttribute('aria-label');
       if(!key||!Object.hasOwn(labels,key))continue;
       item.dataset.originalLabel=key;

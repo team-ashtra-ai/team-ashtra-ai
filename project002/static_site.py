@@ -33,6 +33,10 @@ def optimise(out, classes):
 def prepare(doc):
     head = doc.find('head')
     head.find('meta[@name="viewport"]').set('content','width=device-width, initial-scale=1, viewport-fit=cover')
+    # Public UI tools are part of the shared site bundle. Do not fetch the
+    # historical per-feature files on pages that use them.
+    for script in head.xpath('script[@src="/school.js" or @src="/prospectus.js"]'):
+        script.drop_tree()
     for node in head.xpath('link[@href="/media/favicon-32.png"]'):
         node.drop_tree()
     if head.xpath('meta[@property="og:locale"]'):
