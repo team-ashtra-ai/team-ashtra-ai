@@ -255,7 +255,7 @@ def project(out):
         style.write('\n'+(HERE/'guide.css').read_text())
     (out/'requests.js').write_text((HERE/'intake.js').read_text()+'\n'+(HERE/'requests.js').read_text().replace('__INBOX__',navigation.BRAND['email']))
     with (out/'prospectus.css').open('a') as css:
-        for source in (ROOT/'assets/brand/identity.css', ROOT/'assets/brand/illustrations/prints.css', HERE/'illustrations.css'):
+        for source in (ROOT/'assets/brand/identity.css', ROOT/'assets/brand/illustrations/prints.css', HERE/'illustrations.css', HERE/'about-redesign.css'):
             css.write('\n'+source.read_text())
     headers=out/'_headers'
     headers.write_text(headers.read_text().replace("connect-src 'none'","connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))

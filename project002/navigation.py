@@ -14,6 +14,13 @@ def link(label,path):
     return f'<a href="{e(path)}">{e(label)}</a>'
 def links(items):
     return ''.join(link(k,v) for k,v in items.items())
+SERVICE_ICONS={
+    'Help':'M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4',
+    'Verify':'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5',
+    'Search':'m20 20-4.2-4.2M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0'
+}
+def service_links(items):
+    return ''.join(f'<a href="{e(path)}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{SERVICE_ICONS[label]}"/></svg><span>{e(label)}</span></a>' for label,path in items.items())
 def menus():
     """Return the one public navigation tree for every school and language."""
     return P
@@ -54,21 +61,15 @@ def announcement_bar(lang='en'):
         slides.append(f'<div class="at-story" aria-hidden="{str(not active).lower()}"{dates}><span>{icon(item["icon"])}<span>{e(text)}</span></span>{link(cta,item["url"])}</div>')
     return f'''<div class="at-alert" role="region" aria-label="Announcements" data-interval="{int(notice.get('intervalSeconds',12))}">
 <div class="at-stories">{''.join(slides)}</div>
-<div class="at-controls" hidden>
-<button type="button" data-prev aria-label="Previous announcement">{icon('prev')}</button>
-<button type="button" data-pause aria-label="Pause automatic rotation" aria-pressed="false">{icon('pause')}{icon('play')}</button>
-<button type="button" data-next aria-label="Next announcement">{icon('next')}</button>
-</div>
 <button type="button" data-dismiss hidden aria-label="Dismiss announcement">{icon('dismiss')}</button>
 <span class="at-feedback" role="status"></span></div>'''
 
 def header(school):
     s='<header class="at at-head">'+announcement_bar()
-    utility={k:v for k,v in C['tools'].items() if k!='Language'}
+    utility={'Help':C['tools']['Help'],'Verify':C['tools']['Verify'],'Search':C['tools']['Search']}
     language=C['tools']['Language']
-    s+=f'<nav class="at-accountbar" aria-label="Account access"><div><details class="at-account"><summary>Login</summary><div>{links(C["login"])}</div></details></div></nav>'
-    s+=f'<nav class="at-util" aria-label="Quick links and language"><div class="at-utility-links">{links(utility)}</div><div class="at-language-switch">{link("Language",language)}</div></nav>'
-    s+='<div class="at-base">'+logo('parent')+'<a class="quick-contact" href="/contact/">Contact</a>'+'<a class="at-fallback" href="#at-menu">Menu</a><button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main">'+link('Home','/')
+    s+=f'<nav class="at-util" aria-label="School services"><div class="at-utility-links">{service_links(utility)}</div><div class="at-language-switch" aria-label="Reading language">{link("Language",language)}</div><details class="at-account"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg><span>Student Area</span></summary><div>{links(C["login"])}</div></details></nav>'
+    s+='<div class="at-base">'+logo('parent')+'<a class="at-fallback" href="#at-menu">Menu</a><button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main">'+link('Home','/')
     for title,groups in menus().items():
         url=next(iter(next(iter(groups.values())).values()))
         s+='<div class="at-group">'+link(title,url)+f'<details><summary aria-label="{e(title)} links"></summary><div class="at-panel at-{min(4,len(groups))}">'
@@ -76,7 +77,7 @@ def header(school):
             s+=f'<div><b>{e(name)}</b>{links(items)}</div>'
         s+='</div></details></div>'
     cta='Book'
-    return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a><a class="at-mobile-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a></nav></div></header>'
+    return s+f'<a class="quick-contact" href="/contact/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="at-action" href="/{cta.lower()}/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg><span>{cta}</span></a><a class="at-mobile-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><div class="at-mobile-services">{service_links(utility)}</div></nav></div></header>'
 def footer(credits):
     def icon(path):
         return f'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="{path}"/></svg>'

@@ -38,6 +38,7 @@ def verify(browser, prefix):
         if compact:
             toggle.tap()
             expect(menu).to_be_visible()
+            expect(page.locator('#at-menu a[href="/portal/login/"]')).to_be_visible()
             assert menu.evaluate('el => getComputedStyle(el).overflowY === "visible" && getComputedStyle(el).maxHeight === "none"')
             if page.viewport_size['height'] >= 600:
                 assert menu.evaluate('el => el.getBoundingClientRect().bottom <= innerHeight')
@@ -48,7 +49,7 @@ def verify(browser, prefix):
                 assert len(grid.evaluate('el => getComputedStyle(el).gridTemplateColumns').split()) == 2
                 assert grid.evaluate('el => el.scrollWidth <= el.clientWidth + 2')
                 for key in ['help','verify','search']:
-                    expect(page.locator(f'.at-head a[href$="/{key}/"]:visible')).to_have_count(0)
+                    expect(page.locator(f'.at-head a[href$="/{key}/"]:visible')).to_have_count(1)
                 page.keyboard.press('Escape')
             assert menu.locator('.at-mobile-whatsapp').evaluate('el => getComputedStyle(el).backgroundColor') == 'rgb(37, 211, 102)'
             page.keyboard.press('Escape')

@@ -28,8 +28,6 @@
   if (bar) {
     const key = 'ashtra.notice.dismissed';
     const slides = [...bar.querySelectorAll('.at-story')];
-    const controls = bar.querySelector('.at-controls');
-    const pause = bar.querySelector('[data-pause]');
     const dismiss = bar.querySelector('[data-dismiss]');
     const feedback = bar.querySelector('.at-feedback');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -72,27 +70,17 @@
       });
       const focused = document.activeElement;
       bar.hidden = dismissed || !available.length;
-      controls.hidden = available.length < 2;
       dismiss.hidden = false;
       if (bar.contains(focused)) {
         if (bar.hidden) focusHeader();
-        else if ((controls.hidden && controls.contains(focused)) ||
-                 (active?.contains(focused) && !available.includes(active))) dismiss.focus();
+        else if (active?.contains(focused) && !available.includes(active)) dismiss.focus();
       }
       show(available.includes(active) ? active : available[0]);
       if (!dismissed && Number.isFinite(next)) {
         boundary = setTimeout(refresh, Math.min(next - now, 2147483647));
       }
     }
-    function setPaused(value) {
-      paused = value;
-      pause.setAttribute('aria-pressed', String(paused));
-      schedule();
-    }
-    bar.querySelector('[data-prev]').onclick = () => move(-1, true);
-    bar.querySelector('[data-next]').onclick = () => move(1, true);
-    pause.onclick = () => setPaused(!paused);
-    motion.addEventListener('change', () => { if (motion.matches) setPaused(true); });
+    motion.addEventListener('change', () => { if (motion.matches) { paused = true; schedule(); } });
     bar.addEventListener('pointerenter', e => {
       if (e.pointerType !== 'touch') { hovering = true; schedule(); }
     });
@@ -117,7 +105,6 @@
       if (!bar.hidden) active.querySelector('a').focus();
     };
     refresh();
-    setPaused(paused);
   }
   const menu = head.querySelector('#at-menu');
   const toggle = head.querySelector('.at-toggle');

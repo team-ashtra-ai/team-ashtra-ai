@@ -26,7 +26,15 @@ def publish(out, routes):
         bottom = ''
         if row['entry'] in ('login','register','reset'):
             top = html.fromstring(header('parent'))
-            top.xpath('.//nav[@class="at-accountbar"]/div')[0].append(html.fromstring(logout))
+            accountbar = top.xpath('.//nav[@class="at-accountbar"]/div')
+            if accountbar:
+                accountbar[0].append(html.fromstring(logout))
+            else:
+                # The current masthead places student access inside the utility
+                # bar. Keep the private Campus control attached to that menu.
+                account = top.xpath('.//details[contains(concat(" ",normalize-space(@class)," ")," at-account ")]/div')
+                if account:
+                    account[0].append(html.fromstring(logout))
             picker = top.xpath('.//a[@href="/language/"]')[0]
             picker.getparent().replace(picker, html.fromstring(language))
             top, bottom = markup(top), footer('')

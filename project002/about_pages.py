@@ -308,6 +308,7 @@ def apply(doc, route, pt):
     language = 'pt' if pt else 'en'
     title, lead, sections, action = PAGES[route][language]
     main = doc.xpath('//main')[0]
+    main.classes.add('about-editorial')
     heading = main.xpath('.//h1')[0]
     _replace(heading, title)
     lead_node = main.xpath('./div[@class="front"]//div[@class="lead"]/p[1] | ./section[contains(@class,"hero")]//p[@class="intro"] | ./div[@class="front"]//p[@class="intro"]')

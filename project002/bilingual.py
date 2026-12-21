@@ -225,6 +225,12 @@ def portuguese(doc,u,i,info):
         settext(m.xpath('.//section[@class="reader-end"]/h2')[0],'Vai morar no Brasil?')
         settext(m.xpath('.//section[@class="reader-end"]/p')[0],'Conte em que situação gostaria de falar português com mais autonomia.')
     translate(doc)
+    for service in doc.xpath('//header/nav[@class="at-util"]//div[@class="at-utility-links"]/a'):
+        path=service.get('href')
+        label={'/help/':'Help','/verify/':'Verify','/search/':'Search'}.get(path)
+        if label:
+            text_node=service.xpath('./span')
+            if text_node:settext(text_node[0],label)
     from navigation import announcement_bar
     for bar in doc.xpath('//header/div[@class="at-alert"]'):
         localized=html.fromstring(announcement_bar('pt'))
@@ -310,9 +316,11 @@ def language_flag(en):
     return html.fromstring(f'<svg viewBox="0 0 24 16" aria-hidden="true" focusable="false">{flag}</svg>')
 
 
-def language_link(link, pt, url):
+def language_link(link, pt, english_url):
+    target = english_url if pt else '/pt-br' + english_url
+    code = 'en' if pt else 'pt-BR'
     label = 'English · Mudar para inglês' if pt else 'Português · Switch to Portuguese'
-    link.attrib.update({'href':url, 'hreflang':'en' if pt else 'pt-BR',
+    link.attrib.update({'href':target, 'hreflang':code,
                         'class':'read-language', 'aria-label':label, 'title':label})
     settext(link, '')
     link.append(language_flag(pt))
@@ -421,7 +429,7 @@ def release(out,visible,ids,urls):
                 a=doc.xpath('//main/nav[@class="pathways"]/a')[0]
                 a.set('href','/');settext(a,'English')
             for link in doc.xpath('//header//a[@href="/language/" or @href="/pt-br/language/"]'):
-                language_link(link, pt, u if pt else '/pt-br'+u)
+                language_link(link, pt, u)
             if i == 12:
                 pricing(doc, pt)
             if i == 218:

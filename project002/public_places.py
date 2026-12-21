@@ -12,14 +12,13 @@ SKIP_ATTRIBUTES = {'href', 'src', 'srcset', 'action', 'id', 'class', 'rel', 'typ
 def replace_words(value, pt):
     if not value or not WORDS.search(value):
         return value
-    substitutions = {
-        'Londrina': 'Brasil' if pt else 'Brazil',
-        'Paraná': 'Brasil' if pt else 'Brazil',
-        'Dublin': 'Irlanda' if pt else 'Ireland',
-        'Wicklow': 'Irlanda' if pt else 'Ireland',
-    }
+    country = 'Brasil' if pt else 'Brazil'
+    origin = 'Irlanda' if pt else 'Ireland'
     pattern = re.compile(r'\b(Londrina|Paran[aá]|Dublin|Wicklow)\b', re.I)
-    return pattern.sub(lambda match: substitutions[match.group(0).capitalize()], value)
+    def substitute(match):
+        word = match.group(0).casefold()
+        return country if word in ('londrina', 'paraná', 'parana') else origin
+    return pattern.sub(substitute, value)
 
 
 def clean_schema(value, pt, key=''):

@@ -117,15 +117,19 @@ def verify(root=ROOT):
         assert doc.get('lang')==('pt-BR' if pt else 'en'),u
         assert doc.xpath('//link[@hreflang="pt-BR"]/@href')==[ORIGIN+'/pt-br'+en],u
         assert doc.xpath('//link[@hreflang="en"]/@href')==[ORIGIN+en],u
-        assert set(doc.xpath('//header//a[@class="read-language"]/@href'))=={en if pt else '/pt-br'+en},u
-        switch = doc.xpath('//header//a[@class="read-language"]')[0]
-        assert switch.get('aria-label') and not switch.text_content().strip() and switch.xpath('./svg'), u
+        expected_switch = en if pt else '/pt-br'+en
+        assert doc.xpath('//header//a[@class="read-language"]/@href')==[expected_switch],u
+        switches = doc.xpath('//header//a[@class="read-language"]')
+        assert len(switches)==1 and all(s.get('aria-label') and s.xpath('./svg') for s in switches), u
         current = doc.xpath('//header//span[@class="current-language"]')
         assert not current, u
         assert len(doc.xpath('//header/nav[@class="at-util"]//a[@class="read-language"]'))==1, u
         quicklinks=doc.xpath('//header/nav[@class="at-util"]/div[@class="at-utility-links"]/a')
         assert len(quicklinks)==3,u
-        assert len(doc.xpath('//header/nav[@class="at-accountbar"]//summary'))==1,u
+        assert [a.text_content().strip() for a in quicklinks]==['Help','Verify','Search'],u
+        accountbar = doc.xpath('//header/nav[@class="at-accountbar"]//summary')
+        utility_account = doc.xpath('//header/nav[@class="at-util"]//details[contains(concat(" ",normalize-space(@class)," ")," at-account ")]/summary')
+        assert len(accountbar)+len(utility_account)==1,u
         assert not doc.xpath('//a[@class="at-logo"]//small[normalize-space()="Languages" or normalize-space()="Idiomas"]'), u
         assert doc.xpath('//a[@class="skip"][@href="#main"]'), u
         assert not doc.xpath('//main//img[contains(@src,"/assets/pages/")]'),u
@@ -143,7 +147,8 @@ def verify(root=ROOT):
         assert shape and all(primary==1 and columns for primary,columns in shape),u
         if menu_shape is None:menu_shape=shape
         assert shape==menu_shape,(u,shape,menu_shape)
-        assert len(doc.xpath('//header/nav[@class="at-accountbar"]/following-sibling::nav[@class="at-util"]'))==1,u
+        if accountbar:
+            assert len(doc.xpath('//header/nav[@class="at-accountbar"]/following-sibling::nav[@class="at-util"]'))==1,u
         assert not doc.xpath('//header//nav[@id="at-menu"]//div[contains(concat(" ",normalize-space(@class)," ")," at-mobile-tools ")]'),u
         assert not doc.xpath('//header//nav[@id="at-menu"]//a[@class="at-mobile-contact"]'),u
         for footer_form in doc.xpath('//footer//form'):

@@ -1,22 +1,155 @@
-(()=>{const c=document.querySelector(".at-head");if(!c)return;function e(){const t=document.getElementById(location.hash.slice(1)),a=t?.closest("main details");a&&!a.open&&(a.open=!0,t.scrollIntoView())}window.addEventListener("hashchange",e),e(),document.querySelectorAll("[data-copyright-year]").forEach(t=>{t.textContent=String(new Date().getFullYear())});for(const t of c.querySelectorAll(".read-language")){const a=new URL(t.href),l=new URLSearchParams(location.search);for(const h of["intent","service","day","hour","focus","units","topic","school","q","programme"])l.has(h)&&a.searchParams.set(h,l.get(h));t.href=a.href}const i=c.querySelector(".at-alert");if(i){const{id:t,start:a,expiry:l}=i.dataset,h="ashtra.notice."+t;let o=!1;try{o=sessionStorage.getItem(h)==="1"}catch{}i.hidden=o||a&&!(Date.parse(a)<=Date.now())||l&&!(Date.parse(l)>Date.now())||!1,i.querySelector("button").onclick=()=>{i.hidden=!0;try{sessionStorage.setItem(h,"1")}catch{}[...c.querySelectorAll(".at-accountbar summary,.at-util a")].find(n=>n.getClientRects().length)?.focus()}}const f=c.querySelector("#at-menu"),d=c.querySelector(".at-toggle"),m=matchMedia("(max-width:74rem)"),u=[...c.querySelectorAll("details")],r=t=>u.forEach(a=>{a!==t&&(a.open=!1)});function p(t){r(),d.hidden=!m.matches,d.setAttribute("aria-expanded",String(t)),f.hidden=m.matches&&!t,d.textContent=t?document.documentElement.lang==="pt-BR"?"Fechar":"Close":"Menu"}p(m.matches&&location.hash==="#at-menu"),m.addEventListener("change",()=>p(!1)),d.onclick=()=>p(f.hidden);for(const t of u)t.addEventListener("toggle",()=>{t.open&&r(t)});const b=location.pathname.endsWith("/")?location.pathname:location.pathname+"/";for(const t of document.querySelectorAll('.at a[href^="/"]'))(t.pathname.endsWith("/")?t.pathname:t.pathname+"/")===b&&t.setAttribute("aria-current","page");for(const t of["click","focusin"])document.addEventListener(t,a=>{c.contains(a.target)?r(a.target.closest("details")):p(!1)});c.addEventListener("keydown",t=>{const a=t.target.closest("details");if(t.key==="Escape"){const n=u.find(g=>g.open);n?(n.open=!1,n.querySelector("summary").focus()):m.matches&&(p(!1),d.focus());return}if(!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight"].includes(t.key))return;const l=["ArrowDown","ArrowUp"].includes(t.key);l&&a&&!a.open&&(a.open=!0);const o=[...(l&&a?a:c).querySelectorAll("summary,button,a")].filter(n=>n.getClientRects().length&&(l||!n.closest("details")||n.tagName==="SUMMARY")),s=o.indexOf(t.target);s<0||!o.length||(t.preventDefault(),o[(s+(["ArrowDown","ArrowRight"].includes(t.key)?1:-1)+o.length)%o.length].focus())})})(),(()=>{const c=document.documentElement.lang==="pt-BR",e=(f,d)=>c?d:f,i=document.querySelector("[data-reset-notice]");i&&(i.onclick=()=>{try{sessionStorage.removeItem("ashtra.notice."+document.querySelector(".at-alert").dataset.id),location.reload()}catch{i.textContent=e("Storage is unavailable in this browser","O armazenamento está indisponível neste navegador.")}})})(),(()=>{if(document.getElementById("edbot"))return;const c=document.documentElement.lang==="pt-BR",e=(o,s)=>c?s:o,i=o=>(c?"/pt-br":"")+o,f=[["price",/pric|cost|fee|payment|how much|preco|valor|custa|custo|pagamento|pacote/,e("Tuition","Valores"),"/pricing/",e("Calculate tuition","Calcular o valor"),e("Both schools charge by the hour. Enter your planned hours to see the total.","As duas escolas cobram por hora. Informe o número de horas para ver o total.")],["exam",/ielts|celpe|exam|prova/,e("Exam prep","Provas"),"/examinations/",e("Compare exams","Conhecer as provas"),e("For English, explore IELTS preparation with Ashlyn. For Portuguese, ask about CELPE-Bras.","Para o inglês, conheça a preparação para o IELTS com a Ashlyn. Para o português, consulte a escola sobre o CELPE-Bras.")],["book",/book|schedule|time|slot|availab|horario|agend|disponib|reserv/,e("Book a lesson","Agendar aula"),"/book/",e("Choose a time","Escolher um horário"),e("Choose your school and a weekday in Brasília time. The school will confirm availability.","Escolha a escola e um dia útil, no horário de Brasília. A escola vai confirmar a disponibilidade.")],["apply",/apply|application|admission|enrol|inscri|matric|requisito|admiss/,e("Admissions","Matrícula"),"/admissions/how-to-apply/",e("How to apply","Como se inscrever"),e("Start with your study goal, preferred dates and any documents you need from the school.","Comece pelo seu objetivo, as datas de preferência e os documentos que precisa solicitar à escola.")],["support",/help|support|student|ajuda|suporte|aluno|campus|login/,e("Student support","Apoio ao aluno"),"/students/support/",e("Find support","Buscar atendimento"),e("For timetable changes, records or technical help, start with student services.","Para mudar um horário, pedir documentos ou resolver problemas técnicos, fale com o atendimento ao aluno.")],["course",/course|class|lesson|english|portugu|aula|curso|ingles|brasileiro/,e("Courses","Cursos"),"/courses/",e("Explore courses","Conhecer os cursos"),e("Choose English or Brazilian Portuguese, then look for a goal that fits your plans.","Escolha inglês ou português brasileiro e procure uma opção que combine com seus objetivos.")],["consult",/consult|conversation|talk|conversa|orienta/,"","/consultation/",e("First conversation","Primeira conversa"),e("A first conversation can help you decide which school and schedule suit you.","Uma primeira conversa pode ajudar a escolher a escola e o horário.")],["faq",/faq|frequent|question|duvida|pergunta/,"","/faq/",e("Read the FAQs","Ver perguntas frequentes"),e("Find answers about classes, enrolment and school records.","Consulte as dúvidas sobre aulas, matrícula e documentos.")],["contact",/contact|email|speak to|contato|falar|equipe/,"","/contact/",e("Contact the school","Falar com a escola"),e("Choose a school to send your question directly to the team.","Escolha uma escola para enviar sua dúvida à equipe.")]],d=e("Open EdBot","Abrir EdBot"),m=e("Back to top","Voltar ao início"),u=document.createElement("div");u.className="ashtra-tools",u.setAttribute("role","complementary"),u.setAttribute("aria-label",e("Quick actions","Ações rápidas")),u.innerHTML=`
-    <a class="ashtra-tool astra-whatsapp" href="https://wa.me/5543991324028" target="_blank" rel="noopener" aria-label="WhatsApp ASH-TRA" title="WhatsApp"></a>
-    <button class="ashtra-tool astra-edbot" type="button" aria-label="${d}" title="${d}" aria-controls="edbot" aria-haspopup="dialog" aria-expanded="false"></button>
-    <button class="ashtra-tool astra-top" type="button" aria-label="${m}" title="${m}"></button>`;const r=document.createElement("dialog");r.id="edbot",r.className="edbot-panel",r.setAttribute("aria-labelledby","edbot-name"),r.innerHTML=`
-    <div class="edbot-header">
-      <img src="/assets/brand/masthead.webp" width="36" height="36" alt="">
-      <strong id="edbot-name">EdBot <span>ASH-TRA</span></strong>
-      <button type="button" class="edbot-close" aria-label="${e("Close","Fechar")}" autofocus>×</button>
-    </div>
-    <div class="edbot-content">
-      <h2>${e("How can I help?","Como posso ajudar?")}</h2>
-      <div class="edbot-topics"></div>
-      <div class="edbot-answer" aria-live="polite" aria-atomic="true"></div>
-      <form class="edbot-form" method="dialog">
-        <label for="edbot-question">${e("Ask EdBot","Pergunte ao EdBot")}</label>
-        <div><input id="edbot-question" name="question" maxlength="300" required autocomplete="off"
-          placeholder="${e("Try “IELTS” or “prices”","Digite “IELTS” ou “valores”")}">
-        <button type="submit">${e("Ask","Enviar")}</button></div>
-      </form>
-      <p class="edbot-privacy">${e("EdBot looks up topics on this device. Your question stays here.","O EdBot busca assuntos neste aparelho. Sua pergunta fica aqui.")}</p>
-      <a class="edbot-cta" href="${i("/contact/")}">${e("Contact the school","Falar com a escola")} <span aria-hidden="true">→</span></a>
-    </div>`,document.body.append(u,r);const p=u.querySelector(".astra-edbot"),b=r.querySelector(".edbot-answer"),t=r.querySelector(".edbot-topics"),a=r.querySelector("form"),l=a.elements.question;function h(o){for(const n of t.children)n.setAttribute("aria-pressed",String(n.dataset.topic===o?.[0]));const s=document.createElement("p");if(s.textContent=o?o[5]:e("Try a topic above or ask the school directly.","Escolha um assunto acima ou fale com a escola."),b.replaceChildren(s),o&&o[0]!=="contact"){const n=document.createElement("a");n.href=i(o[3]),n.textContent=o[4],b.append(n)}b.scrollIntoView({block:"nearest"})}for(const o of f){if(!o[2])continue;const s=document.createElement("button");s.type="button",s.textContent=o[2],s.dataset.topic=o[0],s.setAttribute("aria-pressed","false"),s.addEventListener("click",()=>h(o)),t.append(s)}a.addEventListener("submit",o=>{o.preventDefault();const s=l.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();s&&(h(f.find(n=>n[1].test(s))),l.value="")}),p.addEventListener("click",()=>{r.showModal(),p.setAttribute("aria-expanded","true")}),r.querySelector(".edbot-close").addEventListener("click",()=>r.close()),r.addEventListener("click",o=>{if(o.target!==r)return;const s=r.getBoundingClientRect();(o.clientX<s.left||o.clientX>s.right||o.clientY<s.top||o.clientY>s.bottom)&&r.close()}),r.addEventListener("close",()=>{p.setAttribute("aria-expanded","false"),p.focus({preventScroll:!0})}),u.querySelector(".astra-top").addEventListener("click",()=>{document.querySelector(".at-head .at-logo")?.focus({preventScroll:!0}),window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})})})();
+(() => {
+  const head = document.querySelector('.at-head');
+  if (!head) return;
+  // Native fragment navigation cannot always reveal nested closed details.
+  function revealSection() {
+    const target = document.getElementById(location.hash.slice(1));
+    const panel = target?.closest('main details');
+    if (panel && !panel.open) {
+      panel.open = true;
+      target.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', revealSection);
+  revealSection();
+  document.querySelectorAll('[data-copyright-year]').forEach(node => {
+    node.textContent = String(new Date().getFullYear());
+  });
+  // Preserve only public form context when switching languages.
+  for (const link of head.querySelectorAll('.read-language')) {
+    const url = new URL(link.href);
+    const query = new URLSearchParams(location.search);
+    for (const key of ['intent','service','day','hour','focus','units','topic','school','q','programme']) {
+      if (query.has(key)) url.searchParams.set(key,query.get(key));
+    }
+    link.href = url.href;
+  }
+  const bar = head.querySelector('.at-alert');
+  if (bar) {
+    const key = 'ashtra.notice.dismissed';
+    const slides = [...bar.querySelectorAll('.at-story')];
+    const dismiss = bar.querySelector('[data-dismiss]');
+    const feedback = bar.querySelector('.at-feedback');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const interval = Math.max(5000, Number(bar.dataset.interval) * 1000 || 12000);
+    let dismissed = false, paused = motion.matches;
+    let hovering = matchMedia('(hover: hover)').matches && bar.matches(':hover');
+    let active, available = [], rotation, boundary;
+    try { dismissed = localStorage.getItem(key) === '1'; } catch {}
+
+    function schedule() {
+      clearTimeout(rotation);
+      if (bar.hidden || paused || hovering || document.hidden ||
+          bar.contains(document.activeElement) || available.length < 2) return;
+      rotation = setTimeout(() => move(1), interval);
+    }
+    function show(slide, manual = false) {
+      active = slide;
+      for (const item of slides) item.setAttribute('aria-hidden', String(item !== active));
+      feedback.textContent = manual ? slide.querySelector('span').textContent + ' ' + slide.querySelector('a').textContent : '';
+      schedule();
+    }
+    function move(step, manual = false) {
+      const count = available.length;
+      if (count > 1) show(available[(available.indexOf(active) + step + count) % count], manual);
+    }
+    function focusHeader() {
+      const next = [...head.querySelectorAll('.at-accountbar summary,.at-util a')].find(node => node.getClientRects().length);
+      next?.focus();
+    }
+    function refresh() {
+      clearTimeout(boundary);
+      const now = Date.now();
+      let next = Infinity;
+      available = slides.filter(item => {
+        const start = item.dataset.start ? Date.parse(item.dataset.start) : -Infinity;
+        const end = item.dataset.expiry ? Date.parse(item.dataset.expiry) : Infinity;
+        if (start > now) next = Math.min(next, start);
+        if (end > now) next = Math.min(next, end);
+        return start <= now && now < end;
+      });
+      const focused = document.activeElement;
+      bar.hidden = dismissed || !available.length;
+      dismiss.hidden = false;
+      if (bar.contains(focused)) {
+        if (bar.hidden) focusHeader();
+        else if (active?.contains(focused) && !available.includes(active)) dismiss.focus();
+      }
+      show(available.includes(active) ? active : available[0]);
+      if (!dismissed && Number.isFinite(next)) {
+        boundary = setTimeout(refresh, Math.min(next - now, 2147483647));
+      }
+    }
+    motion.addEventListener('change', () => { if (motion.matches) { paused = true; schedule(); } });
+    bar.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'touch') { hovering = true; schedule(); }
+    });
+    bar.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+    bar.addEventListener('focusin', schedule);
+    bar.addEventListener('focusout', () => queueMicrotask(schedule));
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('storage', e => {
+      if (e.key === key || e.key === null) { dismissed = e.newValue === '1'; refresh(); }
+    });
+    dismiss.onclick = () => {
+      dismissed = true;
+      try { localStorage.setItem(key, '1'); } catch {}
+      refresh();
+      if (!head.contains(document.activeElement)) focusHeader();
+    };
+    const reset = document.querySelector('[data-reset-notice]');
+    if (reset) reset.onclick = () => {
+      dismissed = false;
+      try { localStorage.removeItem(key); } catch {}
+      refresh();
+      if (!bar.hidden) active.querySelector('a').focus();
+    };
+    refresh();
+    setPaused(paused);
+  }
+  const menu = head.querySelector('#at-menu');
+  const toggle = head.querySelector('.at-toggle');
+  const small = matchMedia('(max-width:74rem)');
+  const boxes = [...head.querySelectorAll('details')];
+  const close = except => boxes.forEach(box => { if (box !== except) box.open = false; });
+  function display(expanded) {
+    close();
+    toggle.hidden = !small.matches;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    menu.hidden = small.matches && !expanded;
+    toggle.textContent = expanded ? (document.documentElement.lang==='pt-BR' ? 'Fechar' : 'Close') : 'Menu';
+  }
+  display(small.matches && location.hash === '#at-menu');
+  small.addEventListener('change', () => display(false));
+  toggle.onclick = () => display(menu.hidden);
+  for (const box of boxes) {
+    box.addEventListener('toggle', () => { if (box.open) close(box); });
+  }
+  const currentPath = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/';
+  for(const a of document.querySelectorAll('.at a[href^="/"]')) {
+    const targetPath = a.pathname.endsWith('/') ? a.pathname : a.pathname + '/';
+    if(targetPath === currentPath) a.setAttribute('aria-current','page');
+  }
+  for(const event of ['click','focusin']) document.addEventListener(event, e => {
+    if (!head.contains(e.target)) display(false);
+    else close(e.target.closest('details'));
+  });
+  head.addEventListener('keydown', e => {
+    const box = e.target.closest('details');
+    if(e.key === 'Escape'){
+      const open = boxes.find(d => d.open);
+      if(open){open.open = false;open.querySelector('summary').focus();}
+      else if(small.matches){display(false);toggle.focus();}
+      return;
+    }
+    if (!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)) return;
+    const vertical = ['ArrowDown','ArrowUp'].includes(e.key);
+    if (vertical && box && !box.open) box.open = true;
+    const root = vertical && box ? box : head;
+    const stops = [...root.querySelectorAll('summary,button,a')].filter(x => !x.closest('[aria-hidden="true"]') && x.getClientRects().length && (vertical || !x.closest('details') || x.tagName==='SUMMARY'));
+    const index = stops.indexOf(e.target);
+    if(index < 0 || !stops.length) return;
+    e.preventDefault();
+    stops[(index + (['ArrowDown','ArrowRight'].includes(e.key) ? 1 : -1) + stops.length) % stops.length].focus();
+  });
+})();
