@@ -86,7 +86,7 @@ if (context) {
         '\n'.join('- ['+r['title']+']('+ORIGIN+r['route']+')' for r in rows if r['kind'] not in ('article','category'))+'\n')
     with (out/'_redirects').open('a') as f:
         f.write('\n# Source and operations directories are outside the public website.\n')
-        for pattern in ['project002/*','docs/*','scripts/*','partials/*','.tmp/*','assets/js/*','assets/css/*',
+        for pattern in ['project002/*','docs/*','scripts/*','partials/*','.tmp/*',
                         'AGENTS.md','README.md','ABOUT-PAGES-PLAN.md','FOUNDER-HOMEPAGE-REVIEW.md',
                         'package.json','package-lock.json','tmp2bu62pak.cjs','tmpiecjdfud.cjs','tmpirsmruu3.cjs']:
             f.write('/'+pattern+' / 302\n')
@@ -142,6 +142,12 @@ def verify_homepage(out):
 
 def verify_homepage_bundle(out):
     """Keep the public parent homepages on the shared one-CSS, one-JS setup."""
+    rules=(out/'_redirects').read_text().splitlines()
+    blocked={line.split()[0] for line in rules if line.split()}
+    for bundle in ('/assets/css/site.css','/assets/js/site.js'):
+        require((out/bundle.lstrip('/')).is_file(),('missing public bundle',bundle))
+        require(not any(pattern.endswith('/*') and bundle.startswith(pattern[:-1]) for pattern in blocked),
+                ('public bundle shadowed by redirect',bundle))
     logos=[]
     for path in ('index.html','pt-br/index.html'):
         doc=parse(out/path)
