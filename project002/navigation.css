@@ -255,7 +255,7 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
 .at-head #at-menu>.quick-contact{border:1px solid var(--brand-parent-mauve)}
 .at-head #at-menu>.at-action{padding-inline:1.1rem;background:var(--gold);color:var(--brand-parent-night)}
 .at-head #at-menu>.at-action:hover{background:var(--gold);color:var(--brand-parent-night);text-decoration:none}
-.at-head .at-mobile-services,.at-head .at-toggle,.at-head .at-fallback{display:none}
+.at-head .at-toggle,.at-head .at-fallback{display:none}
 .at-head :is(a,button,summary){transition:color .16s ease,background-color .16s ease,border-color .16s ease}
 @media(max-width:78rem){
  .at-head .at-base{min-height:4.7rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1rem}
@@ -277,10 +277,6 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
  .at-head .at-panel a{overflow-wrap:anywhere}
  .at-head #at-menu>.quick-contact{display:flex}
  .at-head #at-menu>.quick-contact,.at-head #at-menu>.at-action{width:100%;box-sizing:border-box;margin-top:.65rem}
- .at-head .at-mobile-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem;margin-top:.65rem;padding-top:.45rem;border-top:1px solid var(--header-line)}
- .at-head .at-mobile-services a{min-height:2.7rem;font-size:.86rem}
- .at-head .at-mobile-services>span{grid-column:1/-1;align-self:center;color:var(--brand-parent-brass);font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
- .at-head .at-mobile-services svg{display:block;flex:none}
 }
 @media(max-width:48rem){
  .at-head{--header-gutter:1rem}
@@ -402,8 +398,6 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
  .at-head .at-util .at-account{display:block}
  .at-head .at-util .at-account>summary{min-height:2.25rem;padding:0 .65rem;border:1px solid var(--header-line);border-radius:.3rem}
  .at-head #at-menu>a:not(.at-action):not(.quick-contact),.at-head .at-group>a{min-height:2.75rem}
- .at-head .at-mobile-services>span{display:none}
- .at-head .at-mobile-services{margin-top:.25rem;padding-top:.25rem}
  .at-head #at-menu>.at-mobile-whatsapp{display:none}
  .at-head:has(.at-toggle[aria-expanded=true]) .at-alert{display:none}
  .at-head:has(.at-toggle[aria-expanded=true]) .at-base{min-height:4.25rem}

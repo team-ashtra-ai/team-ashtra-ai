@@ -124,6 +124,18 @@
   for (const box of boxes) {
     box.addEventListener('toggle', () => { if (box.open) close(box); });
   }
+  for (const group of head.querySelectorAll('#at-menu>.at-group')) {
+    const details = group.querySelector(':scope>details');
+    if (!details) continue;
+    group.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || small.matches) return;
+      close(details);
+      details.open = true;
+    });
+    group.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse' && !small.matches && !group.contains(document.activeElement)) details.open = false;
+    });
+  }
   const currentPath = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/';
   for(const a of document.querySelectorAll('.at a[href^="/"]')) {
     const targetPath = a.pathname.endsWith('/') ? a.pathname : a.pathname + '/';
