@@ -23,6 +23,9 @@ apps/web/.open-next
 node_modules/
 screenshots/
 
+# High-resolution founder originals are local source files; publish reviewed responsive derivatives only.
+assets/profile-pictures/*.png
+
 # Local SaaS storage
 storage/optimise-ai
 portfolio-sites/

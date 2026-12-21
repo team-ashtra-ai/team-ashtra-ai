@@ -28,7 +28,8 @@ for (const [sheet, scenes] of Object.entries(sheets)) {
 
 // Transcode the approved mobile crops without changing their framing or credits.
 for (const photo of ['edition/mantiqueira','edition/moher','edition/lencois',
-  'features/paraty','features/gabinete','features/longroom','features/brasilia','features/lake']) {
+  'features/paraty','features/gabinete','features/longroom','features/brasilia','features/lake',
+  'features/ashlyn-about','features/ashlyn-teaching']) {
   const base = '../../media/' + photo + '-m';
   execFileSync('ffmpeg', ['-loglevel','error','-y','-i',base+'.webp','-frames:v','1',
     '-c:v','libaom-av1','-still-picture','1','-cpu-used','4','-crf','32',base+'.avif']);

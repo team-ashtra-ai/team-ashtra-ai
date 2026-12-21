@@ -1,6 +1,6 @@
 # Media placements and production list
 
-Both languages share each slot. The founder clears rights and likenesses. The editor checks the depicted subject and records attribution. Engineering owns responsive output. Active hero and choice paths override their preview fallback on rebuild. Other slots remain inactive until approval and integration.
+Both languages share each slot. The founder-approved portraits in `assets/profile-pictures/` may be used on the public website. The editor checks the depicted subject and records attribution. Engineering owns responsive output. Active hero and choice paths override their preview fallback on rebuild. Other slots remain inactive until approval and integration.
 
 For new photography supply a horizontal master at least 1600×900 with natural light, a central subject and no embedded text. Keep the middle 60% usable at mobile widths. The build exports centred 16:9 variants at 480, 960 and 1280 pixels with 80, 230 and 370 KB limits. Hero and choice photos are decorative, load with the page and sit next to live text. Future below-fold illustrations should load lazily and have bilingual alternatives when they add information. The English library interior is illustrative, with no claim it depicts an ASH-TRA campus. Use a verified Ireland-related replacement for that slot if approved. Do not infer location from historical filenames.
 
@@ -15,8 +15,8 @@ For new photography supply a horizontal master at least 1600×900 with natural l
 | / english choice | assets/shared/home/home-choice-01.webp | Library shelves and vaulted ceiling | Review fallback · assets/media/blog/portuguese-museums-memory-heritage.png |
 | / portuguese choice | assets/shared/home/home-choice-02.webp | Rocky islands and Atlantic shoreline | Review fallback · assets/media/heroes/brazil-historic-street.png |
 | / parent introduction | assets/shared/home/home-hero-01.webp | Two equally prominent study paths | Typographic hero, no additional photograph needed |
-| /about/ and /english/about-ashlyn/ | assets/shared/founder/founder-portrait-01.webp | Founder-approved portrait, face centred, warm daylight, neutral background | Hold for original and release, 1200×1500, 4:5, 160 KB |
-| /english/ | assets/english/home/home-portrait-01.webp | Founder teaching at desk, no student visible | Hold for permission, 1200×1500, 4:5, 160 KB |
+| /about/ and /pt-br/about/ | media/features/ashlyn-about.webp | Founder portrait from approved `Ashlyn-profile2.png`; 4:5 WebP derivative with responsive WebP and AVIF mobile crops | Integrated in local site build; source photo remains in `assets/profile-pictures/` |
+| /school/teachers/ashlyn/ | media/features/ashlyn-teaching.webp | Founder teaching at desk from approved `Ashlyn-profile22.png`; no student visible | Integrated in local site build with responsive WebP and AVIF mobile crops; `/english/about-ashlyn/` redirects here; source photo remains in `assets/profile-pictures/` |
 | /english/resources/ | assets/english/resources/resources-hero-01.webp | Workbook with an original annotated example | Typography until approved |
 | /portuguese/resources/ | assets/portuguese/resources/resources-hero-01.webp | Study materials and city map with fictitious labels | Typography until approved |
 | All pages · header | assets/brand/ash-tra-logo.png | Supplied mark and live wordmark | Internal reuse, 160×160 WebP under 60 KB, decorative beside text |
@@ -38,10 +38,7 @@ For new photography supply a horizontal master at least 1600×900 with natural l
 | /english/advanced-communication/ worked example | assets/english/advanced-communication/advanced-communication-practice-01.webp | Meeting language and emphasis | Live text example, optional diagram after design approval |
 | /english/ 1 | assets/english/english-home/english-home-context-01.webp | International adult learning spaces | 3:2, 1600×1067, 230 KB, verify licence and releases |
 | /english/ 2 | assets/english/english-home/english-home-context-02.webp | Learner preparing a task | 3:2, 1600×1067, 230 KB, verify licence and releases |
-| /english/about-ashlyn/ 1 | assets/english/about-ashlyn/about-ashlyn-portrait-01.webp | Editorial portrait | 4:5, 1200×1500, 160 KB, approved original |
-| /english/about-ashlyn/ 2 | assets/english/about-ashlyn/about-ashlyn-portrait-02.webp | Candid biography photograph | 4:5, 1200×1500, 160 KB, approved original |
-| /english/about-ashlyn/ 3 | assets/english/about-ashlyn/about-ashlyn-portrait-03.webp | Teaching materials in use | 4:5, 1200×1500, 160 KB, approved original |
-| /english/about-ashlyn/ 4 | assets/english/about-ashlyn/about-ashlyn-portrait-04.webp | Portrait for invitation | 4:5, 1200×1500, 160 KB, approved original |
+| /english/about-ashlyn/ 1–4 | — | Additional biography portraits | Legacy route redirects to `/school/teachers/ashlyn/`, which uses the selected approved teaching portrait. |
 | /english/ielts/ 1 | assets/english/ielts/ielts-context-01.webp | Adult preparing for a timed exam | 3:2, 1600×1067, 230 KB, verify licence and releases |
 | /english/ielts/ 2 | assets/english/ielts/ielts-context-02.webp | Speaking and writing practice | 3:2, 1600×1067, 230 KB, verify licence and releases |
 | /english/ielts/ 3 | assets/english/ielts/ielts-context-03.webp | Study plan detail | 3:2, 1600×1067, 230 KB, verify licence and releases |

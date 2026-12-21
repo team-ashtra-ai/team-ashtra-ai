@@ -20,6 +20,8 @@ CREDIT_LABELS = {
     'lake': 'Glendalough, Wicklow',
     'longroom': 'Long Room, Trinity College Dublin',
     'paraty': 'Paraty, Rio de Janeiro',
+    'ashlyn-about': 'Ashlyn · Founder portrait',
+    'ashlyn-teaching': 'Ashlyn · Teaching portrait',
 }
 
 
@@ -32,6 +34,8 @@ CROPS = {
     'gabinete':'Centre the facade and arched windows. Use beside copy or under a story scrim.',
     'brasilia':'Keep the cathedral spires on the central axis. Preserve negative space near the roof.',
     'longroom':'Keep the aisle centred and the vaulted perspective visible in horizontal and vertical crops.',
+    'ashlyn-about':'Preserve Ashlyn’s face in the upper third of the 4:5 crop; keep the full portrait shape at mobile widths.',
+    'ashlyn-teaching':'Keep Ashlyn and the teaching desk in the 4:5 crop; no student is present.',
 }
 
 
@@ -61,8 +65,10 @@ def dimensions(path):
 
 def main():
     public_routes = {urlsplit(item.text).path for item in ET.parse(ROOT / 'sitemap.xml').findall('.//{*}loc')}
+    founder_originals = (ROOT / 'assets' / 'profile-pictures').resolve()
     files = {p.resolve() for top in ('assets', 'media') for p in (ROOT / top).rglob('*')
-             if p.is_file() and p.suffix.lower() in EXTENSIONS}
+             if p.is_file() and p.suffix.lower() in EXTENSIONS
+             and not p.resolve().is_relative_to(founder_originals)}
     uses = {path: {'routes': set(), 'alts': set(), 'credits': {}} for path in files}
     script_asset_cache = {}
     copyright_doc = html.parse(str(ROOT / 'legal/copyright/index.html'))
@@ -137,7 +143,9 @@ def main():
         has_mobile = path.with_name(stem + '-m' + path.suffix).is_file()
         variant = 'mobile' if path.stem.endswith('-m') else 'wide' if has_mobile else 'single'
         relative = path.relative_to(ROOT)
-        purpose = 'Brand mark or icon' if relative.parts[:2] in {('assets', 'brand'), ('assets', 'icons')} else 'Local site media'
+        purpose = ('Founder portrait' if stem.startswith('ashlyn-') else
+                   'Brand mark or icon' if relative.parts[:2] in {('assets', 'brand'), ('assets', 'icons')} else
+                   'Local site media')
         credit = use['credits'].get(CREDIT_LABELS.get(stem), {})
         if relative.parts[:4] == ('assets', 'brand', 'illustrations', 'frames'):
             purpose = 'Responsive editorial illustration'
@@ -149,6 +157,8 @@ def main():
             rights_record = 'Lucide-derived icon with its local ISC/MIT license record at /assets/icons/LICENSE.txt.'
         elif use['routes'] and credit:
             rights_record = 'Public page includes linked attribution, source and Creative Commons license; image mapping is confirmed by the matching credit label.'
+        elif use['routes'] and stem.startswith('ashlyn-'):
+            rights_record = 'Founder-supplied image; founder approved website use on 2026-12-21. Published as responsive WebP with an AVIF mobile derivative.'
         elif use['routes']:
             rights_record = 'Existing brand asset. Ownership evidence remains to be confirmed before reuse.'
         else:

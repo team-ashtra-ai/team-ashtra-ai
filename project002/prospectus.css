@@ -263,6 +263,7 @@ main:is([data-layout=portrait],[data-layout=street]) .front:after{display:none}
 main:is([data-layout=portrait],[data-layout=street]) .front .plate{
  position:static;z-index:auto;display:block;width:100%;height:clamp(9rem,36vw,19rem);object-fit:cover
 }
+main[data-layout=portrait] .front .plate[data-founder-portrait]{width:min(100%,28rem);height:auto;aspect-ratio:4/5;object-position:center 34%;margin-inline:auto}
 main:is([data-layout=portrait],[data-layout=street]) .front :is(.mast,.lead){padding-inline:var(--measure)}
 main[data-layout=portrait] .front h1{font-size:var(--opening)}
 main[data-layout=street] .front .plate{object-position:45% 42%}

@@ -80,15 +80,30 @@ def photo_source(name):
         width, height = original.size
     return base, width, height
 
+@cache
+def mobile_image_width(name):
+    base, _, _ = photo_source(name)
+    with Image.open(HERE.parent / (base[1:]+'-m.webp')) as mobile:
+        return mobile.width
 
-def plate(name, *, chapter=False, narrow=False):
+
+def plate(name, *, chapter=False, narrow=False, pt_br=False):
     base, width, height = photo_source(name)
+    mobile_width = mobile_image_width(name)
     sizes = '(min-width: 1010px) 42vw, 100vw' if narrow or chapter else '100vw'
+    founder = name in ('ashlyn-about','ashlyn-teaching')
+    alt = ('Ashlyn, fundadora da ASH-TRA' if name == 'ashlyn-about' else
+           'Ashlyn dando aula de inglês' if name == 'ashlyn-teaching' else '')
+    if not pt_br:
+        alt = ('Ashlyn, founder of ASH-TRA' if name == 'ashlyn-about' else
+               'Ashlyn teaching English' if name == 'ashlyn-teaching' else '')
     img = html.Element('img', {
-        'class':'plate', 'src':base+'.webp', 'alt':'', 'width':str(width), 'height':str(height),
-        'srcset':f'{base}-m.webp 720w, {base}.webp {width}w', 'sizes':sizes,
-        'loading':'lazy' if chapter else 'eager', 'decoding':'async', 'aria-hidden':'true',
+        'class':'plate', 'src':base+'.webp', 'alt':alt, 'width':str(width), 'height':str(height),
+        'srcset':f'{base}-m.webp {mobile_width}w, {base}.webp {width}w', 'sizes':sizes,
+        'loading':'lazy' if chapter else 'eager', 'decoding':'async',
     })
+    if founder:img.set('data-founder-portrait','')
+    else:img.set('aria-hidden','true')
     if not chapter:
         img.set('fetchpriority','high')
     return img
@@ -104,7 +119,7 @@ def picture(doc,u,i,pt):
         main.set('data-layout', layout)
         front = main.xpath('./div[@class="front"]|./section[contains(@class,"hero")]')[0]
         if row['photo']:
-            front.insert(0, plate(row['photo'], narrow=layout in ('portrait','street')))
+            front.insert(0, plate(row['photo'], narrow=layout in ('portrait','street'), pt_br=pt))
         # Only use secondary pictures with a specific chapter subject.
         chapter_photo = {1:'paraty', 62:'longroom', 84:'mantiqueira'}.get(i)
         if chapter_photo:
@@ -328,9 +343,14 @@ def acknowledgements(doc, pt):
     section = etree.SubElement(doc.xpath('//main')[0], 'section', {'class':'copy-photo-credits'})
     etree.SubElement(section, 'h2').text = 'Créditos das fotografias' if pt else 'Photo acknowledgements'
     listing = etree.SubElement(section, 'ul')
-    for name in ('mantiqueira','lake','lencois','longroom','gabinete','moher','paraty','brasilia'):
+    for name in ('mantiqueira','lake','lencois','longroom','gabinete','moher','paraty','brasilia',
+                 'ashlyn-about','ashlyn-teaching'):
         photo = photos[name]
         credit = etree.SubElement(etree.SubElement(listing, 'li'), 'p')
+        if name.startswith('ashlyn-'):
+            credit.text = ('Ashlyn · Foto fornecida pela fundadora e aprovada para uso no site em 21 de dezembro de 2026.'
+                           if pt else 'Ashlyn · Photo supplied by the founder and approved for website use on 21 December 2026.')
+            continue
         source = etree.SubElement(credit, 'a', href=quote(photo['provenance'], safe=':/,_'))
         source.text = photo['alt']
         source.tail = ' · © ' + photo['credit'] + ' · '

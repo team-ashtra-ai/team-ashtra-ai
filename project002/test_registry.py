@@ -9,6 +9,8 @@ from student_release import ROOT,ORIGIN,URL,MOVED,RATE,STORIES,file
 from navigation import WHATSAPP
 from bilingual import category_art,story_art,page_art,photo_source
 PHOTO_CREDITS={
+    'ashlyn-about':None,
+    'ashlyn-teaching':None,
     'brasilia':('https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
     'gabinete':('https://commons.wikimedia.org/wiki/File:Real_Gabinete_Portugu%C3%AAs_de_Leitura_07.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
     'lake':('https://commons.wikimedia.org/wiki/File:Glendalough_Upper_Lake,_Wicklow_Ireland.jpg','https://creativecommons.org/licenses/by-sa/4.0/'),
@@ -146,7 +148,7 @@ def verify(root=ROOT):
             image_paths += [part.strip().split()[0] for srcset in doc.xpath('//@srcset') for part in srcset.split(',')]
             for image_path in image_paths:
                 stem=Path(urlsplit(image_path).path).stem.removesuffix('-m')
-                if stem not in PHOTO_CREDITS:continue
+                if stem not in PHOTO_CREDITS or PHOTO_CREDITS[stem] is None:continue
                 source_link,license_link=PHOTO_CREDITS[stem]
                 assert any(p.xpath('.//a[@href=$link]',link=source_link) for p in credit_paragraphs),(u,image_path,source_link)
                 assert any(p.xpath('.//a[@href=$link]',link=license_link) for p in credit_paragraphs),(u,image_path,license_link)

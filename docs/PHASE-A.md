@@ -28,7 +28,7 @@ On 18 December 2026 the founder confirmed student approval for website use of th
 
 - Open `/english/reviews/` or `/pt-br/english/reviews/` in the isolated build. Both versions preserve all eight original languages. The interface language changes the controls. Search runs in the browser.
 - The organisation homepage, English School and Ashlyn’s profile each feature a complete review and link to the collection. Reviews written in Portuguese still describe English lessons.
-- Keep the originals, profile pictures, private review PDF and consent correspondence outside this repository. The approval recorded here covers the supplied review text, ratings and display names. Image use needs separate clearance.
+- Keep private review PDFs and consent correspondence outside this repository. The review-text approval recorded here covers supplied review text, ratings and display names. The founder approved the portraits in `assets/profile-pictures/` for public website use on 21 December 2026; the build publishes responsive WebP derivatives with AVIF mobile versions.
 - For a withdrawal, find the source ID and check for matching repeats. Remove affected rows, replace any featured selection, update the count checks and rebuild both languages and any offline editions.
 
 | Supplied edition | SHA-256 |
