@@ -41,7 +41,10 @@ def header(school):
         # Reserve the undated announcement before deferred scripts run.
         hidden=' hidden' if notice['start'] or notice['expiry'] else ''
         s+=f'<div class="at-alert" {attrs}{hidden}><span>{e(notice["text"])}</span>{link(notice["cta"],notice["url"])}<button type="button" aria-label="Dismiss announcement">×</button></div>'
-    s+=f'<nav class="at-accountbar" aria-label="Account access"><div><details class="at-account"><summary>Login</summary><div>{links(C["login"])}</div></details></div></nav><nav class="at-util" aria-label="Quick links"><div>{links(C["tools"])}</div></nav>'
+    utility={k:v for k,v in C['tools'].items() if k!='Language'}
+    language=C['tools']['Language']
+    s+=f'<nav class="at-accountbar" aria-label="Account access"><div><details class="at-account"><summary>Login</summary><div>{links(C["login"])}</div></details></div></nav>'
+    s+=f'<nav class="at-util" aria-label="Quick links and language"><div class="at-utility-links">{links(utility)}</div><div class="at-language-switch">{link("Language",language)}</div></nav>'
     s+='<div class="at-base">'+logo(school)+'<a class="quick-contact" href="/contact/">Contact</a>'+'<a class="at-fallback" href="#at-menu">Menu</a><button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main"><a class="at-mobile" href="/">Home</a>'
     for title,groups in menus(school).items():
         url=next(iter(next(iter(groups.values())).values()))
@@ -52,7 +55,7 @@ def header(school):
             s+=f'<div><b>{e(name)}</b>{links(items)}</div>'
         s+='</div></details></div>'
     cta='Apply' if school=='portuguese' else 'Book'
-    return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a><a class="at-mobile-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><a class="at-mobile-contact" href="/contact/">Contact</a></nav></div></header>'
+    return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a><a class="at-mobile-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a></nav></div></header>'
 def footer(credits):
     s='<footer class="at at-foot"><div class="at-inner"><div class="at-sign">'+logo('parent')+'</div>'
     s+='<nav class="at-dir" aria-label="Site directory">'

@@ -119,8 +119,11 @@ def verify(root=ROOT):
         switch = doc.xpath('//header//a[@class="read-language"]')[0]
         assert switch.get('aria-label') and not switch.text_content().strip() and switch.xpath('./svg'), u
         current = doc.xpath('//header//span[@class="current-language"]')
-        assert len(current)==1 and current[0].get('aria-current')=='true' and current[0].get('aria-label'), u
-        assert not current[0].text_content().strip() and current[0].xpath('./svg'), u
+        assert not current, u
+        assert len(doc.xpath('//header/nav[@class="at-util"]//a[@class="read-language"]'))==1, u
+        quicklinks=doc.xpath('//header/nav[@class="at-util"]/div[@class="at-utility-links"]/a')
+        assert len(quicklinks)==3,u
+        assert len(doc.xpath('//header/nav[@class="at-accountbar"]//summary'))==1,u
         assert not doc.xpath('//a[@class="at-logo"]//small[normalize-space()="Languages" or normalize-space()="Idiomas"]'), u
         assert doc.xpath('//a[@class="skip"][@href="#main"]'), u
         assert not doc.xpath('//main//img[contains(@src,"/assets/pages/")]'),u
@@ -134,8 +137,7 @@ def verify(root=ROOT):
         assert len(doc.xpath('//header//nav[@id="at-menu"]'))==1,u
         assert len(doc.xpath('//header/nav[@class="at-accountbar"]/following-sibling::nav[@class="at-util"]'))==1,u
         assert not doc.xpath('//header//nav[@id="at-menu"]//div[contains(concat(" ",normalize-space(@class)," ")," at-mobile-tools ")]'),u
-        mobile_contact=doc.xpath('//header//nav[@id="at-menu"]//a[@class="at-mobile-contact"]/@href')
-        assert mobile_contact==(['/pt-br/contact/'] if pt else ['/contact/']),u
+        assert not doc.xpath('//header//nav[@id="at-menu"]//a[@class="at-mobile-contact"]'),u
         for footer_form in doc.xpath('//footer//form'):
             assert footer_form.xpath('.//input[@name="consent-marketing" and @required]'),u
         credit_paragraphs=html.parse(str(root/('pt-br' if pt else '')/'legal/copyright'/'index.html')).xpath('//main//section[contains(@class,"copy-photo-credits")]//p')

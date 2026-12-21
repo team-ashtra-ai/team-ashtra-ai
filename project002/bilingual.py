@@ -310,14 +310,6 @@ def language_link(link, pt, url):
                         'class':'read-language', 'aria-label':label, 'title':label})
     settext(link, '')
     link.append(language_flag(pt))
-    current_label = 'Português · idioma atual' if pt else 'English · current language'
-    current = html.Element('span', {'class':'current-language', 'role':'img',
-                           'aria-label':current_label, 'title':current_label, 'aria-current':'true'})
-    current.append(language_flag(not pt))
-    if pt:
-        link.addnext(current)
-    else:
-        link.addprevious(current)
 
 
 def pricing(doc, pt):
