@@ -20,7 +20,7 @@ SERVICE_ICONS={
     'Search':'m20 20-4.2-4.2M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0'
 }
 def service_links(items):
-    return ''.join(f'<a href="{e(path)}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{SERVICE_ICONS[label]}"/></svg><span>{e(label)}</span></a>' for label,path in items.items())
+    return ''.join(f'<a href="{e(path)}"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="{SERVICE_ICONS[label]}"/></svg><span>{e(label)}</span></a>' for label,path in items.items())
 def menus():
     """Return the one public navigation tree for every school and language."""
     return P
@@ -49,7 +49,7 @@ def announcement_bar(lang='en'):
     notice=C.get('notice')
     if not notice or not notice['items']:return ''
     def icon(name):
-        return f'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{NOTICE_ICONS[name]}"/></svg>'
+        return f'<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{NOTICE_ICONS[name]}"/></svg>'
     items=sorted(notice['items'],key=lambda item:item.get('priority',0),reverse=True)
     slides=[]
     fallback=next((item for item in items if not item.get('start') and not item.get('expiry')),None)
@@ -68,7 +68,7 @@ def header(school):
     s='<header class="at at-head">'+announcement_bar()
     utility={'Help':C['tools']['Help'],'Verify':C['tools']['Verify'],'Search':C['tools']['Search']}
     language=C['tools']['Language']
-    s+=f'<nav class="at-util" aria-label="School services"><div class="at-utility-links">{service_links(utility)}</div><div class="at-language-switch" aria-label="Reading language">{link("Language",language)}</div><details class="at-account"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg><span>Student Area</span></summary><div>{links(C["login"])}</div></details></nav>'
+    s+=f'<nav class="at-util" aria-label="School services"><div class="at-utility-links">{service_links(utility)}</div><div class="at-language-switch" aria-label="Reading language">{link("Language",language)}</div><details class="at-account"><summary><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg><span>Student Area</span></summary><div>{links(C["login"])}</div></details></nav>'
     s+='<div class="at-base">'+logo('parent')+'<a class="at-fallback" href="#at-menu">Menu</a><button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main">'+link('Home','/')
     for title,groups in menus().items():
         url=next(iter(next(iter(groups.values())).values()))
@@ -77,10 +77,10 @@ def header(school):
             s+=f'<div><b>{e(name)}</b>{links(items)}</div>'
         s+='</div></details></div>'
     cta='Book'
-    return s+f'<a class="quick-contact" href="/contact/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="at-action" href="/{cta.lower()}/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg><span>{cta}</span></a><a class="at-mobile-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><div class="at-mobile-services">{service_links(utility)}</div></nav></div></header>'
+    return s+f'<a class="quick-contact" href="/contact/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg><span>Contact</span></a><a class="at-action" href="/{cta.lower()}/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg><span>{cta}</span></a><a class="at-mobile-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><div class="at-mobile-services">{service_links(utility)}</div></nav></div></header>'
 def footer(credits):
     def icon(path):
-        return f'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="{path}"/></svg>'
+        return f'<svg class="icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="{path}"/></svg>'
 
     book=icon('M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21')
     tag=icon('M2 13L13 2H22V11L11 22ZM17 7h.1')

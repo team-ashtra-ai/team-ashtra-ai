@@ -27,6 +27,13 @@
   --focus:#F5DDA9;--success:#A8CFB5;--warning:#E7CA8E;--danger:#F0A7A0;--info:#A6C9D7;
   --pine:var(--ink);--sea:var(--ink);
   --serif:cormorant-garamond,Georgia,serif;--sans:source-sans-3,system-ui,sans-serif;--display:bodoni-moda,Georgia,serif;
+  /* Shared editorial type and icon tokens. Page compositions may vary, while
+     their underlying measure, rhythm and Lucide rendering stay consistent. */
+  --type-body:clamp(17px,1.15vw,19px);--type-body-leading:1.68;
+  --type-label:.78rem;--type-small:.9rem;
+  --type-h1:clamp(2.5rem,5.6vw,5.5rem);--type-h2:clamp(2rem,4vw,3.75rem);
+  --type-h3:clamp(1.625rem,2.7vw,2.625rem);--type-h4:clamp(1.375rem,2vw,1.875rem);
+  --icon-size:1.25rem;--icon-stroke:1.7;
   --gutter:clamp(16px,5vw,72px);--content-max:1440px;--reading-width:72ch;
   --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-6:1.5rem;--space-8:2rem;--space-12:3rem;
   --radius:2px;--radius-control:2px;--motion-fast:160ms;--motion-standard:260ms;
@@ -42,12 +49,18 @@
   --ink:var(--brand-portuguese-paper);--text:var(--brand-portuguese-paper);--quiet:#ADC0BE;--accent:var(--brand-portuguese-brass);
   --focus:#F4DCA6;--success:#A6D1B5;--warning:#E9C783;--danger:#EDA49E;--info:#A8CEDA;
 }
-body{font-size:clamp(17px,1.3vw,19px);line-height:1.65;font-synthesis:none}
+body{font-size:var(--type-body);line-height:var(--type-body-leading);font-synthesis:none}
 .wrap{width:min(var(--content-max),100% - var(--gutter)*2)}
-h1,main .hero h1{font:400 clamp(2.375rem,5.6vw,5.5rem)/1.05 var(--display);letter-spacing:-.02em}
-h2,.home h2{font:500 clamp(2rem,4vw,3.75rem)/1.1 var(--serif);letter-spacing:-.012em}
-h3,summary{font:600 clamp(1.625rem,2.7vw,2.625rem)/1.18 var(--serif)}
-h4{font:600 clamp(22px,2vw,30px)/1.25 var(--serif)}
+h1,main .hero h1{font:400 var(--type-h1)/1.05 var(--display);letter-spacing:-.02em;text-wrap:balance}
+h2,.home h2{font:500 var(--type-h2)/1.1 var(--serif);letter-spacing:-.012em;text-wrap:balance}
+h3,summary{font:600 var(--type-h3)/1.18 var(--serif);text-wrap:balance}
+h4{font:600 var(--type-h4)/1.25 var(--serif)}
+/* Lucide icons share one optical size and stroke. Brand marks and flag SVGs
+   intentionally use their own artwork and are outside this selector. */
+svg.icon{display:inline-block;flex:none;width:var(--icon-size);height:var(--icon-size);overflow:visible;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:var(--icon-stroke);stroke-linecap:round;stroke-linejoin:round}
+svg.icon[width="16"]{--icon-size:1rem}svg.icon[width="17"],svg.icon[width="18"]{--icon-size:1.125rem}
+svg.icon[width="19"],svg.icon[width="20"]{--icon-size:1.25rem}svg.icon[width="22"],svg.icon[width="24"]{--icon-size:1.375rem}
+svg.icon[width="26"]{--icon-size:1.625rem}
 h5{font:600 20px/1.35 var(--sans)}h6{font:600 17px/1.4 var(--sans)}
 a{text-underline-offset:.2em}
 ::selection{background:#E6CE94;color:#0D1012}

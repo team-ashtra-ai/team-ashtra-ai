@@ -226,9 +226,9 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
 .at-head .at-alert{padding-inline:max(var(--header-gutter),calc((100% - var(--header-width))/2));border:0}
 .at-head .at-util{box-sizing:border-box;min-height:2.55rem;margin:0;padding-inline:max(var(--header-gutter),calc((100% - var(--header-width))/2));display:flex;align-items:center;justify-content:flex-end;gap:clamp(1rem,2vw,2.2rem);background:#101318;border:0;border-bottom:1px solid var(--header-line);border-radius:0;box-shadow:none;color:var(--brand-parent-chalk);font-size:.76rem}
 .at-head .at-utility-links{display:flex;align-items:center;gap:clamp(1rem,2.1vw,2rem);margin-right:auto}
-.at-head .at-utility-links svg{display:block;width:1rem;height:1rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.at-head .at-utility-links svg{display:block;flex:none;opacity:.75}
 .at-head .at-utility-links a{gap:.45rem}
-.at-head .at-account>summary svg,.at-head #at-menu>.quick-contact svg,.at-head #at-menu>.at-action svg{display:block;width:1rem;height:1rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.at-head .at-account>summary svg,.at-head #at-menu>.quick-contact svg,.at-head #at-menu>.at-action svg{display:block;flex:none}
 .at-head .at-utility-links a,.at-head .at-account>summary{min-height:2.55rem;padding:0;font-size:inherit;font-weight:500;white-space:nowrap}
 .at-head .at-language-switch{display:flex;align-items:center;gap:.35rem;border-left:1px solid var(--header-line);padding-left:clamp(.7rem,1.4vw,1.25rem)}
 .at-head .read-language{display:flex;width:2rem;min-width:2rem;min-height:2.55rem;flex:0 0 2rem;padding:0;justify-content:center;opacity:.64;transition:opacity .18s ease,transform .18s ease}
@@ -280,7 +280,7 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
  .at-head .at-mobile-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem;margin-top:.65rem;padding-top:.45rem;border-top:1px solid var(--header-line)}
  .at-head .at-mobile-services a{min-height:2.7rem;font-size:.86rem}
  .at-head .at-mobile-services>span{grid-column:1/-1;align-self:center;color:var(--brand-parent-brass);font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
- .at-head .at-mobile-services svg{display:block;width:.95rem;height:.95rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ .at-head .at-mobile-services svg{display:block;flex:none}
 }
 @media(max-width:48rem){
  .at-head{--header-gutter:1rem}
