@@ -60,7 +60,7 @@ def verify(root=ROOT):
     assert "connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake;" in policy
     assert len(page_art) == 176
     assert set(page_art) == english - set(STORIES) - {f'/blog/category/{slug}/' for slug in category_art}
-    layouts = {'atlantic','street','horizon','passage','portrait','testimony','letter','studio',
+    layouts = {'atlantic','street','horizon','passage','portrait','testimony','letter','studio','parent-home',
                'steps','dialogue','directory','record','desk'}
     assert all(item['layout'] in layouts and item['reason'] for item in page_art.values())
     photos=defaultdict(list)

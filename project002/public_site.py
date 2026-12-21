@@ -102,9 +102,52 @@ if (context) {
     publish(out)
     from student_release import project
     retired=project(out)
+    # Keep the bilingual institutional homepage in the same reproducible build
+    # as the two school editions and all shared navigation.
+    from homepage import render as render_homepage
+    render_homepage(out)
+    verify_homepage(out)
     from static_site import finish
     finish(out)
+    verify_homepage_bundle(out)
     return retired
+
+
+def verify_homepage(out):
+    """Check the two parent landing pages before the final shared-site pass."""
+    from lxml import html
+    for path,language in (('index.html','en'),('pt-br/index.html','pt-BR')):
+        doc=parse(out/path)
+        main=doc.xpath('//main[@data-layout="parent-home"]')
+        require(len(main)==1,path)
+        sections=main[0].xpath('./section')
+        require(len(sections)==8,(path,'expected eight editorial sections'))
+        require(len(doc.xpath('//main//h1'))==1,(path,'expected one page heading'))
+        require(doc.xpath('//html/@lang')==[language],(path,'language mismatch'))
+        require(doc.xpath('//meta[@property="og:image"]/@content')==['https://ash-tra.com/media/features/longroom.webp'],(path,'social image mismatch'))
+        require(doc.xpath('//meta[@name="twitter:image"]/@content')==['https://ash-tra.com/media/features/longroom.webp'],(path,'social image mismatch'))
+        require(doc.xpath('//script[@type="application/ld+json"]'),(path,'missing structured data'))
+        credits=main[0].xpath('.//p[@class="home-school-credit"]')
+        require(len(credits)==2,(path,'missing school-photo credits'))
+        for caption in credits:
+            links=caption.xpath('./a')
+            require(len(links)==2 and links[0].get('href','').startswith('https://commons.wikimedia.org/wiki/File:') and 'license' in links[1].get('rel','').split() and links[1].get('href','').startswith('https://creativecommons.org/licenses/'),(path,'incomplete image credit'))
+        for img in main[0].xpath('.//img[@src]'):
+            image=img.get('src').lstrip('/')
+            require((out/image).is_file() or (ROOT/image).is_file(),(path,'missing image',img.get('src')))
+
+
+def verify_homepage_bundle(out):
+    """Keep the public parent homepages on the shared one-CSS, one-JS setup."""
+    logos=[]
+    for path in ('index.html','pt-br/index.html'):
+        doc=parse(out/path)
+        styles=doc.xpath('//link[@rel="stylesheet"]/@href')
+        scripts=doc.xpath('//script[@src]/@src')
+        require(len(styles)==1 and styles[0].startswith('/assets/css/site.css?'),(path,'expected one shared stylesheet',styles))
+        require(len(scripts)==1 and scripts[0].startswith('/assets/js/site.js?'),(path,'expected one shared script',scripts))
+        logos.extend(doc.xpath('//header//a[contains(concat(" ",normalize-space(@class)," ")," at-logo ")]/img/@src'))
+    require(len(logos)==2 and logos[0]==logos[1],('parent masthead changes between languages',logos))
 
 
 def verify(out,rows):

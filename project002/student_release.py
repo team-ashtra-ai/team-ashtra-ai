@@ -235,6 +235,8 @@ def project(out):
     feed.write(out/'blog/feed.xml',encoding='utf-8',xml_declaration=True)
     from bilingual import release as publish_languages
     publish_languages(out,visible,ids,URL)
+    from homepage import render as render_homepage
+    render_homepage(out)
     (out/'school.js').write_text((HERE/'page-tools.js').read_text())
     navigation_js=out/'navigation.js'
     navigation_source=navigation_js.read_text()
