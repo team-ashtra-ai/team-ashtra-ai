@@ -54,11 +54,11 @@ def header(school):
     cta='Apply' if school=='portuguese' else 'Book'
     return s+f'<a class="at-action" href="/{cta.lower()}/">{cta}</a><a class="at-mobile-whatsapp" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><a class="at-mobile-contact" href="/contact/">Contact</a></nav></div></header>'
 def footer(credits):
-    s='<footer class="at at-foot"><div class="at-inner"><div class="at-sign">'+logo('parent')+'<em class="at-tagline">'+e(C['slogan'])+'</em></div>'
+    s='<footer class="at at-foot"><div class="at-inner"><div class="at-sign">'+logo('parent')+'</div>'
     s+='<nav class="at-dir" aria-label="Site directory">'
     for group,items in C['directory'].items():
         s+=f'<details><summary>{e(group)}</summary>{links(items)}</details>'
-    s+=f'</nav><div class="at-social"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="#top">Back to top ↑</a></div>'
+    s+=f'</nav><div class="at-social"><a href="mailto:{EMAIL}">{EMAIL}</a></div>'
     return s+f'<div class="at-bottom"><span>© ASH-TRA 2012–<span data-copyright-year>2026</span> · CNPJ {e(BRAND["cnpj"])}</span>'+links(C['bottom'])+'</div>'+credits+'</div></footer>'
 def apply(out):
     directory={}

@@ -28,8 +28,6 @@ def apply_identity(doc,i,pt):
     if key!='parent':
         for img in doc.xpath('//header//a[@class="at-logo"]/img'):
             img.set('src',f'/assets/brand/symbols/{key}-gold.svg')
-    for sign in doc.xpath('//footer//div[@class="at-sign"]'):
-        sign.append(html.fromstring(f'<a class="identity-card" download="" href="/assets/brand/cards/{key}-{lang}.vcf">'+('Salvar contato' if pt else 'Save contact')+'</a>'))
     if i==218:
         dest='/assets/brand/studio/'+('?lang=pt' if pt else '')
         label='Acervo de marcas e créditos' if pt else 'Brand library and credits'

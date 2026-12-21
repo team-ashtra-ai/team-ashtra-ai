@@ -74,7 +74,10 @@ def revise(doc,u,i):
     for el in m.xpath('.//nav[@class="crumb"]/span[@aria-current]'):replace(el,title)
     for el in m.xpath('.//p[@class="rubric"]'):
         section=el.text_content().replace('About ASH-TRA','Our school')
-        el.text=navigation.C['slogan'] if i==1 else 'ASH-TRA · '+('English School' if i==62 else 'Portuguese School' if i==84 else section.removeprefix('ASH-TRA · '))
+        if i==1:
+            el.drop_tree()
+        else:
+            el.text='ASH-TRA · '+('English School' if i==62 else 'Portuguese School' if i==84 else section.removeprefix('ASH-TRA · '))
     for el in m.xpath('.//p[@class="eyebrow"]'):
         if '/blog/' in u:el.text='ASH-TRA · Letters from Brazil'
     for node in doc.xpath('//meta[@name="description" or @property="og:description" or @name="twitter:description"]'):node.set('content',intro)
