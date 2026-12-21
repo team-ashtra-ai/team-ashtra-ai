@@ -35,7 +35,7 @@ def publish(out, routes):
                 account = top.xpath('.//details[contains(concat(" ",normalize-space(@class)," ")," at-account ")]/div')
                 if account:
                     account[0].append(html.fromstring(logout))
-            picker = top.xpath('.//a[@href="/language/"]')[0]
+            picker = top.xpath('.//a[@data-reading-switch]')[0]
             picker.getparent().replace(picker, html.fromstring(language))
             top, bottom = markup(top), footer('')
             styles.extend(['/school.css','/prospectus.css','/navigation.css'])

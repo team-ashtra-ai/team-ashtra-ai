@@ -165,7 +165,6 @@
 - [Guides for planning your study · ASH-TRA ](https://ash-tra.com/guides/)
 - [Help centre · ASH-TRA ](https://ash-tra.com/help/)
 - [Questions about studying · ASH-TRA ](https://ash-tra.com/knowledge/)
-- [Website language · ASH-TRA ](https://ash-tra.com/language/)
 - [Academic integrity · ASH-TRA ](https://ash-tra.com/legal/academic-integrity/)
 - [Professional conduct · ASH-TRA ](https://ash-tra.com/legal/conduct/)
 - [Browser preferences · ASH-TRA ](https://ash-tra.com/legal/cookie-preferences/)
@@ -238,3 +237,5 @@
 - [Verify a school document · ASH-TRA ](https://ash-tra.com/verify/)
 - [Online seminars · ASH-TRA ](https://ash-tra.com/webinars/)
 - [Workshops for groups · ASH-TRA ](https://ash-tra.com/workshops/)
+- [Report a website issue · ASH-TRA ](https://ash-tra.com/report/)
+- [Report a website issue · ASH-TRA ](https://ash-tra.com/report/)

@@ -1,9 +1,9 @@
 /* Shared masthead, disclosure menus and school directory. */
 .at{--night:#121d20;--gold:#efca8b;--rim:#ffffff30;--padX:max(4vw,(100% - 1320px)/2);color:#faf4e8;background:var(--night);font:400 1rem/1.45 var(--sans);isolation:isolate}
 .at-head{position:relative;z-index:30;border-bottom:1px solid var(--rim)}
-.at a,.at summary,.at button{color:inherit;text-decoration:none;letter-spacing:normal;min-height:44px;display:flex;align-items:center;font:inherit;border:0;padding:.45rem 0;gap:.5rem;background:transparent}
-.at :is(a,summary,button):is(:hover,:focus-visible),.at details[open]>summary,.at a[aria-current]{color:var(--gold)}
-.at :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.at a,.at summary{color:inherit;text-decoration:none;letter-spacing:normal;min-height:44px;display:flex;align-items:center;font:inherit;border:0;padding:.45rem 0;gap:.5rem;background:transparent}
+.at :is(a,summary):is(:hover,:focus-visible),.at details[open]>summary,.at a[aria-current]{color:var(--gold)}
+.at a:focus-visible,.at summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .at details{margin:0;padding:0;border:0}
 .at-util,.at-base,.at-util>div{display:flex;align-items:center;justify-content:space-between;gap:1.3rem}
 .at-util,.at-base,.at-foot{padding-inline:var(--padX)}
@@ -44,7 +44,6 @@ main .copy-photo-credits p{margin:0}
 .at-panel.at-2{width:min(92vw,40rem);grid-template-columns:repeat(2,1fr)}
 .at-panel b{color:var(--gold);font-weight:700}
 .at-panel b{display:block;text-transform:uppercase;font-size:.75rem;letter-spacing:.13em;margin:.6rem 0}
-.at .at-action,.at .at-action:is(:hover,:focus-visible){background:var(--gold);color:#162726;font-weight:700;padding:.75rem 1.3rem;justify-content:center}
 .at-news{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:1.25rem 0}
 .at-foot .credits{width:100%;margin:1rem 0}
 @media(max-width:74rem){
@@ -182,8 +181,6 @@ main .copy-photo-credits p{margin:0}
 .at-util{background:color-mix(in srgb,var(--paper) 78%,#05090b);}
 .at-accountbar{background:color-mix(in srgb,var(--paper) 88%,#05090b);}
 .at :focus-visible{outline:3px solid var(--focus,#F5DDA9);outline-offset:3px}
-.at .at-action{background:var(--accent);color:var(--paper)}
-.at .at-action:is(:hover,:focus-visible){background:var(--ink);color:var(--paper)}
 .at .at-mobile-whatsapp{display:none}
 .prospect .front:has(.plate){background:transparent}
 
@@ -214,33 +211,37 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
  .prospect .front:after{inset-block-start:1rem;inset-inline-end:1rem;width:3.5rem;height:3.5rem;opacity:.17}
 }
 @media(max-width:74rem){
- .at .at-mobile-whatsapp{display:flex;width:100%;min-height:48px;margin-top:.45rem;padding:.7rem 1rem;align-items:center;justify-content:center;background:var(--cta-whatsapp);color:var(--cta-whatsapp-text);border:1px solid var(--cta-whatsapp);font:700 1rem/1.4 var(--sans);text-align:center;text-decoration:none;cursor:pointer}
- .at .at-mobile-whatsapp:is(:hover,:focus-visible){color:var(--cta-whatsapp-text);background:var(--cta-whatsapp-hover);text-decoration:underline}
+ .at .at-mobile-whatsapp{display:flex;width:100%;margin-top:.45rem}
 }
 @media(prefers-reduced-motion:reduce){.at :is(a,button,summary),.ashtra-tool{transition:none!important}}
 
 /* Universal masthead composition: one shared measure, three deliberate tiers. */
-.at-head{--header-width:90rem;--header-gutter:clamp(1rem,3.2vw,3rem);--header-line:rgb(255 255 255 / 12%);display:block;overflow:visible;background:var(--brand-parent-night);border:0}
+@media(min-width:74.01rem){
+ .at-head #at-menu>.quick-contact,.at-head #at-menu>.at-mobile-whatsapp{display:none!important}
+}
+.at-head{--header-width:92vw;--header-gutter:clamp(1rem,3.2vw,3rem);--header-line:rgb(255 255 255 / 12%);display:block;overflow:visible;background:var(--brand-parent-night);border:0}
 .at-head>*{box-sizing:border-box}
 .at-head .at-alert{padding-inline:max(var(--header-gutter),calc((100% - var(--header-width))/2));border:0}
-.at-head .at-util{box-sizing:border-box;min-height:2.55rem;margin:0;padding-inline:max(var(--header-gutter),calc((100% - var(--header-width))/2));display:flex;align-items:center;justify-content:flex-end;gap:clamp(1rem,2vw,2.2rem);background:#101318;border:0;border-bottom:1px solid var(--header-line);border-radius:0;box-shadow:none;color:var(--brand-parent-chalk);font-size:.76rem}
+.at-head .at-util{box-sizing:border-box;width:min(calc(100% - 2 * var(--header-gutter)),var(--header-width));min-height:2.55rem;margin:0 auto;padding-inline:clamp(1rem,4.2vw,3.75rem);display:flex;align-items:center;justify-content:flex-end;gap:clamp(1rem,2vw,2.2rem);background:#101318;border:1px solid var(--header-line);border-bottom-color:var(--header-line);border-radius:.45rem;box-shadow:none;color:var(--brand-parent-chalk);font-size:.76rem}
 .at-head .at-utility-links{display:flex;align-items:center;gap:clamp(1rem,2.1vw,2rem);margin-right:auto}
 .at-head .at-utility-links svg{display:block;flex:none;opacity:.75}
 .at-head .at-utility-links a{gap:.45rem}
 .at-head .at-account>summary svg,.at-head #at-menu>.quick-contact svg,.at-head #at-menu>.at-action svg{display:block;flex:none}
 .at-head .at-utility-links a,.at-head .at-account>summary{min-height:2.55rem;padding:0;font-size:inherit;font-weight:500;white-space:nowrap}
 .at-head .at-language-switch{display:flex;align-items:center;gap:.35rem;border-left:1px solid var(--header-line);padding-left:clamp(.7rem,1.4vw,1.25rem)}
-.at-head .read-language{display:flex;width:2rem;min-width:2rem;min-height:2.55rem;flex:0 0 2rem;padding:0;justify-content:center;opacity:.64;transition:opacity .18s ease,transform .18s ease}
+.at-head .read-language{display:flex;width:2rem;min-width:2rem;min-height:2.55rem;flex:0 0 2rem;padding:0;justify-content:center;opacity:.64;outline-color:var(--brand-parent-chalk);transition:opacity .18s ease,transform .18s ease}
+.at-head .at-util .at-language-switch>.read-language,.at-head .at-util .at-language-switch>.read-language:hover{min-width:2rem;min-height:2.55rem;margin:0;padding:0;border:0!important;border-radius:0;background:transparent!important;color:inherit!important;box-shadow:none!important}
+.at-head .at-util .at-language-switch>.read-language:focus-visible{outline:2px solid var(--brand-parent-chalk)!important;outline-offset:2px!important;box-shadow:none!important}
 .at-head .read-language[aria-current]{opacity:1}
 .at-head .read-language:hover{transform:translateY(-1px)}
-.at-head .read-language svg{width:1.25rem;height:.83rem;border-radius:1px;box-shadow:0 0 0 1px #fff5}
+.at-head .read-language svg{width:1.25rem;height:.83rem;border-radius:1px}
 .at-head .at-account{position:relative;z-index:8}
 .at-head .at-account>summary{gap:.5rem}
 .at-head .at-account>summary:after{content:"";width:.38rem;height:.38rem;border:solid currentColor;border-width:0 1.4px 1.4px 0;transform:rotate(45deg);margin:-.2rem 0 0 .05rem;transition:transform .18s ease}
 .at-head .at-account[open]>summary:after{transform:rotate(225deg);margin:.2rem 0 0 .05rem}
 .at-head .at-account>div{top:calc(100% - 1px);right:max(var(--header-gutter),calc((100vw - var(--header-width))/2));left:auto;min-width:12rem;padding:.45rem;background:#17141c;border:1px solid var(--header-line);box-shadow:0 14px 32px #0005}
 .at-head .at-account>div a{min-height:2.7rem;padding:.45rem .7rem;font-size:.84rem}
-.at-head .at-base{box-sizing:border-box;width:100%;max-width:calc(var(--header-width) + 2 * var(--header-gutter));min-height:5.2rem;margin-inline:auto;padding-inline:var(--header-gutter);display:flex;align-items:center;gap:clamp(1rem,2vw,2rem);border:0}
+.at-head .at-base{box-sizing:border-box;width:min(calc(100% - 2 * var(--header-gutter)),var(--header-width));min-height:5.2rem;margin-inline:auto;padding-inline:0;display:flex;align-items:center;gap:clamp(1rem,2vw,2rem);border:0}
 .at-head .at-logo{gap:.65rem;flex:0 0 auto;font-size:clamp(1.25rem,1.5vw,1.55rem);letter-spacing:.035em}
 .at-head .at-logo img{width:clamp(2.65rem,3.3vw,3.2rem);height:clamp(2.65rem,3.3vw,3.2rem)}
 .at-head #at-menu{position:static;min-width:0;flex:1 1 auto;display:flex;align-items:center;justify-content:flex-end;gap:clamp(.25rem,.65vw,.8rem);font-size:clamp(.78rem,.9vw,.94rem);white-space:nowrap}
@@ -251,10 +252,6 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
 .at-head .at-panel.at-1{width:min(29rem,calc(100vw - 2 * var(--header-gutter)))}
 .at-head .at-panel.at-2{width:min(48rem,calc(100vw - 2 * var(--header-gutter)))}
 .at-head .at-panel a{min-height:2.35rem;font-size:.88rem}
-.at-head #at-menu>.quick-contact,.at-head #at-menu>.at-action{min-height:2.65rem;padding:.55rem .85rem;justify-content:center;font-size:.82rem;font-weight:650;line-height:1.2}
-.at-head #at-menu>.quick-contact{border:1px solid var(--brand-parent-mauve)}
-.at-head #at-menu>.at-action{padding-inline:1.1rem;background:var(--gold);color:var(--brand-parent-night)}
-.at-head #at-menu>.at-action:hover{background:var(--gold);color:var(--brand-parent-night);text-decoration:none}
 .at-head .at-toggle,.at-head .at-fallback{display:none}
 .at-head :is(a,button,summary){transition:color .16s ease,background-color .16s ease,border-color .16s ease}
 @media(max-width:78rem){
@@ -330,15 +327,8 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
 .at-story[aria-hidden=true]{visibility:hidden;opacity:0;pointer-events:none}
 .at-story>span{display:flex;align-items:center;gap:.7rem;font-weight:500;text-wrap:pretty}
 .at-story svg{flex:none}
-.at .at-story a,.at .at-story a[aria-current]{
- justify-content:center;min-height:2.45rem;padding:.5rem 1rem;border-radius:.25rem;
- background:var(--night);color:var(--brand-parent-chalk);text-decoration:none;
- font-size:.86rem;font-weight:600;line-height:1.25;text-align:center;flex:none
-}
-.at .at-alert .at-story a:is(:hover,:focus-visible){background:var(--brand-parent-plum);color:white}
 .at-controls{display:flex}.at-controls[hidden]{display:none}
-.at .at-alert button{width:2.75rem;min-height:2.75rem;justify-content:center;cursor:pointer}
-.at .at-alert button:is(:hover,:focus-visible){background:#0001;color:inherit;border-radius:.25rem}
+.at .at-alert button{width:2.75rem}
 .at .at-alert [data-dismiss]{margin-left:1rem}
 .at-alert [aria-pressed=false] svg:last-child,.at-alert [aria-pressed=true] svg:first-child{display:none}
 .at-feedback{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -416,24 +406,6 @@ html[data-school=portuguese] .prospect{--hero-scrim:rgba(16,29,39,.9);--hero-mid
  .at-toggle[hidden]+#at-menu:not(:target){display:block}
 }
 .at #at-menu[hidden]{display:none}
-
-/* Contact is a secondary action; keep school-specific primary conversion colours. */
-.at .quick-contact,
-main :is(a.button,a.invitation,a.planner)[href*="/contact/"],
-.edbot-panel a.edbot-cta{
- background:var(--cta-contact);color:var(--cta-contact-text);border-color:var(--brand-parent-mauve)
-}
-.at .quick-contact:is(:hover,:focus-visible),
-main :is(a.button,a.invitation,a.planner)[href*="/contact/"]:is(:hover,:focus-visible),
-.edbot-panel a.edbot-cta:is(:hover,:focus-visible){
- background:var(--cta-contact-hover);color:var(--cta-contact-text);border-color:var(--brand-parent-mauve);text-decoration:underline
-}
-main[data-layout] .front .invitation[href*="/contact/"]:only-child{background:var(--cta-contact);border-color:var(--brand-parent-mauve);color:var(--cta-contact-text)}
-main[data-layout] .front .invitation[href*="/contact/"]:only-child:hover{background:var(--cta-contact-hover)}
-
-/* Current page and keyboard focus must keep the action's foreground contrast. */
-.at .at-action[aria-current]{color:var(--paper);text-decoration:none}
-.at .at-action[aria-current]:focus-visible{outline-color:var(--ink)}
 
 /* Parent homepage: eight distinct editorial sections, with full-bleed colour and photography. */
 body:has(>.ashtra-tools) main.wrap[data-layout=parent-home]{width:100%;max-width:none;margin:0}
@@ -611,28 +583,20 @@ body:has(>.ashtra-tools) main.wrap[data-layout=parent-home]{width:100%;max-width
  .home-contact{grid-template-columns:minmax(0,1fr);gap:1.5rem}
 }
 
-/* Navigation uses a single gold text underline for hover, focus and current
-   routes. The filled Book action remains the one prominent conversion button. */
+/* Plain navigation links use an underline; the shared button sheet owns actions. */
 .at :is(#at-menu a:not(.at-action):not(.at-mobile-whatsapp),.at-group>details>summary,.at-utility-links a,.at-account>summary,.at-dir a,.at-bottom a,.at-shortcuts a,.at-contacts a,.at-dir summary){
  background-color:transparent;border-color:transparent;text-decoration-line:underline;text-decoration-color:transparent;
  text-decoration-thickness:1px;text-underline-offset:.32em;transition:text-decoration-color .18s ease,color .18s ease
 }
 .at :is(#at-menu a:not(.at-action):not(.at-mobile-whatsapp),.at-group>details>summary,.at-utility-links a,.at-account>summary,.at-dir a,.at-bottom a,.at-shortcuts a,.at-contacts a,.at-dir summary):is(:hover,:focus-visible,[aria-current]),
 .at details[open]>summary{color:var(--gold);text-decoration-color:var(--gold)}
-.at #at-menu>.quick-contact{background:transparent;color:inherit;border:0;text-decoration-line:underline;text-decoration-color:transparent}
-.at #at-menu>.quick-contact:is(:hover,:focus-visible,[aria-current]){color:var(--gold);text-decoration-color:var(--gold)}
-.at #at-menu>.at-action,.at #at-menu>.at-action:is(:hover,:focus-visible,[aria-current]){
- background:var(--gold);color:var(--brand-parent-night);border-color:transparent;text-decoration:none
-}
 .at .at-logo[aria-current]{text-decoration:none}
-.at-head .read-language:after{content:"";position:absolute;inset-inline:.3rem;bottom:.2rem;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .18s ease}
-.at-head .read-language:is(:hover,:focus-visible,[aria-current]):after{transform:scaleX(1)}
-@media(prefers-reduced-motion:reduce){.at-head .read-language:after{transition:none}}
+.at-head .read-language:after{content:none}
 @media(max-width:42rem) and (max-height:40rem){
  .at-base{min-height:62px}
  #at-menu{padding-bottom:.1rem}
  #at-menu>a,.at-group>a,.at-group>details>summary{min-height:38px;padding-block:.2rem}
- #at-menu>.at-action,#at-menu>.at-mobile-whatsapp{min-height:38px;margin-top:.15rem;padding:.3rem .65rem}
+ #at-menu>.at-action,#at-menu>.at-mobile-whatsapp{margin-top:.15rem}
 }
 
 /* Coast and universal directory */

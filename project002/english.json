@@ -9481,33 +9481,33 @@
   },
   "page.228.opening": {
     "brief": 228,
-    "heading": "Service information",
+    "heading": "Report a website issue",
     "paragraphs": [
-      "For a current interruption, use the school’s direct notices or contact support. We don’t publish a live availability measurement."
+      "Tell ASH-TRA about a technical problem, broken link, accessibility barrier, content inaccuracy, privacy concern or another issue with the public website."
     ],
     "checks": {}
   },
   "page.228.section.1": {
     "brief": 228,
-    "heading": "When a service appears unavailable",
+    "heading": "What to include",
     "paragraphs": [
-      "Check whether the problem affects public reading, signing in or a single course task. Save unfinished work before you reconnect."
+      "Include the page address, what happened, the device and browser or assistive technology involved, and the approximate time. Do not send passwords, payment-card details or private student records through a general enquiry."
     ],
     "checks": {}
   },
   "page.228.section.2": {
     "brief": 228,
-    "heading": "Appointments and maintenance",
+    "heading": "Use the school contact form",
     "paragraphs": [
-      "Only a dated notice from the school confirms a planned interruption. Check your own correspondence for any change to a meeting."
+      "Start your message with “Website report” and choose the closest available topic. A report is an enquiry for review; it does not confirm a booking or guarantee a response time."
     ],
     "checks": {}
   },
   "page.228.section.3": {
     "brief": 228,
-    "heading": "An earlier incident",
+    "heading": "Urgent student support",
     "paragraphs": [
-      "If a previous interruption affected attendance, payment or a submission, give the date and request a check against your private record."
+      "If an issue affects an active lesson, contact the school through your usual student support channel. Do not use a general website report for safeguarding emergencies or time-critical legal notices."
     ],
     "checks": {}
   },

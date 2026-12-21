@@ -67,8 +67,7 @@ def announcement_bar(lang='en'):
 def header(school):
     s='<header class="at at-head">'+announcement_bar()
     utility={'Help':C['tools']['Help'],'Verify':C['tools']['Verify'],'Search':C['tools']['Search']}
-    language=C['tools']['Language']
-    s+=f'<nav class="at-util" aria-label="School services"><div class="at-utility-links">{service_links(utility)}</div><div class="at-language-switch" aria-label="Reading language">{link("Language",language)}</div><details class="at-account"><summary><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg><span>Student Area</span></summary><div>{links(C["login"])}</div></details></nav>'
+    s+='<nav class="at-util" aria-label="School services"><div class="at-utility-links">'+service_links(utility)+'</div><div class="at-language-switch" aria-label="Reading language"><a href="#reading-language" data-reading-switch aria-label="Switch reading language" title="Switch reading language"></a></div><details class="at-account"><summary><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg><span>Student Area</span></summary><div>'+links(C['login'])+'</div></details></nav>'
     s+='<div class="at-base">'+logo('parent')+'<a class="at-fallback" href="#at-menu">Menu</a><button class="at-toggle" type="button" hidden aria-controls="at-menu" aria-expanded="false">Menu</button><nav id="at-menu" aria-label="Main">'+link('Home','/')
     for title,groups in menus().items():
         url=next(iter(next(iter(groups.values())).values()))
@@ -143,7 +142,7 @@ def apply(out):
     css=(HERE/'navigation.css').read_text().replace('__MASTHEAD__', BRAND['masthead'])
     (out/'navigation.css').write_text(css)
     paths=re.findall('<loc>https://ash-tra.com(/.*?)</loc>',(out/'sitemap.xml').read_text())
-    for path in paths+['/403/','/404/','/500/','/status/','/maintenance/']:
+    for path in paths+['/403/','/404/','/500/','/report/','/maintenance/']:
         if path.startswith('/pt-br/'):continue
         file=out/path[1:]/'index.html'
         src=file.read_text()
@@ -153,6 +152,6 @@ def apply(out):
         src=re.sub('<footer[^>]*>.*?</footer>',lambda _:footer(credit[0] if credit else ''),src,count=1,flags=re.S)
         src=src.replace('<body>','<body id="top">')
         if '/navigation.js' not in src:src=src.replace('</head>','<link rel="stylesheet" href="/navigation.css"><script defer src="/navigation.js"></script></head>')
-        if 'id="calculator"' in src and 'id="language"' not in src:src=src.replace('href="/language/"','id="language" href="/language/"',1)
+        if 'id="calculator"' in src and 'id="language"' not in src:src=src.replace('href="#reading-language" data-reading-switch','id="language" href="#reading-language" data-reading-switch',1)
         file.write_text(src)
 if __name__=='__main__':apply(HERE.parent)

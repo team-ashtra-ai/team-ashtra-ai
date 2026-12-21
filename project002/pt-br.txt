@@ -176,4 +176,4 @@
 225|Acesso restrito|Esta área exige permissão.|Se você já é aluno e precisa de ajuda para entrar, fale com o suporte.
 226|Não foi possível concluir o pedido|Não recebemos uma confirmação.|Verifique se recebeu uma referência antes de tentar novamente.
 227|Serviço em manutenção|Algumas funções podem ficar temporariamente indisponíveis.|Se uma aula estiver próxima, contate a equipe por e-mail.
-228|Informações sobre os serviços|Se encontrar algum problema de acesso, avise a equipe.|Informe qual página tentou abrir e o horário aproximado.
+228|Reportar um problema no site|Conte à ASH-TRA sobre um problema técnico, link quebrado, barreira de acessibilidade, informação incorreta, questão de privacidade ou outro problema no site público.|Informe o endereço da página, o que aconteceu, o aparelho e navegador ou tecnologia assistiva usados e o horário aproximado. Não envie senhas, dados de cartão nem registros privados de alunos em uma consulta geral.

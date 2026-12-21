@@ -14,13 +14,7 @@
       {"icon": "globe", "url": "/about/", "priority": 0, "en": ["Independent education. International perspectives.", "Discover ASH-TRA"], "pt": ["Educação independente. Perspectivas internacionais.", "Conheça a ASH-TRA"]}
     ]
   },
-  "hidden": [
-    "/about/awards/",
-    "/about/partners/",
-    "/about/accreditation/",
-    "/scholarships/",
-    "/courses/classroom/"
-  ],
+  "hidden": [],
   "utility": {
     "ASH-TRA": "/",
     "English": "/english/",
@@ -29,8 +23,7 @@
   "tools": {
     "Help": "/help/",
     "Verify": "/verify/",
-    "Search": "/search/",
-    "Language": "/language/"
+    "Search": "/search/"
   },
   "login": {
     "Login": "/portal/login/",
@@ -180,7 +173,7 @@
         "Private": "/courses/private/",
         "Groups": "/courses/groups/",
         "Online": "/courses/online/",
-        "Classroom": "/courses/classroom/",
+        "Online Lessons": "/courses/online/",
         "Corporate": "/courses/corporate/"
       },
       "Skills": {
@@ -248,7 +241,6 @@
         "Rates": "/pricing/",
         "Packages": "/packages/",
         "Instalments": "/payment-plans/",
-        "Scholarships": "/scholarships/",
         "Payments": "/payment-information/",
         "Quotes": "/request-quote/",
         "Cancellation": "/policies/cancellation/",
@@ -279,7 +271,6 @@
       "Benefits": "/about/benefits/",
       "Team": "/about/team/",
       "Leadership": "/about/leadership/",
-      "Partnerships": "/about/partners/",
       "Careers": "/careers/",
       "Responsibility": "/about/responsibility/",
       "Sustainability": "/about/sustainability/"
@@ -294,8 +285,6 @@
       "Environment": "/school/environment/",
       "International": "/school/international/",
       "Qualifications": "/about/qualifications/",
-      "Accreditation": "/about/accreditation/",
-      "Awards": "/about/awards/",
       "Reviews": "/reviews/",
       "Testimonials": "/testimonials/",
       "Success Stories": "/success-stories/",
@@ -350,7 +339,6 @@
       "Private": "/courses/private/",
       "Groups": "/courses/groups/",
       "Online": "/courses/online/",
-      "Classroom": "/courses/classroom/",
       "Conversation": "/courses/conversation/",
       "Academic": "/courses/academic/",
       "Business": "/courses/business/",
@@ -409,7 +397,6 @@
       "Rates": "/pricing/",
       "Packages": "/packages/",
       "Instalments": "/payment-plans/",
-      "Scholarships": "/scholarships/",
       "Payments": "/payment-information/",
       "Quotes": "/request-quote/",
       "Cancellation": "/policies/cancellation/",
@@ -501,8 +488,7 @@
     "Preferences": "/legal/cookie-preferences/",
     "Accessibility": "/legal/accessibility/",
     "Sitemap": "/sitemap/",
-    "Status": "/status/",
-    "Language": "/language/"
+    "Report": "/report/"
   },
   "campus": {
     "Dashboard": {

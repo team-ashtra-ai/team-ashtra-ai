@@ -36,6 +36,8 @@
 /courses/classroom/ /courses/online/ 301
 /english/cambridge/ /examinations/ 301
 /english/toefl/ /examinations/ 301
+/language/ / 301
+/status/ /report/ 301
 /resources/learning-guides/ /resources/ 301
 /resources/grammar/ /resources/ 301
 /resources/vocabulary/ /resources/ 301
@@ -83,6 +85,8 @@
 /pt-br/courses/classroom/ /pt-br/courses/online/ 301
 /pt-br/english/cambridge/ /pt-br/examinations/ 301
 /pt-br/english/toefl/ /pt-br/examinations/ 301
+/pt-br/language/ /pt-br/ 301
+/pt-br/status/ /pt-br/report/ 301
 /pt-br/resources/learning-guides/ /pt-br/resources/ 301
 /pt-br/resources/grammar/ /pt-br/resources/ 301
 /pt-br/resources/vocabulary/ /pt-br/resources/ 301

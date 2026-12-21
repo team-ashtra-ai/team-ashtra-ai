@@ -2098,8 +2098,8 @@ Use responsive accessible components, WCAG 2.2 AA targets, verified content, mul
 - **Section 4:** Provide empty-state suggestions.
 - **Final CTA / action:** Open result.
 
-### 223. Language
-**URL:** `/language/`
+### 223. Retired language page
+**URL:** `/language/` (redirect to the home page; the shared language switch remains available)
 
 - **Opening / hero:** Introduce available languages.
 - **Section 1:** Display translated destinations.
@@ -2139,11 +2139,11 @@ Use responsive accessible components, WCAG 2.2 AA targets, verified content, mul
 - **Section 2:** Provide support channels.
 - **Final CTA / action:** Check status.
 
-### 228. Status
-**URL:** `/status/`
+### 228. Report
+**URL:** `/report/`
 
-- **Opening / hero:** Introduce operational status.
-- **Section 1:** Display genuine monitoring results.
-- **Section 2:** Present active incidents and maintenance.
-- **Section 3:** Archive incident history.
-- **Final CTA / action:** View updates.
+- **Opening / hero:** Explain how to report website issues.
+- **Section 1:** Collect useful technical and accessibility context.
+- **Section 2:** Direct reports through the school intake.
+- **Section 3:** Explain review and response limitations.
+- **Final CTA / action:** Send a website report.

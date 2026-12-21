@@ -258,6 +258,11 @@ def portuguese(doc,u,i,info):
         elif path=='/blog/feed.xml':settext(el,'Acompanhar por RSS')
         elif url.fragment and not path:settext(el,{'options':'Ver opções','newsletter':'Acompanhar por RSS','request-desk':'Português brasileiro'}.get(url.fragment,'Continuar'))
         elif path.startswith('/media/handbook'):el.set('href','/media/handbook-pt.txt');settext(el,'Manual do aluno')
+        elif url.netloc=='wa.me':
+            for child in list(el):
+                if child.tag!='img' or child.get('class')!='brand-icon':el.remove(child)
+            label=etree.SubElement(el,'span')
+            label.text='WhatsApp'
         elif url.scheme=='https':settext(el,{'ielts.org':'IELTS · '+('Academic' if 'academic' in path else 'General Training' if 'general' in path else 'Site oficial'),'www.gov.br':'Inep · CELPE-Bras' if 'inep' in path else 'Ministério da Justiça','www.coe.int':'Conselho da Europa'}.get(url.netloc,url.netloc))
     for el in doc.xpath('//a[@href]|//link[@type="application/rss+xml"]'):
         path=urlsplit(el.get('href')).path
@@ -366,15 +371,153 @@ def acknowledgements(doc, pt):
         licence.tail = ' · Recorte e compressão' if pt else ' · Cropped and compressed'
 
 
+def apply_policy(doc,key,pt,policies):
+    content=policies[key]['pt' if pt else 'en']
+    main=doc.xpath('//main')[0]
+    heading=main.xpath('.//h1')[0]
+    settext(heading,content['title'])
+    doc.xpath('//title')[0].text=content['title']+' · ASH-TRA'
+    for meta in doc.xpath('//meta[@property="og:title" or @name="twitter:title"]'):
+        meta.set('content',content['title']+' · ASH-TRA')
+    for meta in doc.xpath('//meta[@name="description" or @property="og:description" or @name="twitter:description"]'):
+        meta.set('content',content['lead'])
+    for script in doc.xpath('//script[@type="application/ld+json"]'):
+        data=json.loads(script.text)
+        for node in data.get('@graph',[data]):
+            if node.get('@type')=='WebPage':node.update(name=content['title'],description=content['lead'])
+        script.text=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+    lead=main.xpath('.//div[contains(@class,"lead")]/p[1] | .//p[@class="intro"]')
+    if lead:settext(lead[0],content['lead'])
+    options=main.xpath('.//*[@id="options"]')
+    box=options[0] if options else etree.SubElement(main,'section',id='options')
+    for child in list(box):box.remove(child)
+    box.set('class','reader')
+    box.set('aria-labelledby','policy-details')
+    article=html.Element('article',{'class':'copy','id':'policy-details'})
+    for title,paragraph in content['sections']:
+        article.append(html.fromstring('<section><h2>'+escape(title)+'</h2><p>'+escape(paragraph)+'</p></section>'))
+    box.append(article)
+    if key=='preferences':
+        label='Restaurar avisos' if pt else 'Restore announcements'
+        box.append(html.fromstring('<button type="button" data-reset-notice>'+escape(label)+'</button>'))
+
+
+def apply_report(doc,pt):
+    main=doc.xpath('//main')[0]
+    data=(
+      ('Report a website issue','Tell us what went wrong on the ASH-TRA website. Reports help us review technical problems, broken links, access barriers, inaccurate content and privacy concerns.',
+       [('What you can report','Use this page for a page that will not load, a broken link or control, an accessibility barrier, incorrect or outdated website information, a possible privacy issue, or another problem with the public website.'),
+        ('What to include','Give the page address, what you expected to happen, what happened instead, the device and browser or assistive technology involved, and the approximate time. For a privacy concern, describe the location and issue without forwarding another person’s information.'),
+        ('Send your report','Use the school contact form and begin your message with “Website report”. Choose the closest topic and include only information needed to understand the issue. Do not send passwords, payment-card data, identity documents or private student records through a general enquiry.'),
+        ('What happens next','A report is an enquiry for review. It does not create an account, confirm a booking, guarantee a response time or replace an urgent safeguarding or legal reporting route. If the issue concerns an active lesson, contact the school directly through your usual student support channel.')],
+       'Send a website report','Reportar um problema no site','Conte o que aconteceu no site da ASH-TRA. Os relatos ajudam a analisar problemas técnicos, links quebrados, barreiras de acesso, informações incorretas e dúvidas de privacidade.',
+       [('O que você pode relatar','Use esta página para informar que uma página não abre, um link ou controle não funciona, existe uma barreira de acessibilidade, uma informação do site está incorreta ou desatualizada, há uma possível questão de privacidade ou ocorreu outro problema no site público.'),
+        ('O que incluir','Informe o endereço da página, o que esperava que acontecesse, o que ocorreu, o aparelho e navegador ou tecnologia assistiva usados e o horário aproximado. Em uma questão de privacidade, descreva o local e o problema sem encaminhar dados de outra pessoa.'),
+        ('Como enviar','Use o formulário de contato da escola e comece a mensagem com “Relato sobre o site”. Escolha o assunto mais próximo e inclua apenas o necessário para entendermos o problema. Não envie senhas, dados de cartão, documentos de identidade ou registros privados de alunos em uma consulta geral.'),
+        ('Próximos passos','O relato é uma consulta para análise. Ele não cria uma conta, não confirma horário, não garante prazo de resposta e não substitui um canal urgente de proteção ou denúncia legal. Se o problema afetar uma aula em andamento, fale com a escola pelo canal habitual de atendimento ao aluno.')],
+       'Enviar relato sobre o site')
+    )
+    if pt:
+        title,lead,sections,_,pt_title,pt_lead,pt_sections,action=data
+        title,lead,sections=pt_title,pt_lead,pt_sections
+    else:
+        title,lead,sections=data[:3]
+        action=data[3]
+    settext(main.xpath('.//h1')[0],title)
+    doc.xpath('//title')[0].text=title+' · ASH-TRA'
+    for meta in doc.xpath('//meta[@property="og:title" or @name="twitter:title"]'):
+        meta.set('content',title+' · ASH-TRA')
+    for meta in doc.xpath('//meta[@name="robots"]'):
+        meta.set('content','index,follow')
+    for meta in doc.xpath('//meta[@name="description" or @property="og:description" or @name="twitter:description"]'):
+        meta.set('content',lead)
+    options=main.xpath('.//*[@id="options"]')
+    box=options[0] if options else etree.SubElement(main,'section',id='options')
+    for child in list(box):box.remove(child)
+    box.set('class','reader')
+    article=html.Element('article',{'class':'copy','id':'report-details'})
+    for heading,paragraph in sections:
+        article.append(html.fromstring('<section><h2>'+escape(heading)+'</h2><p>'+escape(paragraph)+'</p></section>'))
+    box.append(article)
+    link='/pt-br/contact/?intent=support' if pt else '/contact/?intent=support'
+    box.append(html.fromstring('<a class="button" href="'+link+'">'+escape(action)+'</a>'))
+
+
+def apply_sitemap(doc,pt):
+    from navigation import C
+    main=doc.xpath('//main')[0]
+    title='Mapa do site' if pt else 'Sitemap'
+    settext(main.xpath('.//h1')[0],title)
+    options=main.xpath('.//*[@id="options"]')
+    if not options:return
+    box=options[0]
+    for child in list(box):box.remove(child)
+    box.set('class','reader')
+    box.set('aria-label',title)
+    article=html.Element('article',{'class':'copy','id':'sitemap-navigation'})
+    def path(url):return ('/pt-br'+url) if pt and url.startswith('/') else url
+    def name(text):return labels.get(text,text)
+    def add_list(parent,items):
+        ul=etree.SubElement(parent,'ul')
+        for label,url in items.items():
+            etree.SubElement(ul,'li').append(html.fromstring('<a href="'+escape(path(url))+'">'+escape(name(label))+'</a>'))
+    for section,groups in C['primary'].items():
+        block=etree.SubElement(article,'section')
+        etree.SubElement(block,'h2').text=name(section)
+        for group,items in groups.items():
+            subsection=etree.SubElement(block,'section')
+            etree.SubElement(subsection,'h3').text=name(group)
+            add_list(subsection,items)
+    utilities={'Useful pages':{'Help':'/help/','Search':'/search/','Verify':'/verify/','Sitemap':'/sitemap/','Report':'/report/'},
+               'Policies':{'Privacy':'/legal/privacy/','Terms':'/legal/terms/','Cookies':'/legal/cookies/','Cookie preferences':'/legal/cookie-preferences/','Accessibility':'/legal/accessibility/'}}
+    utilities={name(k):{name(label):url for label,url in items.items()} for k,items in utilities.items()}
+    for section,items in utilities.items():
+        block=etree.SubElement(article,'section')
+        etree.SubElement(block,'h2').text=section
+        add_list(block,items)
+    box.append(article)
+
+
+def apply_search(doc,pt,visible,info):
+    listing=doc.xpath('//div[@class="results"]')
+    if not listing:return
+    box=listing[0]
+    for child in list(box):box.remove(child)
+    current='/search/'
+    for url in visible:
+        if url==current:continue
+        local='/pt-br'+url if pt else url
+        title=info.get(url,[''])[0]
+        link=html.Element('a',href=local)
+        link.text=title
+        box.append(link)
+
+
+def apply_route_index(doc,pt,visible,info):
+    listing=doc.xpath('//*[@id="atlas-list"]')
+    box=listing[0] if listing else etree.SubElement(doc.xpath('//main')[0],'div',id='atlas-list')
+    for child in list(box):box.remove(child)
+    for url in visible:
+        local='/pt-br'+url if pt else url
+        link=html.Element('a',href=local)
+        etree.SubElement(link,'strong').text=info.get(url,[''])[0]
+        box.append(link)
+
+
 def release(out,visible,ids,urls):
     from student_release import file
     from about_pages import apply as apply_about_page
     register=[[],[]]
     info={urls[i]:v for i,v in copy.items()}
+    info.pop('/language/',None)
     info.update(contact)
     info.update({u:v[:4] for u,v in stories.items()})
     for slug,(pt,en) in categories.items():
         info['/blog/category/'+slug+'/']=[pt,'Crônicas de Cartas do Brasil sobre '+pt[0].lower()+pt[1:]+'.']
+    policies=json.loads((HERE/'policy-copy.json').read_text())
+    for key,number in [('privacy',210),('terms',211),('cookies',212),('preferences',213),('accessibility',216)]:
+        info[urls[number]]=[policies[key]['pt']['title'],policies[key]['pt']['lead']]
+    info['/report/']=['Reportar um problema no site','Conte à ASH-TRA sobre um problema técnico, link quebrado, barreira de acessibilidade, informação incorreta, questão de privacidade ou outro problema no site público.']
     expected = set(visible) - story_art.keys() - {'/blog/category/'+k+'/' for k in categories}
     if expected != page_art.keys():
         raise ValueError(f'Missing or obsolete page art directions: {expected ^ page_art.keys()}')
@@ -393,7 +536,7 @@ def release(out,visible,ids,urls):
             if item.find(k) is not None:item.find(k).text=ORIGIN+'/pt-br'+addr
     (out/'pt-br/blog').mkdir(exist_ok=True,parents=True)
     feed.write(out/'pt-br/blog/feed.xml',encoding='utf-8',xml_declaration=True)
-    for u in visible+states:
+    for u in dict.fromkeys(visible+states):
         en=html.fromstring(file(out,u).read_text())
         i=ids.get(u)
         if u in stories:
@@ -421,6 +564,8 @@ def release(out,visible,ids,urls):
         for pt,doc in enumerate([en,deepcopy(en)]):
             addr=('/pt-br' if pt else '')+u
             if pt:portuguese(doc,u,i,info)
+            if i in (210,211,212,213,216):
+                apply_policy(doc,{210:'privacy',211:'terms',212:'cookies',213:'preferences',216:'accessibility'}[i],pt,policies)
             # Organisation, teacher, school and experience pages share a complete
             # editorial structure in both languages. The older Portuguese intro
             # records remain in use for other routes only.
@@ -428,7 +573,7 @@ def release(out,visible,ids,urls):
             if i==223 and pt:
                 a=doc.xpath('//main/nav[@class="pathways"]/a')[0]
                 a.set('href','/');settext(a,'English')
-            for link in doc.xpath('//header//a[@href="/language/" or @href="/pt-br/language/"]'):
+            for link in doc.xpath('//header//a[@data-reading-switch]'):
                 language_link(link, pt, u)
             if i == 12:
                 pricing(doc, pt)
@@ -436,7 +581,11 @@ def release(out,visible,ids,urls):
                 acknowledgements(doc, pt)
             for lang,target in [('en',u),('pt-BR','/pt-br'+u),('x-default',u)]:
                 doc.xpath('//head')[0].append(html.fromstring(f'<link rel="alternate" hreflang="{lang}" href="{ORIGIN+target}">',parser=html.HTMLParser()).xpath('//link')[0])
-            if i==221:organise_atlas(doc,pt,ids)
+            if i==221:
+                apply_sitemap(doc,pt)
+                apply_route_index(doc,pt,visible,info)
+            if i==222:apply_search(doc,pt,visible,info)
+            if i==228:apply_report(doc,pt)
             if i==100:
                 menu=html.fromstring('<nav class="journal-index" aria-label="'+('Temas' if pt else 'Topics')+'"></nav>')
                 for slug,(br,en_label) in categories.items():

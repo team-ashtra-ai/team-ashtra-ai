@@ -42,11 +42,14 @@ def verify(root=ROOT):
                                            for v in category_art.values())
     assert not any((root/'media'/f'worksheet-{loc}.txt').exists() for loc in ['en','pt'])
     redirects=(root/'_redirects').read_text().splitlines()
+    assert '/language/' not in visible and '/pt-br/language/' not in visible
+    assert '/report/' in visible and '/pt-br/report/' in visible
+    assert '/status/' not in visible and '/pt-br/status/' not in visible
     for old,new in MOVED.items():
         assert not file(root,old).exists() and old not in visible,old
         assert f'{old} {new} 301' in redirects and new in visible,(old,new)
     for i,p in URL.items():
-        assert (p in visible)==(i<224 and not 180<=i<=209 and p not in MOVED),p
+        assert (p in visible)==((i<224 and not 180<=i<=209 and p not in MOVED) or i==228),p
         if 180<=i<=209:
             gate=html.parse(file(root,p))
             assert gate.xpath('//form[@id="login"]') and gate.xpath('//html/@data-entry'),p

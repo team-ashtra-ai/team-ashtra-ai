@@ -20,7 +20,9 @@ MOVED={'/booking/':'/book/','/english/pricing/':'/pricing/','/prices/':'/pricing
        '/portuguese/resources/':'/portuguese/','/portuguese/learning-path/':'/portuguese/foreigners/',
        '/about/accreditation/':'/about/qualifications/','/about/awards/':'/reviews/',
        '/about/partners/':'/about/','/scholarships/':'/pricing/','/courses/classroom/':'/courses/online/',
-       URL[74]:'/examinations/',URL[75]:'/examinations/'}
+       URL[74]:'/examinations/',URL[75]:'/examinations/',
+       '/language/':'/','/status/':'/report/'}
+URL[228]='/report/'
 MOVED.update({URL[i]:'/resources/' for i in range(159,171)})
 def file(out,u):return out/u[1:]/'index.html'
 def remove(root,expr):
@@ -209,6 +211,10 @@ def clean(doc,u):
 def project(out):
     original=re.findall('<loc>https://ash-tra.com(/.*?)</loc>',(out/'sitemap.xml').read_text())
     visible=[u for u in original if not u.startswith('/pt-br/') and u not in MOVED]
+    visible.append('/report/')
+    report=file(out,'/report/')
+    report.parent.mkdir(parents=True,exist_ok=True)
+    if not report.exists():raise RuntimeError('The bilingual Report page must exist before redirect generation.')
     aliases={'/'+v+'/':URL[i] for i,v in ALIAS.items()}
     redirects={**MOVED,**aliases}
     redirects.update({'/pt-br'+k:'/pt-br'+v for k,v in list(redirects.items())})
@@ -220,7 +226,8 @@ def project(out):
     rules.write_text('\n'.join(line.replace(' /prices/ ',' /pricing/ ').replace(' /study/ ',' /portuguese/ ') for line in lines)+'\n'+''.join(f'{k} {v} 301\n' for k,v in redirects.items()))
     domain='http://www.sitemaps.org/schemas/sitemap/0.9'
     root=ET.Element('urlset',xmlns=domain)
-    for addr in sorted(visible+["/pt-br"+u for u in visible]):ET.SubElement(ET.SubElement(root,'url'),'loc').text=ORIGIN+addr
+    published=visible
+    for addr in sorted(published+["/pt-br"+u for u in published]):ET.SubElement(ET.SubElement(root,'url'),'loc').text=ORIGIN+addr
     ET.ElementTree(root).write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     navigation.apply(out)
     directory=['# ASH-TRA','', '> '+navigation.C['slogan'],'']

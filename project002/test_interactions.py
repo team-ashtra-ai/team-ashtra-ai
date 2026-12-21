@@ -111,12 +111,11 @@ with sync_playwright() as playwright:
         page.locator('.planner').first.click()
         assert page.input_value('[name=hour]')=='11:00' and page.input_value('[name=day]')=='2030-01-07'
         assert page.input_value('[name=intent]')=='lesson'
-        go('/language/')
-        page.click('[data-save=en]')
-        page.reload()
-        assert page.locator('.lab [aria-current]').get_attribute('href')=='/sitemap/'
-        page.click('[data-save=""]')
-        assert page.evaluate('localStorage.getItem("ashtra-language")') is None
+        go('/sitemap/')
+        assert page.locator('.read-language').get_attribute('href')=='/pt-br/sitemap/'
+        page.locator('.read-language').click()
+        page.wait_for_url('**/pt-br/sitemap/')
+        assert page.locator('.read-language').get_attribute('href')=='/sitemap/'
         assert not errors,errors
     b.close()
 server.shutdown()

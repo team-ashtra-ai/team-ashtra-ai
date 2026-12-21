@@ -28,8 +28,8 @@ def inventory():
         out=csv.writer(f,lineterminator='\n')
         out.writerow(['brief','requested','decision','destination','previous_alias'])
         for i,u in URL.items():
-            decision=('reserve for private study' if 159<=i<=170 else 'redirect' if u in MOVED else
-                      'protected account or transaction' if 180<=i<=209 else 'non-indexed system' if i>=224 else
+            decision=('reserve for private study' if 159<=i<=170 else 'retire and redirect' if i==223 else 'redirect' if u in MOVED else
+                      'protected account or transaction' if 180<=i<=209 else 'non-indexed system' if i>=224 and i!=228 else
                       'reposition as service information' if i in (53,54,55,56,57,58,59,103,115,116,117,118,148,149) else 'retain and localise')
             out.writerow([i,u,decision,MOVED.get(u,u),'/'+ALIAS[i]+'/' if i in ALIAS else ''])
 if __name__=='__main__':inventory()
