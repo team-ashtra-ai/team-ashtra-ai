@@ -1,0 +1,29 @@
+{
+  "parent": {
+    "source":"https://commons.wikimedia.org/wiki/File:View_of_the_Earth_from_the_ISS_(8K).webm",
+    "credit":"NASA", "licence":"Public domain", "rights":"https://commons.wikimedia.org/wiki/File:View_of_the_Earth_from_the_ISS_(8K).webm#Licensing",
+    "edit":"295–307 s, rotated 180°, scaled, cropped, silent, H.264, VP9 and WebP still",
+    "place":["Earth from orbit","A Terra vista da órbita"],
+    "title":["A different point of view","Outro ponto de vista"],
+    "text":["Think of a place you know well. What would someone visiting for the first time notice that you no longer see? That difference makes a good starting point for a conversation in either language.","Pense num lugar que você conhece bem. O que alguém que chega pela primeira vez perceberia e você já nem vê? Essa diferença rende uma boa conversa em qualquer um dos dois idiomas."],
+    "alt":["Clouds pass across the curved horizon of Earth, seen from the International Space Station.","Nuvens cruzam o horizonte curvo da Terra, visto da Estação Espacial Internacional."]
+  },
+  "english": {
+    "source":"https://commons.wikimedia.org/wiki/File:Approaching_Skellig_Michael.webm",
+    "credit":"Stinglehammer", "licence":"CC BY-SA 3.0", "rights":"https://creativecommons.org/licenses/by-sa/3.0/",
+    "edit":"3–12 s, cropped, scaled, silent, H.264, VP9 and WebP still",
+    "place":["Skellig Michael, Kerry, Ireland","Skellig Michael, Kerry, Irlanda"],
+    "title":["Coming into view","Coming into view"],
+    "text":["“I could see the island” tells us what was there. “The island slowly came into view” puts us on the boat. A small change of verb can bring your listener into the story.","“I could see the island” conta o que estava ali. “The island slowly came into view” nos coloca no barco. Uma pequena mudança no verbo traz quem ouve para dentro da história."],
+    "alt":["Dark rock rises from the Atlantic as the boat approaches Skellig Michael.","Uma formação rochosa se ergue no Atlântico à medida que o barco se aproxima de Skellig Michael."]
+  },
+  "portuguese": {
+    "source":"https://commons.wikimedia.org/wiki/File:Ribeir%C3%A3o_de_Cima,_Rio_Sossego,_Chapada_Diamantina,_Bahia,_Brazil_12-02-2023.webm",
+    "credit":"Jcornelius", "licence":"CC BY-SA 4.0", "rights":"https://creativecommons.org/licenses/by-sa/4.0/",
+    "edit":"1–10 s, portrait crop, silent, H.264, VP9 and WebP still",
+    "place":["Rio Sossego, Chapada Diamantina, Bahia","Rio Sossego, Chapada Diamantina, Bahia"],
+    "title":["Que sossego!","Que sossego!"],
+    "text":["You might hear this as someone settles beside the water. It means “How peaceful!” Here in Bahia, sossego is also the name of the river. Sometimes a place gives you the perfect word for how it feels.","É o que a gente pode dizer ao se sentar à beira da água depois de uma caminhada. Aqui na Bahia, Sossego também é o nome do rio. Às vezes, o próprio lugar dá nome à sensação."],
+    "alt":["Water flows between the rocks of the Rio Sossego in Bahia.","A água do Rio Sossego corre entre as pedras na Chapada Diamantina, na Bahia."]
+  }
+}

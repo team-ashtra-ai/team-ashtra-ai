@@ -22,7 +22,7 @@ def verify(root=ROOT):
     # screens are versioned separately and must already exist in the checkout.
     def target_file(path):
         if path.endswith('/'):
-            return file(ROOT if path in protected or path.startswith('/campus/') else root, path)
+            return file(ROOT if path in protected or path.startswith(('/campus/', '/assets/')) else root, path)
         return (ROOT if path.startswith('/assets/') else root) / path.lstrip('/')
     protected = {URL[i] for i in range(180, 210)}
     paths=[n.text.removeprefix(ORIGIN) for n in ET.parse(root/'sitemap.xml').findall('.//{*}loc')]

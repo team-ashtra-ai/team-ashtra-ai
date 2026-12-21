@@ -245,10 +245,15 @@ def project(out):
     with (out/'navigation.css').open('a') as style:
         style.write('\n'+(HERE/'guide.css').read_text())
     (out/'requests.js').write_text((HERE/'intake.js').read_text()+'\n'+(HERE/'requests.js').read_text())
+    with (out/'prospectus.css').open('a') as css:
+        css.write('\n'+(ROOT/'assets/brand/identity.css').read_text())
     headers=out/'_headers'
     headers.write_text(headers.read_text().replace("connect-src 'none'","connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/functions/v1/intake; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com"))
     release=json.loads((out/'release.json').read_text())
-    release.update(routes=2*len(visible),release='ashtra-bilingual-20261220-6',articles=2*len(STORIES),languages=['en','pt-BR'])
+    release.update(routes=2*len(visible),release='ashtra-bilingual-20261220-7',articles=2*len(STORIES),languages=['en','pt-BR'])
     (out/'release.json').write_text(json.dumps(release)+'\n')
+    with (out/'_redirects').open('a') as redirects_file:
+        for name in ('logo.svg','mark.svg'):
+            redirects_file.write(f'/assets/brand/{name} /assets/brand/ashtra-mark.svg 301\n')
     return redirects
 if __name__=='__main__':project(ROOT)

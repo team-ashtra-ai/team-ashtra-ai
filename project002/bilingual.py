@@ -10,6 +10,7 @@ from lxml import html, etree
 from PIL import Image
 from functools import cache
 from catalog import ORIGIN, RATE
+from identity_site import apply_identity
 from requests_ui import insert_request
 from inventory228 import HERE
 
@@ -397,6 +398,7 @@ def release(out,visible,ids,urls):
                     'rel':'preload', 'as':'font', 'type':'font/woff2', 'crossorigin':'anonymous',
                     'href':f'/media/edition/{font}.woff2'
                 }))
+            apply_identity(doc,i,pt)
             dest=file(out,addr)
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_text(html.tostring(doc,encoding='unicode',doctype='<!doctype html>'))

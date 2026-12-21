@@ -1,0 +1,45 @@
+/* The editorial collection. The public builder appends this after the layout rules. */
+:root{--crest:url(/assets/brand/symbols/parent-gold.svg);--rule-art:url(/assets/brand/ornaments/parent-rule.svg);--weave:url(/assets/brand/patterns/parent.svg);--stock:url(/assets/brand/textures/parent.svg);--etching:url(/assets/brand/illustrations/meridian.svg)}
+:root[data-school=english]{--crest:url(/assets/brand/symbols/english-gold.svg);--rule-art:url(/assets/brand/ornaments/english-rule.svg);--weave:url(/assets/brand/patterns/english.svg);--stock:url(/assets/brand/textures/english.svg);--etching:url(/assets/brand/illustrations/sound.svg)}
+:root[data-school=portuguese]{--crest:url(/assets/brand/symbols/portuguese-gold.svg);--rule-art:url(/assets/brand/ornaments/portuguese-rule.svg);--weave:url(/assets/brand/patterns/portuguese.svg);--stock:url(/assets/brand/textures/portuguese.svg);--etching:url(/assets/brand/illustrations/portal.svg)}
+@media screen{
+.prospect .front .rubric:before{width:2.7rem;height:2.7rem;background:var(--crest) center/contain no-repeat}
+.prospect:not(.coverstory) .front .rubric:before{width:2.15rem;height:2.15rem}
+.prospect .front:not(:has(.plate)){isolation:isolate}
+.prospect .front:not(:has(.plate)):after{inset:0;background:var(--stock);width:100%;height:100%;opacity:.065;z-index:-1;pointer-events:none}
+.prospect .front:not(:has(.plate)) .mast{isolation:isolate;position:relative}
+.prospect:is(.course,.feature,.profile,.catalogue) .front:not(:has(.plate)) .mast:after{content:"";position:absolute;inset:0;background:var(--etching) right center/auto 100% no-repeat;opacity:.11;z-index:-1;pointer-events:none}
+main[data-layout=studio],main[data-layout=letter]{--etching:url(/assets/brand/illustrations/quill.svg)}
+main[data-layout=dialogue]{--etching:url(/assets/brand/illustrations/voice.svg)}
+main[data-layout=directory]{--etching:url(/assets/brand/illustrations/library.svg)}
+.prospect:is([data-layout=directory],[data-layout=dialogue],[data-layout=letter],[data-layout=studio]) .front:not(:has(.plate)) .lead:after{display:block;content:"";height:5.6rem;width:11.2rem;background:var(--etching) center/contain no-repeat;margin:1.35rem 0 0;opacity:.92}
+.prospect .finish{position:relative}
+.prospect .finish:before{content:"";position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:min(19rem,55%);height:2.2rem;background:var(--rule-art) center/contain no-repeat,var(--paper);pointer-events:none}
+.at-foot .at-sign .identity-card{display:inline-flex;align-items:center;gap:.65rem;min-height:44px;grid-column:1/-1;font:600 1rem/1.35 var(--sans);text-decoration:underline;text-underline-offset:.22em;color:var(--ink)}
+.identity-card:before{content:"";background:var(--crest) center/contain no-repeat;width:1.8rem;height:1.8rem}
+.place-film{padding-block:clamp(2rem,5vw,5rem);margin-block:var(--lift);border-top:1px solid var(--line);display:grid;gap:clamp(1.35rem,4vw,5rem);align-items:center;grid-template-columns:minmax(0,1fr)}
+.place-film figure{margin:0;min-width:0}
+.place-film video{display:block;width:100%;height:auto;background:var(--surface);object-fit:cover}
+.place-film figcaption{font:400 .88rem/1.45 var(--sans);color:var(--quiet);margin-top:.65rem}
+.place-caption{position:relative;isolation:isolate}
+.place-caption:before{content:"";position:absolute;inset:-1rem 0 0 40%;background:var(--weave) right/6rem;opacity:.1;mask-image:linear-gradient(30deg,transparent 30%,black);z-index:-1}
+.place-caption:after{display:block;content:"";margin-top:1.6rem;width:min(70%,14rem);aspect-ratio:2;background:var(--etching) center/contain no-repeat}
+.place-caption h2{margin:0 0 1rem;font:400 clamp(2.3rem,4.1vw,4.9rem)/1.05 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.place-caption p:not(.rubric){max-width:46ch;margin:0;color:var(--text);text-wrap:pretty}
+[data-school=portuguese] .place-film figure{width:min(100%,24rem);justify-self:center}
+@media(min-width:850px){
+.place-film{grid-template-columns:4fr 6fr}
+[data-school=english] .place-film{grid-template-columns:6fr 4fr}
+[data-school=english] .place-film figure{grid-area:1/1}
+[data-school=portuguese] .place-film{grid-template-columns:1.25fr 1fr;padding-inline:6%}
+}
+@media(max-width:849px){.place-caption:after{display:none}.prospect .front .rubric:before{width:2.2rem;height:2.2rem}.place-film figcaption a{display:inline-flex;min-height:30px;align-items:center}}
+@media(prefers-reduced-motion:no-preference){
+@keyframes open-page{from{opacity:.55;transform:translateY(.45rem)}to{opacity:1;transform:none}}
+@keyframes reveal-ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.coverstory .mast{animation:open-page .7s var(--ease-standard) both}
+.at-base .at-logo img{transition:transform .35s var(--ease-standard)}
+.at-base .at-logo:is(:hover,:focus-visible) img{transform:translateY(-2px) scale(1.045)}
+@supports(animation-timeline:view()){.place-caption:after{animation:reveal-ink linear both;animation-timeline:view();animation-range:entry 0% cover 35%}}
+}}
+@media print{.place-film,.identity-card{display:none!important}}

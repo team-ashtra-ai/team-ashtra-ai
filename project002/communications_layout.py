@@ -8,11 +8,12 @@ BRAND = json.loads(Path(__file__).with_name("communications_brand.json").read_te
 def identity(school, lang):
     b=BRAND["schools"][school].copy()
     b["name"]=b["name"][lang]
+    b["email_logo"]=BRAND["site"]+"/assets/brand/email/"+school+".png"
     return b
 
 def masthead(b,lang):
     return (f'<header style="background:{b["night"]};color:{b["paper"]};padding:24px 28px;border-bottom:4px solid {b["accent"]}">'
-            f'<img src="{BRAND["logo"]}" alt="" width="48" height="48" style="vertical-align:middle;object-fit:contain"> '
+            f'<img src="{b["email_logo"]}" alt="" width="48" height="48" style="vertical-align:middle;object-fit:contain"> '
             f'<strong style="font:normal 25px Georgia,serif">{escape(b["name"])}</strong>'
             f'<p style="font:14px Arial,sans-serif;color:{b["paper"]};margin:12px 0 0">{BRAND["tagline"][lang]}</p></header>')
 

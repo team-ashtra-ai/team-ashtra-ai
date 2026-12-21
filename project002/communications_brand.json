@@ -5,10 +5,103 @@
   "logo": "https://ash-tra.com/assets/brand/ash-tra-logo.png",
   "email": "ashtra.hq@gmail.com",
   "whatsapp": "+55 43 99132-4028",
-  "tagline": {"en": "Education. Culture. Discovery.", "pt-BR": "Educação. Cultura. Descoberta."},
+  "tagline": {
+    "en": "Education. Culture. Discovery.",
+    "pt-BR": "Educação. Cultura. Descoberta."
+  },
   "schools": {
-    "parent": {"name": {"en": "ASH-TRA", "pt-BR": "ASH-TRA"}, "night": "#17141C", "surface": "#292330", "accent": "#C5A574", "paper": "#F2EDE4", "ink": "#292330", "route": "/"},
-    "english": {"name": {"en": "ASH-TRA English School", "pt-BR": "ASH-TRA Escola de Inglês"}, "night": "#111D19", "surface": "#1B3027", "accent": "#BE9266", "paper": "#EFEEE4", "ink": "#1B3027", "route": "/english/"},
-    "portuguese": {"name": {"en": "ASH-TRA Portuguese School", "pt-BR": "ASH-TRA Escola de Português"}, "night": "#101D27", "surface": "#193441", "accent": "#D4AE68", "paper": "#F0E8D8", "ink": "#193441", "route": "/portuguese/"}
+    "parent": {
+      "name": {
+        "en": "ASH-TRA",
+        "pt-BR": "ASH-TRA"
+      },
+      "night": "#17141C",
+      "surface": "#292330",
+      "accent": "#C5A574",
+      "paper": "#F2EDE4",
+      "ink": "#292330",
+      "route": "/",
+      "grain": ".74",
+      "theme": {
+        "en": "A world of knowledge",
+        "pt-BR": "Um mundo de conhecimento"
+      },
+      "description": {
+        "en": "Private online English and Brazilian Portuguese lessons for adults.",
+        "pt-BR": "Aulas particulares de inglês e português brasileiro para adultos, on-line."
+      },
+      "headline": {
+        "en": [
+          "Two languages.",
+          "A wider world."
+        ],
+        "pt-BR": [
+          "Dois idiomas.",
+          "Um mundo maior."
+        ]
+      }
+    },
+    "english": {
+      "name": {
+        "en": "ASH-TRA English School",
+        "pt-BR": "ASH-TRA Escola de Inglês"
+      },
+      "night": "#111D19",
+      "surface": "#1B3027",
+      "accent": "#BE9266",
+      "paper": "#EFEEE4",
+      "ink": "#1B3027",
+      "route": "/english/",
+      "grain": ".38 .86",
+      "theme": {
+        "en": "Atlantic heritage",
+        "pt-BR": "Herança atlântica"
+      },
+      "description": {
+        "en": "Work with Ashlyn on IELTS, academic writing and interviews in English.",
+        "pt-BR": "Prepare-se com Ashlyn para o IELTS, a escrita acadêmica e as entrevistas em inglês."
+      },
+      "headline": {
+        "en": [
+          "An interview",
+          "in English."
+        ],
+        "pt-BR": [
+          "Uma entrevista",
+          "em inglês."
+        ]
+      }
+    },
+    "portuguese": {
+      "name": {
+        "en": "ASH-TRA Portuguese School",
+        "pt-BR": "ASH-TRA Escola de Português"
+      },
+      "night": "#101D27",
+      "surface": "#193441",
+      "accent": "#D4AE68",
+      "paper": "#F0E8D8",
+      "ink": "#193441",
+      "route": "/portuguese/",
+      "grain": ".64 .24",
+      "theme": {
+        "en": "Brazilian vitality",
+        "pt-BR": "Vitalidade brasileira"
+      },
+      "description": {
+        "en": "Brazilian Portuguese for everyday life, study and the Celpe-Bras exam.",
+        "pt-BR": "Português brasileiro para o dia a dia, os estudos e o exame Celpe-Bras."
+      },
+      "headline": {
+        "en": [
+          "At home",
+          "in Brazil."
+        ],
+        "pt-BR": [
+          "Em casa",
+          "no Brasil."
+        ]
+      }
+    }
   }
 }

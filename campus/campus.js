@@ -214,11 +214,12 @@ async function billing(panel,lead){
 }
 function render(){
  const current=roster.people.find(x=>x.id===caseId);
- document.body.className=current?.programme?.startsWith('english_')?'english':current?.programme?.startsWith('portuguese_')?'portuguese':'';
+ document.body.className=current?.programme?.startsWith('english_')?'english':/^(?:ashtra_portuguese|portuguese_)/.test(current?.programme||'')?'portuguese':'';
  let mast=el('campus-identity');
  if(!mast){mast=document.createElement('section');mast.id='campus-identity';el('desk').prepend(mast);}
  const school=document.body.className==='english'?t('English School','Escola de Inglês'):document.body.className==='portuguese'?t('Portuguese School','Escola de Português'):'ASH-TRA';
- mast.innerHTML='<div class="campus-identity-mark"><img src="/assets/brand/ash-tra-logo.png" alt=""><span>ASH-TRA · Campus</span></div><div><p class="kicker">'+esc(school)+'</p><h2>'+esc(current?.name||t('Your learning space','Seu espaço de aprendizagem'))+'</h2><p>'+t('Private educational environment','Ambiente educacional privado')+'</p></div>';
+ const seal=document.body.className||'parent';
+ mast.innerHTML='<div class="campus-identity-mark"><img src="/assets/brand/symbols/'+seal+'-seal-gold.svg" alt=""><span>ASH-TRA · Campus</span></div><div><p class="kicker">'+esc(school)+'</p><h2>'+esc(current?.name||t('Your learning space','Seu espaço de aprendizagem'))+'</h2><p>'+t('Private educational environment','Ambiente educacional privado')+'</p></div>';
  const nav=el('tabs');nav.replaceChildren();
  const opts=options();
  for(const [k,v] of Object.entries(opts)){
@@ -249,6 +250,13 @@ function render(){
  el('view').innerHTML=h;el('view').tabIndex=-1;
  if(el('billing'))billing(el('billing'),caseId);
  if(el('print'))el('print').onclick=()=>window.print();
+ if(tab==='tasks'){
+   const journal=document.createElement('a');
+   journal.className='study-journal';journal.download='';
+   journal.href='/assets/brand/print/'+seal+'-'+t('en','pt-BR')+'-journal.pdf';
+   journal.textContent=t('Download a blank learning journal (PDF)','Baixar diário de aprendizagem em branco (PDF)');
+   el('view').append(journal);
+ }
 }
 el('view').onsubmit=async e=>{
  e.preventDefault();const f=e.target;

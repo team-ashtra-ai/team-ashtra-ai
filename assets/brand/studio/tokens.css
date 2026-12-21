@@ -1,0 +1,43 @@
+@font-face{font-family:bodoni-moda;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/bodoni-moda-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:bodoni-moda;font-weight:400;font-style:italic;font-display:swap;src:url(/media/edition/bodoni-moda-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:cormorant-garamond;font-weight:500;font-style:normal;font-display:swap;src:url(/media/edition/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:cormorant-garamond;font-weight:500;font-style:italic;font-display:swap;src:url(/media/edition/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:cormorant-garamond;font-weight:600;font-style:normal;font-display:swap;src:url(/media/edition/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:source-sans-3;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/source-sans-3-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:source-sans-3;font-weight:400;font-style:italic;font-display:swap;src:url(/media/edition/source-sans-3-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:source-sans-3;font-weight:600;font-style:normal;font-display:swap;src:url(/media/edition/source-sans-3-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:source-sans-3;font-weight:700;font-style:normal;font-display:swap;src:url(/media/edition/source-sans-3-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:pinyon-script;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/pinyon-script-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:charis-sil;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/charis-sil-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:charis-sil;font-weight:400;font-style:normal;font-display:swap;src:url(/media/edition/charis-sil-latin-ext-400-normal.woff2) format("woff2")}
+
+:root{
+  color-scheme:dark;
+  --brand-parent-night:#17141C;--brand-parent-deep:#292330;--brand-parent-plum:#503D4D;
+  --brand-parent-mauve:#89768D;--brand-parent-brass:#C5A574;--brand-parent-linen:#E8DFCF;--brand-parent-chalk:#F2EDE4;
+  --brand-english-night:#111D19;--brand-english-pine:#1B3027;--brand-english-forest:#304D3E;
+  --brand-english-sage:#71876A;--brand-english-oak:#BE9266;--brand-english-stone:#DDD8C8;--brand-english-chalk:#EFEEE4;
+  --brand-portuguese-night:#101D27;--brand-portuguese-coast:#193441;--brand-portuguese-paper:#F0E8D8;--brand-portuguese-brass:#D4AE68;
+  --paper:var(--brand-parent-night);--surface:var(--brand-parent-deep);--soft:var(--brand-parent-deep);--surface-raised:var(--brand-parent-plum);
+  --ink:var(--brand-parent-chalk);--text:var(--brand-parent-linen);--quiet:#C7BBC9;
+  --accent:var(--brand-parent-brass);--foil:var(--accent);--line:rgb(232 223 207 / 25%);
+  --cta-contact:var(--brand-parent-plum);--cta-contact-hover:#67516A;--cta-contact-text:var(--brand-parent-chalk);
+  --cta-whatsapp:#25D366;--cta-whatsapp-hover:#48E17E;--cta-whatsapp-text:#092A16;
+  --focus:#F5DDA9;--success:#A8CFB5;--warning:#E7CA8E;--danger:#F0A7A0;--info:#A6C9D7;
+  --pine:var(--ink);--sea:var(--ink);
+  --serif:cormorant-garamond,Georgia,serif;--sans:source-sans-3,system-ui,sans-serif;--display:bodoni-moda,Georgia,serif;
+  --gutter:clamp(16px,5vw,72px);--content-max:1440px;--reading-width:72ch;
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-6:1.5rem;--space-8:2rem;--space-12:3rem;
+  --radius:2px;--radius-control:2px;--motion-fast:160ms;--motion-standard:260ms;
+  --ease-standard:cubic-bezier(.22,.61,.36,1);--layer-header:3;--layer-menu:5;--layer-dialog:10
+}
+:root[data-school=english],.choices .english{
+  --paper:var(--brand-english-night);--surface:var(--brand-english-pine);--soft:var(--brand-english-pine);--surface-raised:var(--brand-english-forest);
+  --ink:var(--brand-english-chalk);--text:var(--brand-english-stone);--quiet:#B4C4AE;--accent:var(--brand-english-oak);
+  --focus:#F5D7B3;--success:#A9D1B5;--warning:#E9C68C;--danger:#E9A19A;--info:#A8C8D5;
+}
+:root[data-school=portuguese],.choices .portuguese{
+  --paper:var(--brand-portuguese-night);--surface:var(--brand-portuguese-coast);--soft:var(--brand-portuguese-coast);--surface-raised:#275362;
+  --ink:var(--brand-portuguese-paper);--text:var(--brand-portuguese-paper);--quiet:#ADC0BE;--accent:var(--brand-portuguese-brass);
+  --focus:#F4DCA6;--success:#A6D1B5;--warning:#E9C783;--danger:#EDA49E;--info:#A8CEDA;
+}
