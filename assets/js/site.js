@@ -111,6 +111,34 @@
   if (campus) runCampus();
   if (!isPublic) return;
 
+  // A small editorial rule marks section transitions without holding up content.
+  function initGoldDividers() {
+    const sections = document.querySelectorAll(
+      'main[data-layout] .chapter, main.revamp-page > section'
+    );
+    if (!sections.length) return;
+    for (const section of sections) {
+      const divider = document.createElement('span');
+      divider.className = 'gold-divider';
+      divider.setAttribute('aria-hidden', 'true');
+      section.prepend(divider);
+    }
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sections.forEach((section) => section.classList.add('gold-divider-visible'));
+      return;
+    }
+    root.setAttribute('data-folio-reveal', '');
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('gold-divider-visible');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    sections.forEach((section) => observer.observe(section));
+  }
+  initGoldDividers();
+
   // The calculator and enquiry estimates must agree. Never quote a stale rate on error.
   let tuition;
   function hourlyRate() {
@@ -505,6 +533,15 @@
     <a class="ashtra-tool astra-whatsapp" href="${config.whatsapp}" target="_blank" rel="noopener" aria-label="WhatsApp ASH-TRA" title="WhatsApp"></a>
     <button class="ashtra-tool astra-edbot" type="button" aria-label="${openLabel}" title="${openLabel}" aria-controls="edbot" aria-haspopup="dialog" aria-expanded="false"></button>
     <button class="ashtra-tool astra-top" type="button" aria-label="${topLabel}" title="${topLabel}"></button>`;
+    const topButton = tools.querySelector('.astra-top');
+    topButton.insertAdjacentHTML(
+      'beforeend',
+      '<svg class="astra-top-progress" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="astra-top-progress-track" cx="24" cy="24" r="21"></circle><circle class="astra-top-progress-value" cx="24" cy="24" r="21"></circle></svg>',
+    );
+    const pageProgress = document.createElement('div');
+    pageProgress.className = 'site-scroll-progress';
+    pageProgress.setAttribute('aria-hidden', 'true');
+    pageProgress.innerHTML = '<span></span>';
     const panel = document.createElement('dialog');
     panel.id = 'edbot';
     panel.className = 'edbot-panel';
@@ -528,8 +565,50 @@
       <p class="edbot-privacy">${t('EdBot looks up topics on this device. Your question stays here.', 'O EdBot busca assuntos neste aparelho. Sua pergunta fica aqui.')}</p>
       <a class="edbot-cta" href="${path('/contact/')}">${t('Contact the school', 'Falar com a escola')} <span aria-hidden="true">→</span></a>
     </div>`;
-    document.body.append(tools, panel);
+    document.body.append(tools, panel, pageProgress);
     const launcher = tools.querySelector('.astra-edbot');
+    const topProgress = topButton.querySelector('.astra-top-progress-value');
+    const footer = document.querySelector('.at-foot');
+    const exploreHeading = document.querySelector('.at-foot .at-explore-heading');
+    const footerContacts = document.querySelector('.at-foot .at-contact');
+    const desktopFooterBehavior = window.matchMedia('(min-width: 48rem)');
+    const wideFooterBehavior = window.matchMedia('(min-width: 90rem)');
+    let footerClearance = 0;
+    let scrollFrame = 0;
+    const updateScrollDecorations = () => {
+      const root = document.documentElement;
+      const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+      const progress = maxScroll ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      pageProgress.firstElementChild.style.transform = `scaleX(${progress})`;
+      topProgress.style.strokeDasharray = '131.95';
+      topProgress.style.strokeDashoffset = `${131.95 * (1 - progress)}`;
+
+      const stopLine = wideFooterBehavior.matches
+        ? exploreHeading
+        : desktopFooterBehavior.matches
+          ? footerContacts
+          : footer;
+      if (stopLine) {
+        const baseBottom = Math.max(
+          0,
+          window.innerHeight - tools.getBoundingClientRect().bottom - footerClearance,
+        );
+        const boundaryTop = stopLine.getBoundingClientRect().top;
+        footerClearance = Math.max(0, window.innerHeight - boundaryTop + 12 - baseBottom);
+        tools.style.setProperty('--footer-clearance', `${footerClearance}px`);
+      } else {
+        footerClearance = 0;
+        tools.style.setProperty('--footer-clearance', '0px');
+      }
+      scrollFrame = 0;
+    };
+    const queueScrollDecorations = () => {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(updateScrollDecorations);
+    };
+    window.addEventListener('scroll', queueScrollDecorations, { passive: true });
+    window.addEventListener('resize', queueScrollDecorations, { passive: true });
+    queueScrollDecorations();
     const answer = panel.querySelector('.edbot-answer');
     const choices = panel.querySelector('.edbot-topics');
     const form = panel.querySelector('form');
@@ -596,7 +675,7 @@
       launcher.setAttribute('aria-expanded', 'false');
       launcher.focus({ preventScroll: true });
     });
-    tools.querySelector('.astra-top').addEventListener('click', () => {
+    topButton.addEventListener('click', () => {
       document.querySelector('.at-head .at-logo')?.focus({ preventScroll: true });
       window.scrollTo({
         top: 0,
@@ -1236,10 +1315,67 @@
     const form = by('study-request'),
       review = by('review-request'),
       fields = form.elements;
+    const stages = [...form.querySelectorAll(':scope > fieldset')];
+    const stageNames = locale === 'en'
+      ? ['Your plans', 'Preferred time', 'Your details']
+      : ['Seus planos', 'Horário preferido', 'Seus dados'];
+    const progress = document.createElement('nav');
+    progress.className = 'form-progress';
+    progress.setAttribute('aria-label', text('Request progress', 'Etapas da solicitação'));
+    progress.setAttribute('aria-live', 'polite');
+    const progressList = document.createElement('ol');
+    progress.append(progressList);
+    const stageStatus = document.createElement('p');
+    stageStatus.className = 'form-stage-status';
+    const controls = document.createElement('div');
+    controls.className = 'form-stage-controls';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'form-back';
+    back.textContent = text('Back', 'Voltar');
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'form-next';
+    next.textContent = text('Continue', 'Continuar');
+    controls.append(back, next);
+    form.insertBefore(progress, stages[0]);
+    form.insertBefore(stageStatus, stages[0]);
+    form.insertBefore(controls, by('verification'));
+    let activeStage = 0;
+    const touched = new WeakSet();
+    const feedback = new WeakMap();
     const result = by('request-result'),
       send = by('confirm-request'),
       edit = by('edit-request');
     const { intent, service, units, goal, full, email, privacy, accurate, day, hour, alternative } = fields;
+    // Keep the browser's validation constraints, while exposing the result beside
+    // each field as soon as the visitor has interacted with it.
+    function fieldFeedback(control) {
+      if (!control.matches('input, select, textarea') || control.type === 'hidden' || control.disabled) return;
+      let note = feedback.get(control);
+      if (!note) {
+        note = document.createElement('small');
+        note.className = 'field-feedback';
+        note.id = 'field-feedback-' + Math.random().toString(36).slice(2);
+        note.setAttribute('aria-live', 'polite');
+        control.insertAdjacentElement('afterend', note);
+        const described = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        control.setAttribute('aria-describedby', [...described, note.id].join(' '));
+        feedback.set(control, note);
+      }
+      if (!touched.has(control)) return;
+      const valid = control.checkValidity();
+      const hasValue = control.type === 'checkbox' ? control.checked : !!String(control.value).trim();
+      control.setAttribute('aria-invalid', String(!valid));
+      control.classList.toggle('is-valid', valid && hasValue);
+      note.dataset.state = valid ? (hasValue ? 'valid' : '') : 'invalid';
+      note.textContent = valid
+        ? (hasValue ? text('Looks good.', 'Tudo certo.') : '')
+        : (control.validationMessage || text('Check this field.', 'Confira este campo.'));
+    }
+    function refreshFeedback() {
+      [...form.querySelectorAll('input, select, textarea')].forEach(fieldFeedback);
+    }
     const sitekey = config.sitekey;
     if (!sitekey) return;
     const params = new URLSearchParams(location.search);
@@ -1353,14 +1489,77 @@
         goal.value && goal.value.trim().length < 3 ? text('Please add details.', 'Acrescente detalhes.') : '',
       );
       timing();
+      refreshFeedback();
+      renderStage();
     }
+    function visibleStages() {
+      return stages.filter((stage) => stage !== by('preferences') || !stage.hidden);
+    }
+    function renderStage() {
+      const visible = visibleStages();
+      activeStage = Math.min(activeStage, visible.length - 1);
+      progressList.replaceChildren();
+      visible.forEach((stage) => {
+        const index = stages.indexOf(stage);
+        const item = document.createElement('li');
+        item.textContent = stageNames[index];
+        if (index === stages.indexOf(visible[activeStage])) item.setAttribute('aria-current', 'step');
+        else if (visible.indexOf(stage) < activeStage) item.className = 'is-complete';
+        progressList.append(item);
+      });
+      stages.forEach((stage) => { stage.hidden = visible[activeStage] !== stage; });
+      const current = visible[activeStage];
+      stageStatus.textContent = text('Step ', 'Etapa ') + (activeStage + 1) + text(' of ', ' de ') + visible.length + ' · ' + stageNames[stages.indexOf(current)];
+      back.hidden = activeStage === 0;
+      next.hidden = activeStage === visible.length - 1;
+      by('verification').hidden = activeStage !== visible.length - 1;
+      form.querySelector('[type="submit"]').hidden = activeStage !== visible.length - 1;
+    }
+    function advance(direction) {
+      const visible = visibleStages();
+      if (direction > 0) {
+        update();
+        const current = visible[activeStage];
+        const invalid = [...current.querySelectorAll('input, select, textarea')].find((control) => !control.disabled && !control.checkValidity());
+        if (invalid) {
+          touched.add(invalid);
+          fieldFeedback(invalid);
+          invalid.reportValidity();
+          return;
+        }
+      }
+      activeStage = Math.max(0, Math.min(visible.length - 1, activeStage + direction));
+      renderStage();
+      const first = visibleStages()[activeStage].querySelector('input:not([type="hidden"]), select, textarea, button');
+      if (first) first.focus({ preventScroll: true });
+      visibleStages()[activeStage].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    back.addEventListener('click', () => advance(-1));
+    next.addEventListener('click', () => advance(1));
     let weekly = service.value === 'study';
     service.addEventListener('change', () => {
       if (weekly !== (service.value === 'study')) units.value = '';
       weekly = service.value === 'study';
     });
-    form.addEventListener('input', update);
-    form.addEventListener('change', update);
+    form.addEventListener('focusout', (event) => {
+      if (event.target.matches('input, select, textarea')) {
+        touched.add(event.target);
+        fieldFeedback(event.target);
+      }
+    });
+    form.addEventListener('input', (event) => {
+      if (event.target.matches('input, select, textarea')) {
+        if (touched.has(event.target)) fieldFeedback(event.target);
+      }
+      update();
+    });
+    form.addEventListener('change', (event) => {
+      if (event.target.matches('input, select, textarea')) {
+        touched.add(event.target);
+        fieldFeedback(event.target);
+      }
+      update();
+    });
     update();
     const selected = (s) => s.selectedOptions[0].textContent;
     const school = english
@@ -1438,7 +1637,10 @@
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       update();
-      if (busy || !form.reportValidity()) return;
+      if (busy) return;
+      [...form.querySelectorAll('input, select, textarea')].filter((field) => !field.disabled).forEach((field) => touched.add(field));
+      refreshFeedback();
+      if (!form.reportValidity()) return;
       if (!proof) {
         unavailable();
         retry.focus();
@@ -1528,11 +1730,26 @@
         result.dataset.status = 'success';
         result.tabIndex = -1;
         result.focus();
-        result.textContent =
-          text(
-            'Received for staff review. This does not confirm a booking or admission. Reference ',
-            'Recebida para análise. Isto não confirma agendamento nem admissão. Referência ',
-          ) + request.id;
+        const receipt = document.createElement('span');
+        receipt.className = 'intake-receipt';
+        const seal = document.createElement('span');
+        seal.className = 'intake-receipt__seal';
+        seal.setAttribute('aria-hidden', 'true');
+        seal.innerHTML = '<svg viewBox="0 0 48 48" focusable="false"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></svg>';
+        const copy = document.createElement('span');
+        copy.className = 'intake-receipt__copy';
+        const title = document.createElement('strong');
+        title.textContent = text('Thank you, ', 'Obrigada, ') + request.name.split(/\s+/)[0] + text(' — your request is with us.', ' — sua solicitação chegou.');
+        const next = document.createElement('span');
+        next.textContent = text(
+          'Our team will review your details and reply to the email address you provided. This confirms receipt for review; it does not confirm a booking or admission.',
+          'Nossa equipe vai analisar seus dados e responder pelo e-mail informado. Esta confirmação registra o recebimento para análise; não confirma agendamento nem admissão.',
+        );
+        const reference = document.createElement('small');
+        reference.textContent = text('Reference · ', 'Protocolo · ') + request.id;
+        copy.append(title, next, reference);
+        receipt.append(seal, copy);
+        result.replaceChildren(receipt);
         form.reset();
         request = null;
       } catch {

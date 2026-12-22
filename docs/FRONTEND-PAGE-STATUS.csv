@@ -162,7 +162,7 @@ route,language,data_layout,composition_status,responsive_status
 /help/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /knowledge/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /legal/academic-integrity/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/legal/accessibility/,en,letter,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/accessibility/,en,accessibility-statement,accessibility statement composition rebuilt,browser sweep pending after rebuild
 /legal/conduct/,en,letter,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /legal/cookie-preferences/,en,desk,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /legal/cookies/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
@@ -384,7 +384,7 @@ route,language,data_layout,composition_status,responsive_status
 /pt-br/help/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/knowledge/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/legal/academic-integrity/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/legal/accessibility/,pt-BR,letter,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/accessibility/,pt-BR,accessibility-statement,accessibility statement composition rebuilt,browser sweep pending after rebuild
 /pt-br/legal/conduct/,pt-BR,letter,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/legal/cookie-preferences/,pt-BR,desk,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/legal/cookies/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
