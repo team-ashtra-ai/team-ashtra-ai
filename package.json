@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node scripts/preview.mjs",
     "start": "npm run dev",
-    "check": "node --check assets/js/site.js && node scripts/check.mjs",
+    "sync:shell": "node scripts/sync-public-shell.mjs",
+    "check": "node --check assets/js/site.js && node scripts/sync-public-shell.mjs --check && node scripts/check.mjs",
     "test:forms": "node scripts/check_form_handlers.cjs",
     "test": "npm run check && npm run test:forms",
     "public:check": "npm test",

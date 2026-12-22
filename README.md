@@ -12,7 +12,7 @@ Run `npm test` before publishing. Cloudflare Pages deploys the repository root f
 
 | Change | File |
 | --- | --- |
-| Announcements, header, menu, footer and directory | `partials/site/index.html` |
+| Announcements, header, menu, footer and directory | `partials/site/index.html`, synchronized into public page HTML with `npm run sync:shell` |
 | Portuguese labels for shared controls | `assets/data/pt-br.json` |
 | Styles for the schools, Campus and Brand Studio | `assets/css/site.css` |
 | Page interactions, forms, sign-in, calendar and downloads | `assets/js/site.js` |
@@ -22,7 +22,9 @@ Run `npm test` before publishing. Cloudflare Pages deploys the repository root f
 | Optional exports, tests and backend code | `scripts/` |
 | Editorial sources, design references and operating notes | `docs/` |
 
-Use canonical English destinations in the shared navigation. The script resolves the equivalent local address for Portuguese. The page itself contains its content, metadata and basic navigation, so readers can still reach the sitemap, contact and privacy links if the shared menu fails to load.
+Keep English destinations in the shared source partial. The synchronizer writes the equivalent Portuguese destinations into Brazilian Portuguese pages. Page content, metadata and the complete shared shell are present in each page document.
+
+Public pages include the complete shared header and footer in their initial HTML. After editing `partials/site/index.html` or `assets/data/pt-br.json`, run `npm run sync:shell` to update the English and Brazilian Portuguese page copies before testing and publishing. Ordinary public navigation does not wait for a partial request. Campus sign-in retains its separate language and account controls.
 
 For a rate change, update both pricing pages’ static fallback text alongside the JSON. The test checks that they agree. For new pages, add the language pair, navigation links, sitemap entries and release count. The optional `npm run seo:build` refreshes discovery files locally.
 

@@ -62,6 +62,12 @@ for (const [path, markup] of pages) {
     assert.ok(markup.includes('/assets/css/site.css') && markup.includes('/assets/js/site.js'), path);
     assert.ok(!markup.includes('shellPending'), path + ' must not use the retired shell-pending state');
     assert.ok(markup.includes('<main') && markup.includes('</main>'), path);
+    if (/<html\b[^>]*\bdata-public\b/.test(markup) && !/<html\b[^>]*\bdata-campus\b/.test(markup)) {
+      assert.ok(markup.includes('<header class="at at-head">'), path + ' must include the shared header in initial HTML');
+      assert.ok(markup.includes('<footer class="at at-foot">'), path + ' must include the shared footer in initial HTML');
+      assert.ok(!markup.includes('site-fallback'), path + ' must not depend on replacement navigation');
+      assert.ok(!markup.includes('href="/partials/site/"'), path + ' must not preload a runtime shell');
+    }
     if (indexed.has(path)) {
       assert.ok(markup.includes('rel="canonical" href="' + origin + path + '"'), path);
       assert.ok(!markup.includes('content="noindex'), path);

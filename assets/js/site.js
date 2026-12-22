@@ -34,19 +34,16 @@
           .then((r) => r.json())
           .catch(() => null)
       : null;
-  const shellReady = isPublic
-    ? local('/partials/site/')
-        .then((r) => r.text())
-        .catch(() => null)
+  const shellReady = campus && isPublic
+    ? local('/partials/site/').then((r) => r.text()).catch(() => null)
     : null;
-  // Optional shared content and translations must never hold up unrelated
-  // controls. Floating actions can now initialise while these requests finish.
+  // Optional translations never hold up page content or independent controls.
   let labels = null;
   labelsReady?.then((data) => {
     labels = data;
     const head = document.querySelector('.at-head');
     const foot = document.querySelector('.at-foot');
-    if (portuguese && labels && head && foot) bilingual([head, foot])(true);
+    if (campus && portuguese && head && foot) bilingual([head, foot])(true);
   });
 
   // Keep the original strings so that changing language never resets a session or draft.
@@ -89,7 +86,7 @@
     return (pt) => changes.forEach((change) => change(pt));
   }
 
-  function installNavigation(markup) {
+  function installCampusNavigation(markup) {
     if (!markup) return false;
     const template = document.createElement('template');
     template.innerHTML = markup;
@@ -99,36 +96,18 @@
     const account = header?.querySelector('.at-account>div');
     const previous = document.querySelector('header.site-fallback');
     const bottom = document.querySelector('footer.site-fallback');
-    if (
-      !header ||
-      !footer ||
-      !picker ||
-      !account ||
-      !previous ||
-      !bottom ||
-      !header.querySelector('#at-menu')
-    )
-      return false;
-    if (campus) {
-      picker.replaceWith(previous.querySelector('#language'));
-      account.append(previous.querySelector('#logout'));
-    } else {
-      const other = previous.querySelector('.read-language');
-      picker.href = other.href;
-      picker.hreflang = other.hreflang;
-      if (portuguese)
-        picker.innerHTML =
-          '<svg viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path fill="#fff" d="M0 0h24v16H0z"/><path fill="#169b62" d="M0 0h8v16H0z"/><path fill="#ff883e" d="M16 0h8v16h-8z"/></svg>';
-    }
+    const language = previous?.querySelector('#language');
+    const logout = previous?.querySelector('#logout');
+    if (!header || !footer || !picker || !account || !language || !logout || !bottom) return false;
+    picker.replaceWith(language);
+    account.append(logout);
     previous.replaceWith(header);
     bottom.replaceWith(footer);
-    if (portuguese) bilingual([header, footer])(true);
+    if (portuguese && labels) bilingual([header, footer])(true);
     return true;
   }
-  if (isPublic)
-    shellReady.then((markup) => {
-      if (installNavigation(markup)) initNavigation();
-    });
+  if (campus && isPublic) shellReady.then((markup) => installCampusNavigation(markup) && initNavigation());
+  else if (isPublic) initNavigation();
   if (campus) runCampus();
   if (!isPublic) return;
 

@@ -6388,14 +6388,6 @@
       min-height: 44px;
       margin-left: auto;
     }
-    .at-toggle[hidden] + #at-menu:not(:target) {
-      display: none;
-    }
-  }
-  @supports not selector(:has(*)) {
-    .at-toggle[hidden] + #at-menu:not(:target) {
-      display: block;
-    }
   }
   .at #at-menu[hidden] {
     display: none;
