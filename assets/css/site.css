@@ -6364,11 +6364,6 @@
   .at #at-menu[hidden] {
     display: none;
   }
-  body:has(> .ashtra-tools) main.wrap[data-layout="parent-home"] {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-  }
   .home-cover {
     position: relative;
     display: grid;
@@ -7809,10 +7804,6 @@
         clamp(44px, 39px + 1.1vw, 56px) + clamp(0.6rem, 1.15vw, 1.25rem) + 18px + env(safe-area-inset-right)
       );
     }
-    body:has(> .ashtra-tools) main.wrap {
-      width: min(var(--content-max), 100% - var(--gutter) - max(var(--gutter), var(--tool-margin)));
-      margin-left: max(var(--gutter), (100% - var(--content-max)) / 2);
-    }
     body:has(> .ashtra-tools) .at-foot {
       padding-right: max(var(--padX), var(--tool-margin));
       padding-bottom: calc(2rem + env(safe-area-inset-bottom));
@@ -9174,6 +9165,12 @@ html[data-public] .at {
 html[data-public] .at-head > :is(.at-alert, .at-util, .at-base, #at-menu),
 html[data-public] .at-foot {
   padding-inline: var(--layout-inline);
+}
+html[data-public][data-shell-pending] .site-fallback { visibility: hidden; }
+html[data-public] .at-head .at-util {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 html[data-public] .at-foot {
   padding-inline: var(--padX);

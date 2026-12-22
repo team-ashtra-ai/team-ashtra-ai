@@ -124,7 +124,13 @@
     bottom.replaceWith(footer);
     if (portuguese) bilingual([header, footer])(true);
   }
-  if (isPublic) shellReady.then(installNavigation).catch(() => {});
+  if (isPublic)
+    shellReady.then((markup) => {
+      installNavigation(markup);
+      delete root.dataset.shellPending;
+    }).catch(() => {
+      delete root.dataset.shellPending;
+    });
   if (campus) runCampus();
   if (!isPublic) return;
 
