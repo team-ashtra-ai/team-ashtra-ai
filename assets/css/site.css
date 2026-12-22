@@ -8725,20 +8725,20 @@ body.portuguese {
   .at-head.at .at-alert[hidden] { display: none; }
   .at-head.at .at-alert:not([hidden]) {
     display: flex;
-    height: 31px;
-    min-height: 31px;
+    height: 34px;
+    min-height: 34px;
     padding: 0 var(--padX, max(4vw, (100% - 1320px) / 2));
     gap: 0;
     overflow: hidden;
     background: #302832;
     color: #f3ebdd;
-    font: 500 12px/1.2 source-sans-3, system-ui, sans-serif;
+    font: 500 13px/1.2 source-sans-3, system-ui, sans-serif;
   }
   .at-head.at .at-alert .at-stories { flex: 1 1 auto; min-width: 0; overflow: hidden; }
   .at-head.at .at-alert .at-story {
     display: none;
     align-items: stretch;
-    height: 31px;
+    height: 34px;
     min-width: 0;
     padding: 0;
     color: #f3ebdd;
@@ -8758,9 +8758,9 @@ body.portuguese {
   }
   .at-head.at .at-alert .at-story > span > .icon {
     box-sizing: border-box;
-    flex: 0 0 31px;
-    width: 31px;
-    height: 31px;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
     padding: 7px;
     color: #17141c;
     background: #c5a574;
@@ -8779,7 +8779,7 @@ body.portuguese {
     flex: 0 0 auto;
     align-items: center;
     gap: 7px;
-    min-height: 31px;
+    min-height: 34px;
     max-width: 42%;
     padding: 0 12px;
     overflow: hidden;
@@ -9129,7 +9129,7 @@ body.portuguese {
 /* Sitewide public layout tokens. Components can vary in composition while
    sharing the same fluid page edges, reading measure and vertical rhythm. */
 html[data-public] {
-  --layout-gutter: clamp(1rem, 2.4vw, 3rem);
+  --layout-gutter: clamp(1rem, 3vw, 4rem);
   --layout-reading: min(100%, 72rem);
   --layout-wide: 100%;
   --layout-inline: var(--layout-gutter);
@@ -9163,7 +9163,7 @@ html[data-public] .at {
   --padX: var(--layout-inline);
 }
 html[data-public] .at-head {
-  --header-width: 100%;
+  --header-width: min(100%, 112rem);
   --header-gutter: var(--layout-gutter);
 }
 html[data-public][data-shell-pending] .site-fallback { visibility: hidden; }
