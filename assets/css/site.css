@@ -5617,7 +5617,7 @@
     width: min(calc(100% - 2 * var(--header-gutter)), var(--header-width));
     min-height: 2.55rem;
     margin: 0 auto;
-    padding-inline: clamp(1rem, 4.2vw, 3.75rem);
+    padding-inline: 0;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -5938,7 +5938,7 @@
     }
     .at-head .at-util {
       min-height: 2.25rem;
-      padding-inline: var(--header-gutter);
+      padding-inline: 0;
     }
     .at-head .at-utility-links,
     .at-head .at-account {
@@ -6022,7 +6022,7 @@
     min-height: 48px;
     justify-content: space-between;
     /* Width is already bounded by the same container as the main navigation. */
-    padding-inline: clamp(0.4rem, 2vw, 1.75rem);
+    padding-inline: 0;
     font-size: 0.82rem;
     background: #202024;
     border: 1px solid #ffffff12;
@@ -8794,7 +8794,7 @@ body.portuguese {
   @media (max-width: 48rem) {
     .at-head .at-util {
       gap: 0.25rem;
-      padding: 0.12rem 0.25rem;
+      padding-block: 0.12rem;
     }
     .at-head .at-util .at-utility-links {
       gap: 0.25rem;
@@ -8846,6 +8846,7 @@ body.portuguese {
     align-items: stretch;
     min-height: 2.125rem;
     min-width: 0;
+    padding: 0;
     color: #f3ebdd;
   }
   html[data-public] .at-head .at-story[aria-hidden="false"] { display: flex; }
@@ -8946,7 +8947,7 @@ body.portuguese {
   @media (max-width: 46rem) {
     html[data-public] .at-head .at-alert:not([hidden]) {
       min-height: 2.75rem;
-      padding-inline: 0.5rem;
+      padding-inline: var(--layout-edge);
       font-size: 0.875rem;
     }
     html[data-public] .at-head .at-story[aria-hidden="false"] {
