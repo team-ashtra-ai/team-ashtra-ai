@@ -9156,9 +9156,28 @@ html[data-public] .at-head .at-util :is(.at-utility-links a, .at-account > summa
 html[data-public] .at-head .at-base { min-height: clamp(4.25rem, 5.2vw, 5rem); }
 html[data-public] .about-editorial .chapter .prose { max-width: var(--layout-reading); }
 html[data-public] .at-head .at-util {
+  min-height: 2.25rem;
+  margin-block: 0;
   border: 0;
   border-radius: 0;
   box-shadow: none;
+}
+html[data-public] .at-head .at-util .at-account > summary,
+html[data-public] .at-head .at-util .at-language-switch > .read-language {
+  box-sizing: border-box;
+  min-width: 3.25rem;
+  min-height: 2rem;
+  padding-inline: 0.55rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 2px;
+  background: #17141c;
+}
+html[data-public] .at-head .at-util .at-account > summary { border-color: var(--ui-line); }
+html[data-public] .at-head .at-util .at-account > summary:after { color: var(--ui-metal); }
+html[data-public] .at-head #at-menu > .at-action {
+  min-height: 2.5rem;
+  padding-inline: 0.8rem;
+  border-radius: 2px;
 }
 html[data-public] .at-foot {
   padding-inline: var(--padX);
