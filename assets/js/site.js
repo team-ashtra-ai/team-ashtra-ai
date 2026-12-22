@@ -187,22 +187,16 @@
     document.addEventListener('campus-language', () => queueMicrotask(nameUtilities));
     const bar = head.querySelector('.at-alert');
     if (bar) {
-      const key = 'ashtra.notice.dismissed';
       const slides = [...bar.querySelectorAll('.at-story')];
-      const dismiss = bar.querySelector('[data-dismiss]');
       const feedback = bar.querySelector('.at-feedback');
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const interval = Math.max(5000, Number(bar.dataset.interval) * 1000 || 12000);
-      let dismissed = false,
-        paused = motion.matches;
+      let paused = motion.matches;
       let hovering = matchMedia('(hover: hover)').matches && bar.matches(':hover');
       let active,
         available = [],
         rotation,
         boundary;
-      try {
-        dismissed = localStorage.getItem(key) === '1';
-      } catch {}
 
       const rotationControl = bar.querySelector('[data-rotation]');
       function updateRotation() {
@@ -271,12 +265,11 @@
           return start <= now && now < end;
         });
         const focused = document.activeElement;
-        bar.hidden = dismissed || !available.length;
-        dismiss.hidden = false;
+        bar.hidden = !available.length;
         updateRotation();
         if (bar.contains(focused)) {
           if (bar.hidden) focusHeader();
-          else if (active?.contains(focused) && !available.includes(active)) dismiss.focus();
+          else if (active?.contains(focused) && !available.includes(active)) focusHeader();
         }
         show(available.includes(active) ? active : available[0]);
         if (!dismissed && Number.isFinite(next)) {
@@ -303,20 +296,6 @@
       bar.addEventListener('focusin', schedule);
       bar.addEventListener('focusout', () => queueMicrotask(schedule));
       document.addEventListener('visibilitychange', refresh);
-      window.addEventListener('storage', (e) => {
-        if (e.key === key || e.key === null) {
-          dismissed = e.newValue === '1';
-          refresh();
-        }
-      });
-      dismiss.onclick = () => {
-        dismissed = true;
-        try {
-          localStorage.setItem(key, '1');
-        } catch {}
-        refresh();
-        if (!head.contains(document.activeElement)) focusHeader();
-      };
       const reset = document.querySelector('[data-reset-notice]');
       if (reset)
         reset.onclick = () => {

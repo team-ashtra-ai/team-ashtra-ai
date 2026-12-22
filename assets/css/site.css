@@ -8730,21 +8730,102 @@ body.portuguese {
     }
   }
 
-  /* Let longer translations wrap instead of hiding the end of a notice. */
-  .at-head.at .at-alert[hidden] {
-    display: none;
-  }
+  /* Architectural announcement ribbon: fixed height, three adjoining zones. */
+  .at-head.at .at-alert[hidden] { display: none; }
   .at-head.at .at-alert:not([hidden]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    background: #d9ba87;
-    color: var(--ui-ink);
-    padding: 0.15rem clamp(0.35rem, 3vw, 3rem);
-    gap: 0.15rem;
-    font:
-      600 1rem/1.25 source-sans-3,
-      system-ui,
-      sans-serif;
+    display: flex;
+    height: 31px;
+    min-height: 31px;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+    background: #302832;
+    color: #f3ebdd;
+    font: 500 12px/1.2 source-sans-3, system-ui, sans-serif;
+  }
+  .at-head.at .at-alert .at-stories { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  .at-head.at .at-alert .at-story {
+    display: none;
+    align-items: stretch;
+    height: 31px;
+    min-width: 0;
+    padding: 0;
+    color: #f3ebdd;
+    white-space: nowrap;
+  }
+  .at-head.at .at-alert .at-story[aria-hidden="false"] { display: flex; }
+  .at-head.at .at-alert .at-story > span {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+    padding: 0 10px 0 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .at-head.at .at-alert .at-story > span > .icon {
+    box-sizing: border-box;
+    flex: 0 0 31px;
+    width: 31px;
+    height: 31px;
+    padding: 7px;
+    color: #17141c;
+    background: #c5a574;
+    stroke-width: 1.7;
+  }
+  .at-head.at .at-alert .at-story > span > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .at-head.at .at-alert .at-story a {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+    min-height: 31px;
+    max-width: 42%;
+    padding: 0 12px;
+    overflow: hidden;
+    color: #f3ebdd;
+    background: #503d4d;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .at-head.at .at-alert .at-story a::after { content: '→'; color: #c5a574; }
+  .at-head.at .at-alert .at-story a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .at-head.at .at-alert [data-rotation] {
+    position: absolute;
+    z-index: 3;
+    width: 1px;
+    height: 1px;
+    min-height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .at-head.at .at-alert [data-rotation]:focus-visible {
+    position: fixed;
+    top: 2px;
+    right: 2px;
+    width: auto;
+    height: auto;
+    padding: 8px 12px;
+    clip-path: none;
+    color: #f3ebdd;
+    background: #302832;
+  }
+  .at-head.at .at-alert .at-feedback { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 30rem) {
+    .at-head.at .at-alert .at-story > span { gap: 5px; padding-right: 5px; }
+    .at-head.at .at-alert .at-story a { max-width: 38%; gap: 4px; padding-inline: 7px; font-size: 10px; }
   }
   .at-head.at .at-alert .at-story {
     color: var(--ui-ink);
