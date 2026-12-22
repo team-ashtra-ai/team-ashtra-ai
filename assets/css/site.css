@@ -8895,6 +8895,15 @@ body.portuguese {
     }
   }
 
+  /* Keep every visible ribbon label within the ivory and antique-gold palette. */
+  .at-head.at .at-alert .at-story,
+  .at-head.at .at-alert .at-story > span,
+  .at-head.at .at-alert .at-story > span > span,
+  .at-head.at .at-alert .at-story a,
+  .at-head.at .at-alert [data-rotation]:focus-visible { color: #f3ebdd; }
+  .at-head.at .at-alert .at-story > span > .icon,
+  .at-head.at .at-alert .at-story a::after { color: #c5a574; }
+
   /* Forms, native selectors, detail panels and the private workspace. */
   body
     :is(main, dialog)
