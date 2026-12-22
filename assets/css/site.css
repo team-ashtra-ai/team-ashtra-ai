@@ -9132,8 +9132,15 @@ html[data-public] {
   --layout-gutter: clamp(1rem, 3vw, 4rem);
   --layout-shell: min(100%, 112rem);
   --layout-reading: min(100%, 72rem);
-  --layout-wide: 100%;
+  --layout-wide: min(100%, 100rem);
   --layout-inline: var(--layout-gutter);
+  --surface-page: #f4f0e8;
+  --surface-raised: #fffdf8;
+  --surface-ink: #19161e;
+  --ink-primary: #222027;
+  --ink-muted: #5a555a;
+  --line-subtle: rgb(34 32 39 / 16%);
+  --focus-ring: #176e77;
   --type-display: clamp(2.75rem, 7vw, 7rem);
   --type-title: clamp(2.35rem, 5vw, 5rem);
   --type-section: clamp(1.75rem, 3vw, 2.65rem);
@@ -9150,6 +9157,16 @@ html[data-public] :where(main, header, footer, section, article, nav, aside, fig
 }
 html[data-public] :where(img, video, canvas, iframe) {
   max-width: 100%;
+}
+html[data-public] :where(button, input, select, textarea) {
+  font: inherit;
+}
+html[data-public] :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+html[data-public] :where(button, [role="button"], input[type="submit"], input[type="button"]) {
+  min-height: 2.75rem;
 }
 html[data-public] :where(main, .at-foot, .at-util, .at-base) > * {
   min-width: 0;
