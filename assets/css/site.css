@@ -9141,6 +9141,7 @@ html[data-public] {
   --layout-gutter: clamp(1rem, 4vw, 3.5rem);
   --layout-reading: min(100%, 72rem);
   --layout-wide: min(100%, 88rem);
+  --layout-inline: max(var(--layout-gutter), calc((100% - 88rem) / 2));
   --space-1: clamp(0.5rem, 0.7vw, 0.75rem);
   --space-2: clamp(0.75rem, 1.2vw, 1.25rem);
   --space-3: clamp(1rem, 2vw, 2rem);
@@ -9168,7 +9169,7 @@ html[data-public] main[data-layout] {
   margin-inline: auto;
 }
 html[data-public] .at {
-  --padX: max(var(--layout-gutter), (100% - 88rem) / 2);
+  --padX: var(--layout-inline);
 }
 html[data-public] .at-foot {
   padding-inline: var(--padX);
