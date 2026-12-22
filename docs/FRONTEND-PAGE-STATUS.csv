@@ -1,9 +1,9 @@
 route,language,data_layout,composition_status,responsive_status
-/,en,parent-home,responsive composition pass,swept 320–3440px; no horizontal overflow
-/403/,en,,pending individual re-composition,not in sitemap; separate review pending
-/404.html,en,,pending individual re-composition,not in sitemap; separate review pending
-/404/,en,,pending individual re-composition,not in sitemap; separate review pending
-/500/,en,,pending individual re-composition,not in sitemap; separate review pending
+/,en,parent-home,landing page composition reviewed,swept 320–3440px; no horizontal overflow
+/403/,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/404.html,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/404/,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/500/,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /about/,en,portrait,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /about/approach/,en,steps,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /about/benefits/,en,dialogue,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
@@ -21,12 +21,12 @@ route,language,data_layout,composition_status,responsive_status
 /admissions/how-to-apply/,en,steps,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /admissions/international/,en,passage,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /admissions/requirements/,en,record,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/application/confirmation/,en,,pending individual re-composition,not in sitemap; separate review pending
-/apply/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/articles/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/assessment/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/assets/brand/studio/,en,,pending individual re-composition,not in sitemap; separate review pending
-/availability/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/application/confirmation/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/apply/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/articles/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/assessment/,en,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/assets/brand/studio/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/availability/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /blog/,en,passage,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /blog/15-hour-language-study-week-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /blog/ask-for-help-solve-problems-portuguese/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
@@ -88,151 +88,151 @@ route,language,data_layout,composition_status,responsive_status
 /blog/why-study-live-londrina-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /blog/why-study-portuguese-in-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /blog/year-in-brazil-worldview/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/book/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/booking/confirmation/,en,,pending individual re-composition,not in sitemap; separate review pending
-/calendar/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/campus/,en,,pending individual re-composition,not in sitemap; separate review pending
-/careers/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/case-studies/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/cefr/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/certificates/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/checkout/,en,,pending individual re-composition,not in sitemap; separate review pending
-/complaints/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/consultation/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/contact/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/book/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/booking/confirmation/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/calendar/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/campus/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/careers/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/case-studies/,en,steps,case-study composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/cefr/,en,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/certificates/,en,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/checkout/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/complaints/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/consultation/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/contact/,en,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /courses/,en,directory,course catalogue directory reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/academic/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/business/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/conversation/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/corporate/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/customised/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/employment/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/general/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/grammar/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/groups/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/immigration/,en,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/intensive/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/interviews/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/listening/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/online/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/private/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/professional/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/pronunciation/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/reading/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/speaking/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/specialist/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/travel/,en,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/university/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/vocabulary/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/courses/writing/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/downloads/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/email/verify/,en,,pending individual re-composition,not in sitemap; separate review pending
-/english/,en,atlantic,responsive composition pass,swept 320–3440px; no horizontal overflow
-/english/about/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/academic-writing/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/academic/,en,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/business/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/contact/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/conversation/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/ielts/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/ielts/academic/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/ielts/general/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/ielts/listening/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/ielts/mocks/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/ielts/reading/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/ielts/speaking-assessment/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/ielts/speaking/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/ielts/writing-assessment/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/ielts/writing/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/personal-statements/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/professional-interviews/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/university-applications/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/english/university-interviews/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/enrolment/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/enrolment/confirmation/,en,,pending individual re-composition,not in sitemap; separate review pending
-/enrolment/requirements/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/events/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/exam-registration/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/exam-resources/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/exam-results/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/examinations/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/faq/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/feedback/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/guides/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/help/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/knowledge/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/academic-integrity/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/accessibility/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/conduct/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/cookie-preferences/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/cookies/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/copyright/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/data-protection/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/disclaimer/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/notice/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/privacy/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/legal/terms/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/letters-of-admission/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/maintenance/,en,,pending individual re-composition,not in sitemap; separate review pending
-/media/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/mock-exams/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/news/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/newsletter/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/newsletter/confirmation/,en,,pending individual re-composition,not in sitemap; separate review pending
-/newsletter/unsubscribe/,en,,pending individual re-composition,not in sitemap; separate review pending
-/orientation/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/courses/academic/,en,portrait,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/business/,en,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/conversation/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/corporate/,en,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/customised/,en,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/employment/,en,steps,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/general/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/grammar/,en,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/groups/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/immigration/,en,passage,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/intensive/,en,steps,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/interviews/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/listening/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/online/,en,desk,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/private/,en,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/professional/,en,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/pronunciation/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/reading/,en,portrait,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/speaking/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/specialist/,en,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/travel/,en,passage,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/university/,en,portrait,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/vocabulary/,en,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/writing/,en,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/downloads/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/email/verify/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/,en,atlantic,landing page composition reviewed,swept 320–3440px; no horizontal overflow
+/english/about/,en,portrait,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/academic-writing/,en,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/academic/,en,passage,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/business/,en,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/contact/,en,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/conversation/,en,portrait,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/,en,portrait,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/academic/,en,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/general/,en,letter,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/listening/,en,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/mocks/,en,steps,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/reading/,en,portrait,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/speaking-assessment/,en,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/speaking/,en,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/writing-assessment/,en,record,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/writing/,en,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/personal-statements/,en,letter,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/professional-interviews/,en,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/university-applications/,en,steps,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/university-interviews/,en,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/enrolment/,en,steps,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/enrolment/confirmation/,en,,Campus protected-entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/enrolment/requirements/,en,desk,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/events/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/exam-registration/,en,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/exam-resources/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/exam-results/,en,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/examinations/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/faq/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/feedback/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/guides/,en,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/help/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/knowledge/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/academic-integrity/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/accessibility/,en,letter,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/conduct/,en,letter,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/cookie-preferences/,en,desk,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/cookies/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/copyright/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/data-protection/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/disclaimer/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/notice/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/privacy/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/terms/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/letters-of-admission/,en,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/maintenance/,en,,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/media/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/mock-exams/,en,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/news/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/newsletter/,en,letter,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/newsletter/confirmation/,en,,Campus protected-entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/newsletter/unsubscribe/,en,,Campus protected-entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/orientation/,en,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /packages/,en,steps,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /payment-information/,en,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /payment-plans/,en,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/payment/failed/,en,,pending individual re-composition,not in sitemap; separate review pending
-/payment/success/,en,,pending individual re-composition,not in sitemap; separate review pending
-/placement/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/payment/failed/,en,,Campus protected-entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/payment/success/,en,,Campus protected-entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/placement/,en,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /policies/cancellation/,en,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /policies/refunds/,en,steps,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portal/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/assessments/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/assignments/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/attendance/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/certificates/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/courses/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/documents/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/invoices/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/lessons/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/login/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/materials/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/messages/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/payments/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/profile/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/progress/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/register/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/reset-password/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/schedule/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/settings/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portal/teachers/,en,,pending individual re-composition,not in sitemap; separate review pending
-/portfolio/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/,en,street,responsive composition pass,swept 320–3440px; no horizontal overflow
-/portuguese/about/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/brazilian/,en,horizon,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/business/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/celpe-bras/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/certificates/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/contact/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/conversation/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/culture/,en,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/documentation/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/everyday/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/foreigners/,en,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/immigration/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/international-students/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/naturalisation/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/professional/,en,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/portuguese/residency/,en,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/portal/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/assessments/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/assignments/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/attendance/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/certificates/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/courses/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/documents/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/invoices/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/lessons/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/login/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/materials/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/messages/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/payments/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/profile/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/progress/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/register/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/reset-password/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/schedule/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/settings/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/teachers/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portfolio/,en,studio,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/,en,street,landing page composition reviewed,swept 320–3440px; no horizontal overflow
+/portuguese/about/,en,portrait,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/brazilian/,en,horizon,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/business/,en,studio,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/celpe-bras/,en,studio,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/certificates/,en,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/contact/,en,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/conversation/,en,dialogue,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/culture/,en,passage,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/documentation/,en,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/everyday/,en,portrait,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/foreigners/,en,passage,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/immigration/,en,steps,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/international-students/,en,portrait,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/naturalisation/,en,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/professional/,en,portrait,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/residency/,en,passage,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pricing/,en,desk,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/proficiency/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/,pt-BR,parent-home,responsive composition pass,swept 320–3440px; no horizontal overflow
-/pt-br/403/,pt-BR,,pending individual re-composition,not in sitemap; separate review pending
-/pt-br/404/,pt-BR,,pending individual re-composition,not in sitemap; separate review pending
-/pt-br/500/,pt-BR,,pending individual re-composition,not in sitemap; separate review pending
+/proficiency/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/,pt-BR,parent-home,landing page composition reviewed,swept 320–3440px; no horizontal overflow
+/pt-br/403/,pt-BR,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/404/,pt-BR,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/500/,pt-BR,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/about/,pt-BR,portrait,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/about/approach/,pt-BR,steps,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/about/benefits/,pt-BR,dialogue,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
@@ -250,10 +250,10 @@ route,language,data_layout,composition_status,responsive_status
 /pt-br/admissions/how-to-apply/,pt-BR,steps,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/admissions/international/,pt-BR,passage,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/admissions/requirements/,pt-BR,record,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/apply/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/articles/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/assessment/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/availability/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/pt-br/apply/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/articles/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/assessment/,pt-BR,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/availability/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/blog/,pt-BR,passage,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/blog/15-hour-language-study-week-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/blog/ask-for-help-solve-problems-portuguese/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
@@ -315,124 +315,124 @@ route,language,data_layout,composition_status,responsive_status
 /pt-br/blog/why-study-live-londrina-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/blog/why-study-portuguese-in-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/blog/year-in-brazil-worldview/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/book/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/calendar/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/careers/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/case-studies/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/cefr/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/certificates/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/complaints/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/consultation/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/contact/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/pt-br/book/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/calendar/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/careers/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/case-studies/,pt-BR,steps,case-study composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/cefr/,pt-BR,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/certificates/,pt-BR,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/complaints/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/consultation/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/contact/,pt-BR,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/courses/,pt-BR,directory,course catalogue directory reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/academic/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/business/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/conversation/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/corporate/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/customised/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/employment/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/general/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/grammar/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/groups/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/immigration/,pt-BR,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/intensive/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/interviews/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/listening/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/online/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/private/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/professional/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/pronunciation/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/reading/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/speaking/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/specialist/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/travel/,pt-BR,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/university/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/vocabulary/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/courses/writing/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/downloads/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/,pt-BR,atlantic,authored section sequence + responsive pass,swept 320–3440px; no horizontal overflow
-/pt-br/english/about/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/academic-writing/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/academic/,pt-BR,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/business/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/contact/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/conversation/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/ielts/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/ielts/academic/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/ielts/general/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/ielts/listening/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/ielts/mocks/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/ielts/reading/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/ielts/speaking-assessment/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/ielts/speaking/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/ielts/writing-assessment/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/ielts/writing/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/personal-statements/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/professional-interviews/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/university-applications/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/english/university-interviews/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/enrolment/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/enrolment/requirements/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/events/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/exam-registration/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/exam-resources/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/exam-results/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/examinations/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/faq/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/feedback/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/guides/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/help/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/knowledge/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/academic-integrity/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/accessibility/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/conduct/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/cookie-preferences/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/cookies/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/copyright/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/data-protection/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/disclaimer/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/notice/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/privacy/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/legal/terms/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/letters-of-admission/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/maintenance/,pt-BR,,pending individual re-composition,not in sitemap; separate review pending
-/pt-br/media/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/mock-exams/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/news/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/newsletter/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/orientation/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/pt-br/courses/academic/,pt-BR,portrait,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/business/,pt-BR,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/conversation/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/corporate/,pt-BR,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/customised/,pt-BR,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/employment/,pt-BR,steps,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/general/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/grammar/,pt-BR,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/groups/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/immigration/,pt-BR,passage,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/intensive/,pt-BR,steps,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/interviews/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/listening/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/online/,pt-BR,desk,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/private/,pt-BR,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/professional/,pt-BR,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/pronunciation/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/reading/,pt-BR,portrait,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/speaking/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/specialist/,pt-BR,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/travel/,pt-BR,passage,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/university/,pt-BR,portrait,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/vocabulary/,pt-BR,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/writing/,pt-BR,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/downloads/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/,pt-BR,atlantic,landing page composition reviewed,swept 320–3440px; no horizontal overflow
+/pt-br/english/about/,pt-BR,portrait,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/academic-writing/,pt-BR,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/academic/,pt-BR,passage,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/business/,pt-BR,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/contact/,pt-BR,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/conversation/,pt-BR,portrait,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/,pt-BR,portrait,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/academic/,pt-BR,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/general/,pt-BR,letter,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/listening/,pt-BR,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/mocks/,pt-BR,steps,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/reading/,pt-BR,portrait,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/speaking-assessment/,pt-BR,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/speaking/,pt-BR,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/writing-assessment/,pt-BR,record,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/writing/,pt-BR,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/personal-statements/,pt-BR,letter,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/professional-interviews/,pt-BR,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/university-applications/,pt-BR,steps,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/university-interviews/,pt-BR,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/enrolment/,pt-BR,steps,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/enrolment/requirements/,pt-BR,desk,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/events/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/exam-registration/,pt-BR,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/exam-resources/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/exam-results/,pt-BR,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/examinations/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/faq/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/feedback/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/guides/,pt-BR,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/help/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/knowledge/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/academic-integrity/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/accessibility/,pt-BR,letter,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/conduct/,pt-BR,letter,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/cookie-preferences/,pt-BR,desk,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/cookies/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/copyright/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/data-protection/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/disclaimer/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/notice/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/privacy/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/legal/terms/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/letters-of-admission/,pt-BR,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/maintenance/,pt-BR,,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/media/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/mock-exams/,pt-BR,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/news/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/newsletter/,pt-BR,letter,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/orientation/,pt-BR,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/packages/,pt-BR,steps,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/payment-information/,pt-BR,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/payment-plans/,pt-BR,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/placement/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/pt-br/placement/,pt-BR,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/policies/cancellation/,pt-BR,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/policies/refunds/,pt-BR,steps,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/portfolio/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/,pt-BR,street,authored section sequence + responsive pass,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/about/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/brazilian/,pt-BR,horizon,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/business/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/celpe-bras/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/certificates/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/contact/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/conversation/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/culture/,pt-BR,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/documentation/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/everyday/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/foreigners/,pt-BR,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/immigration/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/international-students/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/naturalisation/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/professional/,pt-BR,portrait,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/portuguese/residency/,pt-BR,passage,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/pt-br/portfolio/,pt-BR,studio,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/,pt-BR,street,landing page composition reviewed,swept 320–3440px; no horizontal overflow
+/pt-br/portuguese/about/,pt-BR,portrait,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/brazilian/,pt-BR,horizon,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/business/,pt-BR,studio,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/celpe-bras/,pt-BR,studio,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/certificates/,pt-BR,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/contact/,pt-BR,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/conversation/,pt-BR,dialogue,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/culture/,pt-BR,passage,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/documentation/,pt-BR,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/everyday/,pt-BR,portrait,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/foreigners/,pt-BR,passage,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/immigration/,pt-BR,steps,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/international-students/,pt-BR,portrait,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/naturalisation/,pt-BR,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/professional/,pt-BR,portrait,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/residency/,pt-BR,passage,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/pricing/,pt-BR,desk,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/proficiency/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/report/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/request-information/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/pt-br/proficiency/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/report/,pt-BR,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/request-information/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/request-quote/,pt-BR,desk,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/resources/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/reviews/,pt-BR,directory,responsive family reflow pass,swept 320–3440px; no horizontal overflow
-/pt-br/schedules/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/pt-br/resources/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/reviews/,pt-BR,directory,review directory composition reviewed,swept 320–3440px; no horizontal overflow
+/pt-br/schedules/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/school/,pt-BR,passage,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/school/curriculum/,pt-BR,portrait,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/school/environment/,pt-BR,desk,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
@@ -441,40 +441,40 @@ route,language,data_layout,composition_status,responsive_status
 /pt-br/school/standards/,pt-BR,record,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/school/teachers/,pt-BR,directory,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/school/teachers/ashlyn/,pt-BR,portrait,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/search/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/services/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/sitemap/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/academic-feedback/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/academic-support/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/assessment-policy/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/attendance-policy/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/cancel/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/conduct/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/handbook/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/homework/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/library/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/progress/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/proof-of-enrolment/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/proof-of-payment/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/request-certificate/,pt-BR,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/request-documents/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/reschedule/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/support/,pt-BR,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/technical-support/,pt-BR,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/students/wellbeing/,pt-BR,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/success-stories/,pt-BR,testimony,responsive family reflow pass,swept 320–3440px; no horizontal overflow
-/pt-br/support/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/testimonials/,pt-BR,testimony,responsive family reflow pass,swept 320–3440px; no horizontal overflow
-/pt-br/trial/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/verify/,pt-BR,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/webinars/,pt-BR,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/pt-br/workshops/,pt-BR,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/report/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/request-information/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/pt-br/search/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/services/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/sitemap/,pt-BR,directory,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/academic-feedback/,pt-BR,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/academic-support/,pt-BR,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/assessment-policy/,pt-BR,steps,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/attendance-policy/,pt-BR,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/cancel/,pt-BR,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/conduct/,pt-BR,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/handbook/,pt-BR,directory,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/homework/,pt-BR,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/library/,pt-BR,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/progress/,pt-BR,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/proof-of-enrolment/,pt-BR,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/proof-of-payment/,pt-BR,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/request-certificate/,pt-BR,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/request-documents/,pt-BR,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/reschedule/,pt-BR,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/support/,pt-BR,directory,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/technical-support/,pt-BR,steps,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/students/wellbeing/,pt-BR,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/success-stories/,pt-BR,testimony,testimonial composition reviewed,swept 320–3440px; no horizontal overflow
+/pt-br/support/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/testimonials/,pt-BR,testimony,testimonial composition reviewed,swept 320–3440px; no horizontal overflow
+/pt-br/trial/,pt-BR,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/verify/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/webinars/,pt-BR,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/workshops/,pt-BR,studio,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/report/,en,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/request-information/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /request-quote/,en,desk,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/resources/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/reviews/,en,directory,responsive family reflow pass,swept 320–3440px; no horizontal overflow
-/schedules/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/resources/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/reviews/,en,directory,review directory composition reviewed,swept 320–3440px; no horizontal overflow
+/schedules/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /school/,en,passage,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /school/curriculum/,en,portrait,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /school/environment/,en,desk,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
@@ -483,32 +483,32 @@ route,language,data_layout,composition_status,responsive_status
 /school/standards/,en,record,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /school/teachers/,en,directory,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /school/teachers/ashlyn/,en,portrait,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/search/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/services/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/sitemap/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/academic-feedback/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/academic-support/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/assessment-policy/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/attendance-policy/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/cancel/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/conduct/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/handbook/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/homework/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/library/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/progress/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/proof-of-enrolment/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/proof-of-payment/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/request-certificate/,en,record,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/request-documents/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/reschedule/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/support/,en,directory,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/technical-support/,en,steps,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/students/wellbeing/,en,letter,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/submission/confirmation/,en,,pending individual re-composition,not in sitemap; separate review pending
-/success-stories/,en,testimony,responsive family reflow pass,swept 320–3440px; no horizontal overflow
-/support/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/testimonials/,en,testimony,responsive family reflow pass,swept 320–3440px; no horizontal overflow
-/trial/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/verify/,en,desk,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/webinars/,en,dialogue,pending individual re-composition,swept 320–3440px; no horizontal overflow
-/workshops/,en,studio,pending individual re-composition,swept 320–3440px; no horizontal overflow
+/search/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/services/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/sitemap/,en,directory,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/academic-feedback/,en,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/academic-support/,en,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/assessment-policy/,en,steps,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/attendance-policy/,en,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/cancel/,en,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/conduct/,en,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/handbook/,en,directory,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/homework/,en,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/library/,en,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/progress/,en,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/proof-of-enrolment/,en,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/proof-of-payment/,en,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/request-certificate/,en,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/request-documents/,en,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/reschedule/,en,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/support/,en,directory,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/technical-support/,en,steps,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/students/wellbeing/,en,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/submission/confirmation/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/success-stories/,en,testimony,testimonial composition reviewed,swept 320–3440px; no horizontal overflow
+/support/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/testimonials/,en,testimony,testimonial composition reviewed,swept 320–3440px; no horizontal overflow
+/trial/,en,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/verify/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/webinars/,en,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/workshops/,en,studio,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow

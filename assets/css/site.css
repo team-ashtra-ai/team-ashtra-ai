@@ -9355,6 +9355,12 @@ html[data-public] main.admissions-composition .finish .destination {
     --layout-wide: min(100%, 160rem);
   }
 }
+@media (min-width: 192rem) {
+  html[data-public] {
+    --layout-shell: 216rem;
+    --layout-wide: min(100%, 216rem);
+  }
+}
 
 /* Final actions should close a page cleanly without cropped ornament or a
    full-column button. */
@@ -9423,6 +9429,116 @@ html[data-public] main.financial-composition .finish {
 }
 html[data-public] main.financial-composition .finish .destination {
   font-size: 1rem;
+}
+
+/* Let appointment planners use the page width instead of inheriting the
+   narrow default measure reserved for small interactive tools. */
+@media (min-width: 64rem) {
+  html[data-public] main.appointment .reader {
+    width: min(100%, 96rem);
+    max-width: none;
+    margin-inline: auto;
+  }
+  html[data-public] main.appointment .reader .lab {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Profile chapters were constrained to the prose measure even on wide
+   screens, leaving the right side of each editorial spread unused. */
+@media (min-width: 64rem) {
+  html[data-public] main.profile .chapters {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Use the masthead identity consistently; school-specific crests were
+   rendered as alternate miniature logos beside editorial rubrics. */
+html[data-public] {
+  --crest: url(/assets/brand/masthead.webp);
+}
+html[data-public] .prospect .front .rubric::before {
+  content: none;
+  display: none;
+}
+html[data-public] .prospect .front::after {
+  content: none;
+  display: none;
+  background: none;
+}
+html[data-public] .prospect .home-school-mark {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 auto;
+  padding: 0.55rem 0.8rem;
+  color: #fff;
+  background: #17141cd1;
+  font: 600 1rem/1 var(--sans);
+  letter-spacing: 0.09em;
+}
+html[data-public] .prospect .home-school-mark img {
+  display: block;
+  width: 2.6rem;
+  height: 2.6rem;
+  object-fit: contain;
+}
+html[data-public] .home-essay h2 {
+  max-width: 13ch;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+@media (min-width: 64rem) {
+  html[data-public] .home-essay {
+    grid-template-columns: minmax(22rem, 0.95fr) minmax(28rem, 1.3fr) minmax(18rem, 0.8fr);
+  }
+}
+@media (min-width: 80rem) {
+  html[data-public] main.coverstory[data-layout="atlantic"] .front .mast,
+  html[data-public] main.coverstory[data-layout="atlantic"] .front .lead {
+    grid-column: 1;
+    justify-self: start;
+    width: min(100%, 46rem);
+  }
+}
+@media (min-width: 80rem) {
+  html[data-public] main.about-editorial .front .mast,
+  html[data-public] main.about-editorial .front .lead {
+    grid-column: 1;
+    justify-self: start;
+    width: min(100%, 48rem);
+  }
+}
+@media (min-width: 64rem) {
+  html[data-public] main.about-editorial .chapters > .chapter {
+    grid-template-columns: 3rem minmax(18rem, 0.82fr) minmax(0, 1.18fr);
+    column-gap: clamp(2rem, 4vw, 5rem);
+  }
+  html[data-public] main.about-editorial .chapter h2 {
+    max-width: 22ch;
+  }
+  html[data-public] main.about-editorial .chapter .prose {
+    max-width: 82ch;
+  }
+  html[data-public] main.about-editorial .chapter .prose p {
+    max-width: 76ch;
+  }
+}
+@media (min-width: 64rem) {
+  html[data-public] main.wrap.prospect.profile.about-editorial .chapters {
+    width: 100%;
+    max-width: none;
+    padding-inline: clamp(1rem, 3vw, 3rem);
+  }
+  html[data-public] main.wrap.prospect.profile.about-editorial .chapter {
+    grid-template-columns: 3rem minmax(18rem, 0.72fr) minmax(0, 1.28fr);
+    column-gap: clamp(2rem, 5vw, 6rem);
+    padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+  }
 }
 html[data-public] main.financial-composition .finish .connections {
   display: flex;
@@ -9516,13 +9632,13 @@ html[data-public] main.financial-composition .finish .connections a {
 }
 @media (min-width: 160rem) {
   html[data-public] main.about-editorial .front {
-    max-width: 128rem;
+    max-width: none;
     margin-inline: auto;
   }
   html[data-public] main.about-editorial .chapters,
   html[data-public] main.about-editorial .finish,
   html[data-public] main.about-editorial .about-chapter-index {
-    max-width: 144rem;
+    max-width: none;
     margin-inline: auto;
   }
 }
@@ -9603,5 +9719,31 @@ html[data-public] main.wrap:has(> .story-cover) .copy .sources a {
     grid-column: 1 / -1;
     justify-self: center;
     width: min(100%, 42rem);
+  }
+}
+
+/* Let the protected Campus sign-in composition breathe on large displays. */
+@media (min-width: 160rem) {
+  html[data-campus] body main:has(> #gate) {
+    width: min(1440px, calc(100% - 10rem));
+  }
+  html[data-campus] body #gate {
+    gap: clamp(4rem, 7vw, 8rem);
+  }
+  html[data-campus] body #gate img {
+    height: min(60vh, 760px);
+  }
+}
+
+@media (min-width: 192rem) {
+  html[data-campus] body main:has(> #gate) {
+    width: min(1680px, calc(100% - 12rem));
+  }
+}
+
+@media (min-width: 160rem) {
+  html[data-campus] body #gate .gate-art .print-frame {
+    height: min(60vh, 760px);
+    aspect-ratio: auto;
   }
 }
