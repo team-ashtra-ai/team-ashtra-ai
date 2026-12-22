@@ -673,6 +673,65 @@
       filters.hidden = false;
     }
 
+    const sitemap = document.querySelector('#sitemap-navigation');
+    const sitemapSearch = document.querySelector('#sitemap-search');
+    if (sitemap && sitemapSearch) {
+      const sitemapCount = document.querySelector('#sitemap-count');
+      const makeGroup = (section, depth = 0) => {
+        const heading = section.querySelector(':scope > h2, :scope > h3');
+        if (!heading) return section;
+        const group = document.createElement('details');
+        group.className = depth ? 'atlas-subgroup' : 'atlas-group';
+        group.open = depth === 0;
+        const summary = document.createElement('summary');
+        summary.append(heading);
+        group.append(summary);
+        for (const child of Array.from(section.children)) {
+          if (child === heading) continue;
+          if (child.tagName === 'SECTION') group.append(makeGroup(child, depth + 1));
+          else group.append(child);
+        }
+        return group;
+      };
+      for (const section of Array.from(sitemap.querySelectorAll(':scope > section'))) {
+        sitemap.replaceChild(makeGroup(section), section);
+      }
+      const groups = Array.from(sitemap.querySelectorAll('details'));
+      const foldSitemap = (value) =>
+        value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const filterSitemap = () => {
+        const term = foldSitemap(sitemapSearch.value.trim());
+        const links = Array.from(sitemap.querySelectorAll('a'));
+        for (const link of links) {
+          const row = link.closest('li');
+          const match = !term || foldSitemap(link.textContent).includes(term);
+          if (row) row.hidden = !match;
+        }
+        for (const group of groups.slice().reverse()) {
+          const title = group.querySelector(':scope > summary');
+          const titleMatches = !!term && foldSitemap(title?.textContent || '').includes(term);
+          if (titleMatches) {
+            group.querySelectorAll('li').forEach((row) => (row.hidden = false));
+            group.querySelectorAll('details').forEach((nested) => {
+              nested.hidden = false;
+              nested.open = true;
+            });
+          }
+          const hasVisible = titleMatches || !!group.querySelector('li:not([hidden])');
+          group.hidden = !!term && !hasVisible;
+          group.open = term ? hasVisible : group.classList.contains('atlas-group');
+        }
+        const visible = new Set(
+          Array.from(sitemap.querySelectorAll('li:not([hidden]) a'), (link) => link.getAttribute('href'))
+        ).size;
+        sitemapCount.textContent = visible
+          ? visible + t(visible === 1 ? ' page' : ' pages', visible === 1 ? ' página' : ' páginas')
+          : t('No pages match this search.', 'Nenhuma página corresponde à busca.');
+      };
+      sitemapSearch.addEventListener('input', filterSitemap);
+      filterSitemap();
+    }
+
     const toolsPanel = document.querySelector('#atlas-tools');
     if (toolsPanel) {
       toolsPanel.hidden = false;

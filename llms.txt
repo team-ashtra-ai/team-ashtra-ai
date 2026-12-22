@@ -1,241 +1,458 @@
-# ASH-TRA
+# ASH-TRA Languages Brazil
 
-> Education. Culture. Discovery.
+> Online English and Brazilian Portuguese lessons for adults worldwide.
 
-- [Online English and Brazilian Portuguese for adults · ASH-TRA ](https://ash-tra.com/)
-- [About ASH-TRA · ASH-TRA ](https://ash-tra.com/about/)
-- [Accessibility and participation · ASH-TRA ](https://ash-tra.com/legal/accessibility/)
-- [Apply for English or Brazilian Portuguese tuition · ASH-TRA ](https://ash-tra.com/apply/)
-- [Letters from Brazil · ASH-TRA ](https://ash-tra.com/blog/)
-- [Planning a 15-hour study week · ASH-TRA ](https://ash-tra.com/blog/15-hour-language-study-week-brazil/)
-- [The lunch that went to the wrong table · ASH-TRA ](https://ash-tra.com/blog/ask-for-help-solve-problems-portuguese/)
-- [At the edge of the Atlantic Forest · ASH-TRA ](https://ash-tra.com/blog/atlantic-forest-parks-environmental-learning/)
-- [The awkward business of finding a free afternoon · ASH-TRA ](https://ash-tra.com/blog/balanced-student-routine-brazil/)
-- [The first unscripted phone call · ASH-TRA ](https://ash-tra.com/blog/beginner-to-independent-portuguese-journey/)
-- [A capital city or a smaller town? · ASH-TRA ](https://ash-tra.com/blog/big-cities-interior-life-brazil/)
-- [The message after the meeting · ASH-TRA ](https://ash-tra.com/blog/brazil-chapter-enquiry-confident-participation/)
-- [Five regions and a family album · ASH-TRA ](https://ash-tra.com/blog/brazil-five-regions-geography/)
-- [When the conversation picks up again · ASH-TRA ](https://ash-tra.com/blog/brazilian-conversation-social-connection/)
-- [The longest silence in a film · ASH-TRA ](https://ash-tra.com/blog/brazilian-film-literature-art-language-study/)
-- [The dish that brings you home · ASH-TRA ](https://ash-tra.com/blog/brazilian-food-language-belonging/)
-- [An extra chair at lunch · ASH-TRA ](https://ash-tra.com/blog/brazilian-hospitality-language-student/)
-- [The voices beyond the counter · ASH-TRA ](https://ash-tra.com/blog/brazilian-portuguese-listening-beyond-textbook/)
-- [Before the first drumbeat · ASH-TRA ](https://ash-tra.com/blog/carnival-history-music-community-brazil/)
-- [Cities & Regions · ASH-TRA ](https://ash-tra.com/blog/category/cities-regions/)
-- [Culture & Identity · ASH-TRA ](https://ash-tra.com/blog/category/culture-identity/)
-- [Festivals, Music & Arts · ASH-TRA ](https://ash-tra.com/blog/category/festivals-arts/)
-- [Food & Everyday Life · ASH-TRA ](https://ash-tra.com/blog/category/food-everyday-life/)
-- [Future & Personal Growth · ASH-TRA ](https://ash-tra.com/blog/category/future-growth/)
-- [History & Heritage · ASH-TRA ](https://ash-tra.com/blog/category/history-heritage/)
-- [Language Immersion · ASH-TRA ](https://ash-tra.com/blog/category/language-immersion/)
-- [Nature & Geography · ASH-TRA ](https://ash-tra.com/blog/category/nature-geography/)
-- [Practical Integration · ASH-TRA ](https://ash-tra.com/blog/category/practical-integration/)
-- [Student Life in Brazil · ASH-TRA ](https://ash-tra.com/blog/category/student-life/)
-- [Choosing a city for a stay in Brazil · ASH-TRA ](https://ash-tra.com/blog/choose-brazilian-city-language-immersion/)
-- [The person who stacks the chairs · ASH-TRA ](https://ash-tra.com/blog/community-belonging-through-language/)
-- [A workshop behind an ordinary door · ASH-TRA ](https://ash-tra.com/blog/cultural-events-classroom-brazil/)
-- [A familiar face at the market · ASH-TRA ](https://ash-tra.com/blog/daily-life-living-portuguese-language/)
-- [The view between stops · ASH-TRA ](https://ash-tra.com/blog/discover-parana-beyond-usual-itinerary/)
-- [The appointment before the appointment · ASH-TRA ](https://ash-tra.com/blog/documents-services-daily-systems-brazil/)
-- [The rhythm of a lunchtime queue · ASH-TRA ](https://ash-tra.com/blog/eating-local-brazil-menus-markets/)
-- [The busiest stall at a festa junina · ASH-TRA ](https://ash-tra.com/blog/festa-junina-language-food-tradition/)
-- [When an old street changes colour · ASH-TRA ](https://ash-tra.com/blog/historic-cities-cultural-landscapes-brazil/)
-- [A poster on the noticeboard · ASH-TRA ](https://ash-tra.com/blog/homework-exploration-brazil-language-programme/)
-- [The errand that became ordinary · ASH-TRA ](https://ash-tra.com/blog/independence-first-months-brazil/)
-- [Who gets to tell the story? · ASH-TRA ](https://ash-tra.com/blog/indigenous-african-european-influences-brazil/)
-- [The colour of an approaching storm · ASH-TRA ](https://ash-tra.com/blog/language-brazil-landscapes-climate/)
-- [The building with two entrances · ASH-TRA ](https://ash-tra.com/blog/language-emergencies-brazil/)
-- [A place in the meeting · ASH-TRA ](https://ash-tra.com/blog/language-study-investment-future/)
-- [One song, two rooms · ASH-TRA ](https://ash-tra.com/blog/learning-portuguese-brazilian-music/)
-- [The story behind a celebration · ASH-TRA ](https://ash-tra.com/blog/learning-portuguese-culture-community-conversation/)
-- [When the plans change · ASH-TRA ](https://ash-tra.com/blog/living-brazil-adaptability/)
-- [The few minutes between classes · ASH-TRA ](https://ash-tra.com/blog/making-friends-community-student-brazil/)
-- [A street with more than one history · ASH-TRA ](https://ash-tra.com/blog/migration-shaped-modern-brazil/)
-- [What the photograph leaves out · ASH-TRA ](https://ash-tra.com/blog/nature-activities-language-homework-brazil/)
-- [A coffee break in Brazil · ASH-TRA ](https://ash-tra.com/blog/parana-coffee-culture-language/)
-- [The worn edge of a museum piece · ASH-TRA ](https://ash-tra.com/blog/portuguese-museums-memory-heritage/)
-- [The call that moves a whole morning · ASH-TRA ](https://ash-tra.com/blog/portuguese-pharmacies-clinics-health-appointments/)
-- [Saturday at the fruit stall · ASH-TRA ](https://ash-tra.com/blog/portuguese-supermarket-bakery-street-market/)
-- [What comes with the flat? · ASH-TRA ](https://ash-tra.com/blog/practical-portuguese-housing-transport-errands/)
-- [Your first week studying in Brazil · ASH-TRA ](https://ash-tra.com/blog/prepare-study-abroad-brazil/)
-- [What do you call it around here? · ASH-TRA ](https://ash-tra.com/blog/regional-identity-brazil/)
-- [A guest at someone else’s table · ASH-TRA ](https://ash-tra.com/blog/respectful-cultural-adaptation-brazil/)
-- [The crossing at the end of the street · ASH-TRA ](https://ash-tra.com/blog/rivers-coastlines-geography-brazil/)
-- [The date above the door · ASH-TRA ](https://ash-tra.com/blog/student-introduction-history-brazil/)
-- [Voices on the journey south · ASH-TRA ](https://ash-tra.com/blog/studying-portuguese-southern-brazil/)
-- [How different can two Sundays be? · ASH-TRA ](https://ash-tra.com/blog/understanding-brazil-cultural-diversity/)
-- [Finding your way in Brazil · ASH-TRA ](https://ash-tra.com/blog/why-study-live-londrina-brazil/)
-- [The bakery on the way home · ASH-TRA ](https://ash-tra.com/blog/why-study-portuguese-in-brazil/)
-- [A year measured in ordinary places · ASH-TRA ](https://ash-tra.com/blog/year-in-brazil-worldview/)
-- [A first consultation · ASH-TRA ](https://ash-tra.com/consultation/)
-- [Contact our English and Portuguese schools · ASH-TRA ](https://ash-tra.com/contact/)
-- [Cookies and browser storage · ASH-TRA ](https://ash-tra.com/legal/cookies/)
-- [Online English lessons with Ashlyn · ASH-TRA ](https://ash-tra.com/english/)
-- [Meet Ashlyn, English teacher and IELTS tutor · ASH-TRA ](https://ash-tra.com/school/teachers/ashlyn/)
-- [Academic writing in English · ASH-TRA ](https://ash-tra.com/english/academic-writing/)
-- [Write to Ashlyn · ASH-TRA ](https://ash-tra.com/english/contact/)
-- [IELTS Speaking tuition · ASH-TRA ](https://ash-tra.com/english/ielts/speaking/)
-- [IELTS Writing tuition · ASH-TRA ](https://ash-tra.com/english/ielts/writing/)
-- [IELTS preparation with Ashlyn · ASH-TRA ](https://ash-tra.com/english/ielts/)
-- [Job interviews in English · ASH-TRA ](https://ash-tra.com/english/professional-interviews/)
-- [Student reviews of English lessons with Ashlyn · ASH-TRA ](https://ash-tra.com/reviews/)
-- [University applications in English · ASH-TRA ](https://ash-tra.com/english/university-applications/)
-- [Frequently asked questions · ASH-TRA ](https://ash-tra.com/faq/)
-- [Our mission · ASH-TRA ](https://ash-tra.com/about/mission/)
-- [Online Brazilian Portuguese lessons for adults · ASH-TRA ](https://ash-tra.com/portuguese/)
-- [Ask about Brazilian Portuguese · ASH-TRA ](https://ash-tra.com/portuguese/contact/)
-- [Portuguese study records · ASH-TRA ](https://ash-tra.com/portuguese/documentation/)
-- [Privacy at ASH-TRA · ASH-TRA ](https://ash-tra.com/legal/privacy/)
-- [Reading and school information · ASH-TRA ](https://ash-tra.com/resources/)
-- [Site Atlas · ASH-TRA ](https://ash-tra.com/sitemap/)
-- [Contact student support · ASH-TRA ](https://ash-tra.com/support/)
-- [Terms of study · ASH-TRA ](https://ash-tra.com/legal/terms/)
-- [How we treat one another · ASH-TRA ](https://ash-tra.com/about/values/)
-- [How lessons work · ASH-TRA ](https://ash-tra.com/about/approach/)
-- [Why study privately? · ASH-TRA ](https://ash-tra.com/about/benefits/)
-- [Who leads ASH-TRA? · ASH-TRA ](https://ash-tra.com/about/leadership/)
-- [What we believe about learning · ASH-TRA ](https://ash-tra.com/about/philosophy/)
-- [Teaching qualifications · ASH-TRA ](https://ash-tra.com/about/qualifications/)
-- [Our responsibilities · ASH-TRA ](https://ash-tra.com/about/responsibility/)
-- [From Ireland to Brazil · ASH-TRA ](https://ash-tra.com/about/story/)
-- [A lighter footprint · ASH-TRA ](https://ash-tra.com/about/sustainability/)
-- [Who you will work with · ASH-TRA ](https://ash-tra.com/about/team/)
-- [A school you can come back to · ASH-TRA ](https://ash-tra.com/about/vision/)
-- [Admissions for adult students · ASH-TRA ](https://ash-tra.com/admissions/)
-- [How to apply · ASH-TRA ](https://ash-tra.com/admissions/how-to-apply/)
-- [Applying from another country · ASH-TRA ](https://ash-tra.com/admissions/international/)
-- [Entry requirements · ASH-TRA ](https://ash-tra.com/admissions/requirements/)
-- [Articles about Brazil · ASH-TRA ](https://ash-tra.com/articles/)
-- [Assessment with a teacher · ASH-TRA ](https://ash-tra.com/assessment/)
-- [Lesson availability · ASH-TRA ](https://ash-tra.com/availability/)
-- [Request a private lesson · ASH-TRA ](https://ash-tra.com/book/)
-- [Academic calendar · ASH-TRA ](https://ash-tra.com/calendar/)
-- [Teaching at ASH-TRA · ASH-TRA ](https://ash-tra.com/careers/)
-- [How a study plan takes shape · ASH-TRA ](https://ash-tra.com/case-studies/)
-- [Understanding CEFR levels · ASH-TRA ](https://ash-tra.com/cefr/)
-- [Certificates of study · ASH-TRA ](https://ash-tra.com/certificates/)
-- [Raise a concern · ASH-TRA ](https://ash-tra.com/complaints/)
-- [English and Portuguese courses · ASH-TRA ](https://ash-tra.com/courses/)
-- [Academic language study · ASH-TRA ](https://ash-tra.com/courses/academic/)
-- [Business communication · ASH-TRA ](https://ash-tra.com/courses/business/)
-- [Conversation practice · ASH-TRA ](https://ash-tra.com/courses/conversation/)
-- [Language training for teams · ASH-TRA ](https://ash-tra.com/courses/corporate/)
-- [A course built around your brief · ASH-TRA ](https://ash-tra.com/courses/customised/)
-- [Language for a job search · ASH-TRA ](https://ash-tra.com/courses/employment/)
-- [General language study · ASH-TRA ](https://ash-tra.com/courses/general/)
-- [Grammar in your own work · ASH-TRA ](https://ash-tra.com/courses/grammar/)
-- [Studying in a group · ASH-TRA ](https://ash-tra.com/courses/groups/)
-- [Language for a move abroad · ASH-TRA ](https://ash-tra.com/courses/immigration/)
-- [Intensive language study · ASH-TRA ](https://ash-tra.com/courses/intensive/)
-- [Interview preparation · ASH-TRA ](https://ash-tra.com/courses/interviews/)
-- [Listening in real time · ASH-TRA ](https://ash-tra.com/courses/listening/)
-- [Online tuition · ASH-TRA ](https://ash-tra.com/courses/online/)
-- [Private tuition · ASH-TRA ](https://ash-tra.com/courses/private/)
-- [Language for your profession · ASH-TRA ](https://ash-tra.com/courses/professional/)
-- [Pronunciation coaching · ASH-TRA ](https://ash-tra.com/courses/pronunciation/)
-- [Reading with a purpose · ASH-TRA ](https://ash-tra.com/courses/reading/)
-- [Speaking under pressure · ASH-TRA ](https://ash-tra.com/courses/speaking/)
-- [Specialist tuition · ASH-TRA ](https://ash-tra.com/courses/specialist/)
-- [Language for travel · ASH-TRA ](https://ash-tra.com/courses/travel/)
-- [Preparing for university · ASH-TRA ](https://ash-tra.com/courses/university/)
-- [Building a working vocabulary · ASH-TRA ](https://ash-tra.com/courses/vocabulary/)
-- [Writing with a reader in mind · ASH-TRA ](https://ash-tra.com/courses/writing/)
-- [School downloads · ASH-TRA ](https://ash-tra.com/downloads/)
-- [Inside the English School · ASH-TRA ](https://ash-tra.com/english/about/)
-- [Academic English · ASH-TRA ](https://ash-tra.com/english/academic/)
-- [Business English · ASH-TRA ](https://ash-tra.com/english/business/)
-- [English conversation with Ashlyn · ASH-TRA ](https://ash-tra.com/english/conversation/)
-- [IELTS Academic · ASH-TRA ](https://ash-tra.com/english/ielts/academic/)
-- [IELTS General Training · ASH-TRA ](https://ash-tra.com/english/ielts/general/)
-- [IELTS Listening preparation · ASH-TRA ](https://ash-tra.com/english/ielts/listening/)
-- [IELTS mock assessment · ASH-TRA ](https://ash-tra.com/english/ielts/mocks/)
-- [IELTS Reading preparation · ASH-TRA ](https://ash-tra.com/english/ielts/reading/)
-- [IELTS Speaking assessment · ASH-TRA ](https://ash-tra.com/english/ielts/speaking-assessment/)
-- [IELTS Writing assessment · ASH-TRA ](https://ash-tra.com/english/ielts/writing-assessment/)
-- [Personal statement feedback · ASH-TRA ](https://ash-tra.com/english/personal-statements/)
-- [University interview preparation · ASH-TRA ](https://ash-tra.com/english/university-interviews/)
-- [Confirming your enrolment · ASH-TRA ](https://ash-tra.com/enrolment/)
-- [Your enrolment checklist · ASH-TRA ](https://ash-tra.com/enrolment/requirements/)
-- [Public events · ASH-TRA ](https://ash-tra.com/events/)
-- [Registering for an exam · ASH-TRA ](https://ash-tra.com/exam-registration/)
-- [Exam preparation by skill · ASH-TRA ](https://ash-tra.com/exam-resources/)
-- [Reading your exam results · ASH-TRA ](https://ash-tra.com/exam-results/)
-- [IELTS and CELPE-Bras preparation · ASH-TRA ](https://ash-tra.com/examinations/)
-- [Feedback for the school · ASH-TRA ](https://ash-tra.com/feedback/)
-- [Guides for planning your study · ASH-TRA ](https://ash-tra.com/guides/)
-- [Help centre · ASH-TRA ](https://ash-tra.com/help/)
-- [Questions about studying · ASH-TRA ](https://ash-tra.com/knowledge/)
-- [Academic integrity · ASH-TRA ](https://ash-tra.com/legal/academic-integrity/)
-- [Professional conduct · ASH-TRA ](https://ash-tra.com/legal/conduct/)
-- [Browser preferences · ASH-TRA ](https://ash-tra.com/legal/cookie-preferences/)
-- [Copyright and reuse · ASH-TRA ](https://ash-tra.com/legal/copyright/)
-- [Your personal information · ASH-TRA ](https://ash-tra.com/legal/data-protection/)
-- [Scope of our services · ASH-TRA ](https://ash-tra.com/legal/disclaimer/)
-- [ASH-TRA business information · ASH-TRA ](https://ash-tra.com/legal/notice/)
-- [Letters of admission · ASH-TRA ](https://ash-tra.com/letters-of-admission/)
-- [Press enquiries · ASH-TRA ](https://ash-tra.com/media/)
-- [Mock exams · ASH-TRA ](https://ash-tra.com/mock-exams/)
-- [School news · ASH-TRA ](https://ash-tra.com/news/)
-- [Read Letters from Brazil · ASH-TRA ](https://ash-tra.com/newsletter/)
-- [Before your first class · ASH-TRA ](https://ash-tra.com/orientation/)
-- [Planning a block of lessons · ASH-TRA ](https://ash-tra.com/packages/)
-- [Payment information · ASH-TRA ](https://ash-tra.com/payment-information/)
-- [Paying in instalments · ASH-TRA ](https://ash-tra.com/payment-plans/)
-- [Where should I start? · ASH-TRA ](https://ash-tra.com/placement/)
-- [Cancellation terms · ASH-TRA ](https://ash-tra.com/policies/cancellation/)
-- [Refund requests · ASH-TRA ](https://ash-tra.com/policies/refunds/)
-- [Examples of our work · ASH-TRA ](https://ash-tra.com/portfolio/)
-- [The Portuguese School · ASH-TRA ](https://ash-tra.com/portuguese/about/)
-- [Brazilian Portuguese · ASH-TRA ](https://ash-tra.com/portuguese/brazilian/)
-- [Business Portuguese · ASH-TRA ](https://ash-tra.com/portuguese/business/)
-- [CELPE-Bras preparation · ASH-TRA ](https://ash-tra.com/portuguese/celpe-bras/)
-- [Portuguese course certificates · ASH-TRA ](https://ash-tra.com/portuguese/certificates/)
-- [Conversation in Portuguese · ASH-TRA ](https://ash-tra.com/portuguese/conversation/)
-- [Brazilian culture and conversation · ASH-TRA ](https://ash-tra.com/portuguese/culture/)
-- [Everyday Portuguese · ASH-TRA ](https://ash-tra.com/portuguese/everyday/)
-- [Portuguese for foreigners · ASH-TRA ](https://ash-tra.com/portuguese/foreigners/)
-- [Portuguese for immigration appointments · ASH-TRA ](https://ash-tra.com/portuguese/immigration/)
-- [Portuguese for international students · ASH-TRA ](https://ash-tra.com/portuguese/international-students/)
-- [Portuguese for Brazilian naturalisation · ASH-TRA ](https://ash-tra.com/portuguese/naturalisation/)
-- [Portuguese for professionals · ASH-TRA ](https://ash-tra.com/portuguese/professional/)
-- [Portuguese for residents in Brazil · ASH-TRA ](https://ash-tra.com/portuguese/residency/)
-- [English and Portuguese tuition fees in US dollars · ASH-TRA ](https://ash-tra.com/pricing/)
-- [What proficiency means · ASH-TRA ](https://ash-tra.com/proficiency/)
-- [Ask about a programme · ASH-TRA ](https://ash-tra.com/request-information/)
-- [Request a written quote · ASH-TRA ](https://ash-tra.com/request-quote/)
-- [Planning a timetable · ASH-TRA ](https://ash-tra.com/schedules/)
-- [Two schools, one place to start · ASH-TRA ](https://ash-tra.com/school/)
-- [The curriculum · ASH-TRA ](https://ash-tra.com/school/curriculum/)
-- [Where we meet · ASH-TRA ](https://ash-tra.com/school/environment/)
-- [Studying from abroad · ASH-TRA ](https://ash-tra.com/school/international/)
-- [How teaching decisions are made · ASH-TRA ](https://ash-tra.com/school/methodology/)
-- [Academic standards · ASH-TRA ](https://ash-tra.com/school/standards/)
-- [Find a teacher · ASH-TRA ](https://ash-tra.com/school/teachers/)
-- [Search ASH-TRA · ASH-TRA ](https://ash-tra.com/search/)
-- [What do you need help with? · ASH-TRA ](https://ash-tra.com/services/)
-- [Teacher feedback · ASH-TRA ](https://ash-tra.com/students/academic-feedback/)
-- [Academic support · ASH-TRA ](https://ash-tra.com/students/academic-support/)
-- [Assessment and review · ASH-TRA ](https://ash-tra.com/students/assessment-policy/)
-- [Attendance and absence · ASH-TRA ](https://ash-tra.com/students/attendance-policy/)
-- [Cancel a lesson · ASH-TRA ](https://ash-tra.com/students/cancel/)
-- [Classroom conduct · ASH-TRA ](https://ash-tra.com/students/conduct/)
-- [Student handbook · ASH-TRA ](https://ash-tra.com/students/handbook/)
-- [Homework and submissions · ASH-TRA ](https://ash-tra.com/students/homework/)
-- [Your course materials · ASH-TRA ](https://ash-tra.com/students/library/)
-- [Understanding your progress · ASH-TRA ](https://ash-tra.com/students/progress/)
-- [Proof of enrolment · ASH-TRA ](https://ash-tra.com/students/proof-of-enrolment/)
-- [Proof of payment · ASH-TRA ](https://ash-tra.com/students/proof-of-payment/)
-- [Request a course certificate · ASH-TRA ](https://ash-tra.com/students/request-certificate/)
-- [Request a school document · ASH-TRA ](https://ash-tra.com/students/request-documents/)
-- [Reschedule a lesson · ASH-TRA ](https://ash-tra.com/students/reschedule/)
-- [Student services · ASH-TRA ](https://ash-tra.com/students/support/)
-- [Technical support · ASH-TRA ](https://ash-tra.com/students/technical-support/)
-- [When studying becomes difficult · ASH-TRA ](https://ash-tra.com/students/wellbeing/)
-- [What students say changed · ASH-TRA ](https://ash-tra.com/success-stories/)
-- [In our students’ words · ASH-TRA ](https://ash-tra.com/testimonials/)
-- [A first lesson · ASH-TRA ](https://ash-tra.com/trial/)
-- [Verify a school document · ASH-TRA ](https://ash-tra.com/verify/)
-- [Online seminars · ASH-TRA ](https://ash-tra.com/webinars/)
-- [Workshops for groups · ASH-TRA ](https://ash-tra.com/workshops/)
-- [Report a website issue · ASH-TRA ](https://ash-tra.com/report/)
-- [Report a website issue · ASH-TRA ](https://ash-tra.com/report/)
+## Indexable pages
+
+- [ASH-TRA · Education, Culture and Discovery](https://ash-tra.com/): An independent education organisation with roots in Ireland and Brazil, home to two online language schools for adults.
+- [About ASH-TRA · ASH-TRA](https://ash-tra.com/about/): ASH-TRA grew from a question Ashlyn heard in education: when an important message arrives in another language, who can help you understand what comes next?
+- [How lessons work · ASH-TRA](https://ash-tra.com/about/approach/): You do not need a six-month plan to start a conversation. Bring a situation you want to handle more comfortably and a sense of when it may come up.
+- [Why study privately? · ASH-TRA](https://ash-tra.com/about/benefits/): Individual tuition is useful when you need room to follow a question where it leads. It is one option, and the right choice depends on your goal, time and budget.
+- [Who leads ASH-TRA? · ASH-TRA](https://ash-tra.com/about/leadership/): Ashlyn founded the school and leads its English programme. Students can contact her about a teaching decision, a proposed arrangement or a concern that needs a direct review.
+- [Our mission · ASH-TRA](https://ash-tra.com/about/mission/): ASH-TRA helps adults use English and Brazilian Portuguese in the conversations, study and decisions that matter to them.
+- [What we believe about learning · ASH-TRA](https://ash-tra.com/about/philosophy/): Knowing a lot about your work does not guarantee that you can explain it easily in another language. Your knowledge is the starting point; the lesson helps you make it understood.
+- [Teaching qualifications · ASH-TRA](https://ash-tra.com/about/qualifications/): Learn about Ashlyn’s CELTA, Level 5 TEFL, IDP IELTS teacher training and postgraduate qualification in human rights.
+- [Our responsibilities · ASH-TRA](https://ash-tra.com/about/responsibility/): A school knows a great deal about the people it teaches. You decide how much of your experience to bring into the room.
+- [From Ireland to Brazil · ASH-TRA](https://ash-tra.com/about/story/): ASH-TRA brings together the places that shaped Ashlyn as a teacher and the questions people face when they have to make themselves understood in another language.
+- [A lighter footprint · ASH-TRA](https://ash-tra.com/about/sustainability/): Online tuition can spare a regular commute. It also depends on equipment and connectivity that cost money and energy.
+- [Who you will work with · ASH-TRA](https://ash-tra.com/about/team/): The right teacher depends on the language, the work you want to do and the hours you can keep. We confirm a match with you before a course begins.
+- [How we treat one another · ASH-TRA](https://ash-tra.com/about/values/): Speaking another language can make an experienced adult feel exposed. A good learning relationship makes room for patience, questions and mutual respect.
+- [A school you can come back to · ASH-TRA](https://ash-tra.com/about/vision/): The language you need for an application may change when you begin a course or a new job. We want the school to remain a familiar place to return to as your goals change.
+- [Admissions for adult students · ASH-TRA](https://ash-tra.com/admissions/): A few lines about your plans are enough for a first enquiry. Tell us where you use the language now, what’s ahead and how much time you can give it each week.
+- [How to apply · ASH-TRA](https://ash-tra.com/admissions/how-to-apply/): You can make a first request in a few minutes if you have the proposed course and your calendar to hand.
+- [Applying from another country · ASH-TRA](https://ash-tra.com/admissions/international/): You can begin the conversation from abroad, even if your arrival date in Brazil is still moving.
+- [Entry requirements · ASH-TRA](https://ash-tra.com/admissions/requirements/): You don’t need a recent exam score to ask about tuition. What matters first is the kind of work you want to do with a teacher.
+- [Apply for English or Brazilian Portuguese tuition · ASH-TRA](https://ash-tra.com/apply/): Choose English with Ashlyn or Portuguese for life in Brazil. Your application starts a conversation about the course, hours and fee.
+- [Articles about Brazil · ASH-TRA](https://ash-tra.com/articles/): Read about the places, routines and cultural details that give Brazilian Portuguese its local character.
+- [Assessment with a teacher · ASH-TRA](https://ash-tra.com/assessment/): If you need to decide what to study next, choose an assessment that gives your teacher a chance to observe that particular skill.
+- [Lesson availability · ASH-TRA](https://ash-tra.com/availability/): Weekday teaching runs from 07:00 to 17:00 in Brasília time. The school checks the private calendar before confirming an appointment.
+- [Letters from Brazil · ASH-TRA](https://ash-tra.com/blog/): A seat at Sunday lunch, a familiar face at the bakery and small discoveries along the way. Fifty short stories about making a life in Brazil.
+- [Planning a 15-hour study week · ASH-TRA](https://ash-tra.com/blog/15-hour-language-study-week-brazil/): Five mornings of classes leave every afternoon free on paper.
+- [The lunch that went to the wrong table · ASH-TRA](https://ash-tra.com/blog/ask-for-help-solve-problems-portuguese/): Two orders arrive almost together. The tables are close and the plates look remarkably alike.
+- [At the edge of the Atlantic Forest · ASH-TRA](https://ash-tra.com/blog/atlantic-forest-parks-environmental-learning/): From the car park, the trail looks like a narrow opening in a wall of green.
+- [The awkward business of finding a free afternoon · ASH-TRA](https://ash-tra.com/blog/balanced-student-routine-brazil/): One student works evenings. The other has a long journey home after class.
+- [The first unscripted phone call · ASH-TRA](https://ash-tra.com/blog/beginner-to-independent-portuguese-journey/): The note beside the telephone has names, dates and a carefully written opening line.
+- [A capital city or a smaller town? · ASH-TRA](https://ash-tra.com/blog/big-cities-interior-life-brazil/): A big city can feel surprisingly small when home, work and friends are all on the same street.
+- [The message after the meeting · ASH-TRA](https://ash-tra.com/blog/brazil-chapter-enquiry-confident-participation/): A promising conversation about a course can leave two people with slightly different dates in mind.
+- [Five regions and a family album · ASH-TRA](https://ash-tra.com/blog/brazil-five-regions-geography/): On a map, a regional boundary has a crisp edge. In a family album it’s much harder to see.
+- [When the conversation picks up again · ASH-TRA](https://ash-tra.com/blog/brazilian-conversation-social-connection/): The first conversation in a new building might last only as long as the lift ride.
+- [The longest silence in a film · ASH-TRA](https://ash-tra.com/blog/brazilian-film-literature-art-language-study/): A family sits down to eat. Somebody sets a key on the table and nobody reaches for it.
+- [The dish that brings you home · ASH-TRA](https://ash-tra.com/blog/brazilian-food-language-belonging/): Ask what someone misses from home and the answer can be surprisingly specific.
+- [An extra chair at lunch · ASH-TRA](https://ash-tra.com/blog/brazilian-hospitality-language-student/): An invitation to Sunday lunch arrives in a message so short it leaves a newcomer with a dozen questions.
+- [The voices beyond the counter · ASH-TRA](https://ash-tra.com/blog/brazilian-portuguese-listening-beyond-textbook/): A conversation at the next table can sound faster than anything heard in a quiet room.
+- [Before the first drumbeat · ASH-TRA](https://ash-tra.com/blog/carnival-history-music-community-brazil/): A Carnival street group has a life long before the crowd arrives.
+- [Cities & Regions · ASH-TRA](https://ash-tra.com/blog/category/cities-regions/): From Letters from Brazil, a selection of stories about cities & regions.
+- [Culture & Identity · ASH-TRA](https://ash-tra.com/blog/category/culture-identity/): From Letters from Brazil, a selection of stories about culture & identity.
+- [Festivals, Music & Arts · ASH-TRA](https://ash-tra.com/blog/category/festivals-arts/): From Letters from Brazil, a selection of stories about festivals, music & arts.
+- [Food & Everyday Life · ASH-TRA](https://ash-tra.com/blog/category/food-everyday-life/): From Letters from Brazil, a selection of stories about food & everyday life.
+- [Future & Personal Growth · ASH-TRA](https://ash-tra.com/blog/category/future-growth/): From Letters from Brazil, a selection of stories about future & personal growth.
+- [History & Heritage · ASH-TRA](https://ash-tra.com/blog/category/history-heritage/): From Letters from Brazil, a selection of stories about history & heritage.
+- [Language Immersion · ASH-TRA](https://ash-tra.com/blog/category/language-immersion/): From Letters from Brazil, a selection of stories about language immersion.
+- [Nature & Geography · ASH-TRA](https://ash-tra.com/blog/category/nature-geography/): From Letters from Brazil, a selection of stories about nature & geography.
+- [Practical Integration · ASH-TRA](https://ash-tra.com/blog/category/practical-integration/): From Letters from Brazil, a selection of stories about practical integration.
+- [Student Life in Brazil · ASH-TRA](https://ash-tra.com/blog/category/student-life/): From Letters from Brazil, a selection of stories about student life in brazil.
+- [Choosing a city for a stay in Brazil · ASH-TRA](https://ash-tra.com/blog/choose-brazilian-city-language-immersion/): A room looks close to the school on a map. The journey looks different at half past seven.
+- [The person who stacks the chairs · ASH-TRA](https://ash-tra.com/blog/community-belonging-through-language/): Arriving at a community event alone can make the first ten minutes feel very long.
+- [A workshop behind an ordinary door · ASH-TRA](https://ash-tra.com/blog/cultural-events-classroom-brazil/): A hand-lettered poster in a shop window announces a Saturday workshop.
+- [A familiar face at the market · ASH-TRA](https://ash-tra.com/blog/daily-life-living-portuguese-language/): The first time through a street market, every stall seems to demand a decision.
+- [The view between stops · ASH-TRA](https://ash-tra.com/blog/discover-parana-beyond-usual-itinerary/): A bus window frames a changing landscape: farmland, a low skyline or a forested slope.
+- [The appointment before the appointment · ASH-TRA](https://ash-tra.com/blog/documents-services-daily-systems-brazil/): A visit to an unfamiliar office often begins several days before the journey there.
+- [The rhythm of a lunchtime queue · ASH-TRA](https://ash-tra.com/blog/eating-local-brazil-menus-markets/): At a busy lunch counter, everyone ahead seems to know exactly where to stand.
+- [The busiest stall at a festa junina · ASH-TRA](https://ash-tra.com/blog/festa-junina-language-food-tradition/): There’s a queue at the fishing game, and half the people in it are more interested in watching than winning.
+- [When an old street changes colour · ASH-TRA](https://ash-tra.com/blog/historic-cities-cultural-landscapes-brazil/): Two photographs of the same street sit side by side. In the newer one the plaster has been repaired and the paint is bright.
+- [A poster on the noticeboard · ASH-TRA](https://ash-tra.com/blog/homework-exploration-brazil-language-programme/): A brightly coloured poster survives a week of rain on a covered noticeboard.
+- [The errand that became ordinary · ASH-TRA](https://ash-tra.com/blog/independence-first-months-brazil/): The first trip across town took most of a morning to plan.
+- [Who gets to tell the story? · ASH-TRA](https://ash-tra.com/blog/indigenous-african-european-influences-brazil/): A museum caption has room for a date, a place and a few lines about an object.
+- [The colour of an approaching storm · ASH-TRA](https://ash-tra.com/blog/language-brazil-landscapes-climate/): The brightest part of the afternoon can come just before the rain.
+- [The building with two entrances · ASH-TRA](https://ash-tra.com/blog/language-emergencies-brazil/): From the street, the entrance to an apartment block looks obvious. From the other end of the phone it’s a different story.
+- [A place in the meeting · ASH-TRA](https://ash-tra.com/blog/language-study-investment-future/): A promotion can change the language of a working day overnight.
+- [One song, two rooms · ASH-TRA](https://ash-tra.com/blog/learning-portuguese-brazilian-music/): A song that fills a concert hall can feel almost private when a single voice sings it in a kitchen.
+- [The story behind a celebration · ASH-TRA](https://ash-tra.com/blog/learning-portuguese-culture-community-conversation/): There’s an official programme for the celebration and then there’s the family version.
+- [When the plans change · ASH-TRA](https://ash-tra.com/blog/living-brazil-adaptability/): A sudden shower sends a picnic indoors. The table is too small and half the guests are still on the way.
+- [The few minutes between classes · ASH-TRA](https://ash-tra.com/blog/making-friends-community-student-brazil/): A new student can spend a whole morning surrounded by people and still eat lunch alone.
+- [A street with more than one history · ASH-TRA](https://ash-tra.com/blog/migration-shaped-modern-brazil/): An old family photograph shows a shop sign that disappeared years ago.
+- [What the photograph leaves out · ASH-TRA](https://ash-tra.com/blog/nature-activities-language-homework-brazil/): The photograph shows a lake and a line of trees on the far bank.
+- [A coffee break in Brazil · ASH-TRA](https://ash-tra.com/blog/parana-coffee-culture-language/): A small cup arrives at the end of lunch. The conversation, which seemed to be winding down, starts again.
+- [The worn edge of a museum piece · ASH-TRA](https://ash-tra.com/blog/portuguese-museums-memory-heritage/): In a glass case, a wooden handle has a smooth patch exactly where a thumb would rest.
+- [The call that moves a whole morning · ASH-TRA](https://ash-tra.com/blog/portuguese-pharmacies-clinics-health-appointments/): An appointment moves forward by thirty minutes. On the calendar it looks like a small change.
+- [Saturday at the fruit stall · ASH-TRA](https://ash-tra.com/blog/portuguese-supermarket-bakery-street-market/): The smallest tomatoes are in a shallow crate at the front of the stall.
+- [What comes with the flat? · ASH-TRA](https://ash-tra.com/blog/practical-portuguese-housing-transport-errands/): Two flats on the same street have almost identical rents.
+- [Your first week studying in Brazil · ASH-TRA](https://ash-tra.com/blog/prepare-study-abroad-brazil/): The first week has a way of filling itself before classes have even begun.
+- [What do you call it around here? · ASH-TRA](https://ash-tra.com/blog/regional-identity-brazil/): Everyone at the table knows the food in the photograph. Nobody agrees on what to call it.
+- [A guest at someone else’s table · ASH-TRA](https://ash-tra.com/blog/respectful-cultural-adaptation-brazil/): At the end of a meal one guest gets up to clear the plates. Another is gently waved back into a chair.
+- [The crossing at the end of the street · ASH-TRA](https://ash-tra.com/blog/rivers-coastlines-geography-brazil/): A river looks narrow on a map until you notice where the nearest bridge is.
+- [The date above the door · ASH-TRA](https://ash-tra.com/blog/student-introduction-history-brazil/): A date picked out in plaster catches the afternoon light.
+- [Voices on the journey south · ASH-TRA](https://ash-tra.com/blog/studying-portuguese-southern-brazil/): A family visits relatives in southern Brazil. Halfway through lunch somebody notices that an old childhood accent has returned.
+- [How different can two Sundays be? · ASH-TRA](https://ash-tra.com/blog/understanding-brazil-cultural-diversity/): In one home Sunday begins early with a drive out of town. In another it starts close to midday with a long breakfast.
+- [Finding your way in Brazil · ASH-TRA](https://ash-tra.com/blog/why-study-live-londrina-brazil/): For someone new to life in Brazil, an early map might have three points: home, a nearby shop and the place where the bus stops.
+- [The bakery on the way home · ASH-TRA](https://ash-tra.com/blog/why-study-portuguese-in-brazil/): The first visit to a Brazilian bakery can be an exercise in taking everything in at once.
+- [A year measured in ordinary places · ASH-TRA](https://ash-tra.com/blog/year-in-brazil-worldview/): At the beginning of a year abroad the camera roll fills up quickly.
+- [Request a private lesson · ASH-TRA](https://ash-tra.com/book/): Choose your school and the kind of appointment you need. Pick a weekday in Brasília time to see what that means in your city. We’ll confirm availability separately.
+- [Academic calendar · ASH-TRA](https://ash-tra.com/calendar/): Planning around a move, a holiday or an exam? Suggest a date and check it with the school before rearranging other commitments.
+- [Teaching at ASH-TRA · ASH-TRA](https://ash-tra.com/careers/): Our work suits educators who enjoy the company of adult learners and can explain the reasoning behind a teaching decision.
+- [How a study plan takes shape · ASH-TRA](https://ash-tra.com/case-studies/): The two situations below are illustrative, not client stories. They show why a useful plan starts with the task and the time available, rather than a standard timetable.
+- [Certificates of study · ASH-TRA](https://ash-tra.com/certificates/): Ask the recipient which fact they need confirmed. Participation, completion and independent proficiency require different evidence.
+- [Raise a concern · ASH-TRA](https://ash-tra.com/complaints/): If something about your course or the way you’ve been treated needs attention, you can ask the school for a private review.
+- [A first consultation · ASH-TRA](https://ash-tra.com/consultation/): A short conversation may be enough to choose between a review, regular tuition and an assessment. Ask about a consultation before committing to a course.
+- [Contact our English and Portuguese schools · ASH-TRA](https://ash-tra.com/contact/): What would you like to do in English or Portuguese? A few lines about that and the time you have available are enough to start. You can write in either language.
+- [English and Portuguese courses · ASH-TRA](https://ash-tra.com/courses/): What’s coming up first? A job interview, a university deadline or a move to Brazil can each call for a different kind of support. Choose a language and narrow the options below.
+- [Academic language study · ASH-TRA](https://ash-tra.com/courses/academic/): Reading a journal article alone and discussing its conclusions in a crowded seminar draw on different strengths.
+- [Conversation practice · ASH-TRA](https://ash-tra.com/courses/conversation/): You understand a great deal. By the time you’ve decided how to join in, the conversation has moved on.
+- [A course built around your brief · ASH-TRA](https://ash-tra.com/courses/customised/): Some projects cross several parts of the catalogue. A research visit might involve correspondence, a public talk and informal conversation over dinner.
+- [General language study · ASH-TRA](https://ash-tra.com/courses/general/): You may manage a holiday conversation with ease and still avoid reading a long email. Broader study can bring uneven skills closer together.
+- [Grammar in your own work · ASH-TRA](https://ash-tra.com/courses/grammar/): If the same correction keeps coming back in reports or assignments, a private appointment can help establish why.
+- [Studying in a group · ASH-TRA](https://ash-tra.com/courses/groups/): A familiar group can make it easier to take risks in conversation. It works particularly well when everyone needs the language for a shared purpose.
+- [Language for a move abroad · ASH-TRA](https://ash-tra.com/courses/immigration/): Moving countries means handling unfamiliar procedures while trying to build an ordinary routine in a new language.
+- [Intensive language study · ASH-TRA](https://ash-tra.com/courses/intensive/): When the date of a move or examination is fixed, it can make sense to bring several appointments closer together.
+- [Interview preparation · ASH-TRA](https://ash-tra.com/courses/interviews/): A familiar answer can disappear when a panel asks the question a different way. A private rehearsal gives you a chance to find out where that happens.
+- [Listening in real time · ASH-TRA](https://ash-tra.com/courses/listening/): The moment you miss a detail, the rest of a call can slip past while you’re still trying to recover it.
+- [Online tuition · ASH-TRA](https://ash-tra.com/courses/online/): Stay with the same teacher while working from home, preparing for travel or settling into a new city.
+- [Private tuition · ASH-TRA](https://ash-tra.com/courses/private/): An hour with a teacher gives you room to bring up the question that would take a group off course.
+- [Pronunciation coaching · ASH-TRA](https://ash-tra.com/courses/pronunciation/): Sometimes the same name, number or technical term has to be repeated on every call. That pattern is a useful starting point for private work.
+- [Reading with a purpose · ASH-TRA](https://ash-tra.com/courses/reading/): A long report feels different when you have fifteen minutes to decide whether to recommend it to your team.
+- [Speaking under pressure · ASH-TRA](https://ash-tra.com/courses/speaking/): Some people speak easily over coffee and lose their bearings the moment a room turns to listen.
+- [Language for travel · ASH-TRA](https://ash-tra.com/courses/travel/): A trip usually goes smoothly until a connection changes, a bag fails to arrive or a booking turns out to be for another day.
+- [Preparing for university · ASH-TRA](https://ash-tra.com/courses/university/): A language requirement can have an earlier deadline than the application itself. Check both while there’s still time to plan.
+- [Building a working vocabulary · ASH-TRA](https://ash-tra.com/courses/vocabulary/): There’s a gap between recognising a word on the page and trusting yourself to use it in front of a client.
+- [Writing with a reader in mind · ASH-TRA](https://ash-tra.com/courses/writing/): You know what you meant. A fresh reader can tell you where that meaning gets lost between the first sentence and the last.
+- [School downloads · ASH-TRA](https://ash-tra.com/downloads/): Keep the student handbook to hand for questions about appointments, attendance and support.
+- [Online English lessons with Ashlyn · ASH-TRA](https://ash-tra.com/english/): You’ve written the application. Now you have to talk about it. I’m Ashlyn, an Irish teacher based in Brazil. I work one to one with adults preparing for IELTS, university and the conversations that come with a new job.
+- [Inside the English School · ASH-TRA](https://ash-tra.com/english/about/): In Ireland, Ashlyn worked with international students both in class and behind the admissions desk. That experience still shapes the questions she asks a new student.
+- [Academic writing in English · ASH-TRA](https://ash-tra.com/english/academic-writing/): When a supervisor writes “unclear” in the margin, it can be difficult to tell whether the problem lies in the sentence or in the reasoning behind it.
+- [Academic English · ASH-TRA](https://ash-tra.com/english/academic/): At university, a good idea may have to survive a dense reading list, a fast seminar and a sceptical reader. Choose the setting where you want closer support.
+- [Write to Ashlyn · ASH-TRA](https://ash-tra.com/english/contact/): What’s coming up in English? Send a short note about the interview, application or IELTS paper you have in mind.
+- [English conversation with Ashlyn · ASH-TRA](https://ash-tra.com/english/conversation/): When English is mostly a working language, it can be a relief to have an hour to talk about something you actually chose.
+- [IELTS preparation with Ashlyn · ASH-TRA](https://ash-tra.com/english/ielts/): An offer can hinge on half a band in Writing or Speaking. Bring your most recent result and the score you need so Ashlyn can help you decide where to spend your time.
+- [IELTS Academic · ASH-TRA](https://ash-tra.com/english/ielts/academic/): An overall band can look reassuring until you notice the separate writing condition on an offer. Plan for the score your department will actually accept.
+- [IELTS General Training · ASH-TRA](https://ash-tra.com/english/ielts/general/): If you plan to use IELTS for a move or a new job, get the exact test requirement in writing before you arrange preparation.
+- [IELTS mock assessment · ASH-TRA](https://ash-tra.com/english/ielts/mocks/): A rehearsal is most useful when there’s still time to act on what it reveals. Leave room between the review and your official test.
+- [IELTS Speaking assessment · ASH-TRA](https://ash-tra.com/english/ielts/speaking-assessment/): Hear how a complete speaking performance comes across to a teacher, including the moments after a difficult follow-up question.
+- [IELTS Speaking tuition · ASH-TRA](https://ash-tra.com/english/ielts/speaking/): Being comfortable in everyday English doesn’t always carry over to a timed interview. Work with Ashlyn on the part where your answers stop sounding like you.
+- [IELTS Writing assessment · ASH-TRA](https://ash-tra.com/english/ielts/writing-assessment/): Get a teacher’s reading of a complete IELTS response before you decide how much more writing tuition you need.
+- [IELTS Writing tuition · ASH-TRA](https://ash-tra.com/english/ielts/writing/): Repeated practice can leave you with a folder of essays and little idea why the band stays the same. A close reading of one response can be more revealing.
+- [Personal statement feedback · ASH-TRA](https://ash-tra.com/english/personal-statements/): The most interesting part of your application may be hidden in a sentence you thought needed no explanation.
+- [Job interviews in English · ASH-TRA](https://ash-tra.com/english/professional-interviews/): You know your work. Explaining a difficult decision in English while a panel waits for an answer can be harder. In a private appointment, Ashlyn can listen to how you describe your experience and give you specific feedback.
+- [University applications in English · ASH-TRA](https://ash-tra.com/english/university-applications/): A reader has to understand why your experience belongs on this particular programme. Bring the requirements of one application and we’ll begin there.
+- [University interview preparation · ASH-TRA](https://ash-tra.com/english/university-interviews/): A panel may want to see how you think through an unfamiliar idea. Rehearsing that uncertainty can be more useful than perfecting an introduction.
+- [Confirming your enrolment · ASH-TRA](https://ash-tra.com/enrolment/): An offer gives you time to check whether the proposed course is right for you before making a commitment.
+- [Your enrolment checklist · ASH-TRA](https://ash-tra.com/enrolment/requirements/): Keep the proposed course and the school’s reply beside you while you check what remains outstanding.
+- [Public events · ASH-TRA](https://ash-tra.com/events/): No public dates are currently confirmed. Private appointments continue by arrangement with the school.
+- [Registering for an exam · ASH-TRA](https://ash-tra.com/exam-registration/): Arrange your sitting with the official provider or an authorised centre. A booking for tuition leaves the exam registration entirely in your hands.
+- [Exam preparation by skill · ASH-TRA](https://ash-tra.com/exam-resources/): Find the particular paper you’re preparing for and check how much support you want before your sitting.
+- [Reading your exam results · ASH-TRA](https://ash-tra.com/exam-results/): Check the official report against the exact conditions of your offer. A difference in a single component can change what you need to do next.
+- [IELTS and CELPE-Bras preparation · ASH-TRA](https://ash-tra.com/examinations/): Preparing for IELTS in English or CELPE-Bras in Brazilian Portuguese? Tell us when you plan to sit the exam and what you need the result for.
+- [Frequently asked questions · ASH-TRA](https://ash-tra.com/faq/): A date, a fee or a document can decide whether a course works for you. Get those details clear before you book.
+- [Feedback for the school · ASH-TRA](https://ash-tra.com/feedback/): Tell us about the appointment, material or service you used and the detail that made a difference.
+- [Guides for planning your study · ASH-TRA](https://ash-tra.com/guides/): The right guide depends on the decision in front of you. A test deadline calls for a different timetable from a first year in Brazil.
+- [Help centre · ASH-TRA](https://ash-tra.com/help/): Find the procedure for a booking, a record or a problem with your account. If a deadline is close, contact the school while you check the details.
+- [Questions about studying · ASH-TRA](https://ash-tra.com/knowledge/): A practical reference for choosing tuition, sorting out a booking or checking what you need for a school record.
+- [Academic integrity · ASH-TRA](https://ash-tra.com/legal/academic-integrity/): A reader should be able to tell which ideas and words are yours and where you relied on another person or a tool.
+- [Accessibility statement · ASH-TRA](https://ash-tra.com/legal/accessibility/): ASH-TRA wants prospective and current adult students to be able to find information, request a course and participate in online lessons. We are working to improve access across the public website and learning services.
+- [Professional conduct · ASH-TRA](https://ash-tra.com/legal/conduct/): School communication should be respectful in a live meeting, a private exchange and any shared study space.
+- [Cookie and browser preferences · ASH-TRA](https://ash-tra.com/legal/cookie-preferences/): This page provides the preference that the site currently supports. It does not present or record consent for analytics, advertising or other optional cookie categories.
+- [Cookies and similar technologies · ASH-TRA](https://ash-tra.com/legal/cookies/): The current public ASH-TRA website does not use advertising cookies or an audience analytics service. Its main local preference is a browser storage entry used to remember that you dismissed the rotating announcement bar.
+- [Copyright and reuse · ASH-TRA](https://ash-tra.com/legal/copyright/): You’re welcome to share a link to a reading. Copying it into a publication or distributing a course pack is a separate request.
+- [Your personal information · ASH-TRA](https://ash-tra.com/legal/data-protection/): Ask the school about information connected to an enquiry, course or payment. Use private support for details specific to your account.
+- [Scope of our services · ASH-TRA](https://ash-tra.com/legal/disclaimer/): ASH-TRA provides language tuition and feedback. Some decisions connected with your study belong to other organisations.
+- [ASH-TRA business information · ASH-TRA](https://ash-tra.com/legal/notice/): Use our CNPJ to identify the school when requesting a quotation, checking a billing record or arranging payment through a sponsor.
+- [Privacy at ASH-TRA · ASH-TRA](https://ash-tra.com/legal/privacy/): ASH-TRA is an independent language education organisation based in Brazil, offering English and Brazilian Portuguese instruction online to adults internationally. This notice explains the personal information used for enquiries, course administration, payments and website functions.
+- [Terms and conditions · ASH-TRA](https://ash-tra.com/legal/terms/): These website terms explain how ASH-TRA information and enquiry tools may be used. A course, assessment or other paid service is governed by the written offer and terms supplied for that particular arrangement.
+- [Letters of admission · ASH-TRA](https://ash-tra.com/letters-of-admission/): An admission letter records an offer the school has approved. Ask about the exact wording before relying on a letter for a deadline.
+- [Press enquiries · ASH-TRA](https://ash-tra.com/media/): ASH-TRA is an independent language school based in Brazil, offering adult English and Brazilian Portuguese tuition online.
+- [Mock exams · ASH-TRA](https://ash-tra.com/mock-exams/): A timed rehearsal can help you decide where to spend the last weeks before an examination.
+- [School news · ASH-TRA](https://ash-tra.com/news/): Our collection of fifty short stories, Letters from Brazil, is now available to read in English. Explore everyday life, culture across Brazil and the discoveries that come with living abroad.
+- [Read Letters from Brazil · ASH-TRA](https://ash-tra.com/newsletter/): Email sign-ups are not available right now. You can read every story online or follow the public feed in a feed reader.
+- [Before your first class · ASH-TRA](https://ash-tra.com/orientation/): Have your confirmation nearby and set aside a few minutes to check the meeting details before your teacher joins.
+- [Planning a block of lessons · ASH-TRA](https://ash-tra.com/packages/): How often would you like to meet? A single appointment, a short series and a regular weekly time can all suit different goals.
+- [Payment information · ASH-TRA](https://ash-tra.com/payment-information/): Use the amount and payment instructions in your confirmed arrangement. If a message changes either one unexpectedly, verify it directly with the school.
+- [Paying in instalments · ASH-TRA](https://ash-tra.com/payment-plans/): If you’re planning a longer course, tell us what payment schedule you have in mind before accepting the offer.
+- [Where should I start? · ASH-TRA](https://ash-tra.com/placement/): If you’re unsure of your level, tell us what you can do comfortably and where you tend to get stuck. You can ask about a course without taking a test first.
+- [Cancellation terms · ASH-TRA](https://ash-tra.com/policies/cancellation/): The notice period and charges that apply to your appointment are set out in the terms agreed when you booked.
+- [Refund requests · ASH-TRA](https://ash-tra.com/policies/refunds/): If you believe a balance should be returned, ask for a review of the payment and the teaching time recorded against it.
+- [Examples of our work · ASH-TRA](https://ash-tra.com/portfolio/): Before commissioning tuition, it helps to know what you can take away from an appointment.
+- [Online Brazilian Portuguese lessons for adults · ASH-TRA](https://ash-tra.com/portuguese/): Make a phone call without handing it to a friend. Follow a meeting from beginning to end. Tell us what you’d like to handle on your own in Brazilian Portuguese.
+- [The Portuguese School · ASH-TRA](https://ash-tra.com/portuguese/about/): A small conversation can be the hardest part of a move. You know exactly what you want until the person on the other end of the phone replies.
+- [Brazilian Portuguese · ASH-TRA](https://ash-tra.com/portuguese/brazilian/): The Portuguese you recognise in a written message can sound surprisingly different when the same person sends a voice note.
+- [CELPE-Bras preparation · ASH-TRA](https://ash-tra.com/portuguese/celpe-bras/): CELPE-Bras assesses the use of Portuguese in real communication. Private preparation can help you see how well you respond to the audience and purpose of each task.
+- [Portuguese course certificates · ASH-TRA](https://ash-tra.com/portuguese/certificates/): If someone has asked you for a certificate, find out whether they want evidence of attendance, completion or an independently assessed level of Portuguese.
+- [Ask about Brazilian Portuguese · ASH-TRA](https://ash-tra.com/portuguese/contact/): Tell us where you’ll use Portuguese and when you’d like to begin. You can write in English or Portuguese.
+- [Conversation in Portuguese · ASH-TRA](https://ash-tra.com/portuguese/conversation/): If everyone switches to English as soon as you pause, you can go a long time without finishing a thought in Portuguese.
+- [Brazilian culture and conversation · ASH-TRA](https://ash-tra.com/portuguese/culture/): An invitation to lunch can leave you wondering when to arrive, what to bring and how seriously to take the time you were given.
+- [Portuguese study records · ASH-TRA](https://ash-tra.com/portuguese/documentation/): An offer of admission, proof of current enrolment and a certificate of completed study each describe a different point in time.
+- [Everyday Portuguese · ASH-TRA](https://ash-tra.com/portuguese/everyday/): Ordering lunch is one thing. Sorting out a mistaken order while a queue forms behind you takes a different kind of confidence.
+- [Portuguese for foreigners · ASH-TRA](https://ash-tra.com/portuguese/foreigners/): You can live surrounded by Portuguese and still spend much of the day speaking another language. Private time with a teacher gives you more room to take part.
+- [Portuguese for immigration appointments · ASH-TRA](https://ash-tra.com/portuguese/immigration/): An appointment is easier to approach when you know how to explain why you’re there and ask what happens afterwards.
+- [Portuguese for international students · ASH-TRA](https://ash-tra.com/portuguese/international-students/): Arriving at a Brazilian university means learning how the institution works while following classes in another language.
+- [Portuguese for Brazilian naturalisation · ASH-TRA](https://ash-tra.com/portuguese/naturalisation/): You may already speak Portuguese every day and still be unsure how to demonstrate it. Check what the authorities accept before you choose a course or exam.
+- [Portuguese for professionals · ASH-TRA](https://ash-tra.com/portuguese/professional/): Taking up a role in Brazil can mean explaining familiar work to colleagues who use completely different shorthand.
+- [Portuguese for residents in Brazil · ASH-TRA](https://ash-tra.com/portuguese/residency/): Once the move is over, it’s often the small recurring arrangements that make the greatest demands on your Portuguese.
+- [English and Portuguese tuition fees in US dollars · ASH-TRA](https://ash-tra.com/pricing/): See the hourly rate for English or Brazilian Portuguese and estimate the total for any number of teaching hours.
+- [What proficiency means · ASH-TRA](https://ash-tra.com/proficiency/): Being able to chair a meeting and being able to write its minutes are different achievements. Describe your level in terms of what you can do independently.
+- [ASH-TRA · Educação, Cultura e Descoberta](https://ash-tra.com/pt-br/): Uma organização independente de educação, com raízes na Irlanda e no Brasil e duas escolas de idiomas on-line para adultos.
+- [Sobre a ASH-TRA · ASH-TRA](https://ash-tra.com/pt-br/about/): A ASH-TRA nasceu de uma pergunta que Ashlyn ouvia no trabalho com educação: quando uma mensagem importante chega em outro idioma, com quem você pode conversar para entender o que vem depois?
+- [Como funcionam as aulas · ASH-TRA](https://ash-tra.com/pt-br/about/approach/): Você não precisa de um plano para seis meses para começar uma conversa. Traga uma situação que gostaria de enfrentar com mais tranquilidade e uma ideia de quando ela pode acontecer.
+- [Por que estudar individualmente? · ASH-TRA](https://ash-tra.com/pt-br/about/benefits/): A aula individual é útil quando você precisa de espaço para seguir uma dúvida até onde ela levar. É uma opção; a escolha certa depende do objetivo, do tempo e do orçamento.
+- [Quem lidera a ASH-TRA? · ASH-TRA](https://ash-tra.com/pt-br/about/leadership/): Ashlyn fundou a escola e lidera o programa de inglês. Alunos podem falar com ela sobre uma decisão de ensino, uma proposta de curso ou uma preocupação que precise de análise direta.
+- [Nossa missão · ASH-TRA](https://ash-tra.com/pt-br/about/mission/): A ASH-TRA ajuda adultos a usar o inglês e o português brasileiro nas conversas, nos estudos e nas decisões que importam.
+- [O que acreditamos sobre aprender · ASH-TRA](https://ash-tra.com/pt-br/about/philosophy/): Conhecer bem o próprio trabalho não garante que seja fácil explicá-lo em outro idioma. Seu conhecimento é o ponto de partida; a aula ajuda a torná-lo compreensível.
+- [Formação para ensinar · ASH-TRA](https://ash-tra.com/pt-br/about/qualifications/): Conheça o CELTA, o TEFL nível 5, a formação de Ashlyn para ensinar IELTS com a IDP e sua pós-graduação em direitos humanos.
+- [Responsabilidade da escola · ASH-TRA](https://ash-tra.com/pt-br/about/responsibility/): Cabe à escola explicar o serviço, registrar o que foi combinado e ouvir suas dúvidas.
+- [Da Irlanda ao Brasil · ASH-TRA](https://ash-tra.com/pt-br/about/story/): A ASH-TRA reúne os lugares que marcaram a trajetória de Ashlyn como professora e as situações que surgem quando precisamos nos expressar em outro idioma.
+- [Uso de materiais e recursos · ASH-TRA](https://ash-tra.com/pt-br/about/sustainability/): Nas aulas on-line, você pode acompanhar os materiais digitais sem precisar imprimir cada página.
+- [Com quem você vai estudar · ASH-TRA](https://ash-tra.com/pt-br/about/team/): O professor ideal depende do idioma, do que você quer fazer e dos horários que consegue manter. Confirmamos a combinação com você antes do início do curso.
+- [Como tratamos uns aos outros · ASH-TRA](https://ash-tra.com/pt-br/about/values/): Falar outro idioma pode deixar um adulto experiente mais exposto. Uma boa relação de aprendizagem abre espaço para paciência, perguntas e respeito mútuo.
+- [Uma escola à qual você pode voltar · ASH-TRA](https://ash-tra.com/pt-br/about/vision/): O idioma necessário para uma candidatura pode mudar quando você começa um curso ou um novo trabalho. Queremos que a escola continue sendo um lugar conhecido ao qual você possa voltar quando seus objetivos mudarem.
+- [Matrícula para adultos · ASH-TRA](https://ash-tra.com/pt-br/admissions/): Para começar, escolha o idioma, o período de estudo e os horários que funcionam para você.
+- [Como se inscrever · ASH-TRA](https://ash-tra.com/pt-br/admissions/how-to-apply/): Comece com uma mensagem sobre o idioma, seu objetivo e quando pretende estudar.
+- [Inscrição do exterior · ASH-TRA](https://ash-tra.com/pt-br/admissions/international/): Você pode conversar com a escola antes de chegar ao Brasil.
+- [Requisitos de entrada · ASH-TRA](https://ash-tra.com/pt-br/admissions/requirements/): O português pode começar do zero. As aulas de inglês com a Ashlyn são voltadas a adultos que já usam o idioma.
+- [Solicite sua matrícula · ASH-TRA](https://ash-tra.com/pt-br/apply/): Escolha inglês com a Ashlyn ou português brasileiro e conte quando gostaria de começar.
+- [Crônicas sobre o Brasil · ASH-TRA](https://ash-tra.com/pt-br/articles/): Há cidades que a gente conhece primeiro pela janela do ônibus e depois pelo nome de quem atende na padaria.
+- [Avaliação com o professor · ASH-TRA](https://ash-tra.com/pt-br/assessment/): Qual habilidade você quer avaliar e para qual finalidade?
+- [Disponibilidade de aulas · ASH-TRA](https://ash-tra.com/pt-br/availability/): O horário habitual é de segunda a sexta, das 7h às 17h, no horário de Brasília.
+- [Cartas do Brasil · ASH-TRA](https://ash-tra.com/pt-br/blog/): Uma cadeira a mais no almoço, um caminho conhecido, um rosto familiar na padaria. Cinquenta crônicas sobre a vida no Brasil.
+- [Uma semana de quinze horas · ASH-TRA](https://ash-tra.com/pt-br/blog/15-hour-language-study-week-brazil/): Na agenda, cinco manhãs de aula deixam todas as tardes livres.
+- [O almoço da mesa ao lado · ASH-TRA](https://ash-tra.com/pt-br/blog/ask-for-help-solve-problems-portuguese/): Os dois pratos chegam quase juntos. Só um deles tem ovo.
+- [Na entrada da Mata Atlântica · ASH-TRA](https://ash-tra.com/pt-br/blog/atlantic-forest-parks-environmental-learning/): Vista do estacionamento, a trilha é uma fresta no verde.
+- [Quando dá para tomar um café? · ASH-TRA](https://ash-tra.com/pt-br/blog/balanced-student-routine-brazil/): Um trabalha à noite. O outro leva duas horas para chegar em casa depois da aula.
+- [A primeira ligação de improviso · ASH-TRA](https://ash-tra.com/pt-br/blog/beginner-to-independent-portuguese-journey/): Ao lado do telefone, uma folha com nomes, datas e a primeira frase escrita por extenso.
+- [Capital ou interior? · ASH-TRA](https://ash-tra.com/pt-br/blog/big-cities-interior-life-brazil/): Uma cidade enorme cabe em três quarteirões quando o trabalho, os amigos e a casa ficam na mesma rua.
+- [A mensagem depois da reunião · ASH-TRA](https://ash-tra.com/pt-br/blog/brazil-chapter-enquiry-confident-participation/): Duas pessoas saem de uma conversa animadas com o início do curso. Cada uma anotou uma data.
+- [Cinco regiões num álbum de família · ASH-TRA](https://ash-tra.com/pt-br/blog/brazil-five-regions-geography/): No mapa, a divisa entre regiões é uma linha nítida. No álbum da família, é difícil saber onde ela passa.
+- [Uma conversa de elevador · ASH-TRA](https://ash-tra.com/pt-br/blog/brazilian-conversation-social-connection/): A primeira conversa no prédio dura o tempo de subir seis andares.
+- [O silêncio mais comprido do filme · ASH-TRA](https://ash-tra.com/pt-br/blog/brazilian-film-literature-art-language-study/): A família senta para jantar. Alguém põe uma chave sobre a mesa. Ninguém toca nela.
+- [Saudade do fundo da panela · ASH-TRA](https://ash-tra.com/pt-br/blog/brazilian-food-language-belonging/): Quando alguém pergunta de que comida você sente falta, a resposta pode ser muito específica.
+- [Mais uma cadeira no almoço · ASH-TRA](https://ash-tra.com/pt-br/blog/brazilian-hospitality-language-student/): O convite de domingo chega em uma linha. Quem acabou de chegar à cidade fica com uma dúzia de dúvidas.
+- [As vozes do outro lado do balcão · ASH-TRA](https://ash-tra.com/pt-br/blog/brazilian-portuguese-listening-beyond-textbook/): Na mesa ao lado, todo mundo parece falar mais depressa.
+- [Antes do primeiro batuque · ASH-TRA](https://ash-tra.com/pt-br/blog/carnival-history-music-community-brazil/): O bloco começa muito antes de a rua encher.
+- [Cidades e regiões · ASH-TRA](https://ash-tra.com/pt-br/blog/category/cities-regions/): Crônicas de Cartas do Brasil sobre cidades e regiões.
+- [Cultura e identidade · ASH-TRA](https://ash-tra.com/pt-br/blog/category/culture-identity/): Crônicas de Cartas do Brasil sobre cultura e identidade.
+- [Festas, música e artes · ASH-TRA](https://ash-tra.com/pt-br/blog/category/festivals-arts/): Crônicas de Cartas do Brasil sobre festas, música e artes.
+- [Comida e cotidiano · ASH-TRA](https://ash-tra.com/pt-br/blog/category/food-everyday-life/): Crônicas de Cartas do Brasil sobre comida e cotidiano.
+- [Mudanças e descobertas · ASH-TRA](https://ash-tra.com/pt-br/blog/category/future-growth/): Crônicas de Cartas do Brasil sobre mudanças e descobertas.
+- [História e patrimônio · ASH-TRA](https://ash-tra.com/pt-br/blog/category/history-heritage/): Crônicas de Cartas do Brasil sobre história e patrimônio.
+- [Convivência e idioma · ASH-TRA](https://ash-tra.com/pt-br/blog/category/language-immersion/): Crônicas de Cartas do Brasil sobre convivência e idioma.
+- [Natureza e geografia · ASH-TRA](https://ash-tra.com/pt-br/blog/category/nature-geography/): Crônicas de Cartas do Brasil sobre natureza e geografia.
+- [Adaptação à rotina · ASH-TRA](https://ash-tra.com/pt-br/blog/category/practical-integration/): Crônicas de Cartas do Brasil sobre adaptação à rotina.
+- [Vida de estudante no Brasil · ASH-TRA](https://ash-tra.com/pt-br/blog/category/student-life/): Crônicas de Cartas do Brasil sobre vida de estudante no Brasil.
+- [A ladeira das sete e meia · ASH-TRA](https://ash-tra.com/pt-br/blog/choose-brazilian-city-language-immersion/): No mapa, o quarto fica pertinho da escola.
+- [Quem empilha as cadeiras · ASH-TRA](https://ash-tra.com/pt-br/blog/community-belonging-through-language/): Chegar sozinho a um encontro de bairro faz os primeiros dez minutos parecerem uma hora.
+- [A oficina atrás da porta · ASH-TRA](https://ash-tra.com/pt-br/blog/cultural-events-classroom-brazil/): Na vitrine, um cartaz escrito à mão anuncia uma oficina de sábado.
+- [Um rosto conhecido na feira · ASH-TRA](https://ash-tra.com/pt-br/blog/daily-life-living-portuguese-language/): Na primeira ida à feira, cada barraca exige uma decisão.
+- [Pela janela do ônibus · ASH-TRA](https://ash-tra.com/pt-br/blog/discover-parana-beyond-usual-itinerary/): Entre uma parada e outra, a paisagem muda de lavouras para mata e de mata para construções.
+- [Antes de sair para o atendimento · ASH-TRA](https://ash-tra.com/pt-br/blog/documents-services-daily-systems-brazil/): Uma visita a um prédio desconhecido começa vários dias antes.
+- [A fila do almoço · ASH-TRA](https://ash-tra.com/pt-br/blog/eating-local-brazil-menus-markets/): No restaurante por quilo, todo mundo parece saber onde ficar.
+- [A pescaria da festa junina · ASH-TRA](https://ash-tra.com/pt-br/blog/festa-junina-language-food-tradition/): Na fila da pescaria, metade do público só quer assistir.
+- [Quando a rua muda de cor · ASH-TRA](https://ash-tra.com/pt-br/blog/historic-cities-cultural-landscapes-brazil/): Duas fotos da mesma rua. Na mais recente, o reboco está inteiro e a tinta ainda brilha.
+- [Um cartaz no mural · ASH-TRA](https://ash-tra.com/pt-br/blog/homework-exploration-brazil-language-programme/): No fim de uma semana de chuva, as pontas do cartaz começam a enrolar.
+- [O dia em que o caminho ficou fácil · ASH-TRA](https://ash-tra.com/pt-br/blog/independence-first-months-brazil/): Da primeira vez, atravessar a cidade exigiu uma manhã de planejamento.
+- [Quem conta a história? · ASH-TRA](https://ash-tra.com/pt-br/blog/indigenous-african-european-influences-brazil/): Na etiqueta do museu cabem o lugar, a data e poucas linhas sobre a peça.
+- [A cor que vem antes da chuva · ASH-TRA](https://ash-tra.com/pt-br/blog/language-brazil-landscapes-climate/): A tarde fica especialmente clara pouco antes de escurecer.
+- [As duas entradas do prédio · ASH-TRA](https://ash-tra.com/pt-br/blog/language-emergencies-brazil/): Ao telefone, cada um garante que está bem na entrada.
+- [A vez de falar na reunião · ASH-TRA](https://ash-tra.com/pt-br/blog/language-study-investment-future/): Uma promoção pode mudar de um dia para o outro a língua de trabalho.
+- [Uma canção em duas salas · ASH-TRA](https://ash-tra.com/pt-br/blog/learning-portuguese-brazilian-music/): No show, o refrão põe a plateia inteira de pé.
+- [A outra programação da festa · ASH-TRA](https://ash-tra.com/pt-br/blog/learning-portuguese-culture-community-conversation/): Existe a programação oficial da festa e existe a da família.
+- [Mudança de planos · ASH-TRA](https://ash-tra.com/pt-br/blog/living-brazil-adaptability/): A chuva leva o piquenique para dentro de casa. A mesa é pequena e metade da turma ainda está a caminho.
+- [O intervalo entre as aulas · ASH-TRA](https://ash-tra.com/pt-br/blog/making-friends-community-student-brazil/): Dá para passar a manhã inteira rodeado de gente e almoçar sozinho.
+- [Uma rua com várias histórias · ASH-TRA](https://ash-tra.com/pt-br/blog/migration-shaped-modern-brazil/): A fotografia de família mostra a placa de uma loja que fechou há anos.
+- [Do lado de fora da foto · ASH-TRA](https://ash-tra.com/pt-br/blog/nature-activities-language-homework-brazil/): Na fotografia há um lago e uma fileira de árvores na outra margem.
+- [Um cafezinho no Brasil · ASH-TRA](https://ash-tra.com/pt-br/blog/parana-coffee-culture-language/): O almoço terminou. Chega uma xícara pequena e a conversa recomeça.
+- [A marca de um polegar · ASH-TRA](https://ash-tra.com/pt-br/blog/portuguese-museums-memory-heritage/): Na vitrine do museu, o cabo de madeira tem uma parte lisa bem onde caberia o polegar.
+- [A ligação que muda a manhã · ASH-TRA](https://ash-tra.com/pt-br/blog/portuguese-pharmacies-clinics-health-appointments/): A consulta foi adiantada em meia hora. Na agenda, parece pouca coisa.
+- [Sábado na barraca de frutas · ASH-TRA](https://ash-tra.com/pt-br/blog/portuguese-supermarket-bakery-street-market/): Os menores tomates ficam numa caixa baixa na frente da barraca.
+- [O que fica no apartamento? · ASH-TRA](https://ash-tra.com/pt-br/blog/practical-portuguese-housing-transport-errands/): Dois apartamentos na mesma rua têm quase o mesmo aluguel.
+- [A primeira semana no Brasil · ASH-TRA](https://ash-tra.com/pt-br/blog/prepare-study-abroad-brazil/): Antes de começar o curso, a semana já está cheia.
+- [Como se chama isso aí? · ASH-TRA](https://ash-tra.com/pt-br/blog/regional-identity-brazil/): Todo mundo reconhece a comida da foto. Ninguém concorda com o nome.
+- [Na mesa de outra família · ASH-TRA](https://ash-tra.com/pt-br/blog/respectful-cultural-adaptation-brazil/): No fim do jantar, uma visita começa a recolher os pratos. Outra é convidada a se sentar de novo.
+- [A travessia no fim da rua · ASH-TRA](https://ash-tra.com/pt-br/blog/rivers-coastlines-geography-brazil/): O rio parece estreito no mapa, até a gente procurar a ponte mais próxima.
+- [A data sobre a porta · ASH-TRA](https://ash-tra.com/pt-br/blog/student-introduction-history-brazil/): A luz da tarde destaca quatro algarismos no alto da fachada.
+- [Vozes no caminho para o Sul · ASH-TRA](https://ash-tra.com/pt-br/blog/studying-portuguese-southern-brazil/): No meio do almoço em família, alguém repara que o sotaque da infância voltou.
+- [Dois domingos na mesma rua · ASH-TRA](https://ash-tra.com/pt-br/blog/understanding-brazil-cultural-diversity/): De um lado da rua, o domingo começa cedo, com uma viagem para fora da cidade.
+- [Os primeiros caminhos no Brasil · ASH-TRA](https://ash-tra.com/pt-br/blog/why-study-live-londrina-brazil/): Ao chegar ao Brasil, o primeiro mapa pode ter três pontos: a casa, uma loja por perto e o lugar onde o ônibus passa.
+- [A padaria no caminho de casa · ASH-TRA](https://ash-tra.com/pt-br/blog/why-study-portuguese-in-brazil/): Na primeira visita, é difícil saber para onde olhar.
+- [Um ano de lugares comuns · ASH-TRA](https://ash-tra.com/pt-br/blog/year-in-brazil-worldview/): No começo do intercâmbio, a galeria do celular enche depressa.
+- [Solicite uma aula particular · ASH-TRA](https://ash-tra.com/pt-br/book/): Escolha o idioma e o assunto. Ao indicar uma data e um horário de Brasília, você verá a hora correspondente na sua cidade.
+- [Calendário escolar · ASH-TRA](https://ash-tra.com/pt-br/calendar/): Escolha um dia útil no horário de Brasília para propor um encontro.
+- [Trabalhe conosco · ASH-TRA](https://ash-tra.com/pt-br/careers/): Tem experiência no ensino de idiomas para adultos? Consulte a escola sobre vagas antes de enviar seu currículo.
+- [Como se organiza um plano de estudos · ASH-TRA](https://ash-tra.com/pt-br/case-studies/): As duas situações a seguir são ilustrativas, não histórias de clientes. Elas mostram por que um plano útil começa pela tarefa e pelo tempo disponível, e não por um cronograma padrão.
+- [Certificado de estudos · ASH-TRA](https://ash-tra.com/pt-br/certificates/): A escola pode verificar quais informações do seu curso constam nos registros acadêmicos.
+- [Registre uma reclamação · ASH-TRA](https://ash-tra.com/pt-br/complaints/): Descreva o ocorrido, a data e a solução que gostaria de discutir.
+- [Primeira conversa · ASH-TRA](https://ash-tra.com/pt-br/consultation/): Quer entender qual curso faz sentido antes de decidir? Escolha a escola e sugira um horário.
+- [Fale com a gente · ASH-TRA](https://ash-tra.com/pt-br/contact/): Pode escrever em português ou inglês. Qual idioma quer estudar e em que situação pretende usá-lo?
+- [Cursos de inglês e português · ASH-TRA](https://ash-tra.com/pt-br/courses/): Escolha entre conversação, preparação acadêmica, comunicação profissional e acompanhamento para IELTS ou CELPE-Bras.
+- [Comunicação acadêmica · ASH-TRA](https://ash-tra.com/pt-br/courses/academic/): Na universidade, explicar uma ideia em um seminário é bem diferente de defendê-la por escrito.
+- [Conversação · ASH-TRA](https://ash-tra.com/pt-br/courses/conversation/): Às vezes, o mais difícil é entrar na conversa quando várias pessoas já estão falando.
+- [Curso sob medida · ASH-TRA](https://ash-tra.com/pt-br/courses/customised/): Um projeto com data de entrega pede um plano que caiba na sua agenda.
+- [Idioma para o dia a dia · ASH-TRA](https://ash-tra.com/pt-br/courses/general/): Um curso geral dá espaço para trabalhar as várias situações que aparecem ao longo da semana.
+- [Gramática no seu contexto · ASH-TRA](https://ash-tra.com/pt-br/courses/grammar/): Uma dúvida que reaparece nos seus textos pode ser um bom ponto de partida para uma aula individual.
+- [Consultas para grupos · ASH-TRA](https://ash-tra.com/pt-br/courses/groups/): Tem um grupo com um objetivo em comum? Consulte a escola sobre a possibilidade de estudar em conjunto.
+- [Mudança de país · ASH-TRA](https://ash-tra.com/pt-br/courses/immigration/): Alugar uma casa, conhecer a vizinhança e começar no emprego podem acontecer na mesma semana.
+- [Estudo intensivo · ASH-TRA](https://ash-tra.com/pt-br/courses/intensive/): Concentrar as aulas em poucas semanas exige tempo também entre os encontros.
+- [Preparação para entrevistas · ASH-TRA](https://ash-tra.com/pt-br/courses/interviews/): Uma pergunta inesperada pode interromper uma resposta que parecia clara durante o ensaio.
+- [Compreensão oral · ASH-TRA](https://ash-tra.com/pt-br/courses/listening/): Uma ligação sem vídeo pode ser bem mais difícil de acompanhar do que uma conversa presencial.
+- [Aulas on-line · ASH-TRA](https://ash-tra.com/pt-br/courses/online/): Você participa ao vivo e pode conversar diretamente com o professor.
+- [Aulas particulares · ASH-TRA](https://ash-tra.com/pt-br/courses/private/): Na aula individual, você combina o ritmo diretamente com o professor.
+- [Pronúncia e clareza · ASH-TRA](https://ash-tra.com/pt-br/courses/pronunciation/): Em que momentos as pessoas pedem que você repita o que acabou de dizer?
+- [Leitura com um objetivo · ASH-TRA](https://ash-tra.com/pt-br/courses/reading/): Ler um artigo científico exige um tipo de atenção diferente de consultar um comunicado da escola.
+- [Falar sob pressão · ASH-TRA](https://ash-tra.com/pt-br/courses/speaking/): Uma apresentação pode correr bem até a primeira pergunta da plateia.
+- [Idioma para viajar · ASH-TRA](https://ash-tra.com/pt-br/courses/travel/): Uma viagem de trabalho, uma visita à família e um intercâmbio trazem conversas bem diferentes.
+- [Preparação para a universidade · ASH-TRA](https://ash-tra.com/pt-br/courses/university/): Entre a candidatura e a primeira aula, as exigências de comunicação mudam bastante.
+- [Vocabulário de uso frequente · ASH-TRA](https://ash-tra.com/pt-br/courses/vocabulary/): Reconhecer uma expressão na leitura e lembrar dela durante uma reunião são experiências diferentes.
+- [Escrita para um leitor real · ASH-TRA](https://ash-tra.com/pt-br/courses/writing/): Quem vai ler seu texto e o que precisa entender ao final?
+- [Documentos para consulta · ASH-TRA](https://ash-tra.com/pt-br/downloads/): O manual reúne informações para quem está começando a estudar com a escola.
+- [Inglês com a Ashlyn · ASH-TRA](https://ash-tra.com/pt-br/english/): Você já se comunica em inglês, mas sente falta de precisão quando precisa falar do seu trabalho ou defender uma ideia? Dou aulas individuais on-line para adultos.
+- [A escola de inglês · ASH-TRA](https://ash-tra.com/pt-br/english/about/): É com a Ashlyn que você conversa sobre seus objetivos e faz as aulas de inglês.
+- [Escrita acadêmica em inglês · ASH-TRA](https://ash-tra.com/pt-br/english/academic-writing/): Um leitor de outra área conseguiria acompanhar seu argumento até a conclusão?
+- [Inglês acadêmico · ASH-TRA](https://ash-tra.com/pt-br/english/academic/): Participar de um seminário exige entender a discussão e encontrar espaço para apresentar sua leitura.
+- [Fale com a Ashlyn · ASH-TRA](https://ash-tra.com/pt-br/english/contact/): Conte o que vem pela frente em inglês. Pode ser uma entrevista, uma candidatura ou uma etapa do IELTS.
+- [Conversação em inglês · ASH-TRA](https://ash-tra.com/pt-br/english/conversation/): Talvez você acompanhe uma série inteira em inglês e ainda hesite ao entrar numa conversa no trabalho.
+- [Preparação para o IELTS · ASH-TRA](https://ash-tra.com/pt-br/english/ielts/): Já sabe qual nota precisa alcançar? Informe a modalidade e, se tiver marcado a prova, a data.
+- [Preparação para o IELTS Academic · ASH-TRA](https://ash-tra.com/pt-br/english/ielts/academic/): Se a universidade pede o IELTS Academic, confira a nota geral e os mínimos exigidos em cada habilidade.
+- [Preparação para o IELTS General Training · ASH-TRA](https://ash-tra.com/pt-br/english/ielts/general/): Confirme com a instituição de destino se a modalidade exigida é a General Training.
+- [Simulado do IELTS · ASH-TRA](https://ash-tra.com/pt-br/english/ielts/mocks/): Quer saber como se sai com tempo marcado antes da prova?
+- [Avaliação oral do IELTS · ASH-TRA](https://ash-tra.com/pt-br/english/ielts/speaking-assessment/): Uma avaliação individual ajuda a identificar em que ponto sua resposta perde clareza ou fluidez.
+- [IELTS Speaking · ASH-TRA](https://ash-tra.com/pt-br/english/ielts/speaking/): A conversa costuma fluir até o examinador pedir que você desenvolva uma ideia?
+- [Avaliação de escrita do IELTS · ASH-TRA](https://ash-tra.com/pt-br/english/ielts/writing-assessment/): Se você já tem uma resposta escrita, consulte a Ashlyn sobre uma análise individual.
+- [IELTS Writing · ASH-TRA](https://ash-tra.com/pt-br/english/ielts/writing/): Você já escreveu várias redações e ainda tem dúvidas sobre o que impede sua nota de subir?
+- [Carta de motivação em inglês · ASH-TRA](https://ash-tra.com/pt-br/english/personal-statements/): A história que faz você querer entrar no curso aparece na primeira versão da sua carta?
+- [Entrevista de emprego em inglês · ASH-TRA](https://ash-tra.com/pt-br/english/professional-interviews/): Você conhece seu trabalho. Explicar em inglês o que fez e por que tomou uma decisão pode ser mais difícil sob pressão.
+- [Candidatura a universidades · ASH-TRA](https://ash-tra.com/pt-br/english/university-applications/): Uma mesma trajetória precisa caber em formulários, cartas e entrevistas com exigências diferentes.
+- [Entrevista universitária em inglês · ASH-TRA](https://ash-tra.com/pt-br/english/university-interviews/): Falar do projeto diante de uma banca pode exigir mais concisão do que escrevê-lo.
+- [Confirmação da matrícula · ASH-TRA](https://ash-tra.com/pt-br/enrolment/): Confira o idioma, o professor, o total de horas e a data de início na proposta da escola.
+- [Antes de confirmar o curso · ASH-TRA](https://ash-tra.com/pt-br/enrolment/requirements/): Confira as datas, os fusos, o valor total e as condições para alterar uma aula.
+- [Eventos da escola · ASH-TRA](https://ash-tra.com/pt-br/events/): Ainda não há datas públicas confirmadas para os próximos eventos.
+- [Inscrição no exame · ASH-TRA](https://ash-tra.com/pt-br/exam-registration/): Faça a inscrição diretamente pelos canais oficiais do IELTS ou do CELPE-Bras.
+- [Preparação por habilidade · ASH-TRA](https://ash-tra.com/pt-br/exam-resources/): Você pode precisar de apoio para escrever no IELTS ou para interagir oralmente no CELPE-Bras.
+- [Resultado do exame · ASH-TRA](https://ash-tra.com/pt-br/exam-results/): O resultado oficial é divulgado pela organização responsável pela prova.
+- [Preparação para IELTS e CELPE-Bras · ASH-TRA](https://ash-tra.com/pt-br/examinations/): Procure a escola de inglês para o IELTS e a de português para o CELPE-Bras.
+- [Perguntas frequentes · ASH-TRA](https://ash-tra.com/pt-br/faq/): Tire suas dúvidas sobre nível de entrada, horários, valores e documentos escolares.
+- [Envie uma sugestão · ASH-TRA](https://ash-tra.com/pt-br/feedback/): Que parte da sua experiência você gostaria de preservar ou mudar?
+- [Planeje seus estudos · ASH-TRA](https://ash-tra.com/pt-br/guides/): Comece pela data em que vai precisar usar o idioma e pelos horários que realmente consegue reservar.
+- [Central de ajuda · ASH-TRA](https://ash-tra.com/pt-br/help/): Para escolher um curso, fale com a escola do idioma que pretende estudar.
+- [Dúvidas sobre os estudos · ASH-TRA](https://ash-tra.com/pt-br/knowledge/): O primeiro passo depende de você estar escolhendo um curso ou já ter aulas marcadas.
+- [Integridade acadêmica · ASH-TRA](https://ash-tra.com/pt-br/legal/academic-integrity/): A orientação de escrita preserva a autoria do aluno.
+- [Declaração de acessibilidade · ASH-TRA](https://ash-tra.com/pt-br/legal/accessibility/): A ASH-TRA quer que futuros e atuais alunos adultos encontrem informações, solicitem um curso e participem de aulas on-line. Estamos trabalhando para melhorar o acesso ao site público e aos serviços educacionais.
+- [Conduta profissional · ASH-TRA](https://ash-tra.com/pt-br/legal/conduct/): O atendimento deve respeitar sua privacidade e manter limites claros entre a aula e a vida pessoal.
+- [Preferências de cookies e do navegador · ASH-TRA](https://ash-tra.com/pt-br/legal/cookie-preferences/): Esta página oferece a preferência que o site atualmente permite. Ela não apresenta nem registra consentimento para análise, publicidade ou outras categorias opcionais de cookies.
+- [Cookies e tecnologias semelhantes · ASH-TRA](https://ash-tra.com/pt-br/legal/cookies/): O site público atual da ASH-TRA não usa cookies de publicidade nem serviço de análise de audiência. Sua principal preferência local é um registro do navegador que lembra que você ocultou a barra rotativa de avisos.
+- [Direitos autorais · ASH-TRA](https://ash-tra.com/pt-br/legal/copyright/): Textos, fotos e materiais didáticos podem ter condições de uso diferentes.
+- [Seus dados pessoais · ASH-TRA](https://ash-tra.com/pt-br/legal/data-protection/): Para consultar, corrigir ou pedir a exclusão de informações, entre em contato com a escola.
+- [Limites dos serviços · ASH-TRA](https://ash-tra.com/pt-br/legal/disclaimer/): A ASH-TRA ensina idiomas e oferece preparação para o IELTS e o CELPE-Bras.
+- [Informações da empresa · ASH-TRA](https://ash-tra.com/pt-br/legal/notice/): A ASH-TRA é uma empresa educacional independente no Brasil.
+- [Privacidade na ASH-TRA · ASH-TRA](https://ash-tra.com/pt-br/legal/privacy/): A ASH-TRA é uma organização independente de ensino de idiomas sediada no Brasil, com aulas on-line de inglês e português brasileiro para adultos em vários países. Este aviso explica como usamos dados pessoais em consultas, cursos, pagamentos e funções do site.
+- [Termos e condições · ASH-TRA](https://ash-tra.com/pt-br/legal/terms/): Estas condições explicam como usar as informações e ferramentas de consulta da ASH-TRA. Um curso, avaliação ou serviço pago segue a proposta por escrito e as condições fornecidas para aquele acordo.
+- [Carta de admissão · ASH-TRA](https://ash-tra.com/pt-br/letters-of-admission/): Uma consulta inicial e uma admissão confirmada são etapas diferentes.
+- [Contato para imprensa · ASH-TRA](https://ash-tra.com/pt-br/media/): Para entrevistas e pedidos de informação, indique o veículo, a pauta e a data de publicação prevista.
+- [Simulados de prova · ASH-TRA](https://ash-tra.com/pt-br/mock-exams/): Um simulado ajuda a perceber o efeito do tempo e do formato da prova no seu desempenho.
+- [Notícias da escola · ASH-TRA](https://ash-tra.com/pt-br/news/): Quer acompanhar a abertura de horários ou saber de um próximo encontro?
+- [Leia as Cartas do Brasil · ASH-TRA](https://ash-tra.com/pt-br/newsletter/): No momento, não há inscrições para receber novidades por e-mail. Você pode ler todas as histórias no blog ou acompanhar o feed por RSS.
+- [Antes da primeira aula · ASH-TRA](https://ash-tra.com/pt-br/orientation/): Confira o horário na sua cidade e o link de acesso enviado pela escola.
+- [Planeje uma sequência de aulas · ASH-TRA](https://ash-tra.com/pt-br/packages/): Quantas vezes por semana você consegue participar de uma aula inteira?
+- [Orientações de pagamento · ASH-TRA](https://ash-tra.com/pt-br/payment-information/): Confira a proposta escrita e use somente as instruções confirmadas pela escola.
+- [Condições de pagamento · ASH-TRA](https://ash-tra.com/pt-br/payment-plans/): Se você precisa dividir o pagamento, consulte a escola antes de assumir o compromisso.
+- [Por onde começar? · ASH-TRA](https://ash-tra.com/pt-br/placement/): Se não sabe seu nível, conte quando usou o idioma pela última vez e como foi a experiência.
+- [Condições de cancelamento · ASH-TRA](https://ash-tra.com/pt-br/policies/cancellation/): Consulte os prazos e condições da sua reserva antes de solicitar uma alteração.
+- [Pedido de reembolso · ASH-TRA](https://ash-tra.com/pt-br/policies/refunds/): Identifique a reserva, a data do pagamento e o motivo do pedido.
+- [Exemplos de acompanhamento · ASH-TRA](https://ash-tra.com/pt-br/portfolio/): Uma apresentação pode exigir atenção ao texto, à fala ou às perguntas que vêm depois.
+- [Português para viver no Brasil · ASH-TRA](https://ash-tra.com/pt-br/portuguese/): Telefonar sem passar o celular para um amigo. Acompanhar uma reunião até o fim. O que você gostaria de fazer por conta própria em português?
+- [A escola de português · ASH-TRA](https://ash-tra.com/pt-br/portuguese/about/): Você pode falar com a gente em inglês enquanto ainda está aprendendo português.
+- [Português brasileiro · ASH-TRA](https://ash-tra.com/pt-br/portuguese/brazilian/): Do áudio no grupo da família à apresentação no escritório, o jeito de falar muda com a situação.
+- [Preparação para o CELPE-Bras · ASH-TRA](https://ash-tra.com/pt-br/portuguese/celpe-bras/): Precisa usar o português em uma prova que envolve leitura, escuta, escrita e interação oral?
+- [Certificado do curso de português · ASH-TRA](https://ash-tra.com/pt-br/portuguese/certificates/): Antes de solicitar um certificado, confira quais informações a instituição de destino exige.
+- [Fale com a escola de português · ASH-TRA](https://ash-tra.com/pt-br/portuguese/contact/): Onde você vai usar o português? Conte quando quer começar e se precisa de algum documento da escola.
+- [Conversação em português · ASH-TRA](https://ash-tra.com/pt-br/portuguese/conversation/): É comum conseguir acompanhar uma pessoa e se perder quando a conversa vira uma roda de amigos.
+- [Cultura brasileira em conversa · ASH-TRA](https://ash-tra.com/pt-br/portuguese/culture/): Um almoço de domingo pode ser bem diferente de uma família para outra, até na mesma rua.
+- [Documentos do curso de português · ASH-TRA](https://ash-tra.com/pt-br/portuguese/documentation/): Uma declaração de matrícula e um certificado de conclusão comprovam momentos diferentes do curso.
+- [Português no dia a dia · ASH-TRA](https://ash-tra.com/pt-br/portuguese/everyday/): Uma coisa é entender a mensagem do proprietário. Outra é ligar e combinar o conserto no apartamento.
+- [Português para estrangeiros · ASH-TRA](https://ash-tra.com/pt-br/portuguese/foreigners/): Chegar ao Brasil sem falar português e voltar a estudar depois de anos pedem pontos de partida diferentes.
+- [Português para atendimentos de imigração · ASH-TRA](https://ash-tra.com/pt-br/portuguese/immigration/): Quer conversar com mais autonomia em um atendimento no Brasil?
+- [Português para universitários estrangeiros · ASH-TRA](https://ash-tra.com/pt-br/portuguese/international-students/): A vida na universidade inclui a sala de aula, a secretaria e o grupo de colegas que combina os trabalhos.
+- [Português e naturalização brasileira · ASH-TRA](https://ash-tra.com/pt-br/portuguese/naturalisation/): Se você está planejando pedir a naturalização, converse com a escola sobre suas necessidades de comunicação em português.
+- [Português para profissionais · ASH-TRA](https://ash-tra.com/pt-br/portuguese/professional/): Entre apresentar uma ideia à diretoria e orientar um colega novo, você muda o jeito de falar.
+- [Português para quem mora no Brasil · ASH-TRA](https://ash-tra.com/pt-br/portuguese/residency/): Depois da mudança, as dúvidas podem aparecer na reunião do condomínio ou na conversa com a escola dos filhos.
+- [Valor da aula particular · ASH-TRA](https://ash-tra.com/pt-br/pricing/): Consulte a tarifa horária de aulas individuais de inglês ou português e estime o valor para o total de horas desejado.
+- [Proficiência no idioma · ASH-TRA](https://ash-tra.com/pt-br/proficiency/): Seu desempenho pode variar entre ler um relatório e participar de uma reunião sobre ele.
+- [Reportar um problema no site · ASH-TRA](https://ash-tra.com/pt-br/report/): Conte o que aconteceu no site da ASH-TRA. Os relatos ajudam a analisar problemas técnicos, links quebrados, barreiras de acesso, informações incorretas e dúvidas de privacidade.
+- [Peça informações · ASH-TRA](https://ash-tra.com/pt-br/request-information/): Ainda em dúvida entre duas modalidades de aula? Conte o que pretende fazer com o idioma.
+- [Solicite um orçamento · ASH-TRA](https://ash-tra.com/pt-br/request-quote/): Para receber uma proposta, informe o idioma, a carga horária prevista e o período.
+- [Leituras e informações da escola · ASH-TRA](https://ash-tra.com/pt-br/resources/): Para conhecer o cotidiano brasileiro, visite Cartas do Brasil. Para organizar o curso, consulte o manual do aluno.
+- [Avaliações de inglês com Ashlyn · ASH-TRA](https://ash-tra.com/pt-br/reviews/): Leia comentários que os alunos autorizaram a compartilhar, nos idiomas e com os nomes escolhidos por eles. Use a busca e os filtros para encontrar experiências relevantes.
+- [Organize seus horários · ASH-TRA](https://ash-tra.com/pt-br/schedules/): Além do horário da aula, considere o deslocamento até um lugar tranquilo e o tempo entre compromissos.
+- [Duas escolas, um ponto de partida · ASH-TRA](https://ash-tra.com/pt-br/school/): Escolha o idioma pela conversa que quer ter. A ASH-TRA oferece aulas individuais on-line de inglês e português brasileiro para adultos.
+- [O currículo · ASH-TRA](https://ash-tra.com/pt-br/school/curriculum/): Um curso pode aprofundar uma habilidade ou conectar várias partes da sua vida profissional e acadêmica. O conteúdo acompanha as responsabilidades que você quer assumir.
+- [Onde nos encontramos · ASH-TRA](https://ash-tra.com/pt-br/school/environment/): As aulas on-line funcionam melhor quando você consegue ouvir a conversa e ver o material a que o professor se refere. Algumas escolhas simples podem facilitar o encontro.
+- [Estude a partir do exterior · ASH-TRA](https://ash-tra.com/pt-br/school/international/): Você pode organizar aulas on-line antes de uma mudança, enquanto aguarda uma decisão acadêmica ou depois de chegar ao Brasil. Comece pela tarefa mais importante.
+- [Como são tomadas as decisões de ensino · ASH-TRA](https://ash-tra.com/pt-br/school/methodology/): Um nível descreve seu idioma de forma geral. Um plano útil também pergunta o que você precisa fazer e em que momento a conversa costuma ficar difícil.
+- [Critérios acadêmicos · ASH-TRA](https://ash-tra.com/pt-br/school/standards/): Você deve poder perguntar por que um curso foi recomendado, quem vai ensinar e quais evidências apoiam o feedback do professor.
+- [Professores · ASH-TRA](https://ash-tra.com/pt-br/school/teachers/): Conheça Ashlyn, professora irlandesa de inglês que vive no Brasil, e saiba como consultar a disponibilidade de aulas de português brasileiro.
+- [Busca na ASH-TRA · ASH-TRA](https://ash-tra.com/pt-br/search/): Procure cursos, serviços e crônicas por título ou assunto.
+- [Como podemos ajudar? · ASH-TRA](https://ash-tra.com/pt-br/services/): Para uma entrevista próxima, talvez você precise de um encontro pontual. Para se adaptar a outro país, pode preferir um horário semanal.
+- [Mapa do site · ASH-TRA](https://ash-tra.com/pt-br/sitemap/): Procure um assunto ou filtre os destinos por escola e seção.
+- [Comentários do professor · ASH-TRA](https://ash-tra.com/pt-br/students/academic-feedback/): Qual parte da devolutiva você gostaria de entender melhor?
+- [Apoio aos estudos · ASH-TRA](https://ash-tra.com/pt-br/students/academic-support/): Se perdeu o ritmo do curso, converse com o professor sobre o que ficou para trás.
+- [Critérios de avaliação · ASH-TRA](https://ash-tra.com/pt-br/students/assessment-policy/): Pergunte ao professor o que será observado e quando você receberá a devolutiva.
+- [Frequência e faltas · ASH-TRA](https://ash-tra.com/pt-br/students/attendance-policy/): Se precisar faltar, avise a escola assim que possível com a data e a hora da aula.
+- [Cancele uma aula · ASH-TRA](https://ash-tra.com/pt-br/students/cancel/): Informe qual aula deseja cancelar e quando ela estava marcada.
+- [Convivência em aula · ASH-TRA](https://ash-tra.com/pt-br/students/conduct/): Respeite o tempo de fala dos colegas e a privacidade de quem participa do encontro.
+- [Manual do aluno · ASH-TRA](https://ash-tra.com/pt-br/students/handbook/): Guarde os contatos da escola e as condições acordadas na matrícula.
+- [Entrega de trabalhos · ASH-TRA](https://ash-tra.com/pt-br/students/homework/): Confira com o professor a data, o formato e o canal de entrega combinados.
+- [Materiais do curso · ASH-TRA](https://ash-tra.com/pt-br/students/library/): O professor orienta o acesso aos materiais da sua turma.
+- [Acompanhamento do progresso · ASH-TRA](https://ash-tra.com/pt-br/students/progress/): Uma forma de perceber uma mudança é voltar à situação que levou você a procurar a escola.
+- [Comprovante de matrícula · ASH-TRA](https://ash-tra.com/pt-br/students/proof-of-enrolment/): Precisa demonstrar que está matriculado em um período específico?
+- [Comprovante de pagamento · ASH-TRA](https://ash-tra.com/pt-br/students/proof-of-payment/): Para localizar um pagamento, indique o curso e a data aproximada da operação.
+- [Solicite seu certificado · ASH-TRA](https://ash-tra.com/pt-br/students/request-certificate/): Informe o curso e o período em que estudou na ASH-TRA.
+- [Solicitação de documentos · ASH-TRA](https://ash-tra.com/pt-br/students/request-documents/): Diga qual comprovante precisa apresentar, a quem e até quando.
+- [Remarque uma aula · ASH-TRA](https://ash-tra.com/pt-br/students/reschedule/): Indique a data original, o horário e duas alternativas com seu fuso.
+- [Atendimento ao aluno · ASH-TRA](https://ash-tra.com/pt-br/students/support/): Já estuda com a gente? Informe o curso e o tipo de ajuda de que precisa.
+- [Suporte técnico · ASH-TRA](https://ash-tra.com/pt-br/students/technical-support/): Está com dificuldade para entrar na aula ou acessar algum material?
+- [Quando estudar fica difícil · ASH-TRA](https://ash-tra.com/pt-br/students/wellbeing/): Uma mudança de rotina pode tornar inviável o horário que funcionava no início do curso.
+- [O que os alunos dizem que mudou · ASH-TRA](https://ash-tra.com/pt-br/success-stories/): Um resultado pode ser uma nota de prova, uma conversa mais firme ou a confiança para falar por mais tempo. Estes são relatos pessoais; sua medida de progresso deve refletir seu objetivo.
+- [Fale com o suporte · ASH-TRA](https://ash-tra.com/pt-br/support/): Informe o curso, o que aconteceu e quando começou o problema.
+- [Na voz dos alunos · ASH-TRA](https://ash-tra.com/pt-br/testimonials/): Estes alunos autorizaram o compartilhamento de suas experiências com Ashlyn. Os comentários são relatos individuais, não representam um resultado típico nem prometido.
+- [Verificação de documento escolar · ASH-TRA](https://ash-tra.com/pt-br/verify/): Recebeu um documento atribuído à ASH-TRA e precisa confirmar a origem?
+- [Encontros on-line · ASH-TRA](https://ash-tra.com/pt-br/webinars/): Tem interesse em uma conversa temática para a sua equipe ou instituição?
+- [Oficinas para grupos · ASH-TRA](https://ash-tra.com/pt-br/workshops/): Uma oficina pode reunir colegas que precisam enfrentar o mesmo desafio de comunicação.
+- [Report a website issue · ASH-TRA](https://ash-tra.com/report/): Tell us what went wrong on the ASH-TRA website. Reports help us review technical problems, broken links, access barriers, inaccurate content and privacy concerns.
+- [Ask about a programme · ASH-TRA](https://ash-tra.com/request-information/): You don’t need to know the name of a course. Describe the occasion you’re preparing for and we can discuss what fits.
+- [Request a written quote · ASH-TRA](https://ash-tra.com/request-quote/): If an employer is funding your tuition or several people will attend, ask for a written proposal before reserving dates.
+- [Reading and school information · ASH-TRA](https://ash-tra.com/resources/): Read a story from Brazil, check which exams we prepare students for or find the handbook for your course.
+- [English lesson reviews with Ashlyn · ASH-TRA](https://ash-tra.com/reviews/): Read comments students have authorised us to share, in the languages and under the names they chose. Use the search and filters to find an experience relevant to you.
+- [Planning a timetable · ASH-TRA](https://ash-tra.com/schedules/): A workable timetable leaves room to prepare for the following appointment. Decide how much time you have between meetings as well as during them.
+- [Two schools, one place to start · ASH-TRA](https://ash-tra.com/school/): Choose a language by the conversation you want to have. ASH-TRA offers individual online English and Brazilian Portuguese study for adults.
+- [The curriculum · ASH-TRA](https://ash-tra.com/school/curriculum/): A course can concentrate on one skill or connect several parts of your working and academic life. Its content follows the responsibilities you want to take on.
+- [Where we meet · ASH-TRA](https://ash-tra.com/school/environment/): Online lessons work best when you can hear the conversation clearly and see the work your teacher is referring to. A few small choices can make the session easier.
+- [Studying from abroad · ASH-TRA](https://ash-tra.com/school/international/): You can arrange online study before a move, while waiting for an academic decision or after arriving in Brazil. Start with the language task that matters most.
+- [How teaching decisions are made · ASH-TRA](https://ash-tra.com/school/methodology/): A level can describe your language broadly. A useful teaching plan also asks what you need to do and where the conversation tends to become difficult.
+- [Academic standards · ASH-TRA](https://ash-tra.com/school/standards/): You should be able to ask why a course was recommended, who will teach it and what evidence supports the teacher’s feedback.
+- [Teachers · ASH-TRA](https://ash-tra.com/school/teachers/): Meet Ashlyn, an Irish English teacher based in Brazil, and learn how to ask about Brazilian Portuguese teaching availability.
+- [Search ASH-TRA · ASH-TRA](https://ash-tra.com/search/): Look for a course, article or school service by name. Keep private references and personal details out of your search.
+- [What do you need help with? · ASH-TRA](https://ash-tra.com/services/): Some students want a single appointment before an interview. Others want someone who will remember where the conversation ended last week. We can discuss either arrangement.
+- [Site Atlas · ASH-TRA](https://ash-tra.com/sitemap/): Looking for a course, an article or someone to contact? Search by name or narrow the list to one school.
+- [Teacher feedback · ASH-TRA](https://ash-tra.com/students/academic-feedback/): A long set of comments can be hard to act on all at once. Ask which observation should have the most influence on your next attempt.
+- [Academic support · ASH-TRA](https://ash-tra.com/students/academic-support/): If the work has started taking much longer than expected, bring the difficulty to your teacher while there’s still time to adjust.
+- [Assessment and review · ASH-TRA](https://ash-tra.com/students/assessment-policy/): Before you submit work, you should know what the teacher will consider and how the judgement will be explained.
+- [Attendance and absence · ASH-TRA](https://ash-tra.com/students/attendance-policy/): An accurate record matters if you later need evidence of study. Check a missed or shortened appointment while the details are still fresh.
+- [Cancel a lesson · ASH-TRA](https://ash-tra.com/students/cancel/): Make it clear whether you need to cancel one appointment or the rest of a course. Those requests can have very different effects on your balance.
+- [Classroom conduct · ASH-TRA](https://ash-tra.com/students/conduct/): Everyone needs room to speak, hesitate and reconsider without being made uncomfortable by another participant.
+- [Student handbook · ASH-TRA](https://ash-tra.com/students/handbook/): Keep this guide with your course agreement. The agreement gives your dates and fees, while the handbook covers what to do when something changes.
+- [Homework and submissions · ASH-TRA](https://ash-tra.com/students/homework/): The assignment in Campus is your reference for what to send, who will read it and when the work is due.
+- [Your course materials · ASH-TRA](https://ash-tra.com/students/library/): If your teacher has shared something with you, use the private link they provided. Contact the school if you can’t find it.
+- [Understanding your progress · ASH-TRA](https://ash-tra.com/students/progress/): The same task can take less effort even before a score moves. Look for changes in what you can handle without a prompt.
+- [Proof of enrolment · ASH-TRA](https://ash-tra.com/students/proof-of-enrolment/): A university, sponsor or employer may ask whether you currently hold a place and which dates it covers.
+- [Proof of payment · ASH-TRA](https://ash-tra.com/students/proof-of-payment/): A receipt describes a payment received by the school. An invoice or an instruction to transfer money may still be outstanding.
+- [Request a course certificate · ASH-TRA](https://ash-tra.com/students/request-certificate/): If you’ve finished studying, ask us to check that your attendance and assessed work meet the conditions agreed for your course.
+- [Request a school document · ASH-TRA](https://ash-tra.com/students/request-documents/): Start with the wording the recipient gave you. It will help the school distinguish a letter of admission from proof that you actually attended.
+- [Reschedule a lesson · ASH-TRA](https://ash-tra.com/students/reschedule/): If a date no longer works, ask about a change as soon as you know. Keep the original appointment in your diary until the change is confirmed.
+- [Student services · ASH-TRA](https://ash-tra.com/students/support/): If you’re already studying with us, the quickest route to a useful reply is the account attached to your course.
+- [Technical support · ASH-TRA](https://ash-tra.com/students/technical-support/): If you can’t join an appointment, let the school know the time of the meeting while you check the connection.
+- [When studying becomes difficult · ASH-TRA](https://ash-tra.com/students/wellbeing/): A change at home or at work can make a previously manageable timetable feel impossible. You can ask for help without explaining every personal detail.
+- [What students say changed · ASH-TRA](https://ash-tra.com/success-stories/): A result can be a test score, a steadier conversation or the confidence to speak for longer. These are personal accounts; your own measure of progress should fit your goal.
+- [Contact student support · ASH-TRA](https://ash-tra.com/support/): Choose a private request for a course matter or email ashtra.hq@gmail.com if you cannot get into your account.
+- [In our students’ words · ASH-TRA](https://ash-tra.com/testimonials/): These students agreed to share what it felt like to study with Ashlyn. Their comments describe individual experiences, not a typical or promised result.
+- [Verify a school document · ASH-TRA](https://ash-tra.com/verify/): If you have received a document bearing the ASH-TRA name, request a check with the school before relying on it.
+- [Online seminars · ASH-TRA](https://ash-tra.com/webinars/): For an association or academic group, a live discussion can leave room for questions that a recorded presentation cannot answer.
+- [Workshops for groups · ASH-TRA](https://ash-tra.com/workshops/): Bring us a group of adults with a shared task, such as preparing for a conference or working with a new international client.
+
+## Discovery
+
+- Sitemap: https://ash-tra.com/sitemap.xml

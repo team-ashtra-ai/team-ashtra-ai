@@ -1,3 +1,15 @@
+/english/business/ /english/ 301
+/pt-br/english/business/ /pt-br/english/ 301
+/courses/business/ /courses/ 301
+/pt-br/courses/business/ /pt-br/courses/ 301
+/school/teachers/ashlyn/ /school/teachers/ 301
+/pt-br/school/teachers/ashlyn/ /pt-br/school/teachers/ 301
+/english/ielts/reading/ /english/ielts/ 301
+/english/ielts/listening/ /english/ielts/ 301
+/pt-br/english/ielts/reading/ /pt-br/english/ielts/ 301
+/pt-br/english/ielts/listening/ /pt-br/english/ielts/ 301
+/portuguese/business/ /portuguese/ 301
+/pt-br/portuguese/business/ /pt-br/portuguese/ 301
 /school.css /assets/css/site.css 301
 /navigation.css /assets/css/site.css 301
 /prospectus.css /assets/css/site.css 301
@@ -15,7 +27,7 @@
 /assets/brand/studio/studio.js /assets/js/site.js 301
 /assets/brand/logo.svg /assets/brand/ashtra-mark.svg 301
 /assets/brand/mark.svg /assets/brand/ashtra-mark.svg 301
-/school/teachers/ashlyn-merrigan/ /school/teachers/ashlyn/ 301
+/school/teachers/ashlyn-merrigan/ /school/teachers/ 301
 /index.htm / 301
 /AGENTS.md / 302
 /README.md / 302
@@ -66,7 +78,7 @@
 /mission/ /about/mission/ 301
 /values/ /about/values/ 301
 /english/reviews/ /reviews/ 301
-/english/about-ashlyn/ /school/teachers/ashlyn/ 301
+/english/about-ashlyn/ /school/teachers/ 301
 /english/ielts-writing/ /english/ielts/writing/ 301
 /english/ielts-speaking/ /english/ielts/speaking/ 301
 /english/interview-preparation/ /english/professional-interviews/ 301
@@ -115,7 +127,7 @@
 /pt-br/mission/ /pt-br/about/mission/ 301
 /pt-br/values/ /pt-br/about/values/ 301
 /pt-br/english/reviews/ /pt-br/reviews/ 301
-/pt-br/english/about-ashlyn/ /pt-br/school/teachers/ashlyn/ 301
+/pt-br/english/about-ashlyn/ /pt-br/school/teachers/ 301
 /pt-br/english/ielts-writing/ /pt-br/english/ielts/writing/ 301
 /pt-br/english/ielts-speaking/ /pt-br/english/ielts/speaking/ 301
 /pt-br/english/interview-preparation/ /pt-br/english/professional-interviews/ 301
@@ -124,7 +136,7 @@
 /pt-br/terms/ /pt-br/legal/terms/ 301
 /pt-br/cookies/ /pt-br/legal/cookies/ 301
 /pt-br/accessibility/ /pt-br/legal/accessibility/ 301
-/pt-br/school/teachers/ashlyn-merrigan/ /pt-br/school/teachers/ashlyn/ 301
+/pt-br/school/teachers/ashlyn-merrigan/ /pt-br/school/teachers/ 301
 /services/:item /portuguese/ 301
 /examples/* /pricing/ 301
 /invest/* /pricing/ 301
@@ -136,3 +148,15 @@
 /docs/* / 302
 /scripts/* / 302
 /.tmp/* / 302
+/courses/professional/ /courses/ 301
+/courses/specialist/ /courses/ 301
+/courses/employment/ /courses/ 301
+/courses/corporate/ /courses/ 301
+/pt-br/courses/professional/ /pt-br/courses/ 301
+/pt-br/courses/specialist/ /pt-br/courses/ 301
+/pt-br/courses/employment/ /pt-br/courses/ 301
+/pt-br/courses/corporate/ /pt-br/courses/ 301
+/cefr/ /proficiency/ 301
+/pt-br/cefr/ /pt-br/proficiency/ 301
+/trial/ /availability/ 301
+/pt-br/trial/ /pt-br/availability/ 301

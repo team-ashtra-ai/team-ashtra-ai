@@ -1,6 +1,6 @@
 // Copy the canonical shared shell into each public HTML document before release.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const source = readFileSync('partials/site/index.html', 'utf8');
 const translations = JSON.parse(readFileSync('assets/data/pt-br.json', 'utf8'));
@@ -55,6 +55,7 @@ const checkOnly = process.argv.includes('--check');
 let synced = 0;
 const outOfDate = [];
 for (const file of files) {
+  if (!existsSync(file)) continue;
   if (file.startsWith('docs/') || file.startsWith('assets/brand/email/')) continue;
   const original = readFileSync(file, 'utf8');
   if (!/<html\b[^>]*\bdata-public\b/.test(original)) continue;

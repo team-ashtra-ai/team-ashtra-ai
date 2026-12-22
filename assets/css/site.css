@@ -7486,6 +7486,31 @@
   .at-contacts > div svg {
     grid-row: span 2;
   }
+  .at-foot .at-contacts > .at-location {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 0.7rem;
+  }
+  .at-foot .at-location > svg {
+    grid-row: 1;
+  }
+  .at-foot .at-location-copy {
+    display: grid;
+    grid-column: 2;
+    color: var(--ui-ivory);
+  }
+  .at-foot .at-location-link {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    color: var(--gold);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .at-foot .at-location-link:hover,
+  .at-foot .at-location-link:focus-visible {
+    color: var(--ui-ivory);
+    text-decoration-color: var(--ui-ivory);
+  }
   .at-dir {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -7673,6 +7698,16 @@
     }
     .at-foot .at-contacts > * {
       column-gap: 0.45rem;
+    }
+    .at-foot .at-contacts > .at-location {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0 0.45rem;
+    }
+    .at-foot .at-location-link {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: end;
+      margin-top: 0.25rem;
     }
     .at-dir {
       column-gap: 4vw;
@@ -9369,6 +9404,7 @@ html[data-public] .prospect .finish::before {
 }
 html[data-public] .prospect .finish {
   padding-block: clamp(1.5rem, 3vw, 2.8rem);
+  padding-inline: clamp(1.25rem, 3vw, 3rem);
 }
 html[data-public] .prospect .finish .destination {
   justify-self: start;
@@ -9496,6 +9532,19 @@ html[data-public] .home-essay h2 {
   html[data-public] .home-essay {
     grid-template-columns: minmax(22rem, 0.95fr) minmax(28rem, 1.3fr) minmax(18rem, 0.8fr);
   }
+}
+
+/* Page-specific editorial rebuilds. These compositions apply to paired
+   English and Portuguese routes without changing their content or controls. */
+html[data-public] main[data-redesign] {
+  --redesign-paper: color-mix(in srgb, var(--surface) 88%, var(--paper));
+  --redesign-rule: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+html[data-public] main[data-redesign] > .front {
+  min-height: 0;
+  padding: clamp(2rem, 5vw, 6rem) clamp(1rem, 4vw, 5rem);
+  border: 0;
+  background: linear-gradient(135deg, var(--redesign-paper), transparent 74%);
 }
 @media (min-width: 80rem) {
   html[data-public] main.coverstory[data-layout="atlantic"] .front .mast,
@@ -9746,4 +9795,1271 @@ html[data-public] main.wrap:has(> .story-cover) .copy .sources a {
     height: min(60vh, 760px);
     aspect-ratio: auto;
   }
+}
+
+/* Reconstructed editorial compositions for the paired school and institution pages. */
+html[data-public] main[data-art-direction] {
+  width: calc(100% - clamp(2rem, 5.2vw, 8rem));
+  max-width: none;
+  margin-inline: auto;
+  --rebuild-line: color-mix(in srgb, var(--accent) 42%, transparent);
+  --rebuild-ink: var(--ink, #f6f0e7);
+  --rebuild-paper: var(--surface, #202a28);
+}
+html[data-public] main[data-art-direction] > .trail,
+html[data-public] main[data-art-direction] > .chapters,
+html[data-public] main[data-art-direction] > .finish,
+html[data-public] main[data-art-direction] > .reader,
+html[data-public] main[data-art-direction] .review-browser {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+html[data-public] main[data-art-direction] > .trail { padding-inline: 0; }
+html[data-public] main[data-art-direction] > .front {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: clip;
+}
+html[data-public] main[data-art-direction] > .front > .print-frame { display: none; }
+html[data-public] main[data-art-direction] > .front::before,
+html[data-public] main[data-art-direction] > .front::after { content: none; display: none; }
+html[data-public] main[data-art-direction] .front .mast,
+html[data-public] main[data-art-direction] .front .lead {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  justify-self: stretch;
+}
+html[data-public] main[data-art-direction] .front .mast { grid-column: 1; grid-row: 1; width: 100%; min-width: 0; justify-self: stretch; }
+html[data-public] main[data-art-direction] .front h1,
+html[data-public] main[data-art-direction] .chapter h2 {
+  margin-inline: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+html[data-public] main[data-art-direction] .front .rubric { gap: 0; }
+html[data-public] main[data-art-direction] > .chapters { padding: 0; }
+html[data-public] main[data-art-direction] .chapter { min-width: 0; }
+html[data-public] main[data-art-direction] .chapter .folio { display: block; margin: 0; }
+html[data-public] main[data-art-direction] .chapter .folio::after { display: none; }
+html[data-public] main[data-art-direction] .chapter h2 { text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+html[data-public] main[data-art-direction] .chapter .prose,
+html[data-public] main[data-art-direction] .chapter .prose p { max-width: 76ch; }
+html[data-public] main[data-art-direction] > .finish {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 2rem;
+  margin-top: clamp(3rem, 8vw, 8rem);
+  padding: clamp(1.4rem, 3vw, 3rem) clamp(1.25rem, 3vw, 3rem);
+  border-top: 1px solid var(--rebuild-line);
+}
+html[data-public] main[data-art-direction] .finish .connections { justify-content: flex-end; }
+
+/* Ashlyn: a portrait-led biography, then a quiet full-width career timeline. */
+html[data-public] main[data-art-direction="career-timeline"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  grid-template-rows: auto 1fr;
+  align-items: end;
+  gap: 0 clamp(2rem, 5vw, 7rem);
+  min-height: clamp(34rem, 68vw, 58rem);
+  padding: 0;
+  background: var(--rebuild-paper);
+}
+html[data-public] main[data-art-direction="career-timeline"] .front > picture {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  height: 100%;
+  min-height: 34rem;
+  overflow: hidden;
+}
+html[data-public] main[data-art-direction="career-timeline"] .front > picture img {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center 30%;
+}
+html[data-public] main[data-art-direction="career-timeline"] .front .mast,
+html[data-public] main[data-art-direction="career-timeline"] .front .lead {
+  grid-column: 1;
+  width: min(100%, 48rem);
+  padding-inline: clamp(1.6rem, 5vw, 6.5rem);
+}
+html[data-public] main[data-art-direction="career-timeline"] .front .mast { grid-row: 1; padding-top: clamp(2rem, 7vw, 7rem); }
+html[data-public] main[data-art-direction="career-timeline"] .front .lead { grid-row: 2; align-self: start; padding-bottom: clamp(2rem, 6vw, 6rem); }
+html[data-public] main[data-art-direction="career-timeline"] .front h1 { max-width: 10ch; font-size: clamp(4.2rem, 8.5vw, 10rem); }
+html[data-public] main[data-art-direction="career-timeline"] > .chapters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: clamp(2.5rem, 6vw, 6rem);
+}
+html[data-public] main[data-art-direction="career-timeline"] .chapter {
+  display: grid;
+  grid-template-columns: minmax(5rem, 0.22fr) minmax(17rem, 0.7fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 4rem);
+  padding: clamp(2rem, 4vw, 4rem) 0;
+  border-top: 1px solid var(--rebuild-line);
+  background: transparent !important;
+}
+html[data-public] main[data-art-direction="career-timeline"] .chapter .folio { color: var(--accent); font-size: clamp(1.2rem, 2vw, 2rem); }
+html[data-public] main[data-art-direction="career-timeline"] .chapter h2 { max-width: 17ch; font-size: clamp(2rem, 3.6vw, 4.4rem); }
+html[data-public] main[data-art-direction="career-timeline"] .credential-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 1rem 0 1.3rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-public] main[data-art-direction="career-timeline"] .credential-list li { padding: 0.8rem 0; border-top: 1px solid var(--rebuild-line); }
+
+/* Mission: a manifesto opening and four broad declarations, not a card grid. */
+html[data-public] main[data-art-direction="manifesto"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(20rem, 0.75fr);
+  align-items: end;
+  gap: clamp(2rem, 7vw, 9rem);
+  min-height: clamp(28rem, 50vw, 48rem);
+  padding: clamp(2.5rem, 7vw, 8rem);
+  background: linear-gradient(125deg, #182a25, color-mix(in srgb, var(--surface) 62%, #332734));
+}
+html[data-public] main[data-art-direction="manifesto"] .front .mast,
+html[data-public] main[data-art-direction="manifesto"] .front .lead { width: 100%; }
+html[data-public] main[data-art-direction="manifesto"] .front h1 { max-width: 15ch; font-size: clamp(4.5rem, 9vw, 10rem); line-height: 0.88; }
+html[data-public] main[data-art-direction="manifesto"] .front .lead { align-self: end; padding-bottom: 0.7rem; }
+html[data-public] main[data-art-direction="manifesto"] .front .lead p { max-width: 28ch; font: 400 clamp(1.3rem, 2vw, 2rem)/1.5 var(--sans); }
+html[data-public] main[data-art-direction="manifesto"] > .chapters { margin-top: clamp(2rem, 5vw, 5rem); }
+html[data-public] main[data-art-direction="manifesto"] .chapter {
+  display: grid;
+  grid-template-columns: minmax(5rem, 0.2fr) minmax(18rem, 0.85fr) minmax(0, 1.15fr);
+  align-items: baseline;
+  gap: clamp(1rem, 3vw, 4rem);
+  min-height: clamp(15rem, 21vw, 24rem);
+  padding: clamp(2rem, 4vw, 4.5rem) clamp(1rem, 3vw, 4rem);
+  border-top: 1px solid var(--rebuild-line);
+  background: transparent !important;
+}
+html[data-public] main[data-art-direction="manifesto"] .chapter:nth-child(even) { background: color-mix(in srgb, var(--surface) 64%, transparent) !important; }
+html[data-public] main[data-art-direction="manifesto"] .chapter .folio { color: var(--accent); font-size: clamp(1.3rem, 2vw, 2.1rem); }
+html[data-public] main[data-art-direction="manifesto"] .chapter h2 { max-width: 11ch; font-size: clamp(2.4rem, 5vw, 6rem); line-height: 0.98; }
+html[data-public] main[data-art-direction="manifesto"] .chapter .prose { align-self: center; }
+html[data-public] main[data-art-direction="manifesto"] .chapter .prose p { font-size: clamp(1.1rem, 1.45vw, 1.45rem); line-height: 1.7; }
+
+/* Approach: four linked decisions, with the local chapter rail as navigation. */
+html[data-public] main[data-art-direction="lesson-dialogue"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: end;
+  min-height: clamp(25rem, 43vw, 42rem);
+  gap: 2rem clamp(2rem, 7vw, 9rem);
+  padding: clamp(2rem, 6vw, 7rem);
+  background: var(--rebuild-paper);
+}
+html[data-public] main[data-art-direction="lesson-dialogue"] .front h1 { max-width: 15ch; font-size: clamp(4rem, 7.4vw, 8rem); }
+html[data-public] main[data-art-direction="lesson-dialogue"] .front .lead { align-self: end; }
+html[data-public] main[data-art-direction="lesson-dialogue"] .concept-route {
+  position: sticky;
+  top: 1rem;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 1rem clamp(1rem, 3vw, 3rem);
+  color: var(--ink);
+  background: var(--accent);
+}
+html[data-public] main[data-art-direction="lesson-dialogue"] .concept-route a { color: inherit; font-weight: 650; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+html[data-public] main[data-art-direction="lesson-dialogue"] > .chapters {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding-top: clamp(3rem, 7vw, 7rem);
+}
+html[data-public] main[data-art-direction="lesson-dialogue"] > .chapters::before {
+  content: "";
+  position: absolute;
+  top: clamp(1.6rem, 3.5vw, 3.5rem);
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--rebuild-line);
+}
+html[data-public] main[data-art-direction="lesson-dialogue"] .chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+  padding: 0 clamp(1rem, 2vw, 2rem) 2rem;
+  border: 0;
+  background: transparent !important;
+}
+html[data-public] main[data-art-direction="lesson-dialogue"] .chapter .folio {
+  display: grid;
+  place-items: center;
+  width: clamp(3rem, 5vw, 5rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--paper);
+  font-size: clamp(1rem, 1.5vw, 1.5rem);
+}
+html[data-public] main[data-art-direction="lesson-dialogue"] .chapter h2 { max-width: 19ch; font-size: clamp(1.75rem, 2.5vw, 3rem); }
+
+/* Teacher directory: a faculty profile beside a clear matching and booking desk. */
+html[data-public] main[data-art-direction="faculty-index"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 7vw, 8rem);
+  min-height: clamp(22rem, 38vw, 36rem);
+  padding: clamp(2rem, 6vw, 6rem);
+  background: linear-gradient(110deg, var(--rebuild-paper) 0 49%, transparent 49%);
+}
+html[data-public] main[data-art-direction="faculty-index"] .front h1 { max-width: 14ch; font-size: clamp(4rem, 7.2vw, 7.5rem); }
+html[data-public] main[data-art-direction="faculty-index"] .front .lead { align-self: end; }
+html[data-public] main[data-art-direction="faculty-index"] > .chapters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 0.78fr));
+  gap: clamp(1rem, 2.2vw, 2.5rem);
+  align-items: stretch;
+  margin-top: clamp(2rem, 5vw, 5rem);
+}
+html[data-public] main[data-art-direction="faculty-index"] .chapter {
+  padding: clamp(1.3rem, 2.7vw, 3rem);
+  border-top: 2px solid var(--accent);
+  background: var(--rebuild-paper) !important;
+}
+html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(9rem, 0.55fr); grid-template-rows: auto 1fr; gap: 1rem 1.5rem; }
+html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child .folio { grid-column: 1 / -1; }
+html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child h2 { grid-column: 1; grid-row: 2; }
+html[data-public] main[data-art-direction="faculty-index"] .faculty-portrait { grid-column: 2; grid-row: 2; width: 100%; margin: 0; align-self: start; }
+html[data-public] main[data-art-direction="faculty-index"] .faculty-portrait img { display: block; width: 100%; height: auto; max-width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child .prose { grid-column: 1 / -1; }
+html[data-public] main[data-art-direction="faculty-index"] .chapter h2 { max-width: 18ch; font-size: clamp(1.9rem, 2.8vw, 3rem); }
+
+/* Methodology: an assessment loop with four checkpoints and a visible return path. */
+html[data-public] main[data-art-direction="learning-cycle"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 0.7fr);
+  align-items: center;
+  gap: 2rem clamp(2rem, 8vw, 10rem);
+  min-height: clamp(26rem, 44vw, 43rem);
+  padding: clamp(2rem, 6vw, 7rem);
+  background: #1b2c27;
+}
+html[data-public] main[data-art-direction="learning-cycle"] .front h1 { max-width: 16ch; font-size: clamp(3.5rem, 6.4vw, 7rem); }
+html[data-public] main[data-art-direction="learning-cycle"] .front .lead p { font-size: clamp(1.1rem, 1.45vw, 1.4rem); }
+html[data-public] main[data-art-direction="learning-cycle"] .learning-route {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem clamp(0.8rem, 2vw, 2rem);
+  width: 100%;
+  padding: 1.2rem;
+  border-bottom: 1px solid var(--rebuild-line);
+}
+html[data-public] main[data-art-direction="learning-cycle"] .learning-route a { font: 650 0.9rem/1.4 var(--sans); color: var(--ink); }
+html[data-public] main[data-art-direction="learning-cycle"] > .chapters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  padding: clamp(2rem, 5vw, 5rem) 0;
+}
+html[data-public] main[data-art-direction="learning-cycle"] .chapter {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+  align-content: start;
+  padding: clamp(1.5rem, 3vw, 3.5rem);
+  border-top: 1px solid var(--rebuild-line);
+  background: transparent !important;
+}
+html[data-public] main[data-art-direction="learning-cycle"] .chapter:nth-child(odd) { border-right: 1px solid var(--rebuild-line); }
+html[data-public] main[data-art-direction="learning-cycle"] .chapter .folio { grid-column: 1; grid-row: 1 / span 2; color: var(--accent); font-size: clamp(2rem, 4vw, 4rem); }
+html[data-public] main[data-art-direction="learning-cycle"] .chapter h2 { grid-column: 2; max-width: 18ch; font-size: clamp(1.9rem, 3vw, 3.4rem); }
+html[data-public] main[data-art-direction="learning-cycle"] .chapter .prose { grid-column: 2; }
+html[data-public] main[data-art-direction="learning-cycle"] .chapter:last-child::after { content: "↺"; position: absolute; right: 1rem; bottom: 0.7rem; color: var(--accent); font: 400 3.5rem/1 var(--display); }
+
+/* Standards: an institutional ledger with commitments and the evidence a student can ask for. */
+html[data-public] main[data-art-direction="quality-ledger"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 8vw, 10rem);
+  min-height: clamp(24rem, 40vw, 38rem);
+  padding: clamp(2rem, 6vw, 7rem);
+  color: var(--brand-parent-night, #17141c);
+  background: #e9e2d6;
+}
+html[data-public] main[data-art-direction="quality-ledger"] .front .rubric { color: #76502f; }
+html[data-public] main[data-art-direction="quality-ledger"] .front h1 { max-width: 15ch; color: inherit; font-size: clamp(4rem, 7vw, 7.5rem); }
+html[data-public] main[data-art-direction="quality-ledger"] .front .lead { max-width: 42rem; color: #28242a; }
+html[data-public] main[data-art-direction="quality-ledger"] > .chapters { margin-top: clamp(2rem, 5vw, 5rem); }
+html[data-public] main[data-art-direction="quality-ledger"] .chapter {
+  display: grid;
+  grid-template-columns: minmax(4rem, 0.18fr) minmax(17rem, 0.7fr) minmax(0, 1.12fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 4rem);
+  padding: clamp(2rem, 3.6vw, 4rem) clamp(1rem, 2vw, 2rem);
+  border-top: 1px solid var(--rebuild-line);
+  background: transparent !important;
+}
+html[data-public] main[data-art-direction="quality-ledger"] .chapter .folio { color: var(--accent); font: 700 1rem/1.3 var(--sans); }
+html[data-public] main[data-art-direction="quality-ledger"] .chapter h2 { max-width: 18ch; font-size: clamp(2rem, 3.3vw, 4rem); }
+html[data-public] main[data-art-direction="quality-ledger"] .chapter .prose { max-width: 68ch; }
+
+/* Environment: a single practical anchor with two supporting conditions. */
+html[data-public] main[data-art-direction="learning-space"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 0.8fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 7vw, 9rem);
+  min-height: clamp(26rem, 46vw, 45rem);
+  padding: clamp(2rem, 6vw, 7rem);
+  background: radial-gradient(ellipse at 80% 0, #345347 0, transparent 45%), linear-gradient(125deg, #182a25, #20282b);
+}
+html[data-public] main[data-art-direction="learning-space"] .front h1 { max-width: 14ch; font-size: clamp(4.4rem, 8vw, 9rem); }
+html[data-public] main[data-art-direction="learning-space"] .front .lead { align-self: end; }
+html[data-public] main[data-art-direction="learning-space"] > .chapters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
+  grid-template-rows: repeat(2, minmax(13rem, auto));
+  gap: 1px;
+  margin-top: clamp(2rem, 5vw, 5rem);
+  background: var(--rebuild-line);
+}
+html[data-public] main[data-art-direction="learning-space"] .chapter { padding: clamp(1.5rem, 3.5vw, 4rem); background: var(--surface) !important; }
+html[data-public] main[data-art-direction="learning-space"] .chapter:first-child { grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: space-between; }
+html[data-public] main[data-art-direction="learning-space"] .chapter:first-child h2 { max-width: 12ch; font-size: clamp(2.5rem, 5vw, 5.5rem); }
+html[data-public] main[data-art-direction="learning-space"] .chapter:not(:first-child) { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 1rem; }
+html[data-public] main[data-art-direction="learning-space"] .chapter:not(:first-child) .folio { grid-row: 1 / span 2; color: var(--accent); }
+
+/* Benefits: three independent outcomes told as a wide, numbered editorial sequence. */
+html[data-public] main[data-art-direction="practical-outcomes"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.75fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 8vw, 10rem);
+  min-height: clamp(24rem, 42vw, 40rem);
+  padding: clamp(2rem, 6vw, 7rem);
+  background: color-mix(in srgb, var(--surface) 75%, var(--accent));
+}
+html[data-public] main[data-art-direction="practical-outcomes"] .front h1 { max-width: 14ch; font-size: clamp(4rem, 7vw, 7.5rem); }
+html[data-public] main[data-art-direction="practical-outcomes"] > .chapters { margin-top: clamp(2rem, 5vw, 5rem); }
+html[data-public] main[data-art-direction="practical-outcomes"] .chapter {
+  display: grid;
+  grid-template-columns: minmax(5rem, 0.22fr) minmax(18rem, 0.72fr) minmax(0, 1.2fr);
+  gap: clamp(1rem, 4vw, 5rem);
+  align-items: center;
+  min-height: clamp(14rem, 22vw, 23rem);
+  padding: clamp(2rem, 4vw, 4rem) 0;
+  border-top: 1px solid var(--rebuild-line);
+  background: transparent !important;
+}
+html[data-public] main[data-art-direction="practical-outcomes"] .chapter .folio { color: var(--accent); font-size: clamp(1.5rem, 3vw, 3rem); }
+html[data-public] main[data-art-direction="practical-outcomes"] .chapter h2 { max-width: 14ch; font-size: clamp(2.2rem, 4.6vw, 5rem); }
+html[data-public] main[data-art-direction="practical-outcomes"] .chapter .prose p { font-size: clamp(1.1rem, 1.6vw, 1.6rem); }
+
+/* Reviews: a full archive where source filters remain attached to the evidence. */
+html[data-public] main[data-art-direction="review-archive"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.85fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 7vw, 8rem);
+  min-height: clamp(24rem, 40vw, 39rem);
+  padding: clamp(2rem, 6vw, 7rem);
+  background: #1b2c27;
+}
+html[data-public] main[data-art-direction="review-archive"] .front h1 { max-width: 16ch; font-size: clamp(3.6rem, 6.2vw, 6.8rem); }
+html[data-public] main[data-art-direction="review-archive"] .review-browser { margin-top: clamp(2rem, 5vw, 5rem); }
+html[data-public] main[data-art-direction="review-archive"] .review-filters { top: 0.5rem; border: 0; border-bottom: 1px solid var(--rebuild-line); }
+html[data-public] main[data-art-direction="review-archive"] #review-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rebuild-line); }
+html[data-public] main[data-art-direction="review-archive"] #review-list > .student-review { min-height: 15rem; padding: clamp(1.2rem, 2vw, 2.2rem); background: var(--surface); }
+html[data-public] main[data-art-direction="review-archive"] .student-review blockquote { font: 400 clamp(1.05rem, 1.35vw, 1.35rem)/1.65 var(--display); }
+html[data-public] main[data-art-direction="review-archive"] .student-review .review-source { color: var(--accent); }
+
+/* Testimonials: three attributed voices treated as large pull quotes. */
+html[data-public] main[data-art-direction="student-voices"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 8vw, 10rem);
+  min-height: clamp(23rem, 38vw, 36rem);
+  padding: clamp(2rem, 6vw, 6rem);
+  background: linear-gradient(120deg, #e9e2d6, #f4efe6);
+  color: #211d24;
+}
+html[data-public] main[data-art-direction="student-voices"] .front h1 { max-width: 15ch; color: inherit; font-size: clamp(4rem, 7vw, 7.5rem); }
+html[data-public] main[data-art-direction="student-voices"] .front .lead { color: #28242a; }
+html[data-public] main[data-art-direction="student-voices"] .front .lead p { color: #28242a !important; }
+html[data-public] main[data-art-direction="student-voices"] .front .rubric { color: #76502f; }
+html[data-public] main[data-art-direction="student-voices"] > .chapters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2.5rem);
+  margin-top: clamp(2rem, 5vw, 5rem);
+}
+html[data-public] main[data-art-direction="student-voices"] .chapter { display: flex; flex-direction: column; padding: clamp(1.25rem, 2.4vw, 2.5rem); border-top: 1px solid var(--rebuild-line); background: transparent !important; }
+html[data-public] main[data-art-direction="student-voices"] .chapter h2 { max-width: 17ch; font-size: clamp(1.8rem, 2.7vw, 3rem); }
+html[data-public] main[data-art-direction="student-voices"] .chapter .voice { margin: auto 0 0; padding: clamp(1rem, 2vw, 2rem) 0 0; border: 0; background: transparent; }
+html[data-public] main[data-art-direction="student-voices"] .chapter blockquote { margin: 0 0 1rem; color: var(--ink); font: 400 clamp(1.5rem, 2.25vw, 2.7rem)/1.35 var(--display); }
+
+/* Success stories: staggered narrative spreads grounded in attributed reviews. */
+html[data-public] main[data-art-direction="learner-journeys"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(19rem, 0.9fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 8vw, 10rem);
+  min-height: clamp(24rem, 40vw, 38rem);
+  padding: clamp(2rem, 6vw, 7rem);
+  background: #1b2c27;
+}
+html[data-public] main[data-art-direction="learner-journeys"] .front h1 { max-width: 15ch; font-size: clamp(4rem, 7vw, 7.5rem); }
+html[data-public] main[data-art-direction="learner-journeys"] > .chapters { position: relative; margin-top: clamp(3rem, 6vw, 6rem); }
+html[data-public] main[data-art-direction="learner-journeys"] > .chapters::before { content: ""; position: absolute; inset: 0 auto 0 3.5rem; width: 1px; background: var(--rebuild-line); }
+html[data-public] main[data-art-direction="learner-journeys"] .chapter {
+  display: grid;
+  grid-template-columns: 7rem minmax(17rem, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 4rem);
+  padding: clamp(2rem, 4vw, 4.2rem) 0;
+  border-top: 1px solid var(--rebuild-line);
+  background: transparent !important;
+}
+html[data-public] main[data-art-direction="learner-journeys"] .chapter:nth-child(even) h2 { grid-column: 3; grid-row: 1; }
+html[data-public] main[data-art-direction="learner-journeys"] .chapter:nth-child(even) .prose { grid-column: 2; grid-row: 1; }
+html[data-public] main[data-art-direction="learner-journeys"] .chapter .folio { position: relative; z-index: 1; width: 4.5rem; min-height: 4.5rem; padding: 0.8rem; border: 1px solid var(--accent); border-radius: 50%; text-align: center; background: var(--paper); }
+html[data-public] main[data-art-direction="learner-journeys"] .chapter h2 { max-width: 18ch; font-size: clamp(2rem, 3.7vw, 4rem); }
+html[data-public] main[data-art-direction="learner-journeys"] .chapter .voice { margin-top: 1.2rem; padding: 1.3rem; border-left: 2px solid var(--accent); background: var(--rebuild-paper); }
+
+/* Case studies: four clearly labelled parts of illustrative scenarios, not claimed results. */
+html[data-public] main[data-art-direction="illustrative-cases"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.75fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 8vw, 10rem);
+  min-height: clamp(24rem, 40vw, 38rem);
+  padding: clamp(2rem, 6vw, 7rem);
+  background: #24212a;
+}
+html[data-public] main[data-art-direction="illustrative-cases"] .front h1 { max-width: 17ch; font-size: clamp(3.8rem, 6.5vw, 7rem); }
+html[data-public] main[data-art-direction="illustrative-cases"] > .chapters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: clamp(2rem, 5vw, 5rem); background: var(--rebuild-line); }
+html[data-public] main[data-art-direction="illustrative-cases"] .chapter { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-content: start; gap: 1rem 1.4rem; min-height: 18rem; padding: clamp(1.5rem, 3vw, 3.2rem); background: var(--surface) !important; }
+html[data-public] main[data-art-direction="illustrative-cases"] .chapter .folio { grid-column: 1; grid-row: 1 / span 2; color: var(--accent); }
+html[data-public] main[data-art-direction="illustrative-cases"] .chapter h2,
+html[data-public] main[data-art-direction="illustrative-cases"] .chapter .prose { grid-column: 2; }
+html[data-public] main[data-art-direction="illustrative-cases"] .chapter h2 { max-width: 18ch; font-size: clamp(1.8rem, 2.7vw, 3rem); }
+html[data-public] main[data-art-direction="illustrative-cases"] .case-disclosure { grid-column: 2; margin: -0.4rem 0 0; color: var(--accent); font: 650 0.78rem/1.5 var(--sans); letter-spacing: 0.055em; text-transform: uppercase; }
+
+/* Site directory: searchable nested navigation with a separate task-based path row. */
+html[data-public] main[data-art-direction="site-directory"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.7fr);
+  align-items: end;
+  gap: 2rem clamp(2rem, 8vw, 10rem);
+  min-height: clamp(21rem, 35vw, 34rem);
+  padding: clamp(2rem, 5vw, 6rem);
+  background: var(--rebuild-paper);
+}
+html[data-public] main[data-art-direction="site-directory"] .front h1 { max-width: 14ch; font-size: clamp(5rem, 9vw, 9rem); }
+html[data-public] main[data-art-direction="site-directory"] .reader { display: grid; grid-template-columns: minmax(15rem, 0.65fr) minmax(0, 2.35fr); gap: clamp(1.5rem, 4vw, 5rem); margin-top: clamp(2rem, 5vw, 5rem); }
+html[data-public] main[data-art-direction="site-directory"] .sitemap-search { position: sticky; top: 1rem; align-self: start; display: grid; gap: 0.7rem; padding: 1.3rem; color: var(--ink); background: var(--accent); font: 650 0.95rem/1.5 var(--sans); }
+html[data-public] main[data-art-direction="site-directory"] .sitemap-search input { width: 100%; min-height: 3rem; padding: 0.7rem 0.85rem; color: var(--ink); background: var(--paper); border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+html[data-public] main[data-art-direction="site-directory"] .sitemap-search output { min-height: 1.4em; font-size: 0.8rem; }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 0.7rem; width: 100%; max-width: none; }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation > .atlas-group { min-width: 0; border-top: 1px solid var(--rebuild-line); }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation .atlas-group > summary { padding: 1rem 0; color: var(--accent); font: 400 clamp(1.5rem, 2.2vw, 2.4rem)/1.2 var(--display); cursor: pointer; list-style: none; }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation summary::-webkit-details-marker { display: none; }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation .atlas-group > summary::after { content: "+"; float: right; font: 400 1.3rem/1.3 var(--sans); }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation .atlas-group[open] > summary::after { content: "−"; }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation .atlas-subgroup { margin: 0.4rem 0; padding-left: 0.9rem; border-left: 1px solid var(--rebuild-line); }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation .atlas-subgroup > summary { padding: 0.45rem 0; font: 650 0.9rem/1.5 var(--sans); cursor: pointer; list-style: none; }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation .atlas-subgroup > summary::after { content: "+"; float: right; color: var(--accent); }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation .atlas-subgroup[open] > summary::after { content: "−"; }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation ul { display: grid; gap: 0.3rem; margin: 0.2rem 0 0.8rem; padding: 0; list-style: none; }
+html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation li a { display: block; padding: 0.2rem 0; font-size: 0.88rem; }
+html[data-public] main[data-art-direction="site-directory"] > .chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: clamp(3rem, 6vw, 6rem); }
+html[data-public] main[data-art-direction="site-directory"] > .chapters .chapter { padding: 1rem 0; border-top: 1px solid var(--rebuild-line); background: transparent !important; }
+html[data-public] main[data-art-direction="site-directory"] > .chapters .chapter h2 { font-size: clamp(1.4rem, 2vw, 2.1rem); }
+
+/* Mobile art direction: preserve each page's reading rhythm and interaction model. */
+@media (max-width: 70rem) {
+  html[data-public] main[data-art-direction="faculty-index"] > .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child { grid-column: 1 / -1; }
+  html[data-public] main[data-art-direction="student-voices"] > .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-public] main[data-art-direction="review-archive"] #review-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 48rem) {
+  html[data-public] main[data-art-direction] { width: calc(100% - 1.25rem); }
+  html[data-public] main[data-art-direction] > .front { padding: 1.4rem 1.1rem 1.8rem; }
+  html[data-public] main[data-art-direction] .front .mast,
+  html[data-public] main[data-art-direction] .front .lead { grid-column: 1; grid-row: auto; }
+  html[data-public] main[data-art-direction] .front h1 { max-width: 15ch; }
+  html[data-public] main[data-art-direction] > .front h1 { font-size: clamp(3.1rem, 14vw, 5.6rem); }
+  html[data-public] main[data-art-direction] .front .lead p { max-width: 38ch; font-size: 1.05rem; line-height: 1.6; }
+  html[data-public] main[data-art-direction] > .finish { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  html[data-public] main[data-art-direction] .finish .connections { justify-content: flex-start; }
+
+  html[data-public] main[data-art-direction="career-timeline"] > .front { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; min-height: 0; }
+  html[data-public] main[data-art-direction="career-timeline"] .front > picture { grid-column: 1; grid-row: 1; min-height: 0; height: min(68vh, 34rem); }
+  html[data-public] main[data-art-direction="career-timeline"] .front > picture img { height: 100%; object-position: center 32%; }
+  html[data-public] main[data-art-direction="career-timeline"] .front .mast,
+  html[data-public] main[data-art-direction="career-timeline"] .front .lead { grid-column: 1; width: 100%; padding: 1.4rem 1.2rem 0; }
+  html[data-public] main[data-art-direction="career-timeline"] .front .mast { grid-row: 2; }
+  html[data-public] main[data-art-direction="career-timeline"] .front .lead { grid-row: 3; }
+  html[data-public] main[data-art-direction="career-timeline"] .front .lead { padding-bottom: 1.6rem; }
+  html[data-public] main[data-art-direction="career-timeline"] .front h1 { font-size: clamp(3.5rem, 15vw, 6rem); }
+  html[data-public] main[data-art-direction="career-timeline"] .chapter { grid-template-columns: 3rem minmax(0, 1fr); gap: 0.8rem 1rem; padding: 1.7rem 0; }
+  html[data-public] main[data-art-direction="career-timeline"] .chapter .folio { grid-row: 1 / span 2; font-size: 1rem; }
+  html[data-public] main[data-art-direction="career-timeline"] .chapter h2,
+  html[data-public] main[data-art-direction="career-timeline"] .chapter .prose { grid-column: 2; }
+  html[data-public] main[data-art-direction="career-timeline"] .credential-list { grid-template-columns: minmax(0, 1fr); }
+
+  html[data-public] main[data-art-direction="manifesto"] > .front { grid-template-columns: minmax(0, 1fr); gap: 1rem; min-height: 0; padding: 2.5rem 1.2rem 2rem; }
+  html[data-public] main[data-art-direction="manifesto"] .front h1 { max-width: 8ch; font-size: clamp(4rem, 18vw, 7rem); }
+  html[data-public] main[data-art-direction="manifesto"] .front .lead p { max-width: 33ch; font-size: 1.1rem; }
+  html[data-public] main[data-art-direction="manifesto"] .chapter { grid-template-columns: 2.7rem minmax(0, 1fr); gap: 0.8rem; min-height: 0; padding: 1.8rem 0.8rem; }
+  html[data-public] main[data-art-direction="manifesto"] .chapter .folio { grid-column: 1; grid-row: 1 / span 2; }
+  html[data-public] main[data-art-direction="manifesto"] .chapter h2,
+  html[data-public] main[data-art-direction="manifesto"] .chapter .prose { grid-column: 2; }
+  html[data-public] main[data-art-direction="manifesto"] .chapter h2 { max-width: 13ch; font-size: clamp(2rem, 9vw, 3rem); }
+
+  html[data-public] main[data-art-direction="lesson-dialogue"] > .front,
+  html[data-public] main[data-art-direction="learning-cycle"] > .front,
+  html[data-public] main[data-art-direction="quality-ledger"] > .front,
+  html[data-public] main[data-art-direction="learning-space"] > .front,
+  html[data-public] main[data-art-direction="practical-outcomes"] > .front,
+  html[data-public] main[data-art-direction="review-archive"] > .front,
+  html[data-public] main[data-art-direction="student-voices"] > .front,
+  html[data-public] main[data-art-direction="learner-journeys"] > .front,
+  html[data-public] main[data-art-direction="illustrative-cases"] > .front,
+  html[data-public] main[data-art-direction="site-directory"] > .front { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; min-height: 0; padding: 2.3rem 1.15rem; }
+  html[data-public] main[data-art-direction="lesson-dialogue"] .front h1,
+  html[data-public] main[data-art-direction="learning-cycle"] .front h1,
+  html[data-public] main[data-art-direction="quality-ledger"] .front h1,
+  html[data-public] main[data-art-direction="learning-space"] .front h1,
+  html[data-public] main[data-art-direction="practical-outcomes"] .front h1,
+  html[data-public] main[data-art-direction="review-archive"] .front h1,
+  html[data-public] main[data-art-direction="student-voices"] .front h1,
+  html[data-public] main[data-art-direction="learner-journeys"] .front h1,
+  html[data-public] main[data-art-direction="illustrative-cases"] .front h1,
+  html[data-public] main[data-art-direction="site-directory"] .front h1 { max-width: 12ch; font-size: clamp(3.2rem, 14vw, 5.5rem); }
+
+  html[data-public] main[data-art-direction="lesson-dialogue"] .concept-route,
+  html[data-public] main[data-art-direction="learning-cycle"] .learning-route { position: static; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding: 0.85rem 0.2rem; scrollbar-width: thin; }
+  html[data-public] main[data-art-direction="lesson-dialogue"] .concept-route a,
+  html[data-public] main[data-art-direction="learning-cycle"] .learning-route a { flex: 0 0 auto; padding: 0.55rem 0.7rem; border: 1px solid var(--rebuild-line); }
+  html[data-public] main[data-art-direction="lesson-dialogue"] > .chapters { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 1rem; }
+  html[data-public] main[data-art-direction="lesson-dialogue"] > .chapters::before { top: 1rem; bottom: 1rem; left: 1.45rem; right: auto; width: 1px; height: auto; }
+  html[data-public] main[data-art-direction="lesson-dialogue"] .chapter { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.8rem 1rem; padding: 1.2rem 0; }
+  html[data-public] main[data-art-direction="lesson-dialogue"] .chapter .folio { grid-column: 1; grid-row: 1 / span 2; width: 2.9rem; }
+  html[data-public] main[data-art-direction="lesson-dialogue"] .chapter h2,
+  html[data-public] main[data-art-direction="lesson-dialogue"] .chapter .prose { grid-column: 2; }
+  html[data-public] main[data-art-direction="lesson-dialogue"] .chapter h2 { font-size: 1.7rem; }
+
+  html[data-public] main[data-art-direction="faculty-index"] > .chapters,
+  html[data-public] main[data-art-direction="student-voices"] > .chapters,
+  html[data-public] main[data-art-direction="illustrative-cases"] > .chapters { grid-template-columns: minmax(0, 1fr); }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child { grid-column: auto; grid-template-columns: minmax(0, 1fr) minmax(6rem, 0.65fr); }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child .prose { grid-column: 1 / -1; }
+
+  html[data-public] main[data-art-direction="learning-cycle"] > .chapters { grid-template-columns: minmax(0, 1fr); padding-block: 1rem; }
+  html[data-public] main[data-art-direction="learning-cycle"] .chapter { grid-template-columns: 3.4rem minmax(0, 1fr); padding: 1.5rem 0.2rem; border-right: 0 !important; }
+  html[data-public] main[data-art-direction="learning-cycle"] .chapter .folio { font-size: 1.7rem; }
+  html[data-public] main[data-art-direction="learning-cycle"] .chapter h2,
+  html[data-public] main[data-art-direction="learning-cycle"] .chapter .prose { grid-column: 2; }
+
+  html[data-public] main[data-art-direction="quality-ledger"] .front h1 { color: inherit; }
+  html[data-public] main[data-art-direction="quality-ledger"] .chapter { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.6rem 0.8rem; padding: 1.5rem 0.2rem; }
+  html[data-public] main[data-art-direction="quality-ledger"] .chapter .folio { grid-column: 1; grid-row: 1 / span 2; }
+  html[data-public] main[data-art-direction="quality-ledger"] .chapter h2,
+  html[data-public] main[data-art-direction="quality-ledger"] .chapter .prose { grid-column: 2; }
+
+  html[data-public] main[data-art-direction="learning-space"] > .chapters { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  html[data-public] main[data-art-direction="learning-space"] .chapter:first-child { grid-row: auto; min-height: 17rem; }
+  html[data-public] main[data-art-direction="learning-space"] .chapter:not(:first-child) { min-height: 10rem; }
+
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.7rem 0.8rem; min-height: 0; padding: 1.7rem 0.2rem; }
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter .folio { grid-column: 1; grid-row: 1 / span 2; font-size: 1rem; }
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter h2,
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter .prose { grid-column: 2; }
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter h2 { max-width: 16ch; font-size: clamp(2rem, 8vw, 3rem); }
+
+  html[data-public] main[data-art-direction="review-archive"] .review-browser { margin-top: 1.5rem; }
+  html[data-public] main[data-art-direction="review-archive"] .review-filters { position: static; grid-template-columns: minmax(0, 1fr); }
+  html[data-public] main[data-art-direction="review-archive"] #review-list { grid-template-columns: minmax(0, 1fr); }
+  html[data-public] main[data-art-direction="review-archive"] #review-list > .student-review { min-height: 0; }
+
+  html[data-public] main[data-art-direction="student-voices"] .chapter { min-height: 0; padding: 1.3rem 0.4rem; }
+  html[data-public] main[data-art-direction="student-voices"] .chapter blockquote { font-size: clamp(1.5rem, 7vw, 2.1rem); }
+  html[data-public] main[data-art-direction="learner-journeys"] > .chapters::before { left: 1.4rem; }
+  html[data-public] main[data-art-direction="learner-journeys"] .chapter { grid-template-columns: 3rem minmax(0, 1fr); gap: 0.8rem; padding: 1.5rem 0; }
+  html[data-public] main[data-art-direction="learner-journeys"] .chapter .folio { grid-column: 1; grid-row: 1 / span 2; width: 2.8rem; min-height: 2.8rem; }
+  html[data-public] main[data-art-direction="learner-journeys"] .chapter h2,
+  html[data-public] main[data-art-direction="learner-journeys"] .chapter .prose,
+  html[data-public] main[data-art-direction="learner-journeys"] .chapter:nth-child(even) h2,
+  html[data-public] main[data-art-direction="learner-journeys"] .chapter:nth-child(even) .prose { grid-column: 2; grid-row: auto; }
+  html[data-public] main[data-art-direction="learner-journeys"] .chapter h2 { font-size: 2rem; }
+
+  html[data-public] main[data-art-direction="illustrative-cases"] .chapter { grid-template-columns: 2.5rem minmax(0, 1fr); min-height: 0; padding: 1.3rem; }
+  html[data-public] main[data-art-direction="illustrative-cases"] .chapter .folio { grid-column: 1; grid-row: 1 / span 3; }
+  html[data-public] main[data-art-direction="illustrative-cases"] .chapter h2,
+  html[data-public] main[data-art-direction="illustrative-cases"] .chapter .prose,
+  html[data-public] main[data-art-direction="illustrative-cases"] .case-disclosure { grid-column: 2; }
+
+  html[data-public] main[data-art-direction="site-directory"] .reader { grid-template-columns: minmax(0, 1fr); }
+  html[data-public] main[data-art-direction="site-directory"] .sitemap-search { position: static; }
+  html[data-public] main[data-art-direction="site-directory"] #sitemap-navigation { grid-template-columns: minmax(0, 1fr); }
+  html[data-public] main[data-art-direction="site-directory"] > .chapters { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+}
+
+/* Keep page hero grids independent of older layout presets on the same routes. */
+@media (min-width: 48.001rem) {
+  html[data-public] main[data-art-direction="career-timeline"] > .front { grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr) !important; }
+  html[data-public] main[data-art-direction="manifesto"] > .front { grid-template-columns: minmax(0, 1.25fr) minmax(20rem, 0.75fr) !important; }
+  html[data-public] main[data-art-direction="lesson-dialogue"] > .front { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important; }
+  html[data-public] main[data-art-direction="faculty-index"] > .front { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) !important; }
+  html[data-public] main[data-art-direction="learning-cycle"] > .front { grid-template-columns: minmax(0, 1fr) minmax(19rem, 0.7fr) !important; }
+  html[data-public] main[data-art-direction="quality-ledger"] > .front { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) !important; }
+  html[data-public] main[data-art-direction="learning-space"] > .front { grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 0.8fr) !important; }
+  html[data-public] main[data-art-direction="practical-outcomes"] > .front { grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.75fr) !important; }
+  html[data-public] main[data-art-direction="review-archive"] > .front { grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.85fr) !important; }
+  html[data-public] main[data-art-direction="student-voices"] > .front { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) !important; }
+  html[data-public] main[data-art-direction="learner-journeys"] > .front { grid-template-columns: minmax(0, 1.1fr) minmax(19rem, 0.9fr) !important; }
+  html[data-public] main[data-art-direction="illustrative-cases"] > .front { grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.75fr) !important; }
+  html[data-public] main[data-art-direction="site-directory"] > .front { grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.7fr) !important; }
+}
+@media (max-width: 48rem) {
+  html[data-public] main[data-art-direction].prospect > .front { grid-template-columns: minmax(0, 1fr) !important; }
+  html[data-public] main[data-art-direction].prospect > .front h1 { max-width: 15ch; }
+}
+@media (max-width: 48rem) {
+  html[data-public] main[data-art-direction].prospect > .front > .mast,
+  html[data-public] main[data-art-direction].prospect > .front > .lead {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+  html[data-public] main[data-art-direction="career-timeline"].prospect > .front > .mast { grid-row: 2 !important; }
+  html[data-public] main[data-art-direction="career-timeline"].prospect > .front > .lead { grid-row: 3 !important; }
+  html[data-public] main[data-art-direction="career-timeline"].prospect > .front > picture { grid-column: 1 !important; grid-row: 1 !important; }
+}
+
+/* Case-study chapters use one consistent reading column after the folio. */
+html[data-public] main[data-art-direction="illustrative-cases"] .chapter {
+  grid-template-columns: 4rem minmax(0, 1fr) !important;
+}
+html[data-public] main[data-art-direction="illustrative-cases"] .chapter .folio {
+  grid-column: 1 !important;
+  grid-row: 1 / span 3 !important;
+}
+html[data-public] main[data-art-direction="illustrative-cases"] .chapter h2 {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+}
+html[data-public] main[data-art-direction="illustrative-cases"] .chapter .case-disclosure {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+}
+html[data-public] main[data-art-direction="illustrative-cases"] .chapter .prose {
+  grid-column: 2 !important;
+  grid-row: 3 !important;
+}
+html[data-public] main[data-art-direction="quality-ledger"] .front .lead p {
+  color: #28242a !important;
+}
+@media (min-width: 48.001rem) {
+  html[data-public] main[data-art-direction="faculty-index"] > .chapters {
+    grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 0.78fr)) !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:not(:first-child) {
+    display: grid !important;
+    grid-template-columns: 2.5rem minmax(0, 1fr) !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:not(:first-child) .folio {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:not(:first-child) h2,
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:not(:first-child) .prose {
+    grid-column: 2 !important;
+    grid-row: auto !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child {
+    grid-template-columns: minmax(0, 0.8fr) minmax(8rem, 0.55fr) !important;
+    grid-template-rows: auto auto auto !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child .folio {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child h2 {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child .faculty-portrait {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter:first-child .prose {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+  }
+}
+@media (max-width: 48rem) {
+  html[data-public] main[data-art-direction="illustrative-cases"] .chapter {
+    grid-template-columns: 2.5rem minmax(0, 1fr) !important;
+  }
+  html[data-public] main[data-art-direction="illustrative-cases"] .chapter h2,
+  html[data-public] main[data-art-direction="illustrative-cases"] .chapter .case-disclosure,
+  html[data-public] main[data-art-direction="illustrative-cases"] .chapter .prose {
+    grid-row: auto !important;
+  }
+
+  html[data-public] main[data-art-direction="faculty-index"] .chapter {
+    grid-template-columns: 2.5rem minmax(0, 1fr) !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter .folio {
+    grid-column: 1 !important;
+    grid-row: 1 / span 3 !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .chapter h2,
+  html[data-public] main[data-art-direction="faculty-index"] .chapter .faculty-portrait,
+  html[data-public] main[data-art-direction="faculty-index"] .chapter .prose {
+    grid-column: 2 !important;
+    grid-row: auto !important;
+  }
+
+  html[data-public] main[data-art-direction="quality-ledger"] .chapter {
+    grid-template-columns: 2.5rem minmax(0, 1fr) !important;
+  }
+  html[data-public] main[data-art-direction="quality-ledger"] .chapter .folio {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+  }
+  html[data-public] main[data-art-direction="quality-ledger"] .chapter h2,
+  html[data-public] main[data-art-direction="quality-ledger"] .chapter .prose {
+    grid-column: 2 !important;
+    grid-row: auto !important;
+  }
+}
+@media (min-width: 48.001rem) and (max-width: 70rem) {
+  html[data-public] main[data-art-direction="faculty-index"] > .chapters {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Benefits read as a single sequence of outcomes, never narrow side-by-side cards. */
+html[data-public] main[data-art-direction="practical-outcomes"] > .chapters {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+html[data-public] main[data-art-direction="practical-outcomes"] .chapter {
+  display: grid !important;
+  grid-template-columns: minmax(4rem, 0.18fr) minmax(17rem, 0.72fr) minmax(0, 1.1fr) !important;
+}
+html[data-public] main[data-art-direction="practical-outcomes"] .chapter .folio {
+  grid-column: 1 !important;
+  grid-row: 1 / span 2 !important;
+}
+html[data-public] main[data-art-direction="practical-outcomes"] .chapter h2 {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+}
+html[data-public] main[data-art-direction="practical-outcomes"] .chapter .prose {
+  grid-column: 3 !important;
+  grid-row: 1 / span 2 !important;
+}
+html[data-public] main[data-art-direction="learner-journeys"] > .chapters {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+@media (min-width: 48.001rem) and (max-width: 70rem) {
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter {
+    grid-template-columns: 3rem minmax(0, 1fr) !important;
+  }
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter h2,
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter .prose {
+    grid-column: 2 !important;
+    grid-row: auto !important;
+  }
+}
+@media (max-width: 48rem) {
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter {
+    grid-template-columns: 2.5rem minmax(0, 1fr) !important;
+  }
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter h2,
+  html[data-public] main[data-art-direction="practical-outcomes"] .chapter .prose {
+    grid-column: 2 !important;
+    grid-row: auto !important;
+  }
+}
+
+/* Keep every closing action comfortably inside its parent panel. */
+html[data-public] main .finish {
+  padding-inline: clamp(1.25rem, 3vw, 3rem);
+}
+
+/* Place the complete image-led hero message in a clear left-hand column. */
+@media (min-width: 64rem) {
+  html[data-public] main.wrap:is([data-layout="horizon"], [data-layout="atlantic"], [data-layout="passage"]) .front:has(.plate) {
+    display: grid !important;
+    grid-template-columns: minmax(0, min(52rem, 48%)) minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-content: end !important;
+    align-items: end !important;
+    gap: 1rem 0 !important;
+    padding-inline: clamp(2rem, 5vw, 5rem) !important;
+  }
+  html[data-public] main.wrap:is([data-layout="horizon"], [data-layout="atlantic"], [data-layout="passage"]) .front:has(.plate) > .mast,
+  html[data-public] main.wrap:is([data-layout="horizon"], [data-layout="atlantic"], [data-layout="passage"]) .front:has(.plate) > .lead {
+    grid-column: 1 !important;
+    justify-self: start !important;
+    width: min(100%, 48rem) !important;
+    max-width: 100% !important;
+  }
+  html[data-public] main.wrap:is([data-layout="horizon"], [data-layout="atlantic"], [data-layout="passage"]) .front:has(.plate) > .mast { grid-row: 1 !important; }
+  html[data-public] main.wrap:is([data-layout="horizon"], [data-layout="atlantic"], [data-layout="passage"]) .front:has(.plate) > .lead { grid-row: 2 !important; }
+  html[data-public] main.wrap:is([data-layout="horizon"], [data-layout="atlantic"], [data-layout="passage"]) .front:has(.plate)::before {
+    background: linear-gradient(90deg, rgb(17 20 23 / 72%), rgb(17 20 23 / 28%) 58%, transparent 94%), linear-gradient(0deg, rgb(17 20 23 / 45%), transparent 72%);
+  }
+
+  html[data-public] main[data-art-direction="faculty-index"] > .front {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) !important;
+    grid-template-rows: auto auto !important;
+    align-content: center !important;
+    align-items: start !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .front > .mast,
+  html[data-public] main[data-art-direction="faculty-index"] .front > .lead {
+    grid-column: 1 !important;
+    justify-self: start !important;
+    width: min(100%, 46rem) !important;
+    max-width: 100% !important;
+  }
+  html[data-public] main[data-art-direction="faculty-index"] .front > .mast { grid-row: 1 !important; }
+  html[data-public] main[data-art-direction="faculty-index"] .front > .lead { grid-row: 2 !important; }
+  html[data-public] main[data-art-direction="faculty-index"] .teacher-summary {
+    grid-column: 2 !important;
+    grid-row: 1 / span 2 !important;
+    align-self: center !important;
+  }
+}
+
+html[data-public] main[data-art-direction="faculty-index"] .teacher-summary {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0 0 0 clamp(1.25rem, 3vw, 3rem);
+  border-left: 1px solid var(--accent);
+  color: var(--ink);
+  font: 600 clamp(1rem, 1.25vw, 1.2rem)/1.5 var(--sans);
+}
+html[data-public] main[data-art-direction="faculty-index"] .teacher-summary span {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rebuild-line);
+}
+
+/* A compact credential ledger replaces the old qualifications hero. */
+html[data-public] main[data-art-direction="teacher-credentials"] > .front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.8fr);
+  grid-template-rows: auto auto;
+  align-items: end;
+  gap: 1rem clamp(2rem, 7vw, 8rem);
+  min-height: clamp(25rem, 39vw, 37rem);
+  padding: clamp(2rem, 6vw, 6rem);
+  color: #211d24;
+  background: #eee9df;
+}
+html[data-public] main[data-art-direction="teacher-credentials"] .front .mast,
+html[data-public] main[data-art-direction="teacher-credentials"] .front .lead {
+  grid-column: 1;
+  width: min(100%, 48rem);
+  max-width: 100%;
+  justify-self: start;
+}
+html[data-public] main[data-art-direction="teacher-credentials"] .front .mast { grid-row: 1; }
+html[data-public] main[data-art-direction="teacher-credentials"] .front .lead { grid-row: 2; }
+html[data-public] main[data-art-direction="teacher-credentials"] .front .rubric { color: #76502f; }
+html[data-public] main[data-art-direction="teacher-credentials"] .front h1 {
+  max-width: 12ch;
+  color: inherit;
+  font-size: clamp(3.5rem, 6.4vw, 7rem);
+}
+html[data-public] main[data-art-direction="teacher-credentials"] .front .lead,
+html[data-public] main[data-art-direction="teacher-credentials"] .front .lead p { color: #28242a; }
+html[data-public] main[data-art-direction="teacher-credentials"] .credential-index {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  align-self: center;
+  margin: 0;
+  padding: 0 0 0 clamp(1.25rem, 3vw, 3rem);
+  border-left: 1px solid #9c7654;
+  color: #28242a;
+  font: 600 clamp(1rem, 1.25vw, 1.25rem)/1.5 var(--sans);
+}
+html[data-public] main[data-art-direction="teacher-credentials"] .credential-index span {
+  padding: 1rem 0;
+  border-bottom: 1px solid rgb(40 36 42 / 20%);
+}
+html[data-public] main[data-art-direction="teacher-credentials"] > .chapters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
+  margin-top: clamp(2rem, 5vw, 5rem);
+}
+html[data-public] main[data-art-direction="teacher-credentials"] .chapter {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 15rem;
+  padding: clamp(1.3rem, 2.2vw, 2.3rem);
+  border-top: 2px solid #9c7654;
+  background: var(--surface);
+}
+html[data-public] main[data-art-direction="teacher-credentials"] .chapter .folio { color: #8a6442; }
+html[data-public] main[data-art-direction="teacher-credentials"] .chapter h2 { margin-top: 1.1rem; max-width: 18ch; }
+html[data-public] main[data-art-direction="teacher-credentials"] .chapter .prose { margin-top: auto; padding-top: 1.2rem; }
+
+@media (max-width: 63rem) {
+  html[data-public] main[data-art-direction="faculty-index"] .teacher-summary {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: 1.5rem;
+  }
+  html[data-public] main[data-art-direction="teacher-credentials"] > .front {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+  html[data-public] main[data-art-direction="teacher-credentials"] .front .mast,
+  html[data-public] main[data-art-direction="teacher-credentials"] .front .lead,
+  html[data-public] main[data-art-direction="teacher-credentials"] .credential-index {
+    grid-column: 1;
+  }
+  html[data-public] main[data-art-direction="teacher-credentials"] .front .mast { grid-row: 1; }
+  html[data-public] main[data-art-direction="teacher-credentials"] .front .lead { grid-row: 2; }
+  html[data-public] main[data-art-direction="teacher-credentials"] .credential-index { grid-row: 3; }
+  html[data-public] main[data-art-direction="teacher-credentials"] > .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 42rem) {
+  html[data-public] main[data-art-direction="faculty-index"] .teacher-summary {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    padding-left: 1rem;
+  }
+  html[data-public] main[data-art-direction="teacher-credentials"] > .chapters { grid-template-columns: minmax(0, 1fr); }
+  html[data-public] main[data-art-direction="teacher-credentials"] .chapter { min-height: 0; }
+}
+
+/* Three rebuilt editorial pages: mission, teachers and qualifications. */
+html[data-public] main.revamp-page {
+  display: grid;
+  gap: clamp(3rem, 7vw, 8rem);
+  padding-bottom: clamp(3rem, 7vw, 8rem);
+  min-width: 0;
+}
+html[data-public] main.revamp-page > .trail { margin-bottom: calc(clamp(1rem, 2vw, 2rem) * -1); }
+html[data-public] main.revamp-page :is(h1, h2, h3, p) { min-width: 0; }
+html[data-public] main.revamp-page .revamp-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr);
+  align-items: end;
+  gap: clamp(2rem, 6vw, 8rem);
+  min-height: clamp(29rem, 48vw, 46rem);
+  padding: clamp(1.5rem, 6vw, 7rem);
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--surface);
+}
+html[data-public] main.revamp-page .mission-hero {
+  background: linear-gradient(118deg, #17251e 0 62%, #243b30 62% 100%);
+}
+html[data-public] main.revamp-page .teachers-hero {
+  background: linear-gradient(118deg, #211e25 0 62%, #302831 62% 100%);
+}
+html[data-public] main.revamp-page .qualifications-hero {
+  background: linear-gradient(118deg, #14242a 0 62%, #213842 62% 100%);
+}
+html[data-public] main.revamp-page .revamp-hero-copy {
+  display: grid;
+  justify-items: start;
+  gap: clamp(1.25rem, 2.2vw, 2.25rem);
+  width: min(100%, 56rem);
+  min-width: 0;
+}
+html[data-public] main.revamp-page .revamp-kicker,
+html[data-public] main.revamp-page .revamp-aside-label {
+  color: var(--accent);
+  font: 700 0.76rem/1.35 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+html[data-public] main.revamp-page .revamp-hero h1 {
+  max-width: 12ch;
+  color: #f2ede4;
+  font: 400 clamp(3.4rem, 7.2vw, 8.5rem)/0.96 var(--display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+html[data-public] main.revamp-page .revamp-deck {
+  max-width: 43ch;
+  color: #e8dfcf;
+  font: 400 clamp(1.1rem, 1.55vw, 1.45rem)/1.55 var(--sans);
+}
+html[data-public] main.revamp-page .revamp-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: fit-content;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.5rem;
+  color: #17141c;
+  background: var(--accent);
+  font: 600 1rem/1.3 var(--sans);
+  text-decoration: none;
+}
+html[data-public] main.revamp-page .revamp-button:hover { filter: brightness(1.08); }
+html[data-public] main.revamp-page .revamp-hero-aside,
+html[data-public] main.revamp-page .teacher-nameplate {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 1.2rem;
+  min-width: 0;
+  min-height: 15rem;
+  padding: clamp(1.25rem, 3vw, 3rem);
+  border-left: 1px solid var(--accent);
+  color: #f2ede4;
+  background: rgb(12 17 17 / 34%);
+}
+html[data-public] main.revamp-page .revamp-hero-aside > p {
+  max-width: 18ch;
+  font: 400 clamp(1.75rem, 3vw, 3.5rem)/1.05 var(--serif);
+  text-wrap: balance;
+}
+html[data-public] main.revamp-page .revamp-aside-note {
+  color: #ddd8c8;
+  font: 600 0.9rem/1.5 var(--sans);
+}
+html[data-public] main.revamp-page .revamp-statement {
+  display: grid;
+  grid-template-columns: minmax(10rem, 0.55fr) minmax(0, 1.45fr);
+  align-items: start;
+  gap: 1rem clamp(2rem, 8vw, 10rem);
+  padding: clamp(1.5rem, 4vw, 4rem) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+html[data-public] main.revamp-page .revamp-statement > .revamp-kicker { padding-top: 0.7rem; }
+html[data-public] main.revamp-page .revamp-statement h2,
+html[data-public] main.revamp-page .revamp-section-heading h2,
+html[data-public] main.revamp-page .revamp-sequence h2,
+html[data-public] main.revamp-page .revamp-close h2 {
+  max-width: 17ch;
+  color: var(--ink);
+  font: 400 clamp(2.3rem, 4.4vw, 5rem)/1.02 var(--serif);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+html[data-public] main.revamp-page .revamp-statement > p:last-child {
+  grid-column: 2;
+  max-width: 66ch;
+  color: var(--text);
+  font: 400 clamp(1.08rem, 1.35vw, 1.3rem)/1.7 var(--sans);
+}
+html[data-public] main.revamp-page .revamp-block { display: grid; gap: clamp(1.5rem, 3vw, 3rem); }
+html[data-public] main.revamp-page .revamp-section-heading {
+  display: grid;
+  grid-template-columns: minmax(10rem, 0.55fr) minmax(0, 1.45fr);
+  align-items: start;
+  gap: 1rem clamp(2rem, 8vw, 10rem);
+}
+html[data-public] main.revamp-page .revamp-section-heading > .revamp-kicker { padding-top: 0.7rem; }
+html[data-public] main.revamp-page .revamp-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
+}
+html[data-public] main.revamp-page .revamp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0;
+  min-height: clamp(15rem, 21vw, 22rem);
+  padding: clamp(1.25rem, 2.4vw, 2.6rem);
+  border-top: 2px solid var(--accent);
+  background: var(--surface);
+}
+html[data-public] main.revamp-page .revamp-number {
+  color: var(--accent);
+  font: 700 0.8rem/1.3 var(--sans);
+  letter-spacing: 0.12em;
+}
+html[data-public] main.revamp-page .revamp-card h3,
+html[data-public] main.revamp-page .revamp-sequence h3,
+html[data-public] main.revamp-page .credential-ledger h3 {
+  color: var(--ink);
+  font: 400 clamp(1.8rem, 2.7vw, 3.25rem)/1.05 var(--serif);
+  text-wrap: balance;
+}
+html[data-public] main.revamp-page .revamp-card h3 { margin-top: auto; padding-top: 2rem; }
+html[data-public] main.revamp-page .revamp-card p {
+  max-width: 44ch;
+  margin-top: 0.8rem;
+  color: var(--text);
+  font: 400 1.05rem/1.65 var(--sans);
+}
+html[data-public] main.revamp-page .revamp-sequence {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(2rem, 6vw, 7rem);
+  padding: clamp(1.5rem, 4vw, 4.5rem);
+  color: #211d24;
+  background: #eee8dc;
+}
+html[data-public] main.revamp-page .revamp-sequence h2 { color: #211d24; }
+html[data-public] main.revamp-page .revamp-sequence ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(1.5rem, 3vw, 3.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-public] main.revamp-page .revamp-sequence li {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 1.2rem 0;
+  border-top: 1px solid rgb(33 29 36 / 25%);
+}
+html[data-public] main.revamp-page .revamp-sequence h3 { color: #211d24; font-size: clamp(1.5rem, 2.1vw, 2.3rem); }
+html[data-public] main.revamp-page .revamp-sequence li p { max-width: 38ch; color: #3b363d; font: 400 1rem/1.6 var(--sans); }
+html[data-public] main.revamp-page .revamp-close {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) auto;
+  align-items: end;
+  gap: 1.5rem clamp(2rem, 6vw, 8rem);
+  padding: clamp(1.5rem, 4vw, 4.5rem);
+  border-top: 1px solid var(--accent);
+  background: var(--surface);
+}
+html[data-public] main.revamp-page .revamp-close > div { display: grid; gap: 1rem; }
+html[data-public] main.revamp-page .revamp-close > div > p:last-child { max-width: 54ch; color: var(--text); }
+html[data-public] main.revamp-page .revamp-close > .revamp-button { grid-column: 2; grid-row: 1; }
+html[data-public] main.revamp-page .revamp-close nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.5rem;
+  grid-column: 1 / -1;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+html[data-public] main.revamp-page .revamp-text-link { color: var(--ink); text-underline-offset: 0.22em; }
+
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-nameplate { align-content: center; }
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-name {
+  color: #f2ede4;
+  font: 400 clamp(4rem, 8vw, 9rem)/0.9 var(--display);
+  letter-spacing: -0.05em;
+}
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-nameplate > p:not(.teacher-name) { max-width: 27ch; color: #e8dfcf; }
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(2rem, 7vw, 9rem);
+  padding: clamp(1.5rem, 4vw, 4rem) 0;
+  border-bottom: 1px solid var(--line);
+}
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-feature h2,
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-portuguese h2 {
+  max-width: 12ch;
+  color: var(--ink);
+  font: 400 clamp(2.5rem, 4.8vw, 5.5rem)/1 var(--serif);
+}
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-feature-copy { display: grid; justify-items: start; gap: 1.4rem; }
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-feature-copy > p { max-width: 62ch; color: var(--text); font-size: clamp(1.08rem, 1.35vw, 1.3rem); }
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-portuguese {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(2rem, 7vw, 9rem);
+  padding: clamp(1.5rem, 4vw, 4rem);
+  border-left: 2px solid var(--accent);
+  background: var(--surface);
+}
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-portuguese > p { max-width: 62ch; color: var(--text); font-size: clamp(1.08rem, 1.3vw, 1.25rem); }
+html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-fit .revamp-card { min-height: 13rem; }
+
+html[data-public] main[data-art-direction="qualifications-rebuild"] .credential-ledger {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+html[data-public] main[data-art-direction="qualifications-rebuild"] .credential-ledger ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-public] main[data-art-direction="qualifications-rebuild"] .credential-ledger li {
+  display: grid;
+  grid-template-columns: 4rem minmax(14rem, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 1rem clamp(1.25rem, 4vw, 5rem);
+  min-width: 0;
+  padding: clamp(1.5rem, 3.3vw, 3.5rem) 0;
+  border-top: 1px solid var(--line);
+}
+html[data-public] main[data-art-direction="qualifications-rebuild"] .credential-ledger h3 { max-width: 19ch; }
+html[data-public] main[data-art-direction="qualifications-rebuild"] .credential-ledger li > p { max-width: 60ch; color: var(--text); font-size: clamp(1.05rem, 1.25vw, 1.2rem); }
+html[data-public] main[data-art-direction="qualifications-rebuild"] .credential-practice .revamp-card { min-height: 13rem; }
+
+@media (min-width: 160rem) {
+  html[data-public] main.revamp-page .revamp-hero { min-height: clamp(42rem, 30vw, 58rem); }
+  html[data-public] main.revamp-page .revamp-deck,
+  html[data-public] main.revamp-page .revamp-card p,
+  html[data-public] main.revamp-page .revamp-close > div > p:last-child { max-width: 48ch; }
+}
+@media (max-width: 64rem) {
+  html[data-public] main.revamp-page .revamp-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  html[data-public] main.revamp-page .revamp-hero-aside,
+  html[data-public] main.revamp-page .teacher-nameplate { min-height: 0; max-width: 40rem; }
+  html[data-public] main.revamp-page .revamp-statement,
+  html[data-public] main.revamp-page .revamp-section-heading,
+  html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-feature,
+  html[data-public] main[data-art-direction="teachers-rebuild"] .teacher-portuguese,
+  html[data-public] main.revamp-page .revamp-sequence { grid-template-columns: minmax(0, 1fr); }
+  html[data-public] main.revamp-page .revamp-statement > p:last-child { grid-column: 1; }
+  html[data-public] main.revamp-page .revamp-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-public] main[data-art-direction="qualifications-rebuild"] .credential-ledger li { grid-template-columns: 3rem minmax(0, 0.8fr) minmax(0, 1.2fr); }
+}
+@media (max-width: 42rem) {
+  html[data-public] main.revamp-page { gap: 3.5rem; }
+  html[data-public] main.revamp-page .revamp-hero { padding: 1.5rem; background-image: none; }
+  html[data-public] main.revamp-page .revamp-hero h1 { font-size: clamp(3.2rem, 15vw, 5rem); }
+  html[data-public] main.revamp-page .revamp-card-grid,
+  html[data-public] main.revamp-page .revamp-sequence ol { grid-template-columns: minmax(0, 1fr); }
+  html[data-public] main.revamp-page .revamp-card { min-height: 0; }
+  html[data-public] main.revamp-page .revamp-card h3 { margin-top: 2rem; }
+  html[data-public] main.revamp-page .revamp-close { grid-template-columns: minmax(0, 1fr); }
+  html[data-public] main.revamp-page .revamp-close > .revamp-button { grid-column: 1; grid-row: auto; }
+  html[data-public] main[data-art-direction="qualifications-rebuild"] .credential-ledger li { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  html[data-public] main[data-art-direction="qualifications-rebuild"] .credential-ledger li > p { grid-column: 2; }
 }

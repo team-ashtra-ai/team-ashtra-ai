@@ -181,7 +181,9 @@ def local_pages(source: Path, base_url: str) -> dict[str, dict[str, str]]:
     pages: dict[str, dict[str, str]] = {}
     ignored = {".git", "node_modules", "docs", "scripts", "screenshots", ".tmp", "partials", "assets"}
     for path in sorted(source.rglob("*.html")):
-        if any(part in ignored for part in path.relative_to(source).parts): continue
+        # Hidden directories can hold archived deploy previews such as .pages-dist.
+        # They are not public routes and must not leak into the generated sitemap.
+        if any(part in ignored or part.startswith(".") for part in path.relative_to(source).parts): continue
         content = path.read_bytes()
         parser = PageParser()
         parser.feed(content.decode("utf-8", errors="replace"))
