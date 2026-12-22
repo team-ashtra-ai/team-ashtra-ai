@@ -9220,7 +9220,7 @@ html[data-public] .at-head {
 html[data-public] :is(main[data-layout] h1, main[data-layout] .home-cover h1) {
   font-size: var(--type-title);
 }
-html[data-public] main[data-layout] :is(h2, summary) { font-size: var(--type-section); }
+html[data-public] main[data-layout] h2 { font-size: var(--type-section); }
 html[data-public] main[data-layout] h3 { font-size: var(--type-subsection); }
 html[data-public] .at-head .at-logo img {
   width: clamp(2.5rem, 3vw, 3rem);
