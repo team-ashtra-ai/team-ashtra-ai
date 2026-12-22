@@ -1,5 +1,18 @@
-/prospectus.css /school.css 301
-/navigation.css /school.css 301
+/school.css /assets/css/site.css 301
+/navigation.css /assets/css/site.css 301
+/prospectus.css /assets/css/site.css 301
+/campus/campus.css /assets/css/site.css 301
+/assets/brand/illustrations/prints.css /assets/css/site.css 301
+/school.js /assets/js/site.js 301
+/navigation.js /assets/js/site.js 301
+/prospectus.js /assets/js/site.js 301
+/campus/campus.js /assets/js/site.js 301
+/requests.js /assets/js/site.js 301
+/assets/js/pricing.js /assets/js/site.js 301
+/assets/js/site-config.js /assets/js/site.js 301
+/assets/brand/studio/collection.js /assets/js/site.js 301
+/assets/brand/studio/press.js /assets/js/site.js 301
+/assets/brand/studio/studio.js /assets/js/site.js 301
 /assets/brand/logo.svg /assets/brand/ashtra-mark.svg 301
 /assets/brand/mark.svg /assets/brand/ashtra-mark.svg 301
 /school/teachers/ashlyn-merrigan/ /school/teachers/ashlyn/ 301
@@ -122,5 +135,4 @@
 /project002/* / 302
 /docs/* / 302
 /scripts/* / 302
-/partials/* / 302
 /.tmp/* / 302

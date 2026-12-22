@@ -1,22 +1,3366 @@
-(()=>{const v=document.querySelector(".at-head");if(!v)return;function o(){const t=document.getElementById(location.hash.slice(1)),e=t?.closest("main details");e&&!e.open&&(e.open=!0,t.scrollIntoView())}window.addEventListener("hashchange",o),o(),document.querySelectorAll("[data-copyright-year]").forEach(t=>{t.textContent=String(new Date().getFullYear())});for(const t of v.querySelectorAll(".read-language")){const e=new URL(t.href),s=new URLSearchParams(location.search);for(const d of["intent","service","day","hour","focus","units","topic","school","q","programme"])s.has(d)&&e.searchParams.set(d,s.get(d));t.href=e.href}const u=v.querySelector(".at-alert");if(u){let x=function(){clearTimeout(D),!(u.hidden||g||E||document.hidden||u.contains(document.activeElement)||L.length<2)&&(D=setTimeout(()=>U(1),p))},B=function(k,A=!1){w=k;for(const T of e)T.setAttribute("aria-hidden",String(T!==w));d.textContent=A?k.querySelector("span").textContent+" "+k.querySelector("a").textContent:"",x()},U=function(k,A=!1){const T=L.length;T>1&&B(L[(L.indexOf(w)+k+T)%T],A)},I=function(){[...v.querySelectorAll(".at-accountbar summary,.at-util a")].find(A=>A.getClientRects().length)?.focus()},P=function(){clearTimeout(R);const k=Date.now();let A=1/0;L=e.filter(M=>{const F=M.dataset.start?Date.parse(M.dataset.start):-1/0,N=M.dataset.expiry?Date.parse(M.dataset.expiry):1/0;return F>k&&(A=Math.min(A,F)),N>k&&(A=Math.min(A,N)),F<=k&&k<N});const T=document.activeElement;u.hidden=i||!L.length,s.hidden=!1,u.contains(T)&&(u.hidden?I():w?.contains(T)&&!L.includes(w)&&s.focus()),B(L.includes(w)?w:L[0]),!i&&Number.isFinite(A)&&(R=setTimeout(P,Math.min(A-k,2147483647)))};var r=x,l=B,y=U,c=I,a=P;const t="ashtra.notice.dismissed",e=[...u.querySelectorAll(".at-story")],s=u.querySelector("[data-dismiss]"),d=u.querySelector(".at-feedback"),m=matchMedia("(prefers-reduced-motion: reduce)"),p=Math.max(5e3,Number(u.dataset.interval)*1e3||12e3);let i=!1,g=m.matches,E=matchMedia("(hover: hover)").matches&&u.matches(":hover"),w,L=[],D,R;try{i=localStorage.getItem(t)==="1"}catch{}m.addEventListener("change",()=>{m.matches&&(g=!0,x())}),u.addEventListener("pointerenter",k=>{k.pointerType!=="touch"&&(E=!0,x())}),u.addEventListener("pointerleave",()=>{E=!1,x()}),u.addEventListener("focusin",x),u.addEventListener("focusout",()=>queueMicrotask(x)),document.addEventListener("visibilitychange",P),window.addEventListener("storage",k=>{(k.key===t||k.key===null)&&(i=k.newValue==="1",P())}),s.onclick=()=>{i=!0;try{localStorage.setItem(t,"1")}catch{}P(),v.contains(document.activeElement)||I()};const $=document.querySelector("[data-reset-notice]");$&&($.onclick=()=>{i=!1;try{localStorage.removeItem(t)}catch{}P(),u.hidden||w.querySelector("a").focus()}),P()}const C=v.querySelector("#at-menu"),b=v.querySelector(".at-toggle"),S=matchMedia("(max-width:74rem)"),f=[...v.querySelectorAll("details")],h=t=>f.forEach(e=>{e!==t&&(e.open=!1)});function q(t){h(),b.hidden=!S.matches,b.setAttribute("aria-expanded",String(t)),C.hidden=S.matches&&!t,b.textContent=t?document.documentElement.lang==="pt-BR"?"Fechar":"Close":"Menu"}q(S.matches&&location.hash==="#at-menu"),S.addEventListener("change",()=>q(!1)),b.onclick=()=>q(C.hidden);for(const t of f)t.addEventListener("toggle",()=>{t.open&&h(t)});for(const t of v.querySelectorAll("#at-menu>.at-group")){const e=t.querySelector(":scope>details");e&&(t.addEventListener("pointerenter",s=>{s.pointerType!=="mouse"||S.matches||(h(e),e.open=!0)}),t.addEventListener("pointerleave",s=>{s.pointerType==="mouse"&&!S.matches&&!t.contains(document.activeElement)&&(e.open=!1)}))}const n=location.pathname.endsWith("/")?location.pathname:location.pathname+"/";for(const t of document.querySelectorAll('.at a[href^="/"]'))(t.pathname.endsWith("/")?t.pathname:t.pathname+"/")===n&&t.setAttribute("aria-current","page");for(const t of["click","focusin"])document.addEventListener(t,e=>{v.contains(e.target)?h(e.target.closest("details")):q(!1)});v.addEventListener("keydown",t=>{const e=t.target.closest("details");if(t.key==="Escape"){const i=f.find(g=>g.open);i?(i.open=!1,i.querySelector("summary").focus()):S.matches&&(q(!1),b.focus());return}if(!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight"].includes(t.key))return;const s=["ArrowDown","ArrowUp"].includes(t.key);s&&e&&!e.open&&(e.open=!0);const m=[...(s&&e?e:v).querySelectorAll("summary,button,a")].filter(i=>!i.closest('[aria-hidden="true"]')&&i.getClientRects().length&&(s||!i.closest("details")||i.tagName==="SUMMARY")),p=m.indexOf(t.target);p<0||!m.length||(t.preventDefault(),m[(p+(["ArrowDown","ArrowRight"].includes(t.key)?1:-1)+m.length)%m.length].focus())})})(),(()=>{if(document.getElementById("edbot"))return;const v=document.documentElement.lang==="pt-BR",o=(a,t)=>v?t:a,u=a=>(v?"/pt-br":"")+a,C=[["price",/pric|cost|fee|payment|how much|preco|valor|custa|custo|pagamento|pacote/,o("Tuition","Valores"),"/pricing/",o("Calculate tuition","Calcular o valor"),o("Both schools charge by the hour. Enter your planned hours to see the total.","As duas escolas cobram por hora. Informe o número de horas para ver o total.")],["exam",/ielts|celpe|exam|prova/,o("Exam prep","Provas"),"/examinations/",o("Compare exams","Conhecer as provas"),o("For English, explore IELTS preparation with Ashlyn. For Portuguese, ask about CELPE-Bras.","Para o inglês, conheça a preparação para o IELTS com a Ashlyn. Para o português, consulte a escola sobre o CELPE-Bras.")],["book",/book|schedule|time|slot|availab|horario|agend|disponib|reserv/,o("Book a lesson","Agendar aula"),"/book/",o("Choose a time","Escolher um horário"),o("Choose your school and a weekday in Brasília time. The school will confirm availability.","Escolha a escola e um dia útil, no horário de Brasília. A escola vai confirmar a disponibilidade.")],["apply",/apply|application|admission|enrol|inscri|matric|requisito|admiss/,o("Admissions","Matrícula"),"/admissions/how-to-apply/",o("How to apply","Como se inscrever"),o("Start with your study goal, preferred dates and any documents you need from the school.","Comece pelo seu objetivo, as datas de preferência e os documentos que precisa solicitar à escola.")],["support",/help|support|student|ajuda|suporte|aluno|campus|login/,o("Student support","Apoio ao aluno"),"/students/support/",o("Find support","Buscar atendimento"),o("For timetable changes, records or technical help, start with student services.","Para mudar um horário, pedir documentos ou resolver problemas técnicos, fale com o atendimento ao aluno.")],["course",/course|class|lesson|english|portugu|aula|curso|ingles|brasileiro/,o("Courses","Cursos"),"/courses/",o("Explore courses","Conhecer os cursos"),o("Choose English or Brazilian Portuguese, then look for a goal that fits your plans.","Escolha inglês ou português brasileiro e procure uma opção que combine com seus objetivos.")],["consult",/consult|conversation|talk|conversa|orienta/,"","/consultation/",o("First conversation","Primeira conversa"),o("A first conversation can help you decide which school and schedule suit you.","Uma primeira conversa pode ajudar a escolher a escola e o horário.")],["faq",/faq|frequent|question|duvida|pergunta/,"","/faq/",o("Read the FAQs","Ver perguntas frequentes"),o("Find answers about classes, enrolment and school records.","Consulte as dúvidas sobre aulas, matrícula e documentos.")],["contact",/contact|email|speak to|contato|falar|equipe/,"","/contact/",o("Contact the school","Falar com a escola"),o("Choose a school to send your question directly to the team.","Escolha uma escola para enviar sua dúvida à equipe.")]],b=o("Open EdBot","Abrir EdBot"),S=o("Back to top","Voltar ao início"),f=document.createElement("div");f.className="ashtra-tools",f.setAttribute("role","complementary"),f.setAttribute("aria-label",o("Quick actions","Ações rápidas")),f.innerHTML=`
-    <a class="ashtra-tool astra-whatsapp" href="https://wa.me/5543991324028" target="_blank" rel="noopener" aria-label="WhatsApp ASH-TRA" title="WhatsApp"></a>
-    <button class="ashtra-tool astra-edbot" type="button" aria-label="${b}" title="${b}" aria-controls="edbot" aria-haspopup="dialog" aria-expanded="false"></button>
-    <button class="ashtra-tool astra-top" type="button" aria-label="${S}" title="${S}"></button>`;const h=document.createElement("dialog");h.id="edbot",h.className="edbot-panel",h.setAttribute("aria-labelledby","edbot-name"),h.innerHTML=`
+/* ASH-TRA | One deferred entry point for public pages, Campus and Brand Studio.
+   The intake endpoint and browser keys are public. Provider secrets stay on the server. */
+(async function start() {
+  'use strict';
+  const root = document.documentElement;
+  // Cached pages can still request a retired script URL as well as this one.
+  if (root.hasAttribute('data-site-ready')) return;
+  root.setAttribute('data-site-ready', '');
+  const campus = root.hasAttribute('data-campus');
+  const isPublic = root.hasAttribute('data-public');
+  const portuguese = root.lang === 'pt-BR';
+  const config = {
+    api: 'https://girhytnjqizlklfpynkk.supabase.co',
+    sitekey: '0x4AAAAAAG44PT98VVqgXTNr',
+    email: 'ashtra.hq@gmail.com',
+    whatsapp: 'https://wa.me/5543991324028',
+  };
+  if (root.hasAttribute('data-studio')) {
+    brandStudio();
+    return;
+  }
+  if (!campus && !isPublic) return;
+
+  // Load only trusted local fragments. On failure the HTML still has direct links,
+  // reading-language controls, the entire main article and Campus sign-in.
+  async function local(path) {
+    const response = await fetch(path, { redirect: 'error', signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw Error('Unavailable: ' + path);
+    return response;
+  }
+  const labelsReady =
+    portuguese || campus
+      ? local('/assets/data/pt-br.json')
+          .then((r) => r.json())
+          .catch(() => null)
+      : null;
+  const shellReady = isPublic
+    ? local('/partials/site/')
+        .then((r) => r.text())
+        .catch(() => null)
+    : null;
+  const [labels, markup] = await Promise.all([labelsReady, shellReady]);
+
+  // Keep the original strings so that changing language never resets a session or draft.
+  function bilingual(nodes) {
+    const changes = [];
+    for (const parent of nodes.filter(Boolean)) {
+      const walker = document.createTreeWalker(parent, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode,
+          english = node.data,
+          key = english.trim();
+        if (
+          !labels ||
+          !Object.hasOwn(labels, key) ||
+          node.parentElement.closest('#language,#logout,.at-toggle')
+        )
+          continue;
+        const translated = node.parentElement.matches('h2 em') && key === 'Schools' ? 'online' : labels[key];
+        changes.push((pt) => (node.data = pt ? english.replace(key, translated) : english));
+      }
+      for (const node of parent.querySelectorAll('[aria-label],[title]')) {
+        if (node.matches('#language,#logout')) continue;
+        for (const name of ['aria-label', 'title']) {
+          const value = node.getAttribute(name);
+          if (labels && value && Object.hasOwn(labels, value))
+            changes.push((pt) => node.setAttribute(name, pt ? labels[value] : value));
+        }
+      }
+      for (const a of parent.querySelectorAll('a[href^="/"]:not(.read-language)')) {
+        const en = new URL(a.href),
+          br = new URL(a.href);
+        if (/^\/(portal|campus)\//.test(br.pathname)) br.searchParams.set('lang', 'pt');
+        else if (!br.pathname.startsWith('/assets/')) br.pathname = '/pt-br' + br.pathname;
+        changes.push((pt) => {
+          const target = pt ? br : en;
+          a.setAttribute('href', target.pathname + target.search + target.hash);
+        });
+      }
+    }
+    return (pt) => changes.forEach((change) => change(pt));
+  }
+
+  function installNavigation() {
+    if (!markup || (portuguese && !labels)) return;
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    const header = template.content.querySelector('header.at-head');
+    const footer = template.content.querySelector('footer.at-foot');
+    const picker = header?.querySelector('.read-language');
+    const account = header?.querySelector('.at-account>div');
+    const previous = document.querySelector('header.site-fallback');
+    const bottom = document.querySelector('footer.site-fallback');
+    if (
+      !header ||
+      !footer ||
+      !picker ||
+      !account ||
+      !previous ||
+      !bottom ||
+      !header.querySelector('#at-menu')
+    )
+      return;
+    if (campus) {
+      picker.replaceWith(previous.querySelector('#language'));
+      account.append(previous.querySelector('#logout'));
+    } else {
+      const other = previous.querySelector('.read-language');
+      picker.href = other.href;
+      picker.hreflang = other.hreflang;
+      if (portuguese)
+        picker.innerHTML =
+          '<svg viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path fill="#fff" d="M0 0h24v16H0z"/><path fill="#169b62" d="M0 0h8v16H0z"/><path fill="#ff883e" d="M16 0h8v16h-8z"/></svg>';
+    }
+    previous.replaceWith(header);
+    bottom.replaceWith(footer);
+    if (portuguese) bilingual([header, footer])(true);
+  }
+  if (isPublic) installNavigation();
+  if (campus) runCampus();
+  if (!isPublic) return;
+
+  // The calculator and enquiry estimates must agree. Never quote a stale rate on error.
+  let tuition;
+  function hourlyRate() {
+    return (tuition ??= local('/assets/data/pricing.json')
+      .then((r) => r.json())
+      .then((data) => {
+        if (
+          data.currency !== 'USD' ||
+          data.lessonMinutes !== 60 ||
+          !Number.isFinite(data.hourlyRate) ||
+          data.hourlyRate <= 0
+        )
+          throw Error('Invalid public rate');
+        return data.hourlyRate;
+      }));
+  }
+
+  /* Navigation, announcements, keyboard controls and reading language */
+  (() => {
+    const head = document.querySelector('.at-head');
+    if (!head) return;
+    // Native fragment navigation cannot always reveal nested closed details.
+    function revealSection() {
+      const target = document.getElementById(location.hash.slice(1));
+      const panel = target?.closest('main details');
+      if (panel && !panel.open) {
+        panel.open = true;
+        target.scrollIntoView();
+      }
+    }
+    window.addEventListener('hashchange', revealSection);
+    revealSection();
+    document.querySelectorAll('[data-copyright-year]').forEach((node) => {
+      node.textContent = String(new Date().getFullYear());
+    });
+    // Preserve only public form context when switching languages.
+    for (const link of head.querySelectorAll('.read-language')) {
+      const url = new URL(link.href);
+      const query = new URLSearchParams(location.search);
+      for (const key of [
+        'intent',
+        'service',
+        'day',
+        'hour',
+        'focus',
+        'units',
+        'topic',
+        'school',
+        'q',
+        'programme',
+      ]) {
+        if (query.has(key)) url.searchParams.set(key, query.get(key));
+      }
+      link.href = url.href;
+    }
+    const bar = head.querySelector('.at-alert');
+    if (bar) {
+      const key = 'ashtra.notice.dismissed';
+      const slides = [...bar.querySelectorAll('.at-story')];
+      const dismiss = bar.querySelector('[data-dismiss]');
+      const feedback = bar.querySelector('.at-feedback');
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const interval = Math.max(5000, Number(bar.dataset.interval) * 1000 || 12000);
+      let dismissed = false,
+        paused = motion.matches;
+      let hovering = matchMedia('(hover: hover)').matches && bar.matches(':hover');
+      let active,
+        available = [],
+        rotation,
+        boundary;
+      try {
+        dismissed = localStorage.getItem(key) === '1';
+      } catch {}
+
+      function schedule() {
+        clearTimeout(rotation);
+        if (
+          bar.hidden ||
+          paused ||
+          hovering ||
+          document.hidden ||
+          bar.contains(document.activeElement) ||
+          available.length < 2
+        )
+          return;
+        rotation = setTimeout(() => move(1), interval);
+      }
+      function show(slide, manual = false) {
+        active = slide;
+        for (const item of slides) item.setAttribute('aria-hidden', String(item !== active));
+        feedback.textContent = manual
+          ? slide.querySelector('span').textContent + ' ' + slide.querySelector('a').textContent
+          : '';
+        schedule();
+      }
+      function move(step, manual = false) {
+        const count = available.length;
+        if (count > 1) show(available[(available.indexOf(active) + step + count) % count], manual);
+      }
+      function focusHeader() {
+        const next = [...head.querySelectorAll('.at-util a,.at-account summary')].find(
+          (node) => node.getClientRects().length,
+        );
+        next?.focus();
+      }
+      function refresh() {
+        clearTimeout(boundary);
+        const now = Date.now();
+        let next = Infinity;
+        available = slides.filter((item) => {
+          const start = item.dataset.start ? Date.parse(item.dataset.start) : -Infinity;
+          const end = item.dataset.expiry ? Date.parse(item.dataset.expiry) : Infinity;
+          if (start > now) next = Math.min(next, start);
+          if (end > now) next = Math.min(next, end);
+          return start <= now && now < end;
+        });
+        const focused = document.activeElement;
+        bar.hidden = dismissed || !available.length;
+        dismiss.hidden = false;
+        if (bar.contains(focused)) {
+          if (bar.hidden) focusHeader();
+          else if (active?.contains(focused) && !available.includes(active)) dismiss.focus();
+        }
+        show(available.includes(active) ? active : available[0]);
+        if (!dismissed && Number.isFinite(next)) {
+          boundary = setTimeout(refresh, Math.min(next - now, 2147483647));
+        }
+      }
+      motion.addEventListener('change', () => {
+        if (motion.matches) {
+          paused = true;
+          schedule();
+        }
+      });
+      bar.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'touch') {
+          hovering = true;
+          schedule();
+        }
+      });
+      bar.addEventListener('pointerleave', () => {
+        hovering = false;
+        schedule();
+      });
+      bar.addEventListener('focusin', schedule);
+      bar.addEventListener('focusout', () => queueMicrotask(schedule));
+      document.addEventListener('visibilitychange', refresh);
+      window.addEventListener('storage', (e) => {
+        if (e.key === key || e.key === null) {
+          dismissed = e.newValue === '1';
+          refresh();
+        }
+      });
+      dismiss.onclick = () => {
+        dismissed = true;
+        try {
+          localStorage.setItem(key, '1');
+        } catch {}
+        refresh();
+        if (!head.contains(document.activeElement)) focusHeader();
+      };
+      const reset = document.querySelector('[data-reset-notice]');
+      if (reset)
+        reset.onclick = () => {
+          dismissed = false;
+          try {
+            localStorage.removeItem(key);
+          } catch {}
+          refresh();
+          if (!bar.hidden) active.querySelector('a').focus();
+        };
+      refresh();
+    }
+    const menu = head.querySelector('#at-menu');
+    const toggle = head.querySelector('.at-toggle');
+    const small = matchMedia('(max-width:74rem)');
+    const boxes = [...head.querySelectorAll('details')];
+    const close = (except) =>
+      boxes.forEach((box) => {
+        if (box !== except) box.open = false;
+      });
+    function display(expanded) {
+      close();
+      toggle.hidden = !small.matches;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      menu.hidden = small.matches && !expanded;
+      toggle.textContent = expanded
+        ? document.documentElement.lang === 'pt-BR'
+          ? 'Fechar'
+          : 'Close'
+        : 'Menu';
+    }
+    display(small.matches && location.hash === '#at-menu');
+    small.addEventListener('change', () => display(false));
+    toggle.onclick = () => display(menu.hidden);
+    for (const box of boxes) {
+      box.addEventListener('toggle', () => {
+        if (box.open) close(box);
+      });
+    }
+    for (const group of head.querySelectorAll('#at-menu>.at-group')) {
+      const details = group.querySelector(':scope>details');
+      if (!details) continue;
+      group.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'mouse' || small.matches) return;
+        close(details);
+        details.open = true;
+      });
+      group.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse' && !small.matches && !group.contains(document.activeElement))
+          details.open = false;
+      });
+    }
+    const currentPath = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/';
+    for (const a of document.querySelectorAll('.at a[href^="/"]')) {
+      const targetPath = a.pathname.endsWith('/') ? a.pathname : a.pathname + '/';
+      if (targetPath === currentPath) a.setAttribute('aria-current', 'page');
+    }
+    for (const event of ['click', 'focusin'])
+      document.addEventListener(event, (e) => {
+        if (!head.contains(e.target)) display(false);
+        else close(e.target.closest('details'));
+      });
+    head.addEventListener('keydown', (e) => {
+      const box = e.target.closest('details');
+      if (e.key === 'Escape') {
+        const open = boxes.find((d) => d.open);
+        if (open) {
+          open.open = false;
+          open.querySelector('summary').focus();
+        } else if (small.matches) {
+          display(false);
+          toggle.focus();
+        }
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      const vertical = ['ArrowDown', 'ArrowUp'].includes(e.key);
+      if (vertical && box && !box.open) box.open = true;
+      const root = vertical && box ? box : head;
+      const stops = [...root.querySelectorAll('summary,button,a')].filter(
+        (x) =>
+          !x.closest('[aria-hidden="true"]') &&
+          x.getClientRects().length &&
+          (vertical || !x.closest('details') || x.tagName === 'SUMMARY'),
+      );
+      const index = stops.indexOf(e.target);
+      if (index < 0 || !stops.length) return;
+      e.preventDefault();
+      stops[
+        (index + (['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1) + stops.length) % stops.length
+      ].focus();
+    });
+  })();
+
+  /* Quick actions and the local student guide */
+  /* EdBot is a local guide. Only a visitor following a link leaves this page. */
+  (() => {
+    if (document.getElementById('edbot')) return;
+    const pt = document.documentElement.lang === 'pt-BR';
+    const t = (en, br) => (pt ? br : en);
+    const path = (route) => (pt ? '/pt-br' : '') + route;
+    const topics = [
+      [
+        'price',
+        /pric|cost|fee|payment|how much|preco|valor|custa|custo|pagamento|pacote/,
+        t('Tuition', 'Valores'),
+        '/pricing/',
+        t('Calculate tuition', 'Calcular o valor'),
+        t(
+          'Both schools charge by the hour. Enter your planned hours to see the total.',
+          'As duas escolas cobram por hora. Informe o número de horas para ver o total.',
+        ),
+      ],
+      [
+        'exam',
+        /ielts|celpe|exam|prova/,
+        t('Exam prep', 'Provas'),
+        '/examinations/',
+        t('Compare exams', 'Conhecer as provas'),
+        t(
+          'For English, explore IELTS preparation with Ashlyn. For Portuguese, ask about CELPE-Bras.',
+          'Para o inglês, conheça a preparação para o IELTS com a Ashlyn. Para o português, consulte a escola sobre o CELPE-Bras.',
+        ),
+      ],
+      [
+        'book',
+        /book|schedule|time|slot|availab|horario|agend|disponib|reserv/,
+        t('Book a lesson', 'Agendar aula'),
+        '/book/',
+        t('Choose a time', 'Escolher um horário'),
+        t(
+          'Choose your school and a weekday in Brasília time. The school will confirm availability.',
+          'Escolha a escola e um dia útil, no horário de Brasília. A escola vai confirmar a disponibilidade.',
+        ),
+      ],
+      [
+        'apply',
+        /apply|application|admission|enrol|inscri|matric|requisito|admiss/,
+        t('Admissions', 'Matrícula'),
+        '/admissions/how-to-apply/',
+        t('How to apply', 'Como se inscrever'),
+        t(
+          'Start with your study goal, preferred dates and any documents you need from the school.',
+          'Comece pelo seu objetivo, as datas de preferência e os documentos que precisa solicitar à escola.',
+        ),
+      ],
+      [
+        'support',
+        /help|support|student|ajuda|suporte|aluno|campus|login/,
+        t('Student support', 'Apoio ao aluno'),
+        '/students/support/',
+        t('Find support', 'Buscar atendimento'),
+        t(
+          'For timetable changes, records or technical help, start with student services.',
+          'Para mudar um horário, pedir documentos ou resolver problemas técnicos, fale com o atendimento ao aluno.',
+        ),
+      ],
+      [
+        'course',
+        /course|class|lesson|english|portugu|aula|curso|ingles|brasileiro/,
+        t('Courses', 'Cursos'),
+        '/courses/',
+        t('Explore courses', 'Conhecer os cursos'),
+        t(
+          'Choose English or Brazilian Portuguese, then look for a goal that fits your plans.',
+          'Escolha inglês ou português brasileiro e procure uma opção que combine com seus objetivos.',
+        ),
+      ],
+      [
+        'consult',
+        /consult|conversation|talk|conversa|orienta/,
+        '',
+        '/consultation/',
+        t('First conversation', 'Primeira conversa'),
+        t(
+          'A first conversation can help you decide which school and schedule suit you.',
+          'Uma primeira conversa pode ajudar a escolher a escola e o horário.',
+        ),
+      ],
+      [
+        'faq',
+        /faq|frequent|question|duvida|pergunta/,
+        '',
+        '/faq/',
+        t('Read the FAQs', 'Ver perguntas frequentes'),
+        t(
+          'Find answers about classes, enrolment and school records.',
+          'Consulte as dúvidas sobre aulas, matrícula e documentos.',
+        ),
+      ],
+      [
+        'contact',
+        /contact|email|speak to|contato|falar|equipe/,
+        '',
+        '/contact/',
+        t('Contact the school', 'Falar com a escola'),
+        t(
+          'Choose a school to send your question directly to the team.',
+          'Escolha uma escola para enviar sua dúvida à equipe.',
+        ),
+      ],
+    ];
+    const openLabel = t('Open EdBot', 'Abrir EdBot');
+    const topLabel = t('Back to top', 'Voltar ao início');
+    const tools = document.createElement('div');
+    tools.className = 'ashtra-tools';
+    tools.setAttribute('role', 'complementary');
+    tools.setAttribute('aria-label', t('Quick actions', 'Ações rápidas'));
+    tools.innerHTML = `
+    <a class="ashtra-tool astra-whatsapp" href="${config.whatsapp}" target="_blank" rel="noopener" aria-label="WhatsApp ASH-TRA" title="WhatsApp"></a>
+    <button class="ashtra-tool astra-edbot" type="button" aria-label="${openLabel}" title="${openLabel}" aria-controls="edbot" aria-haspopup="dialog" aria-expanded="false"></button>
+    <button class="ashtra-tool astra-top" type="button" aria-label="${topLabel}" title="${topLabel}"></button>`;
+    const panel = document.createElement('dialog');
+    panel.id = 'edbot';
+    panel.className = 'edbot-panel';
+    panel.setAttribute('aria-labelledby', 'edbot-name');
+    panel.innerHTML = `
     <div class="edbot-header">
       <img src="/assets/brand/masthead.webp" width="36" height="36" alt="">
       <strong id="edbot-name">EdBot <span>ASH-TRA</span></strong>
-      <button type="button" class="edbot-close" aria-label="${o("Close","Fechar")}" autofocus>×</button>
+      <button type="button" class="edbot-close" aria-label="${t('Close', 'Fechar')}" autofocus>×</button>
     </div>
     <div class="edbot-content">
-      <h2>${o("How can I help?","Como posso ajudar?")}</h2>
+      <h2>${t('How can I help?', 'Como posso ajudar?')}</h2>
       <div class="edbot-topics"></div>
       <div class="edbot-answer" aria-live="polite" aria-atomic="true"></div>
       <form class="edbot-form" method="dialog">
-        <label for="edbot-question">${o("Ask EdBot","Pergunte ao EdBot")}</label>
+        <label for="edbot-question">${t('Ask EdBot', 'Pergunte ao EdBot')}</label>
         <div><input id="edbot-question" name="question" maxlength="300" required autocomplete="off"
-          placeholder="${o("Try “IELTS” or “prices”","Digite “IELTS” ou “valores”")}">
-        <button type="submit">${o("Ask","Enviar")}</button></div>
+          placeholder="${t('Try “IELTS” or “prices”', 'Digite “IELTS” ou “valores”')}">
+        <button type="submit">${t('Ask', 'Enviar')}</button></div>
       </form>
-      <p class="edbot-privacy">${o("EdBot looks up topics on this device. Your question stays here.","O EdBot busca assuntos neste aparelho. Sua pergunta fica aqui.")}</p>
-      <a class="edbot-cta" href="${u("/contact/")}">${o("Contact the school","Falar com a escola")} <span aria-hidden="true">→</span></a>
-    </div>`,document.body.append(f,h);const q=f.querySelector(".astra-edbot"),n=h.querySelector(".edbot-answer"),r=h.querySelector(".edbot-topics"),l=h.querySelector("form"),y=l.elements.question;function c(a){for(const e of r.children)e.setAttribute("aria-pressed",String(e.dataset.topic===a?.[0]));const t=document.createElement("p");if(t.textContent=a?a[5]:o("Try a topic above or ask the school directly.","Escolha um assunto acima ou fale com a escola."),n.replaceChildren(t),a&&a[0]!=="contact"){const e=document.createElement("a");e.href=u(a[3]),e.textContent=a[4],n.append(e)}n.scrollIntoView({block:"nearest"})}for(const a of C){if(!a[2])continue;const t=document.createElement("button");t.type="button",t.textContent=a[2],t.dataset.topic=a[0],t.setAttribute("aria-pressed","false"),t.addEventListener("click",()=>c(a)),r.append(t)}l.addEventListener("submit",a=>{a.preventDefault();const t=y.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();t&&(c(C.find(e=>e[1].test(t))),y.value="")}),q.addEventListener("click",()=>{h.showModal(),q.setAttribute("aria-expanded","true")}),h.querySelector(".edbot-close").addEventListener("click",()=>h.close()),h.addEventListener("click",a=>{if(a.target!==h)return;const t=h.getBoundingClientRect();(a.clientX<t.left||a.clientX>t.right||a.clientY<t.top||a.clientY>t.bottom)&&h.close()}),h.addEventListener("close",()=>{q.setAttribute("aria-expanded","false"),q.focus({preventScroll:!0})}),f.querySelector(".astra-top").addEventListener("click",()=>{document.querySelector(".at-head .at-logo")?.focus({preventScroll:!0}),window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})})})(),(()=>{"use strict";const v=document.documentElement.lang==="pt-BR",o=(n,r)=>v?r:n,u=new URLSearchParams(location.search),C=document.querySelector("#review-filters");if(C){let d=function(m=!1){const p=a(n.value).trim().split(/\s+/),i=s;s=m?i+e:e;let g=0,E;for(const{node:D,lang:R,words:x,topics:B}of t){const U=(!r.value||r.value===R)&&(!l.value||B.includes(l.value))&&p.every(I=>x.includes(I));D.hidden=!U||g>=s,U&&m&&g===i&&(E=D),U&&g++}c.hidden=g<=s;const w=g===1?o("review","avaliação"):o("reviews","avaliações"),L=g>s?s+o(" of "," de ")+g:g;y.textContent=g?L+" "+w:o("No matching reviews.","Nenhuma avaliação encontrada."),E&&(E.focus({preventScroll:!0}),E.scrollIntoView({block:"start"}))};const n=C.querySelector("input"),r=C.querySelector("#review-language"),l=C.querySelector("#review-topic"),y=C.querySelector("output"),c=document.querySelector("#more-reviews"),a=m=>m.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[‘’]/g,"'"),t=Array.from(document.querySelectorAll("#review-list figure"),m=>({node:m,lang:m.querySelector("blockquote").lang,topics:m.dataset.topics.split(" "),words:a(m.querySelector("bdi").textContent+" "+m.querySelector("blockquote").textContent)})),e=12;let s=e;n.addEventListener("input",()=>d()),r.addEventListener("change",()=>d()),l.addEventListener("change",()=>d()),C.querySelector("button").addEventListener("click",()=>{n.value=r.value=l.value="",d(),n.focus()}),c.addEventListener("click",()=>d(!0)),d(),C.hidden=!1}const b=document.querySelector("#atlas-tools");if(b){let a=function(){const t=c(n.value.trim());let e=0;for(const d of y)d.hidden=!!(r.value&&r.value!==d.dataset.schoolId||l.value&&l.value!==d.dataset.topic||!c(d.textContent).includes(t)),d.hidden||e++;b.querySelector("output").textContent=e?e+o(" pages"," páginas"):o("No matches. Try another word or clear the filters.","Nenhum resultado. Tente outra palavra ou limpe os filtros.");const s=new URL(location.href);for(const[d,m]of Object.entries({q:n,school:r,topic:l}))m.value?s.searchParams.set(d,m.value):s.searchParams.delete(d);history.replaceState(null,"",s)};b.hidden=!1;const[n,r,l]=b.querySelectorAll("input,select"),y=[...document.querySelectorAll("#atlas-list a")],c=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();n.value=u.get("q")||"",r.value=u.get("school")||"",l.value=u.get("topic")||"",b.addEventListener("input",a),b.querySelector("button").onclick=()=>{n.value=r.value=l.value="",a(),n.focus()},a()}const S=document.querySelector("#reading-progress");if(S){const n=document.querySelector("main .copy");if(n){let l=function(){r=!1;const c=n.getBoundingClientRect(),a=c.height-innerHeight;S.hidden=a<=0||c.top>0||c.bottom<0,S.hidden||(S.value=Math.min(100,Math.max(0,-100*c.top/a)))},y=function(){r||(r=!0,requestAnimationFrame(l))},r=!1;window.addEventListener("scroll",y,{passive:!0}),window.addEventListener("resize",y),l()}}const f=(n,r=document)=>Array.from(r.querySelectorAll(n)),h=n=>n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");for(const n of f(".finder")){let d=function(){const p=h(l.value.trim()).split(/\s+/),i=[];for(const g of e)g.node.hidden=!0,!(!c.every(E=>!E.value||g.node.dataset[E.dataset.filter]===E.value)||!p.every(E=>g.text.includes(E)))&&(g.score=p.reduce((E,w)=>E+Number(g.title.includes(w)),0),i.push(g));i.sort((g,E)=>E.score-g.score);for(const{node:g}of i.slice(0,s))g.hidden=!1,y.append(g);a.hidden=i.length<=s,t.textContent=i.length?Math.min(s,i.length)+" / "+i.length+o(" results"," resultados"):o("No matches. Try a shorter word or clear the filters.","Sem resultados. Tente outra palavra ou limpe os filtros.")};const r=n.querySelector(".filters"),l=r.querySelector("input"),y=n.querySelector(".results"),c=f("select",r),a=n.querySelector(".more"),t=r.querySelector("output"),e=f("a",y).map(p=>({node:p,title:h(p.querySelector("strong").textContent),text:h(p.textContent)}));let s=12;r.hidden=!1,l.value=u.get("q")||"";const m=()=>{for(const p of f(".read-language")){const i=new URL(p.href),g=l.value.trim();g?i.searchParams.set("q",g):i.searchParams.delete("q"),p.href=i.href}};r.addEventListener("input",()=>{s=12,d(),m()}),r.querySelector(".clear").onclick=()=>{l.value="",c.forEach(p=>p.value=""),s=12,d(),m(),l.focus()},a.onclick=()=>{const p=s;s+=12,d(),f("a:not([hidden])",y)[p]?.focus()},d()}const q=document.getElementById("questions-filter");if(q){const n=document.getElementById("faq-main");n.before(q.parentElement.parentElement);const r=document.querySelector("#questions-topic"),l=["study","study","study","fees","records","study","study","fees","fees","records"];r.onchange=q.oninput=()=>{const y=f("details",n);y.forEach((c,a)=>c.hidden=!!(r.value&&l[a]!==r.value)||!h(c.textContent).includes(h(q.value))),q.closest(".filters").querySelector("output").textContent=y.filter(c=>!c.hidden).length+" / "+y.length}}for(const n of f("[data-task]")){const r=n.querySelector("output"),l=n.querySelector("input"),y=n.querySelector("button");switch(n.dataset.task){case"price":{const c=f("[data-hourly-rate]");let a=null;const t=()=>{a!==null&&(r.textContent=l.validity.valid&&l.value?"US$"+(l.valueAsNumber*a).toLocaleString(document.documentElement.lang):o("Enter 1–750 whole hours.","Informe de 1 a 750 horas inteiras."))};l.oninput=t,fetch(n.dataset.rateSource,{credentials:"same-origin"}).then(e=>{if(!e.ok)throw new Error("Rate unavailable");return e.json()}).then(e=>{if(e.currency!=="USD"||e.lessonMinutes!==60||!Number.isFinite(e.hourlyRate)||e.hourlyRate<=0)throw new Error("Invalid public rate");a=e.hourlyRate,c.forEach(s=>s.textContent="US$"+a.toLocaleString(document.documentElement.lang)),t()}).catch(()=>{c.forEach(e=>e.textContent=o("Ask us for the current rate","Consulte a tarifa horária")),r.textContent=o("The calculator could not load the current rate. Please contact the school.","Não foi possível carregar a tarifa atual. Entre em contato com a escola.")})}break;case"checklist":n.oninput=()=>{const c=f("input:checked",n).length;n.querySelector("progress").value=c,r.textContent=c+" / 4"};break;case"date":{const c=n.querySelector("select:not(#booking-school):not(#booking-focus)");n.oninput=()=>{const a=new Date(l.value+"T"+c.value+":00-03:00"),t=Number.isFinite(+a)&&a>new Date&&![0,6].includes(a.getUTCDay());r.textContent=t?o("Your local time · ","Seu horário local · ")+new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:"full",timeStyle:"short"}).format(a)+o(" · Subject to confirmation"," · Sujeito à confirmação"):o("Choose a future weekday.","Escolha um dia útil futuro."),f(".planner").forEach(e=>{const s=new URL(e.href);for(const[d,m]of[["day",l.value],["hour",c.value]])t?s.searchParams.set(d,m):s.searchParams.delete(d);e.href=s.href})};break}}}})(),(()=>{const v=document.documentElement.lang==="pt-BR",o=Number(document.documentElement.dataset.brief),u=document.querySelector("[data-review-category]");if(u){u.hidden=!1;const e=[...document.querySelectorAll(".chapter")];u.querySelector("select").onchange=s=>{e.forEach((d,m)=>d.hidden=!!(s.target.value&&s.target.value!==String(m+1)))}}const C=document.querySelector('[data-task="date"]');if(!C)return;const b=C.querySelector("input[type=date]"),S=C.querySelector("select"),f=e=>String(e).padStart(2,"0"),h=new Date(Date.now()-3*36e5),q=h.toISOString().slice(0,10);if(b.min=q,o!==128)return;const n=document.querySelector("#calendar");n.hidden=!1;const r=n.querySelector(".month-days"),l=n.querySelector(".calendar-view"),y=n.querySelector(".previous"),c=new Date(Date.UTC(h.getUTCFullYear(),h.getUTCMonth(),1)),a=(e,s)=>e.toLocaleDateString(v?"pt-BR":"en-GB",{...s,timeZone:"UTC"});function t(){const e=c.getUTCMonth(),s=c.getUTCFullYear();y.disabled=e===h.getUTCMonth()&&s===h.getUTCFullYear(),n.querySelector("h3").textContent=a(c,{year:"numeric",month:"long"});const d=l.getAttribute("aria-pressed")==="true";if(r.classList.toggle("listing",d),r.replaceChildren(),!d){for(const p of v?["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"]:["Mo","Tu","We","Th","Fr","Sa","Su"]){const i=document.createElement("strong");i.textContent=p,r.append(i)}for(let p=0;p<(c.getUTCDay()+6)%7;p++)r.append(document.createElement("span"))}const m=new Date(Date.UTC(s,e+1,0)).getUTCDate();for(let p=1;p<=m;p++){const i=new Date(Date.UTC(s,e,p)),g=s+"-"+f(e+1)+"-"+f(p),E=g<q||[0,6].includes(i.getUTCDay());if(d&&E)continue;const w=document.createElement("button");w.type="button";const L=a(i,{dateStyle:"full"});w.textContent=d?L:p,w.setAttribute("aria-label",L),w.setAttribute("aria-pressed",String(b.value===g)),w.disabled=E,w.onclick=()=>{b.value=g,b.dispatchEvent(new Event("input",{bubbles:!0})),S.focus()},r.append(w)}d&&!r.children.length&&(r.textContent=v?"Não há mais dias úteis neste mês.":"There are no remaining weekdays this month.")}y.onclick=()=>{c.setUTCMonth(c.getUTCMonth()-1),t()},n.querySelector(".next").onclick=()=>{c.setUTCMonth(c.getUTCMonth()+1),t()},l.onclick=()=>{l.setAttribute("aria-pressed",String(l.getAttribute("aria-pressed")!=="true")),t()},b.addEventListener("input",()=>{if(b.value&&b.value>=q){const e=new Date(b.value+"T12:00Z");c.setUTCFullYear(e.getUTCFullYear(),e.getUTCMonth(),1)}t()}),t()})(),(()=>{const v=document.documentElement.lang==="pt-BR",o=(S,f)=>v?f:S,u=document.querySelector("#booking-school");if(u){let r=function(){const e=new URL(f.href);e.pathname=(v?"/pt-br/":"/")+u.value+"/contact/",e.searchParams.set("programme",n[u.value][S.selectedIndex]),e.searchParams.delete("focus"),f.href=e.href,f.textContent=o("Request this time","Solicitar este horário");const s=u.closest("[data-task]"),d=s.querySelector("input[type=date]"),m=s.querySelector("select:not(#booking-school):not(#booking-focus)");for(const p of document.querySelectorAll(".read-language")){const i=new URL(p.href);i.searchParams.set("school",u.value),i.searchParams.set("programme",S.selectedIndex),i.searchParams.set("day",d.value),i.searchParams.set("hour",m.value),p.href=i.href}},l=function(){h.textContent=u.value==="english"?o("Teacher · Ashlyn","Professora · Ashlyn"):o("The Portuguese School will confirm your teacher before you book.","A escola confirma o professor de português antes da reserva."),S.replaceChildren(...q[u.value].map(e=>new Option(e,e))),r()};var C=r,b=l;const S=document.querySelector("#booking-focus"),f=document.querySelector(".planner"),h=document.querySelector("#booking-teacher"),q=v?{english:["IELTS","Universidade e escrita acadêmica","Entrevistas e trabalho","Conversação","Preciso de orientação"],portuguese:["Português cotidiano","Português profissional","CELPE-Bras","Curso intensivo","Preciso de orientação"]}:{english:["IELTS","University and academic writing","Interviews and work","Conversation","Help me choose"],portuguese:["Everyday Portuguese","Professional Portuguese","CELPE-Bras","Intensive study","Help me choose"]},n={english:["ielts","academic-writing","interview-preparation","advanced-communication","choose"],portuguese:["everyday","professional","celpe","study","choose"]};u.onchange=l,S.onchange=r;const y=new URLSearchParams(location.search);y.get("school")==="portuguese"&&(u.value="portuguese"),l();const c=u.closest("[data-task]"),a=c.querySelector("input[type=date]"),t=c.querySelector("select:not(#booking-school):not(#booking-focus)");/^[0-4]$/.test(y.get("programme"))&&(S.selectedIndex=Number(y.get("programme"))),y.has("day")&&(a.value=y.get("day")),[...t.options].some(e=>e.value===y.get("hour"))&&(t.value=y.get("hour")),a.value&&a.dispatchEvent(new Event("input",{bubbles:!0})),c.addEventListener("input",r),u.addEventListener("input",l),f.addEventListener("click",e=>{new URL(f.href).searchParams.has("day")||(e.preventDefault(),a.setCustomValidity(o("Choose a future weekday.","Escolha um dia útil futuro.")),a.reportValidity(),a.setCustomValidity(""))}),r()}})();
+      <p class="edbot-privacy">${t('EdBot looks up topics on this device. Your question stays here.', 'O EdBot busca assuntos neste aparelho. Sua pergunta fica aqui.')}</p>
+      <a class="edbot-cta" href="${path('/contact/')}">${t('Contact the school', 'Falar com a escola')} <span aria-hidden="true">→</span></a>
+    </div>`;
+    document.body.append(tools, panel);
+    const launcher = tools.querySelector('.astra-edbot');
+    const answer = panel.querySelector('.edbot-answer');
+    const choices = panel.querySelector('.edbot-topics');
+    const form = panel.querySelector('form');
+    const input = form.elements.question;
+
+    function show(topic) {
+      for (const button of choices.children) {
+        button.setAttribute('aria-pressed', String(button.dataset.topic === topic?.[0]));
+      }
+      const body = document.createElement('p');
+      body.textContent = topic
+        ? topic[5]
+        : t(
+            'Try a topic above or ask the school directly.',
+            'Escolha um assunto acima ou fale com a escola.',
+          );
+      answer.replaceChildren(body);
+      if (topic && topic[0] !== 'contact') {
+        const link = document.createElement('a');
+        link.href = path(topic[3]);
+        link.textContent = topic[4];
+        answer.append(link);
+      }
+      answer.scrollIntoView({ block: 'nearest' });
+    }
+    for (const topic of topics) {
+      if (!topic[2]) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = topic[2];
+      button.dataset.topic = topic[0];
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => show(topic));
+      choices.append(button);
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const q = input.value
+        .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+      if (!q) return;
+      show(topics.find((topic) => topic[1].test(q)));
+      input.value = '';
+    });
+    launcher.addEventListener('click', () => {
+      panel.showModal();
+      launcher.setAttribute('aria-expanded', 'true');
+    });
+    panel.querySelector('.edbot-close').addEventListener('click', () => panel.close());
+    panel.addEventListener('click', (event) => {
+      if (event.target !== panel) return;
+      const rect = panel.getBoundingClientRect();
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      )
+        panel.close();
+    });
+    panel.addEventListener('close', () => {
+      launcher.setAttribute('aria-expanded', 'false');
+      launcher.focus({ preventScroll: true });
+    });
+    tools.querySelector('.astra-top').addEventListener('click', () => {
+      document.querySelector('.at-head .at-logo')?.focus({ preventScroll: true });
+      window.scrollTo({
+        top: 0,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    });
+  })();
+
+  /* Review filters, search, reading progress, tuition and date tools */
+  (() => {
+    'use strict';
+    const pt = document.documentElement.lang === 'pt-BR';
+    const t = (a, b) => (pt ? b : a);
+    const query = new URLSearchParams(location.search);
+    const filters = document.querySelector('#review-filters');
+    if (filters) {
+      const input = filters.querySelector('input'),
+        language = filters.querySelector('#review-language');
+      const topic = filters.querySelector('#review-topic');
+      const output = filters.querySelector('output'),
+        more = document.querySelector('#more-reviews');
+      const fold = (value) =>
+        value
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[‘’]/g, "'");
+      const rows = Array.from(document.querySelectorAll('#review-list figure'), (node) => ({
+        node,
+        lang: node.querySelector('blockquote').lang,
+        topics: node.dataset.topics.split(' '),
+        words: fold(
+          node.querySelector('bdi').textContent + ' ' + node.querySelector('blockquote').textContent,
+        ),
+      }));
+      const step = 12;
+      let limit = step;
+      function show(extend = false) {
+        const terms = fold(input.value).trim().split(/\s+/);
+        const previous = limit;
+        limit = extend ? previous + step : step;
+        let count = 0,
+          firstNew;
+        for (const { node, lang, words, topics } of rows) {
+          const match =
+            (!language.value || language.value === lang) &&
+            (!topic.value || topics.includes(topic.value)) &&
+            terms.every((term) => words.includes(term));
+          node.hidden = !match || count >= limit;
+          if (match && extend && count === previous) firstNew = node;
+          if (match) count++;
+        }
+        more.hidden = count <= limit;
+        const label = count === 1 ? t('review', 'avaliação') : t('reviews', 'avaliações');
+        const total = count > limit ? limit + t(' of ', ' de ') + count : count;
+        output.textContent = count
+          ? total + ' ' + label
+          : t('No matching reviews.', 'Nenhuma avaliação encontrada.');
+        if (firstNew) {
+          firstNew.focus({ preventScroll: true });
+          firstNew.scrollIntoView({ block: 'start' });
+        }
+      }
+      input.addEventListener('input', () => show());
+      language.addEventListener('change', () => show());
+      topic.addEventListener('change', () => show());
+      filters.querySelector('button').addEventListener('click', () => {
+        input.value = language.value = topic.value = '';
+        show();
+        input.focus();
+      });
+      more.addEventListener('click', () => show(true));
+      show();
+      filters.hidden = false;
+    }
+
+    const toolsPanel = document.querySelector('#atlas-tools');
+    if (toolsPanel) {
+      toolsPanel.hidden = false;
+      const [search, school, topic] = toolsPanel.querySelectorAll('input,select');
+      const items = [...document.querySelectorAll('#atlas-list a')];
+      const normal = (s) =>
+        s
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+      function filterAtlas() {
+        const term = normal(search.value.trim());
+        let count = 0;
+        for (const item of items) {
+          item.hidden = !!(
+            (school.value && school.value !== item.dataset.schoolId) ||
+            (topic.value && topic.value !== item.dataset.topic) ||
+            !normal(item.textContent).includes(term)
+          );
+          if (!item.hidden) count++;
+        }
+        toolsPanel.querySelector('output').textContent = count
+          ? count + t(' pages', ' páginas')
+          : t(
+              'No matches. Try another word or clear the filters.',
+              'Nenhum resultado. Tente outra palavra ou limpe os filtros.',
+            );
+        const url = new URL(location.href);
+        for (const [key, field] of Object.entries({ q: search, school, topic }))
+          field.value ? url.searchParams.set(key, field.value) : url.searchParams.delete(key);
+        history.replaceState(null, '', url);
+      }
+      search.value = query.get('q') || '';
+      school.value = query.get('school') || '';
+      topic.value = query.get('topic') || '';
+      toolsPanel.addEventListener('input', filterAtlas);
+      toolsPanel.querySelector('button').onclick = () => {
+        search.value = school.value = topic.value = '';
+        filterAtlas();
+        search.focus();
+      };
+      filterAtlas();
+    }
+    const readingProgress = document.querySelector('#reading-progress');
+    if (readingProgress) {
+      const article = document.querySelector('main .copy');
+      if (article) {
+        let pending = false;
+        function measure() {
+          pending = false;
+          const rect = article.getBoundingClientRect();
+          const distance = rect.height - innerHeight;
+          readingProgress.hidden = distance <= 0 || rect.top > 0 || rect.bottom < 0;
+          if (!readingProgress.hidden)
+            readingProgress.value = Math.min(100, Math.max(0, (-100 * rect.top) / distance));
+        }
+        function schedule() {
+          if (!pending) {
+            pending = true;
+            requestAnimationFrame(measure);
+          }
+        }
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        measure();
+      }
+    }
+
+    const all = (q, root = document) => Array.from(root.querySelectorAll(q));
+    const norm = (s) =>
+      s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    for (const section of all('.finder')) {
+      const controls = section.querySelector('.filters'),
+        input = controls.querySelector('input'),
+        list = section.querySelector('.results');
+      const filters = all('select', controls),
+        more = section.querySelector('.more'),
+        result = controls.querySelector('output');
+      const entries = all('a', list).map((node) => ({
+        node,
+        title: norm(node.querySelector('strong')?.textContent ?? node.textContent),
+        text: norm(node.textContent),
+      }));
+      let limit = 12;
+      function update() {
+        const terms = norm(input.value.trim()).split(/\s+/);
+        const matches = [];
+        for (const row of entries) {
+          row.node.hidden = true;
+          if (
+            !filters.every((el) => !el.value || row.node.dataset[el.dataset.filter] === el.value) ||
+            !terms.every((x) => row.text.includes(x))
+          )
+            continue;
+          row.score = terms.reduce((sum, x) => sum + Number(row.title.includes(x)), 0);
+          matches.push(row);
+        }
+        matches.sort((a, b) => b.score - a.score);
+        for (const { node } of matches.slice(0, limit)) {
+          node.hidden = false;
+          list.append(node);
+        }
+        more.hidden = matches.length <= limit;
+        result.textContent = matches.length
+          ? Math.min(limit, matches.length) + ' / ' + matches.length + t(' results', ' resultados')
+          : t(
+              'No matches. Try a shorter word or clear the filters.',
+              'Sem resultados. Tente outra palavra ou limpe os filtros.',
+            );
+      }
+      controls.hidden = false;
+      input.value = query.get('q') || '';
+      const syncQuery = () => {
+        for (const link of all('.read-language')) {
+          const url = new URL(link.href);
+          const q = input.value.trim();
+          if (q) url.searchParams.set('q', q);
+          else url.searchParams.delete('q');
+          link.href = url.href;
+        }
+      };
+      controls.addEventListener('input', () => {
+        limit = 12;
+        update();
+        syncQuery();
+      });
+      controls.querySelector('.clear').onclick = () => {
+        input.value = '';
+        filters.forEach((el) => (el.value = ''));
+        limit = 12;
+        update();
+        syncQuery();
+        input.focus();
+      };
+      more.onclick = () => {
+        const start = limit;
+        limit += 12;
+        update();
+        all('a:not([hidden])', list)[start]?.focus();
+      };
+      update();
+    }
+    const faq = document.getElementById('questions-filter');
+    if (faq) {
+      const region = document.getElementById('faq-main');
+      region.before(faq.parentElement.parentElement);
+      const topic = document.querySelector('#questions-topic');
+      const subjects = [
+        'study',
+        'study',
+        'study',
+        'fees',
+        'records',
+        'study',
+        'study',
+        'fees',
+        'fees',
+        'records',
+      ];
+      topic.onchange = faq.oninput = () => {
+        const questions = all('details', region);
+        questions.forEach(
+          (q, index) =>
+            (q.hidden =
+              !!(topic.value && subjects[index] !== topic.value) ||
+              !norm(q.textContent).includes(norm(faq.value))),
+        );
+        faq.closest('.filters').querySelector('output').textContent =
+          questions.filter((q) => !q.hidden).length + ' / ' + questions.length;
+      };
+    }
+    for (const lab of all('[data-task]')) {
+      const out = lab.querySelector('output'),
+        input = lab.querySelector('input'),
+        button = lab.querySelector('button');
+      switch (lab.dataset.task) {
+        case 'price':
+          {
+            const rateNodes = all('[data-hourly-rate]');
+            let rateValue = null;
+            const render = () => {
+              if (rateValue === null) return;
+              out.textContent =
+                input.validity.valid && input.value
+                  ? 'US$' + (input.valueAsNumber * rateValue).toLocaleString(document.documentElement.lang)
+                  : t('Enter 1–750 whole hours.', 'Informe de 1 a 750 horas inteiras.');
+            };
+            input.oninput = render;
+            hourlyRate()
+              .then((rate) => {
+                rateValue = rate;
+                rateNodes.forEach(
+                  (node) =>
+                    (node.textContent = 'US$' + rateValue.toLocaleString(document.documentElement.lang)),
+                );
+                render();
+              })
+              .catch(() => {
+                rateNodes.forEach(
+                  (node) =>
+                    (node.textContent = t('Ask us for the current rate', 'Consulte a tarifa horária')),
+                );
+                out.textContent = t(
+                  'The calculator could not load the current rate. Please contact the school.',
+                  'Não foi possível carregar a tarifa atual. Entre em contato com a escola.',
+                );
+              });
+          }
+          break;
+        case 'checklist':
+          lab.oninput = () => {
+            const n = all('input:checked', lab).length;
+            lab.querySelector('progress').value = n;
+            out.textContent = n + ' / 4';
+          };
+          break;
+        case 'date': {
+          const time = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
+          lab.oninput = () => {
+            const date = new Date(input.value + 'T' + time.value + ':00-03:00');
+            const ok = Number.isFinite(+date) && date > new Date() && ![0, 6].includes(date.getUTCDay());
+            out.textContent = ok
+              ? t('Your local time · ', 'Seu horário local · ') +
+                new Intl.DateTimeFormat(document.documentElement.lang, {
+                  dateStyle: 'full',
+                  timeStyle: 'short',
+                }).format(date) +
+                t(' · Subject to confirmation', ' · Sujeito à confirmação')
+              : t('Choose a future weekday.', 'Escolha um dia útil futuro.');
+            all('.planner').forEach((a) => {
+              const u = new URL(a.href);
+              for (const [key, value] of [
+                ['day', input.value],
+                ['hour', time.value],
+              ])
+                ok ? u.searchParams.set(key, value) : u.searchParams.delete(key);
+              a.href = u.href;
+            });
+          };
+          break;
+        }
+      }
+    }
+  })();
+
+  /* Lesson preferences and calendar. A preference is not a confirmed booking. */
+  // English page tools. Keep preferences local until the visitor chooses an enquiry.
+  (() => {
+    const br = document.documentElement.lang === 'pt-BR';
+
+    const picker = document.querySelector('[data-review-category]');
+    if (picker) {
+      picker.hidden = false;
+      const items = [...document.querySelectorAll('.chapter')];
+      picker.querySelector('select').onchange = (e) => {
+        items.forEach(
+          (item, i) => (item.hidden = Boolean(e.target.value && e.target.value !== String(i + 1))),
+        );
+      };
+    }
+    const lab = document.querySelector('[data-task="date"]');
+    if (!lab) return;
+    const field = lab.querySelector('input[type=date]'),
+      hour = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
+    const pad = (v) => String(v).padStart(2, '0');
+    const today = new Date(Date.now() - 3 * 3600000);
+    const todayISO = today.toISOString().slice(0, 10);
+    field.min = todayISO;
+    if (!document.querySelector('#calendar')) return;
+    const calendar = document.querySelector('#calendar');
+    calendar.hidden = false;
+    const grid = calendar.querySelector('.month-days');
+    const mode = calendar.querySelector('.calendar-view');
+    const previous = calendar.querySelector('.previous');
+    const month = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+    const format = (date, options) =>
+      date.toLocaleDateString(br ? 'pt-BR' : 'en-GB', { ...options, timeZone: 'UTC' });
+    function draw() {
+      const m = month.getUTCMonth(),
+        y = month.getUTCFullYear();
+      previous.disabled = m === today.getUTCMonth() && y === today.getUTCFullYear();
+      calendar.querySelector('h3').textContent = format(month, { year: 'numeric', month: 'long' });
+      const list = mode.getAttribute('aria-pressed') === 'true';
+      grid.classList.toggle('listing', list);
+      grid.replaceChildren();
+      if (!list) {
+        for (const day of br
+          ? ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
+          : ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']) {
+          const label = document.createElement('strong');
+          label.textContent = day;
+          grid.append(label);
+        }
+        for (let i = 0; i < (month.getUTCDay() + 6) % 7; i++) grid.append(document.createElement('span'));
+      }
+      const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      for (let day = 1; day <= last; day++) {
+        const date = new Date(Date.UTC(y, m, day)),
+          iso = y + '-' + pad(m + 1) + '-' + pad(day);
+        const exclude = iso < todayISO || [0, 6].includes(date.getUTCDay());
+        if (list && exclude) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const label = format(date, { dateStyle: 'full' });
+        btn.textContent = list ? label : day;
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('aria-pressed', String(field.value === iso));
+        btn.disabled = exclude;
+        btn.onclick = () => {
+          field.value = iso;
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          hour.focus();
+        };
+        grid.append(btn);
+      }
+      if (list && !grid.children.length)
+        grid.textContent = br
+          ? 'Não há mais dias úteis neste mês.'
+          : 'There are no remaining weekdays this month.';
+    }
+    previous.onclick = () => {
+      month.setUTCMonth(month.getUTCMonth() - 1);
+      draw();
+    };
+    calendar.querySelector('.next').onclick = () => {
+      month.setUTCMonth(month.getUTCMonth() + 1);
+      draw();
+    };
+    mode.onclick = () => {
+      mode.setAttribute('aria-pressed', String(mode.getAttribute('aria-pressed') !== 'true'));
+      draw();
+    };
+    field.addEventListener('input', () => {
+      if (field.value && field.value >= todayISO) {
+        const d = new Date(field.value + 'T12:00Z');
+        month.setUTCFullYear(d.getUTCFullYear(), d.getUTCMonth(), 1);
+      }
+      draw();
+    });
+    draw();
+  })();
+
+  // Keep the selected lesson and programme when switching reading language.
+  (() => {
+    const br = document.documentElement.lang === 'pt-BR';
+    const text = (en, pt) => (br ? pt : en);
+    const route = document.querySelector('#booking-school');
+    if (route) {
+      const focus = document.querySelector('#booking-focus');
+      const next = document.querySelector('.planner');
+      const teacher = document.querySelector('#booking-teacher');
+      const programmes = br
+        ? {
+            english: [
+              'IELTS',
+              'Universidade e escrita acadêmica',
+              'Entrevistas e trabalho',
+              'Conversação',
+              'Preciso de orientação',
+            ],
+            portuguese: [
+              'Português cotidiano',
+              'Português profissional',
+              'CELPE-Bras',
+              'Curso intensivo',
+              'Preciso de orientação',
+            ],
+          }
+        : {
+            english: [
+              'IELTS',
+              'University and academic writing',
+              'Interviews and work',
+              'Conversation',
+              'Help me choose',
+            ],
+            portuguese: [
+              'Everyday Portuguese',
+              'Professional Portuguese',
+              'CELPE-Bras',
+              'Intensive study',
+              'Help me choose',
+            ],
+          };
+      const keys = {
+        english: ['ielts', 'academic-writing', 'interview-preparation', 'advanced-communication', 'choose'],
+        portuguese: ['everyday', 'professional', 'celpe', 'study', 'choose'],
+      };
+      function carry() {
+        const url = new URL(next.href);
+        url.pathname = (br ? '/pt-br/' : '/') + route.value + '/contact/';
+        url.searchParams.set('programme', keys[route.value][focus.selectedIndex]);
+        url.searchParams.delete('focus');
+        next.href = url.href;
+        next.textContent = text('Request this time', 'Solicitar este horário');
+        const lab = route.closest('[data-task]');
+        const date = lab.querySelector('input[type=date]');
+        const time = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
+        for (const link of document.querySelectorAll('.read-language')) {
+          const target = new URL(link.href);
+          target.searchParams.set('school', route.value);
+          target.searchParams.set('programme', focus.selectedIndex);
+          target.searchParams.set('day', date.value);
+          target.searchParams.set('hour', time.value);
+          link.href = target.href;
+        }
+      }
+      function choose() {
+        teacher.textContent =
+          route.value === 'english'
+            ? text('Teacher · Ashlyn', 'Professora · Ashlyn')
+            : text(
+                'The Portuguese School will confirm your teacher before you book.',
+                'A escola confirma o professor de português antes da reserva.',
+              );
+        focus.replaceChildren(...programmes[route.value].map((v) => new Option(v, v)));
+        carry();
+      }
+      route.onchange = choose;
+      focus.onchange = carry;
+      const params = new URLSearchParams(location.search);
+      if (params.get('school') === 'portuguese') route.value = 'portuguese';
+      choose();
+      const lab = route.closest('[data-task]');
+      const day = lab.querySelector('input[type=date]');
+      const hour = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
+      if (/^[0-4]$/.test(params.get('programme'))) focus.selectedIndex = Number(params.get('programme'));
+      if (params.has('day')) day.value = params.get('day');
+      if ([...hour.options].some((o) => o.value === params.get('hour'))) hour.value = params.get('hour');
+      if (day.value) day.dispatchEvent(new Event('input', { bubbles: true }));
+      lab.addEventListener('input', carry);
+      // A select emits input before change. Refresh programmes before deriving keys.
+      route.addEventListener('input', choose);
+      next.addEventListener('click', (e) => {
+        if (!new URL(next.href).searchParams.has('day')) {
+          e.preventDefault();
+          day.setCustomValidity(text('Choose a future weekday.', 'Escolha um dia útil futuro.'));
+          day.reportValidity();
+          day.setCustomValidity('');
+        }
+      });
+      carry();
+    }
+  })();
+
+  /* Protected school intake. A receipt requires both HTTP 202 and an affirmative response. */
+  async function submitToSchool(school, data, proof) {
+    const programmes = { english: 'english_with_ashlyn', portuguese: 'ashtra_portuguese' };
+    if (
+      !['english', 'portuguese'].includes(school) ||
+      !data.privacy ||
+      (data.intent === 'application' && !data.accurate) ||
+      !proof
+    )
+      throw Error('Incomplete request');
+    // Interest in a course does not grant marketing permission.
+    const source = ['application', 'consultation'].includes(data.intent) ? data.intent : 'contact';
+    const fields = {
+      'full-name': data.name.trim(),
+      email: data.email.trim(),
+      'privacy-consent': 'Yes',
+      goals: data.goal.trim(),
+      programme: programmes[school] + '/' + data.service,
+      'meeting-language': data.locale,
+      topic: data.intent,
+      'preferred-start': data.window || '',
+      message: data.detail || '',
+    };
+    if (school === 'portuguese') fields['school-documents'] = data.documents;
+    if (source === 'application') fields['accurate-information'] = 'Yes';
+    if (fields.goals.length < 3 || fields['full-name'].length < 2) return 400;
+    const response = await fetch(config.api + '/functions/v1/intake', {
+      method: 'POST',
+      credentials: 'omit',
+      redirect: 'error',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ submission_id: data.id, source, fields, turnstile_token: proof }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (response.status === 202 && (await response.json()).ok === true) return 202;
+    if ([400, 403, 413].includes(response.status)) return response.status;
+    throw Error('No receipt');
+  }
+
+  /* Enquiry review, Turnstile verification and retry with the same submission ID */
+  (() => {
+    const desk = document.getElementById('request-desk');
+    if (!desk) return;
+    const english = document.documentElement.dataset.school === 'english';
+    const locale = document.documentElement.lang;
+    const text = (en, br) => (locale === 'en' ? en : br);
+    const by = (id) => document.getElementById(id);
+    const form = by('study-request'),
+      review = by('review-request'),
+      fields = form.elements;
+    const result = by('request-result'),
+      send = by('confirm-request'),
+      edit = by('edit-request');
+    const { intent, service, units, goal, full, email, privacy, accurate, day, hour, alternative } = fields;
+    const sitekey = config.sitekey;
+    if (!sitekey) return;
+    const params = new URLSearchParams(location.search);
+    const choose = (select, v) => {
+      if ([...select.options].some((o) => o.value === v)) select.value = v;
+    };
+    choose(intent, desk.dataset.intent);
+    choose(intent, params.get('intent'));
+    choose(service, params.get('service'));
+    if (/^\d{1,3}$/.test(params.get('units'))) units.value = params.get('units');
+    if (intent.value === 'lesson') {
+      day.value = params.get('day') || '';
+      hour.value = params.get('hour') || '';
+    }
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const brTime = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'America/Sao_Paulo',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+    let proof = '',
+      widget,
+      request,
+      signature = '',
+      busy = false;
+    const dateParts = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    const unitLabel = units.parentElement.firstChild;
+    let rate;
+    hourlyRate()
+      .then((value) => {
+        rate = value;
+        update();
+      })
+      .catch(() => {
+        rate = null;
+        update();
+      });
+    const estimate = by('estimate');
+    function timing() {
+      day.min = dateParts.format(new Date());
+      day.setCustomValidity('');
+      by('local-time').textContent = '';
+      if (day.disabled || !day.value || !hour.value) return;
+      const chosen = new Date(day.value + 'T' + hour.value + ':00-03:00');
+      const weekday = new Date(day.value + 'T12:00Z').getUTCDay();
+      if (
+        !Number.isFinite(+chosen) ||
+        chosen <= new Date() ||
+        weekday === 0 ||
+        weekday === 6 ||
+        brTime.format(chosen) !== hour.value
+      ) {
+        day.setCustomValidity(
+          text('Choose a future weekday in Brasília.', 'Escolha um dia útil futuro em Brasília.'),
+        );
+        return;
+      }
+      by('local-time').textContent =
+        text('Your local time', 'Seu horário local') +
+        ' · ' +
+        new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: zone }).format(
+          chosen,
+        ) +
+        ' · ' +
+        zone;
+    }
+    function update() {
+      const schedule = ['lesson', 'consultation'].includes(intent.value);
+      by('preferences').hidden = by('preferences').disabled = !schedule;
+      day.disabled = hour.disabled = !schedule;
+      day.required = schedule && (intent.value === 'lesson' || !!hour.value);
+      hour.required = schedule && (intent.value === 'lesson' || !!day.value);
+      const quote = intent.value === 'quote';
+      units.parentElement.hidden = units.disabled = !quote;
+      units.required = false;
+      const intensive = !english && service.value === 'study';
+      unitLabel.textContent = intensive
+        ? text('Number of weeks', 'Número de semanas')
+        : text('Teaching hours', 'Horas de aula');
+      units.min = intensive ? '12' : '1';
+      units.max = intensive ? '50' : '750';
+      estimate.textContent = '';
+      if (quote && intensive)
+        estimate.textContent = text(
+          'We’ll confirm the intensive timetable and the full fee with you.',
+          'Vamos confirmar a carga horária do intensivo e o valor total com você.',
+        );
+      else if (quote && units.value && units.validity.valid) {
+        const amount = rate * units.valueAsNumber;
+        if (rate === null)
+          estimate.textContent = text(
+            'Please contact us for the current rate.',
+            'Consulte a tarifa atual com a escola.',
+          );
+        else if (amount > 0)
+          estimate.textContent =
+            text('Estimated tuition · ', 'Estimativa das aulas · ') + 'US$' + amount.toLocaleString(locale);
+      }
+      accurate.parentElement.hidden = accurate.disabled = intent.value !== 'application';
+      accurate.required = !accurate.disabled;
+      full.setCustomValidity(
+        full.value && full.value.trim().length < 2 ? text('Enter your name.', 'Informe seu nome.') : '',
+      );
+      goal.setCustomValidity(
+        goal.value && goal.value.trim().length < 3 ? text('Please add details.', 'Acrescente detalhes.') : '',
+      );
+      timing();
+    }
+    let weekly = service.value === 'study';
+    service.addEventListener('change', () => {
+      if (weekly !== (service.value === 'study')) units.value = '';
+      weekly = service.value === 'study';
+    });
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    update();
+    const selected = (s) => s.selectedOptions[0].textContent;
+    const school = english
+      ? text('English School', 'Escola de inglês')
+      : text('Portuguese School', 'Escola de português');
+
+    const failure = text(
+      'No receipt. Your details are still here. Retry verification or contact us by email.',
+      'Sem confirmação. Seus dados continuam aqui. Tente verificar novamente ou fale conosco por e-mail.',
+    );
+    const retry = by('retry-verification');
+    const cannotVerify = text(
+      'Verification is unavailable. Retry or email ' + config.email + '. Your details are still here.',
+      'A verificação está indisponível. Tente de novo ou escreva para ' +
+        config.email +
+        '. Seus dados continuam aqui.',
+    );
+    function verified(value) {
+      retry.hidden = !!value || busy;
+      proof = value;
+      send.disabled = busy || !proof;
+      if (!busy && value) result.textContent = '';
+    }
+    function resetProof() {
+      verified('');
+      if (widget !== undefined) window.turnstile.reset(widget);
+    }
+    function unavailable() {
+      if (busy) return;
+      verified('');
+      if (!review.hidden) edit.click();
+      result.textContent = cannotVerify;
+    }
+    function loadVerification() {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.onload = () => {
+        try {
+          widget = window.turnstile.render('#verification', {
+            sitekey,
+            action: 'student_intake',
+            size: by('verification').clientWidth < 300 ? 'compact' : 'flexible',
+            language: locale,
+            callback: verified,
+            'expired-callback': () => {
+              verified('');
+              if (!busy && !review.hidden) edit.click();
+              result.textContent = text(
+                'Please verify again before sending.',
+                'Faça a verificação novamente antes de enviar.',
+              );
+            },
+            'error-callback': unavailable,
+            'timeout-callback': unavailable,
+          });
+        } catch {
+          unavailable();
+        }
+      };
+      script.onerror = () => {
+        script.remove();
+        unavailable();
+      };
+      document.head.append(script);
+    }
+    retry.onclick = () => {
+      if (busy) return;
+      result.textContent = text('Verifying…', 'Verificando…');
+      retry.hidden = true;
+      if (widget !== undefined && window.turnstile) window.turnstile.reset(widget);
+      else loadVerification();
+    };
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      update();
+      if (busy || !form.reportValidity()) return;
+      if (!proof) {
+        unavailable();
+        retry.focus();
+        return;
+      }
+      const windowText =
+        day.disabled || !day.value ? '' : day.value + ' ' + hour.value + ' America/Sao_Paulo';
+      const detail =
+        units.disabled || !units.value
+          ? !day.disabled
+            ? alternative.value.trim()
+            : ''
+          : units.value +
+            (service.value === 'study'
+              ? text(' weeks', ' semanas')
+              : text(' teaching hours', ' horas de aula'));
+      const docs = fields.documents;
+      const data = {
+        name: full.value.trim(),
+        email: email.value.trim(),
+        locale,
+        goal:
+          (service.value === 'help' &&
+          service.selectedIndex > 0 &&
+          !goal.value.trim().startsWith(selected(service) + ' —')
+            ? selected(service) + ' · '
+            : '') + goal.value.trim(),
+        service: service.value,
+        intent: intent.value,
+        privacy: privacy.checked,
+        accurate: accurate.required && accurate.checked,
+        window: windowText,
+        detail,
+        documents: docs?.value,
+      };
+      if (data.goal.length > 500) {
+        result.textContent = text(
+          'Please shorten your message by a few words.',
+          'Reduza um pouco a sua mensagem.',
+        );
+        return;
+      }
+      const snapshot = JSON.stringify(data);
+      if (snapshot !== signature) {
+        signature = snapshot;
+        request = { ...data, id: crypto.randomUUID() };
+      }
+      review.querySelector('.draft').textContent = [
+        'ASH-TRA ' + school,
+        selected(intent) + ' · ' + selected(service),
+        data.name,
+        data.email,
+        docs ? text('School records', 'Documentos escolares') + ' · ' + selected(docs) : '',
+        windowText,
+        detail,
+        data.goal,
+        privacy.parentElement.querySelector('span').firstChild.textContent,
+        data.accurate ? accurate.parentElement.textContent : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+      result.textContent = '';
+      send.textContent = text('Send my request', 'Enviar solicitação');
+      send.disabled = !proof;
+      form.hidden = true;
+      review.hidden = false;
+      review.querySelector('h3').focus();
+    });
+    edit.onclick = () => {
+      if (busy) return;
+      review.hidden = true;
+      form.hidden = false;
+      result.textContent = '';
+      intent.focus();
+    };
+    send.onclick = async () => {
+      if (busy || !request) return;
+      if (!proof) return;
+      busy = send.disabled = edit.disabled = true;
+      result.textContent = text('Submitting…', 'Enviando…');
+      try {
+        const code = await submitToSchool(english ? 'english' : 'portuguese', request, proof);
+        if (code !== 202) throw Error();
+        review.hidden = true;
+        result.tabIndex = -1;
+        result.focus();
+        result.textContent =
+          text(
+            'Received for staff review. This does not confirm a booking or admission. Reference ',
+            'Recebida para análise. Isto não confirma agendamento nem admissão. Referência ',
+          ) + request.id;
+        form.reset();
+        request = null;
+      } catch {
+        busy = edit.disabled = false;
+        edit.click();
+        resetProof();
+        result.textContent = failure;
+      }
+    };
+    desk.hidden = false;
+    loadVerification();
+  })();
+
+  // Resolve the programme carried over from booking after the form is ready.
+  (() => {
+    const form = document.querySelector('#study-request');
+    if (form) {
+      const params = new URLSearchParams(location.search);
+      const service = form.elements.service;
+      const programme = params.get('programme');
+      const index = [...service.options].findIndex((opt) =>
+        programme
+          ? (opt.dataset.programme || opt.value) === programme
+          : opt.textContent === params.get('focus'),
+      );
+      if (index >= 0) {
+        service.selectedIndex = index;
+        if (index && !form.elements.goal.value)
+          form.elements.goal.value = service.options[index].textContent + ' — ';
+        service.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  })();
+
+  /* Campus. Keep authentication, staff work and billing inside this function. */
+  function runCampus() {
+    'use strict';
+    const api = config.api;
+    const key = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
+    const el = (id) => document.getElementById(id);
+    let pt = new URLSearchParams(location.search).get('lang') === 'pt',
+      token = '',
+      caseId = '',
+      record,
+      roster,
+      tab = '',
+      timer,
+      epoch = 0;
+    const t = (a, b) => (pt ? b : a);
+    const say = (message) => (el('notice').textContent = message);
+    const dt = (value) =>
+      new Date(value).toLocaleString(pt ? 'pt-BR' : 'en-IE', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'America/Sao_Paulo',
+      });
+    const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+    const entry = document.documentElement.dataset.entry;
+    const entryText = entry && { title: el('title').textContent, intro: el('intro').textContent };
+    const requestedView = entry || new URLSearchParams(location.search).get('view');
+    const initialPane = () =>
+      ['tasks', 'records', 'schedule', 'help'].includes(requestedView)
+        ? requestedView
+        : ['profile', 'settings'].includes(requestedView)
+          ? 'help'
+          : 'schedule';
+    function translate() {
+      document.documentElement.lang = pt ? 'pt-BR' : 'en';
+      el('skip-campus').textContent = t('Skip to content', 'Ir para o conteúdo');
+      const copy = {
+        label: ['Students and staff', 'Alunos e equipe'],
+        title: ['Welcome back', 'Boas-vindas'],
+        intro: ['Use the account provided by the school.', 'Use a conta fornecida pela escola.'],
+        pass: ['Password', 'Senha'],
+        enter: ['Sign in', 'Entrar'],
+        logout: ['Sign out', 'Sair'],
+        lost: ['Need help signing in?', 'Precisa de ajuda para entrar?'],
+        assist: [
+          'Contact the school for an identity check and account recovery. Never email your password.',
+          'Fale com a escola para verificar sua identidade e recuperar o acesso. Nunca envie sua senha por e-mail.',
+        ],
+      };
+      for (const [id, pair] of Object.entries(copy)) el(id).textContent = t(...pair);
+      const language = el('language');
+      language.removeAttribute('lang');
+      language.setAttribute('aria-label', t('Switch to Portuguese', 'Mudar para inglês'));
+      language.title = language.getAttribute('aria-label');
+      language.innerHTML = pt
+        ? `<svg viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path fill="#fff" d="M0 0h24v16H0z"/><path fill="#169b62" d="M0 0h8v16H0z"/><path fill="#ff883e" d="M16 0h8v16h-8z"/></svg>`
+        : `<svg viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path fill="#009b3a" d="M0 0h24v16H0z"/><path fill="#ffdf00" d="m12 1 10 7-10 7L2 8z"/><circle cx="12" cy="8" r="4.2" fill="#002776"/></svg>`;
+      const notices = new Map([
+        [
+          'register',
+          t(
+            'Accounts are issued after the school verifies your identity. Contact the school to request access.',
+            'O acesso é criado após a escola verificar sua identidade. Solicite uma conta à equipe.',
+          ),
+        ],
+        [
+          'reset',
+          t(
+            'Ask the school for an identity check and account recovery. Do not send a password or code.',
+            'Solicite à escola a verificação de identidade e a recuperação da conta. Não envie senha nem código.',
+          ),
+        ],
+        [
+          'verify',
+          t(
+            'This page cannot verify an email token. Contact the school to confirm account access.',
+            'Esta página não valida códigos de e-mail. Confirme o acesso com a escola.',
+          ),
+        ],
+        [
+          'subscription',
+          t(
+            'No subscription has been confirmed. There is no active newsletter sign-up.',
+            'Nenhuma assinatura foi confirmada. O cadastro de novidades não está ativo.',
+          ),
+        ],
+        [
+          'unsubscribe',
+          t(
+            'No preference was changed. Contact the school to review any communications.',
+            'Nenhuma preferência foi alterada. Consulte a escola sobre as comunicações.',
+          ),
+        ],
+        [
+          'records',
+          t(
+            'Sign in to check your records. This link does not confirm a payment or issue a document.',
+            'Entre para conferir os registros. Este link não confirma pagamentos nem emite documentos.',
+          ),
+        ],
+        [
+          'tasks',
+          t('Sign in to view assignments and feedback.', 'Entre para consultar tarefas e comentários.'),
+        ],
+        [
+          'schedule',
+          t(
+            'Sign in to check the actual dates in your schedule.',
+            'Entre para consultar as datas da sua agenda.',
+          ),
+        ],
+        [
+          'help',
+          t(
+            'Sign in to check replies or ask about the status of a request.',
+            'Entre para conferir respostas ou consultar uma solicitação.',
+          ),
+        ],
+        [
+          'settings',
+          t(
+            'Sign in to request account changes through private support.',
+            'Entre para solicitar alterações da conta pelo suporte privado.',
+          ),
+        ],
+        [
+          'profile',
+          t(
+            'Sign in to check your name and request a correction.',
+            'Entre para conferir seu nome e solicitar uma correção.',
+          ),
+        ],
+      ]);
+      if (notices.has(requestedView)) el('intro').textContent = notices.get(requestedView);
+      if (entryText && !pt) {
+        el('title').textContent = entryText.title;
+        el('intro').textContent = entryText.intro;
+      }
+      if (['register', 'reset', 'verify', 'subscription', 'unsubscribe'].includes(requestedView))
+        el('lost').parentElement.open = true;
+      const home = document.querySelector('header .at-logo, header .campus-home');
+      if (home) home.href = pt ? '/pt-br/' : '/';
+      document.dispatchEvent(new Event('campus-language'));
+    }
+    function clear() {
+      epoch++;
+      clearTimeout(timer);
+      token = caseId = tab = '';
+      record = roster = null;
+      for (const id of ['people', 'tabs', 'view']) el(id).replaceChildren();
+      el('desk').hidden = el('logout').hidden = true;
+      const mast = el('campus-identity');
+      if (mast) mast.remove();
+      el('gate').hidden = false;
+      document.body.className = '';
+      el('login').reset();
+      say('');
+    }
+    async function post(path, body, bearer = token) {
+      const active = epoch;
+      const res = await fetch(api + path, {
+        method: 'POST',
+        credentials: 'omit',
+        cache: 'no-store',
+        redirect: 'error',
+        signal: AbortSignal.timeout(18000),
+        headers: {
+          apikey: key,
+          'Content-Type': 'application/json',
+          ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}),
+        },
+        body: JSON.stringify(body),
+      });
+      if (active !== epoch) throw Error('expired');
+      if (!res.ok) {
+        if ([401, 403].includes(res.status) && token) clear();
+        throw Error('failed');
+      }
+      const result = res.status === 204 ? null : await res.json();
+      if (active !== epoch) throw Error('expired');
+      return result;
+    }
+    const rpc = (action, lead, input = {}, request = null) =>
+      post('/rest/v1/rpc/ashtra_campus', {
+        p_action: action,
+        p_lead: lead,
+        p_input: input,
+        p_request: request,
+      });
+    function failure() {
+      say(
+        token
+          ? t(
+              'Could not save or load this record. Check the details and refresh before retrying.',
+              'Não foi possível salvar ou carregar. Confira os dados e atualize antes de tentar novamente.',
+            )
+          : t(
+              'Check your login or ask the school to confirm access.',
+              'Confira seus dados ou peça à escola que verifique seu acesso.',
+            ),
+      );
+    }
+    async function openCase(id) {
+      caseId = id;
+      record = null;
+      el('campus-identity')?.remove();
+      el('tabs').replaceChildren();
+      el('view').replaceChildren();
+      if (!id) {
+        say(t('No assigned cases.', 'Nenhum caso atribuído.'));
+        return;
+      }
+      const data = await rpc('read', id);
+      if (id !== caseId) return;
+      record = data;
+      tab = record.staff ? 'case' : initialPane();
+      say('');
+      render();
+    }
+    function people() {
+      const select = document.createElement('select'),
+        label = document.createElement('label');
+      label.textContent =
+        roster.role === 'staff' ? t('Assigned cases', 'Casos atribuídos') : t('Student', 'Aluno');
+      for (const item of roster.people) select.add(new Option(item.name, item.id));
+      select.value = caseId;
+      select.disabled = roster.people.length < 2;
+      select.onchange = () => openCase(select.value).catch(failure);
+      label.append(select);
+      el('people').replaceChildren(label);
+    }
+    async function refresh() {
+      const id = caseId;
+      roster = await rpc('list', null);
+      caseId = roster.people.find((x) => x.id === id)?.id || roster.people[0]?.id || '';
+      people();
+      await openCase(caseId);
+    }
+    el('login').onsubmit = async (e) => {
+      e.preventDefault();
+      el('enter').disabled = true;
+      say(t('Signing in…', 'Entrando…'));
+      try {
+        const session = await post('/auth/v1/token?grant_type=password', {
+          email: el('email').value.trim(),
+          password: el('password').value,
+        });
+        token = session.access_token;
+        el('login').reset();
+        timer = setTimeout(
+          () => {
+            clear();
+            failure();
+          },
+          Math.min(1800, session.expires_in || 1800) * 1000,
+        );
+        await refresh();
+        el('gate').hidden = true;
+        el('logout').hidden = el('desk').hidden = false;
+      } catch {
+        clear();
+        failure();
+      } finally {
+        el('enter').disabled = false;
+      }
+    };
+    el('logout').onclick = () => {
+      const saved = token;
+      clear();
+      post('/auth/v1/logout?scope=local', {}, saved).catch(() => {});
+    };
+    window.addEventListener('pagehide', clear);
+    el('language').onclick = () => {
+      pt = !pt;
+      const url = new URL(location.href);
+      if (pt) url.searchParams.set('lang', 'pt');
+      else url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+      translate();
+      if (record) {
+        people();
+        render();
+      }
+    };
+    const field = (key, label, type = 'text', attrs = '') =>
+      '<label>' +
+      label +
+      (type === 'textarea'
+        ? '<textarea maxlength="3000" name="' + key + '" required></textarea>'
+        : '<input required name="' + key + '" type="' + type + '" ' + attrs + '>') +
+      '</label>';
+    const choice = (key, label, pairs) =>
+      '<label>' +
+      label +
+      '<select name="' +
+      key +
+      '">' +
+      pairs.map(([value, text]) => '<option value="' + value + '">' + text + '</option>').join('') +
+      '</select></label>';
+    const form = (action, id, content, label) =>
+      '<form data-action="' +
+      action +
+      '" data-id="' +
+      esc(id) +
+      '">' +
+      content +
+      '<button type="submit">' +
+      label +
+      '</button></form>';
+    const text = (label) => field('text', label, 'textarea');
+    const detail = (name, body) => '<details><summary>' + name + '</summary>' + body + '</details>';
+    const title = (str) => '<h2>' + str + '</h2>';
+    const status = (s) =>
+      esc(
+        pt
+          ? {
+              active: 'Ativo',
+              completed: 'Concluído',
+              cancelled: 'Cancelado',
+              planned: 'Agendado',
+              pending: 'Pendente',
+              admitted: 'Admitido',
+              declined: 'Recusado',
+              withdrawn: 'Retirado',
+              draft: 'Rascunho',
+              lesson: 'Aula',
+              consultation: 'Consulta',
+              new: 'Novo',
+              reviewing: 'Em análise',
+              enrolled: 'Matriculado',
+              issued: 'Emitido',
+            }[s] || s
+          : s,
+      );
+    const options = () => ({
+      case: t('Admissions', 'Admissões'),
+      schedule: t('Schedule', 'Agenda'),
+      tasks: t('Coursework', 'Atividades'),
+      records: t('Records', 'Registros'),
+      help: t('Support', 'Suporte'),
+    });
+    function admissions() {
+      const c = record.contact;
+      let html =
+        '<p>' +
+        [c.email, c.topic, c.goal, c.preference].filter(Boolean).map(esc).join('<br>') +
+        '</p><p>' +
+        status(c.status) +
+        '</p>';
+      if (c.status === 'new') html += form('review', '', '', t('Start review', 'Iniciar análise'));
+      html += detail(
+        t('New tuition offer', 'Nova proposta'),
+        form(
+          'offer',
+          '',
+          field(
+            'units',
+            t('English hours or Portuguese weeks', 'Horas de inglês ou semanas de português'),
+            'number',
+            'min="1" max="100"',
+          ) +
+            field('expires', t('Expires in Brasília time', 'Validade em Brasília'), 'datetime-local') +
+            text(t('Agreed terms', 'Condições acordadas')),
+          t('Prepare offer for review', 'Preparar proposta para revisão'),
+        ),
+      );
+      for (const o of record.offers || []) {
+        html +=
+          '<article><h3>US$ ' +
+          esc(o.amount) +
+          ' · ' +
+          esc(o.hours) +
+          ' h</h3><p>' +
+          esc(o.terms) +
+          '</p><p>' +
+          status(o.decision) +
+          ' · ' +
+          dt(o.expires) +
+          '</p>';
+        if (new Date(o.expires) > new Date()) {
+          if (o.decision === 'pending')
+            html += form(
+              'decision',
+              o.id,
+              choice('decision', t('Decision', 'Decisão'), [
+                ['', '—'],
+                ['admitted', t('Admit', 'Admitir')],
+                ['declined', t('Decline', 'Recusar')],
+                ['withdrawn', t('Withdraw', 'Retirar')],
+              ]),
+              t('Record decision', 'Registrar decisão'),
+            );
+          if (o.decision === 'admitted' && !o.enrolled)
+            html += form(
+              'enrol',
+              o.id,
+              field('text', t('Individual course', 'Curso individual')) +
+                choice('contract', t('Agreement signed and verified?', 'Contrato assinado e verificado?'), [
+                  ['', '—'],
+                  ['yes', t('Yes', 'Sim')],
+                ]),
+              t('Activate enrolment', 'Ativar matrícula'),
+            );
+        }
+        html += '</article>';
+      }
+      return html;
+    }
+    function course(c) {
+      let h =
+        '<article><h3>' +
+        esc(c.name) +
+        '</h3><p>' +
+        status(c.status) +
+        ' · ' +
+        esc(c.minutes / 60) +
+        ' h</p>';
+      const staff = record.staff && c.status === 'active';
+      if (tab === 'schedule') {
+        if (staff)
+          h += detail(
+            t('Schedule a lesson', 'Agendar aula'),
+            form(
+              'plan',
+              c.id,
+              field('text', t('Lesson', 'Aula')) +
+                field('start', t('Start in Brasília time', 'Início em Brasília'), 'datetime-local') +
+                field('minutes', t('Minutes', 'Minutos'), 'number', 'min="15" max="180"'),
+              t('Schedule', 'Agendar'),
+            ),
+          );
+        for (const l of c.lessons || []) {
+          h +=
+            '<p>' +
+            dt(l.start) +
+            ' – ' +
+            dt(l.end) +
+            ' · ' +
+            esc(l.title) +
+            ' · ' +
+            status(l.status) +
+            '</p>';
+          if (staff && l.status === 'planned')
+            h +=
+              new Date(l.end) <= new Date()
+                ? form(
+                    'attendance',
+                    l.id,
+                    field('minutes', t('Minutes attended', 'Minutos de presença'), 'number', 'min="0"'),
+                    t('Record attendance', 'Registrar presença'),
+                  )
+                : detail(
+                    t('Change plans', 'Alterar planos'),
+                    form('cancel', l.id, '', t('Cancel this lesson', 'Cancelar esta aula')),
+                  );
+        }
+      }
+      if (tab === 'tasks') {
+        if (!c.tasks?.length) h += '<p>' + t('No assignments yet.', 'Nenhuma atividade até agora.') + '</p>';
+        if (staff)
+          h += detail(
+            t('New assignment', 'Nova atividade'),
+            form(
+              'assign',
+              c.id,
+              text(t('Task', 'Instruções')) + field('due', t('Due date', 'Prazo'), 'date'),
+              t('Assign', 'Atribuir'),
+            ),
+          );
+        for (const x of c.tasks || []) {
+          h += '<h3>' + esc(x.due) + '</h3><p>' + esc(x.prompt) + '</p><p>' + esc(x.answer) + '</p>';
+          if (!x.answer && !record.staff && c.status === 'active')
+            h += form(
+              'submit',
+              x.id,
+              text(t('Your work', 'Sua resposta')),
+              t('Submit once', 'Entregar resposta final'),
+            );
+          if (x.answer && !x.feedback && staff)
+            h += form(
+              'feedback',
+              x.id,
+              text(t('Teacher feedback', 'Comentários')),
+              t('Share feedback', 'Compartilhar'),
+            );
+          if (x.feedback)
+            h += '<p><strong>' + t('Feedback', 'Comentários') + '</strong> · ' + esc(x.feedback) + '</p>';
+        }
+      }
+      if (tab === 'records') {
+        const attended = (c.lessons || []).filter((x) => x.attended != null);
+        const duration = attended.reduce((n, l) => n + (Date.parse(l.end) - Date.parse(l.start)) / 60000, 0);
+        const total = attended.reduce((n, l) => n + l.attended, 0);
+        if (duration > 0)
+          h +=
+            '<p>' +
+            t('Attendance across recorded sessions', 'Frequência nas aulas com registro') +
+            ' · ' +
+            ((100 * total) / duration).toFixed(1) +
+            '% (' +
+            esc(total) +
+            ' / ' +
+            esc(duration) +
+            ' min)</p>';
+        else h += '<p>' + t('No recorded attendance yet.', 'Ainda não há registro de presença.') + '</p>';
+        const work = c.tasks || [];
+        if (work.length) {
+          const submitted = work.filter((x) => x.answer).length;
+          h +=
+            '<label>' +
+            t('Assignments submitted', 'Atividades entregues') +
+            ' · ' +
+            submitted +
+            '/' +
+            work.length +
+            ' <progress value="' +
+            submitted +
+            '" max="' +
+            work.length +
+            '"></progress></label>';
+        }
+
+        h +=
+          '<p>' +
+          t('Minutes attended', 'Minutos de presença') +
+          ' · ' +
+          attended.reduce((n, x) => n + x.attended, 0) +
+          '</p>';
+        for (const l of attended)
+          h += '<p>' + dt(l.start) + ' · ' + esc(l.title) + ' · ' + esc(l.attended) + ' min</p>';
+        if (staff)
+          h += detail(
+            t('Prepare document', 'Preparar documento'),
+            form(
+              'document',
+              c.id,
+              choice('kind', t('Document', 'Documento'), [
+                ['contract', t('Contract', 'Contrato')],
+                ['syllabus', t('Syllabus', 'Ementa')],
+                ['attendance_statement', t('Attendance', 'Frequência')],
+                ['transcript', t('Transcript', 'Histórico')],
+                ['certificate', t('Certificate', 'Certificado')],
+              ]),
+              t('Create draft record', 'Criar registro de rascunho'),
+            ),
+          );
+        for (const d of c.documents || [])
+          h +=
+            '<p>' + esc(d.kind) + ' · ' + status(d.status) + (d.issued ? ' · ' + dt(d.issued) : '') + '</p>';
+      }
+      return h + '</article>';
+    }
+    const billingPath = '/rest/v1/rpc/ashtra_billing';
+    const usd = (cents) =>
+      new Intl.NumberFormat(pt ? 'pt-BR' : 'en-IE', {
+        style: 'currency',
+        currency: 'USD',
+        currencyDisplay: 'code',
+      }).format(cents / 100);
+    async function billing(panel, lead) {
+      const current = () => panel.isConnected && caseId === lead;
+      const labels = {
+        pending: t('Pending', 'Pendente'),
+        open: t('In progress', 'Em andamento'),
+        failed: t('Failed', 'Falhou'),
+        expired: t('Expired', 'Expirado'),
+        cancelled: t('Cancelled', 'Cancelado'),
+        paid: t('Paid', 'Pago'),
+        partial_refund: t('Partially refunded', 'Reembolso parcial'),
+        refunded: t('Refunded', 'Reembolsado'),
+      };
+      function draw(data) {
+        if (!current()) return;
+        if (!data.enabled || !data.courses.length) {
+          panel.replaceChildren();
+          return;
+        }
+        let html =
+          title(t('Stripe · Test mode', 'Stripe · Modo de teste')) +
+          '<p>' +
+          t(
+            'Simulation only. Use test cards only. No tuition will be paid. Sign in again after checkout to check the result.',
+            'Simulação. Use apenas cartões de teste. O pagamento não terá efeito real. Entre de novo após o teste para conferir o resultado.',
+          ) +
+          '</p>';
+        for (const c of data.courses) {
+          let balance = c.total,
+            busy = false;
+          html += '<article><h3>' + esc(c.title) + '</h3>';
+          for (const x of c.trials || []) {
+            balance -= x.paid - x.refunded;
+            html +=
+              '<p>' +
+              esc(labels[x.status]) +
+              ' · ' +
+              usd(x.amount) +
+              '<br>' +
+              t('Paid', 'Pago') +
+              ' ' +
+              usd(x.paid) +
+              ' · ' +
+              t('Refunded', 'Reembolsado') +
+              ' ' +
+              usd(x.refunded) +
+              '</p>';
+            if (['pending', 'open', 'failed'].includes(x.status)) {
+              busy = true;
+              if (record.staff && x.status === 'pending')
+                html += form('cancel', x.id, '', t('Cancel test instalment', 'Cancelar parcela de teste'));
+              if (!record.staff)
+                html += form(
+                  'checkout',
+                  x.id,
+                  '',
+                  t('Open Stripe test checkout', 'Abrir pagamento de teste no Stripe'),
+                );
+            }
+          }
+          html += '<p>' + t('Test balance', 'Saldo de teste') + ' · ' + usd(balance) + '</p>';
+          if (record.staff && !busy && balance >= 50)
+            html += form(
+              'create',
+              c.id,
+              field(
+                'dollars',
+                t('Test instalment in USD', 'Parcela de teste em USD'),
+                'number',
+                'min="0.50" step="0.01" max="' + (balance / 100).toFixed(2) + '"',
+              ),
+              t('Prepare test instalment', 'Preparar parcela de teste'),
+            );
+          html += '</article>';
+        }
+        panel.innerHTML = html;
+      }
+      panel.onsubmit = async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const f = event.target,
+          { action, id } = f.dataset;
+        if (!current() || panel.hasAttribute('aria-busy')) return;
+        panel.setAttribute('aria-busy', 'true');
+        f.querySelector('button').disabled = true;
+        try {
+          if (action === 'checkout') {
+            const result = await post('/functions/v1/ashtra-stripe-test', { lead, trial: id });
+            const destination = new URL(result.url);
+            if (destination.origin !== 'https://checkout.stripe.com') throw Error('checkout');
+            if (current()) location.assign(destination.href);
+            return;
+          }
+          const body = { p_action: action, p_lead: lead, p_id: id };
+          if (action === 'create') {
+            body.p_cents = Math.round(f.elements.dollars.valueAsNumber * 100);
+            if (f.dataset.amount !== String(body.p_cents)) {
+              f.dataset.amount = body.p_cents;
+              f.dataset.request = crypto.randomUUID();
+            }
+            body.p_request = f.dataset.request;
+          }
+          draw(await post(billingPath, body));
+          if (current()) say(t('Test record updated.', 'Registro de teste atualizado.'));
+        } catch {
+          if (current()) failure();
+        } finally {
+          panel.removeAttribute('aria-busy');
+          f.querySelector('button').disabled = false;
+        }
+      };
+      try {
+        draw(await post(billingPath, { p_action: 'view', p_lead: lead }));
+      } catch {
+        if (current()) panel.textContent = t('Billing unavailable.', 'Pagamentos indisponíveis.');
+      }
+    }
+    // Only export times already present in the authenticated schedule. No names,
+    // emails, meeting links, enquiry drafts or account identifiers leave Campus.
+    function calendarDownload(sessions) {
+      const utc = (value) =>
+        new Date(value)
+          .toISOString()
+          .replace(/[-:]/g, '')
+          .replace(/\.\d{3}/, '');
+      const stamp = utc(Date.now());
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ASH-TRA//Campus//EN'];
+      const seen = new Set();
+      for (const session of sessions) {
+        const start = utc(session.start);
+        const end = utc(session.end);
+        const uid = start + '-' + end + '@ash-tra.com';
+        if (seen.has(uid)) continue;
+        seen.add(uid);
+        lines.push(
+          'BEGIN:VEVENT',
+          'UID:' + uid,
+          'DTSTAMP:' + stamp,
+          'DTSTART:' + start,
+          'DTEND:' + end,
+          'SUMMARY:ASH-TRA · ' + t('School session', 'Encontro agendado'),
+          'CLASS:PRIVATE',
+          'END:VEVENT',
+        );
+      }
+      lines.push('END:VCALENDAR', '');
+      const file = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = 'ash-tra.ics';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    }
+
+    function render() {
+      let upcoming = [];
+      const current = roster.people.find((x) => x.id === caseId);
+      document.body.className = current?.programme?.startsWith('english_')
+        ? 'english'
+        : /^(?:ashtra_portuguese|portuguese_)/.test(current?.programme || '')
+          ? 'portuguese'
+          : '';
+      let mast = el('campus-identity');
+      if (!mast) {
+        mast = document.createElement('section');
+        mast.id = 'campus-identity';
+        el('desk').prepend(mast);
+      }
+      const school =
+        document.body.className === 'english'
+          ? t('English School', 'Escola de Inglês')
+          : document.body.className === 'portuguese'
+            ? t('Portuguese School', 'Escola de Português')
+            : 'ASH-TRA';
+      const seal = document.body.className || 'parent';
+      mast.innerHTML =
+        '<div class="campus-identity-mark"><img src="/assets/brand/symbols/' +
+        seal +
+        '-seal-gold.svg" alt=""><span>ASH-TRA · Campus</span></div><div><p class="kicker">' +
+        esc(school) +
+        '</p><h2>' +
+        esc(current?.name || t('Your learning space', 'Seu espaço de aprendizagem')) +
+        '</h2><p>' +
+        t('Private educational environment', 'Ambiente educacional privado') +
+        '</p></div>';
+      const nav = el('tabs');
+      nav.replaceChildren();
+      const opts = options();
+      for (const [k, v] of Object.entries(opts)) {
+        if (k === 'case' && !record.staff) continue;
+        const button = document.createElement('button');
+        button.textContent = v;
+        button.setAttribute('aria-pressed', String(k === tab));
+        button.onclick = () => {
+          tab = k;
+          render();
+          el('view').focus();
+        };
+        nav.append(button);
+      }
+      const reload = document.createElement('button');
+      reload.textContent = t('Refresh', 'Atualizar');
+      reload.onclick = () => refresh().catch(failure);
+      nav.append(reload);
+      let h = title(opts[tab]);
+      if (tab === 'case') h += admissions();
+      else if (tab === 'help') {
+        if (!record.staff)
+          h += form(
+            'support',
+            '',
+            text(t('Question for the school', 'Pergunta para a escola')),
+            t('Send to staff', 'Enviar à equipe'),
+          );
+        for (const x of record.help || [])
+          h +=
+            '<article><p>' +
+            esc(x.question) +
+            '</p>' +
+            (x.reply
+              ? '<p>' + esc(x.reply) + '</p>'
+              : record.staff
+                ? form('reply', x.id, text(t('Reply', 'Resposta')), t('Share reply', 'Responder'))
+                : t('Awaiting reply', 'Aguardando resposta')) +
+            '</article>';
+      } else {
+        if (tab === 'schedule') {
+          h += '<p>' + t('All times in Brasília.', 'Horário de Brasília.') + '</p>';
+          upcoming = [
+            ...(record.appointments || []),
+            ...(record.courses || []).flatMap((c) => (c.lessons || []).filter((l) => l.status === 'planned')),
+          ]
+            .filter((x) => Date.parse(x.start) > Date.now() && Date.parse(x.end) > Date.parse(x.start))
+            .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+          const next = upcoming[0];
+          if (next) {
+            const local = new Date(next.start).toLocaleString(pt ? 'pt-BR' : 'en-IE', {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            });
+            h +=
+              '<article><h3>' +
+              t('Next session', 'Próximo encontro') +
+              '</h3><p>' +
+              esc(next.title) +
+              ' · ' +
+              dt(next.start) +
+              '</p><p>' +
+              t('Your time', 'Seu horário') +
+              ' · ' +
+              esc(local) +
+              ' · ' +
+              esc(Intl.DateTimeFormat().resolvedOptions().timeZone) +
+              '</p></article>';
+            h +=
+              '<button type="button" id="calendar-download">' +
+              t('Download upcoming sessions (.ics)', 'Baixar próximos encontros (.ics)') +
+              '</button><p>' +
+              t(
+                'This copy won’t update automatically. Check Campus for changes.',
+                'Esta cópia não é atualizada automaticamente. Consulte as mudanças no Campus.',
+              ) +
+              '</p>';
+          } else
+            h += '<p>' + t('No upcoming session is listed.', 'Não há próximo encontro na agenda.') + '</p>';
+          for (const x of record.appointments || [])
+            h += '<p>' + dt(x.start) + ' – ' + dt(x.end) + ' · ' + status(x.title) + '</p>';
+        }
+        if (!record.courses?.length)
+          h += '<p>' + t('No active course yet.', 'Ainda não há curso ativo.') + '</p>';
+        for (const c of record.courses || []) h += course(c);
+        if (tab === 'records')
+          h +=
+            '<button type="button" id="print">' +
+            t('Print / save PDF summary', 'Imprimir / salvar resumo em PDF') +
+            '</button><section id="billing"></section>';
+      }
+      el('view').innerHTML = h;
+      el('view').tabIndex = -1;
+      if (el('billing')) billing(el('billing'), caseId);
+      if (el('calendar-download')) el('calendar-download').onclick = () => calendarDownload(upcoming);
+      if (el('print')) el('print').onclick = () => window.print();
+      if (tab === 'tasks') {
+        const journal = document.createElement('a');
+        journal.className = 'study-journal';
+        journal.download = '';
+        journal.href = '/assets/brand/print/' + seal + '-' + t('en', 'pt-BR') + '-journal.pdf';
+        journal.textContent = t(
+          'Download a blank learning journal (PDF)',
+          'Baixar diário de aprendizagem em branco (PDF)',
+        );
+        el('view').append(journal);
+      }
+    }
+    el('view').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      if (f.dataset.pending) return;
+      const id = caseId,
+        input = Object.fromEntries(new FormData(f));
+      if (f.dataset.id) input.id = f.dataset.id;
+      for (const k of ['start', 'expires']) if (input[k]) input[k] += '-03:00';
+      const snapshot = JSON.stringify(input);
+      if (f.dataset.snapshot !== snapshot) {
+        f.dataset.snapshot = snapshot;
+        f.dataset.request = crypto.randomUUID();
+      }
+      f.dataset.pending = '1';
+      f.querySelector('button').disabled = true;
+      try {
+        const updated = await rpc(f.dataset.action, id, input, f.dataset.request);
+        if (caseId !== id) return;
+        record = updated;
+        render();
+        say(t('Saved.', 'Salvo.'));
+      } catch {
+        delete f.dataset.pending;
+        f.querySelector('button').disabled = false;
+        failure();
+      }
+    };
+    translate();
+    el('enter').disabled = false;
+
+    // Build the signed-in directory from the same route groups as the public shell.
+    // Portal links switch views in place so the in-memory session is retained.
+    (() => {
+      const groups = {
+        Dashboard: {
+          Dashboard: ['/portal/', 'schedule'],
+        },
+        Learning: {
+          Courses: ['/portal/courses/', 'schedule'],
+          Lessons: ['/portal/lessons/', 'schedule'],
+          Schedule: ['/portal/schedule/', 'schedule'],
+          Teachers: ['/portal/teachers/', 'help'],
+          Attendance: ['/portal/attendance/', 'records'],
+          Progress: ['/portal/progress/', 'records'],
+        },
+        Academic: {
+          Assessments: ['/portal/assessments/', 'tasks'],
+          Assignments: ['/portal/assignments/', 'tasks'],
+          Materials: ['/portal/materials/', 'tasks'],
+          Feedback: ['/students/academic-feedback/', null],
+          Library: ['/students/library/', null],
+        },
+        Documents: {
+          Certificates: ['/portal/certificates/', 'records'],
+          Documents: ['/portal/documents/', 'records'],
+          Requests: ['/students/request-documents/', null],
+          'Certificate Requests': ['/students/request-certificate/', null],
+          Enrolment: ['/students/proof-of-enrolment/', null],
+          Receipts: ['/students/proof-of-payment/', null],
+        },
+        Finance: {
+          Invoices: ['/portal/invoices/', 'records'],
+          Payments: ['/portal/payments/', 'records'],
+        },
+        Communication: {
+          Messages: ['/portal/messages/', 'help'],
+          Academic: ['/students/academic-support/', null],
+          Technical: ['/students/technical-support/', null],
+          Support: ['/students/support/', null],
+        },
+        Bookings: {
+          Book: ['/book/', null],
+          Reschedule: ['/students/reschedule/', null],
+          Cancel: ['/students/cancel/', null],
+        },
+        Account: {
+          Profile: ['/portal/profile/', 'help'],
+          Settings: ['/portal/settings/', 'help'],
+        },
+      };
+      const panel = document.createElement('details');
+      const title = document.createElement('summary');
+      title.textContent = 'ASH-TRA · Student directory';
+      panel.append(title);
+      for (const [name, entries] of Object.entries(groups)) {
+        const section = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = name;
+        section.append(summary);
+        for (const [label, [url, pane]] of Object.entries(entries)) {
+          const a = document.createElement('a');
+          a.textContent = label;
+          a.href = url;
+          if (pane)
+            a.onclick = (event) => {
+              if (!token || !record || event.metaKey || event.ctrlKey || event.shiftKey) return;
+              event.preventDefault();
+              panel.open = false;
+              tab = pane;
+              render();
+              el('view').focus();
+            };
+          else {
+            a.target = '_blank';
+            a.rel = 'noopener';
+          }
+          const p = document.createElement('p');
+          p.append(a);
+          section.append(p);
+        }
+        if (name === 'Account') {
+          const out = document.createElement('button');
+          out.textContent = 'Logout';
+          out.onclick = () => el('logout').click();
+          section.append(out);
+        }
+        panel.append(section);
+      }
+      el('desk').prepend(panel);
+
+      const applyLanguage = bilingual([
+        document.querySelector('header.at'),
+        document.querySelector('footer.at'),
+        panel,
+      ]);
+      document.addEventListener('campus-language', () => applyLanguage(pt));
+      applyLanguage(pt);
+    })();
+  }
+
+  /* Brand Studio. Local previews, artwork and downloads only. */
+  function brandStudio() {
+    const collection = {
+      brands: {
+        parent: {
+          name: {
+            en: 'ASH-TRA',
+            'pt-BR': 'ASH-TRA',
+          },
+          night: '#17141C',
+          surface: '#292330',
+          accent: '#C5A574',
+          paper: '#F2EDE4',
+          ink: '#292330',
+          route: '/',
+          grain: '.74',
+          theme: {
+            en: 'A world of knowledge',
+            'pt-BR': 'Um mundo de conhecimento',
+          },
+          description: {
+            en: 'Private online English and Brazilian Portuguese lessons for adults.',
+            'pt-BR': 'Aulas particulares de inglês e português brasileiro para adultos, on-line.',
+          },
+          headline: {
+            en: ['Two languages.', 'A wider world.'],
+            'pt-BR': ['Dois idiomas.', 'Um mundo maior.'],
+          },
+          social: {
+            square: 'mantiqueira',
+            story: 'longroom',
+            banner: 'madeira',
+          },
+        },
+        english: {
+          name: {
+            en: 'ASH-TRA English School',
+            'pt-BR': 'ASH-TRA Escola de Inglês',
+          },
+          night: '#111D19',
+          surface: '#1B3027',
+          accent: '#BE9266',
+          paper: '#EFEEE4',
+          ink: '#1B3027',
+          route: '/english/',
+          grain: '.38 .86',
+          theme: {
+            en: 'Atlantic heritage',
+            'pt-BR': 'Herança atlântica',
+          },
+          description: {
+            en: 'Work with Ashlyn on IELTS, academic writing and interviews in English.',
+            'pt-BR': 'Prepare-se com Ashlyn para o IELTS, a escrita acadêmica e as entrevistas em inglês.',
+          },
+          headline: {
+            en: ['An interview', 'in English.'],
+            'pt-BR': ['Uma entrevista', 'em inglês.'],
+          },
+          social: {
+            square: 'moher',
+            story: 'lake',
+            banner: 'longroom',
+          },
+        },
+        portuguese: {
+          name: {
+            en: 'ASH-TRA Portuguese School',
+            'pt-BR': 'ASH-TRA Escola de Português',
+          },
+          night: '#101D27',
+          surface: '#193441',
+          accent: '#D4AE68',
+          paper: '#F0E8D8',
+          ink: '#193441',
+          route: '/portuguese/',
+          grain: '.64 .24',
+          theme: {
+            en: 'Brazilian vitality',
+            'pt-BR': 'Vitalidade brasileira',
+          },
+          description: {
+            en: 'Brazilian Portuguese for everyday life, study and the Celpe-Bras exam.',
+            'pt-BR': 'Português brasileiro para o dia a dia, os estudos e o exame Celpe-Bras.',
+          },
+          headline: {
+            en: ['At home', 'in Brazil.'],
+            'pt-BR': ['Em casa', 'no Brasil.'],
+          },
+          social: {
+            square: 'paraty',
+            story: 'lencois',
+            banner: 'gabinete',
+          },
+        },
+      },
+      tagline: {
+        en: 'Education. Culture. Discovery.',
+        'pt-BR': 'Educação. Cultura. Descoberta.',
+      },
+      photos: {
+        madeira: {
+          credit: 'Ximonic (Simo Räsänen)',
+          alt: 'Madeira',
+          provenance:
+            'https://commons.wikimedia.org/wiki/File:Nogueira_valley_view_from_Balcões,_São_Roque_do_Faial,_Santana,_Madeira,_2023_May.jpg',
+          rights: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          adaptation: 'responsive crops and WebP compression',
+          src: '/media/edition/madeira.webp',
+        },
+        moher: {
+          credit: 'Michael Candelori',
+          alt: 'Cliffs of Moher',
+          provenance: 'https://commons.wikimedia.org/wiki/File:Cliffs_of_Moher_seen_from_water.jpg',
+          rights: 'https://creativecommons.org/licenses/by/4.0/',
+          adaptation: 'responsive crops and WebP compression',
+          src: '/media/edition/moher.webp',
+        },
+        lencois: {
+          credit: 'Julius Dadalti',
+          alt: 'Lençóis Maranhenses',
+          provenance: 'https://commons.wikimedia.org/wiki/File:Lençóis_Maranhenses_2018.jpg',
+          rights: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          adaptation: 'responsive crops and WebP compression',
+          src: '/media/edition/lencois.webp',
+        },
+        mantiqueira: {
+          credit: 'Silvio serrano',
+          alt: 'Serra da Mantiqueira',
+          provenance: 'https://commons.wikimedia.org/wiki/File:Montanhas_da_Serra_da_mantiqueira.jpg',
+          rights: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          adaptation: 'responsive crops and WebP compression',
+          src: '/media/edition/mantiqueira.webp',
+        },
+        lake: {
+          credit: 'Britishfinance',
+          alt: 'Glendalough, Wicklow',
+          provenance: 'https://commons.wikimedia.org/wiki/File:Glendalough_Upper_Lake,_Wicklow_Ireland.jpg',
+          rights: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          adaptation: 'responsive crops and WebP compression',
+          src: '/media/features/lake.webp',
+        },
+        longroom: {
+          credit: 'Diliff',
+          alt: 'Long Room, Trinity College Dublin',
+          provenance:
+            'https://commons.wikimedia.org/wiki/File:Long_Room_Interior,_Trinity_College_Dublin,_Ireland_-_Diliff.jpg',
+          rights: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          adaptation: 'responsive crops and WebP compression',
+          src: '/media/features/longroom.webp',
+        },
+        gabinete: {
+          credit: 'Donatas Dabravolskas',
+          alt: 'Real Gabinete Português de Leitura, Rio de Janeiro',
+          provenance: 'https://commons.wikimedia.org/wiki/File:Real_Gabinete_Português_de_Leitura_07.jpg',
+          rights: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          adaptation: 'responsive crops and WebP compression',
+          src: '/media/features/gabinete.webp',
+        },
+        rio: {
+          credit: 'Donatas Dabravolskas',
+          alt: 'Real Gabinete Português de Leitura, Rio de Janeiro',
+          provenance: 'https://commons.wikimedia.org/wiki/File:Real_Gabinete_Português_de_Leitura_10.jpg',
+          rights: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          adaptation: 'responsive crops and WebP compression',
+          src: '/media/features/rio.webp',
+        },
+        brasilia: {
+          credit: 'Tissiana de A. de Souza',
+          alt: 'Catedral Metropolitana de Brasília',
+          provenance: 'https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Brasilia.jpg',
+          rights: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          adaptation: 'responsive crops and WebP compression',
+          src: '/media/features/brasilia.webp',
+        },
+        paraty: {
+          credit: 'Kamila Penha Pereira de Novaes',
+          alt: 'Paraty, Rio de Janeiro',
+          provenance: 'https://commons.wikimedia.org/wiki/File:Ruas_de_Paraty.jpg',
+          rights: 'https://creativecommons.org/licenses/by-sa/3.0/',
+          adaptation: 'responsive crops and WebP compression',
+          src: '/media/features/paraty.webp',
+        },
+      },
+      films: {
+        parent: {
+          source: 'https://commons.wikimedia.org/wiki/File:View_of_the_Earth_from_the_ISS_(8K).webm',
+          credit: 'NASA',
+          licence: 'Public domain',
+          rights:
+            'https://commons.wikimedia.org/wiki/File:View_of_the_Earth_from_the_ISS_(8K).webm#Licensing',
+          edit: '295–307 s, rotated 180°, scaled, cropped, silent, H.264, VP9 and WebP still',
+          place: ['Earth from orbit', 'A Terra vista da órbita'],
+          title: ['A different point of view', 'Outro ponto de vista'],
+          text: [
+            'Think of a place you know well. What would someone visiting for the first time notice that you no longer see? That difference makes a good starting point for a conversation in either language.',
+            'Pense num lugar que você conhece bem. O que alguém que chega pela primeira vez perceberia e você já nem vê? Essa diferença rende uma boa conversa em qualquer um dos dois idiomas.',
+          ],
+          alt: [
+            'Clouds pass across the curved horizon of Earth, seen from the International Space Station.',
+            'Nuvens cruzam o horizonte curvo da Terra, visto da Estação Espacial Internacional.',
+          ],
+        },
+        english: {
+          source: 'https://commons.wikimedia.org/wiki/File:Approaching_Skellig_Michael.webm',
+          credit: 'Stinglehammer',
+          licence: 'CC BY-SA 3.0',
+          rights: 'https://creativecommons.org/licenses/by-sa/3.0/',
+          edit: '3–12 s, cropped, scaled, silent, H.264, VP9 and WebP still',
+          place: ['Skellig Michael, Kerry, Ireland', 'Skellig Michael, Kerry, Irlanda'],
+          title: ['Coming into view', 'Coming into view'],
+          text: [
+            '“I could see the island” tells us what was there. “The island slowly came into view” puts us on the boat. A small change of verb can bring your listener into the story.',
+            '“I could see the island” conta o que estava ali. “The island slowly came into view” nos coloca no barco. Uma pequena mudança no verbo traz quem ouve para dentro da história.',
+          ],
+          alt: [
+            'Dark rock rises from the Atlantic as the boat approaches Skellig Michael.',
+            'Uma formação rochosa se ergue no Atlântico à medida que o barco se aproxima de Skellig Michael.',
+          ],
+        },
+        portuguese: {
+          source:
+            'https://commons.wikimedia.org/wiki/File:Ribeir%C3%A3o_de_Cima,_Rio_Sossego,_Chapada_Diamantina,_Bahia,_Brazil_12-02-2023.webm',
+          credit: 'Jcornelius',
+          licence: 'CC BY-SA 4.0',
+          rights: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          edit: '1–10 s, portrait crop, silent, H.264, VP9 and WebP still',
+          place: ['Rio Sossego, Chapada Diamantina, Bahia', 'Rio Sossego, Chapada Diamantina, Bahia'],
+          title: ['Que sossego!', 'Que sossego!'],
+          text: [
+            'You might hear this as someone settles beside the water. It means “How peaceful!” Here in Bahia, sossego is also the name of the river. Sometimes a place gives you the perfect word for how it feels.',
+            'É o que a gente pode dizer ao se sentar à beira da água depois de uma caminhada. Aqui na Bahia, Sossego também é o nome do rio. Às vezes, o próprio lugar dá nome à sensação.',
+          ],
+          alt: [
+            'Water flows between the rocks of the Rio Sossego in Bahia.',
+            'A água do Rio Sossego corre entre as pedras na Chapada Diamantina, na Bahia.',
+          ],
+        },
+      },
+      icons: [
+        'accessibility',
+        'arrow-up',
+        'book-open',
+        'calculator',
+        'calendar',
+        'circle-help',
+        'clipboard-check',
+        'clock',
+        'compass',
+        'cookie',
+        'credit-card',
+        'dollar',
+        'edbot',
+        'file-text',
+        'heart-handshake',
+        'home',
+        'languages',
+        'laptop',
+        'life-buoy',
+        'map',
+        'map-pin',
+        'map-pin-off',
+        'message-circle',
+        'message-square',
+        'messages-square',
+        'newspaper',
+        'receipt',
+        'route',
+        'shield',
+        'target',
+        'users',
+        'whatsapp',
+      ],
+      fonts: [
+        'bodoni-moda-latin-400-italic.woff2',
+        'bodoni-moda-latin-400-normal.woff2',
+        'charis-sil-latin-400-normal.woff2',
+        'charis-sil-latin-ext-400-normal.woff2',
+        'cormorant-garamond-latin-500-italic.woff2',
+        'cormorant-garamond-latin-500-normal.woff2',
+        'cormorant-garamond-latin-600-normal.woff2',
+        'pinyon-script-latin-400-normal.woff2',
+        'source-sans-3-latin-400-italic.woff2',
+        'source-sans-3-latin-400-normal.woff2',
+        'source-sans-3-latin-600-normal.woff2',
+        'source-sans-3-latin-700-normal.woff2',
+      ],
+    };
+
+    ('use strict');
+    // Only the site's compiled public titles, illustrations and colour tokens are used.
+    // The browser renders exports locally. No sign-in, student fields or remote service.
+    const editionPress = (() => {
+      const cache = new Map();
+      let selected = '';
+      function image(url) {
+        if (!cache.has(url)) {
+          const img = new Image();
+          img.src = url;
+          cache.set(
+            url,
+            img
+              .decode()
+              .then(() => img)
+              .catch((err) => {
+                cache.delete(url);
+                throw err;
+              }),
+          );
+        }
+        return cache.get(url);
+      }
+      function titleLines(ctx, words, width, height, max) {
+        for (let size = max; size >= 24; size -= 2) {
+          ctx.font = '400 ' + size + 'px bodoni-moda,Georgia,serif';
+          const lines = [];
+          let line = '';
+          for (const word of words.split(/\s+/)) {
+            const trial = line ? line + ' ' + word : word;
+            if (line && ctx.measureText(trial).width > width) {
+              lines.push(line);
+              line = word;
+            } else line = trial;
+          }
+          lines.push(line);
+          if (lines.length * size * 1.14 <= height && lines.every((l) => ctx.measureText(l).width <= width))
+            return { lines, step: size * 1.14 };
+        }
+        throw new Error('Title does not fit');
+      }
+      function stroke(ctx, colour, x, y, x2, y2) {
+        ctx.strokeStyle = colour;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      function draw(canvas, brand, name, caption, format, sheet, tile, seal, parentTitle) {
+        const tall = format === 'portrait',
+          square = format === 'art';
+        const w = (canvas.width = square ? 512 : tall ? 1080 : 1200),
+          h = (canvas.height = square ? 512 : tall ? 1350 : 630);
+        const ctx = canvas.getContext('2d', { alpha: false });
+        ctx.imageSmoothingQuality = 'high';
+        const frame = sheet.naturalWidth / 3;
+        const x = frame * (tile % 3),
+          y = Math.floor(tile / 3) * frame;
+        if (square) {
+          ctx.drawImage(sheet, x, y, frame, frame, 0, 0, w, h);
+          return;
+        }
+        ctx.fillStyle = brand.night;
+        ctx.fillRect(0, 0, w, h);
+        const size = tall ? 564 : 500,
+          px = tall ? 428 : 636,
+          py = tall ? 74 : 65;
+        ctx.fillStyle = brand.surface;
+        ctx.fillRect(px - 14, py + 14, size, size);
+        ctx.drawImage(sheet, x + 6, y + 6, frame - 12, frame - 12, px, py, size, size);
+        ctx.strokeStyle = brand.accent;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px + 11, py + 11, size - 22, size - 22);
+        ctx.drawImage(seal, tall ? 72 : 60, tall ? 113 : 48, tall ? 160 : 85, tall ? 160 : 85);
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = brand.paper;
+        ctx.font = '400 ' + (tall ? 57 : 45) + 'px bodoni-moda,Georgia,serif';
+        ctx.fillText('ASH-TRA', tall ? 74 : 166, tall ? 339 : 94);
+        ctx.font = '600 ' + (tall ? 29 : 23) + 'px source-sans-3,Arial,sans-serif';
+        ctx.fillStyle = brand.accent;
+        const school = name.replace(/^ASH-TRA\s*/, '');
+        const slug = school || 'ash-tra.com';
+        ctx.fillText(slug, tall ? 76 : 63, tall ? 402 : 175, tall ? 322 : 496);
+        const left = tall ? 78 : 62,
+          top = tall ? 701 : 201,
+          bottom = tall ? 1172 : 495;
+        stroke(ctx, brand.accent, left, top, tall ? 1002 : 566, top);
+        let headingTop = top;
+        if (parentTitle) {
+          ctx.fillStyle = brand.accent;
+          ctx.font = '600 ' + (tall ? 32 : 22) + 'px source-sans-3,Arial,sans-serif';
+          ctx.fillText(parentTitle, left, top + (tall ? 47 : 32), tall ? 915 : 505);
+          headingTop += tall ? 72 : 46;
+        }
+        const { lines, step } = titleLines(
+          ctx,
+          caption,
+          tall ? 918 : 516,
+          bottom - headingTop - 15,
+          tall ? 89 : 66,
+        );
+        ctx.fillStyle = brand.paper;
+        let baseline = (bottom + headingTop - (lines.length - 1) * step) / 2;
+        for (const line of lines) {
+          ctx.fillText(line, left, baseline);
+          baseline += step;
+        }
+        stroke(ctx, brand.accent, left, bottom + 12, tall ? 1002 : 566, bottom + 12);
+        ctx.fillStyle = brand.paper;
+        ctx.font = '400 ' + (tall ? 31 : 23) + 'px source-sans-3,Arial,sans-serif';
+        ctx.fillText(
+          school
+            ? 'ash-tra.com'
+            : pt
+              ? 'Educação, cultura e descoberta.'
+              : 'Education, culture and discovery.',
+          left,
+          tall ? 1250 : 552,
+        );
+      }
+      async function setup(container, brandKey, isPt) {
+        const say = (en, br) => (isPt ? br : en);
+        const language = isPt ? 'pt' : 'en';
+        container.innerHTML =
+          '<div class="press-fields"><label>' +
+          say('Page', 'Página') +
+          '<select class="page"></select></label>' +
+          '<label>' +
+          say('Section', 'Seção') +
+          '<select class="part"></select></label>' +
+          '<label>' +
+          say('Format', 'Formato') +
+          '<select class="size">' +
+          '<option value="landscape">' +
+          say('Link preview', 'Prévia do link') +
+          ' · 1200 × 630</option>' +
+          '<option value="portrait">' +
+          say('Portrait', 'Vertical') +
+          ' · 1080 × 1350</option>' +
+          '<option value="art">' +
+          say('Illustration only', 'Só a ilustração') +
+          ' · 512 × 512</option></select></label>' +
+          '<button class="save" type="button" disabled>' +
+          say('Download PNG', 'Baixar PNG') +
+          ' ↓</button>' +
+          '<a class="site">' +
+          say('Visit the page', 'Ver a página') +
+          '</a>' +
+          '<p class="note">' +
+          say('Illustrations created with AI for ASH-TRA.', 'Ilustrações criadas com IA para a ASH-TRA.') +
+          '</p>' +
+          '<p role="status"></p></div><canvas width="1200" height="630" role="img"></canvas>';
+        const $ = (q) => container.querySelector(q),
+          page = $('.page'),
+          part = $('.part'),
+          size = $('.size'),
+          canvas = $('canvas'),
+          save = $('.save'),
+          site = $('.site'),
+          status = $('[role=status]');
+        const error = () => {
+          status.textContent = say(
+            'The artwork could not load. Please try again.',
+            'Não foi possível carregar a arte. Tente novamente.',
+          );
+          save.disabled = true;
+        };
+        const brand = brands[brandKey];
+        const imageRoot = '/assets/brand/';
+        let revision = 0,
+          filename = '';
+        try {
+          const response = await fetch(imageRoot + 'studio/pages-' + language + '.json');
+          if (!response.ok) throw Error();
+          const { sheets, pages } = await response.json();
+          if (!container.isConnected) return;
+          const rows = pages
+            .filter((p) => p.brand === brandKey)
+            .sort((a, b) => a.title.localeCompare(b.title, language));
+          for (const row of rows) page.add(new Option(row.title, row.path));
+          page.value =
+            rows.find((r) => r.path === selected)?.path ||
+            rows.find((r) => r.path === brand.route)?.path ||
+            rows[0].path;
+          const tiles = new Map();
+          for (const [key, items] of Object.entries(sheets))
+            items.forEach((art, i) => tiles.set(art, [key, i]));
+          async function render() {
+            const id = ++revision;
+            const row = rows[page.selectedIndex],
+              section = row.sections[part.selectedIndex - 1];
+            const [title, art, fragment] = section || [row.title, row.art, ''];
+            const [sheet, tile] = tiles.get(art);
+            site.href = (isPt ? '/pt-br' : '') + row.path + (fragment ? '#' + fragment : '');
+            save.disabled = true;
+            canvas.setAttribute('aria-busy', 'true');
+            status.textContent = say('Preparing artwork…', 'Preparando a arte…');
+            try {
+              const [source, seal] = await Promise.all([
+                image(imageRoot + 'illustrations/prints/' + sheet + '.webp'),
+                image(imageRoot + 'symbols/' + brandKey + '-gold.svg'),
+                document.fonts.load('400 60px bodoni-moda'),
+                document.fonts.load('600 28px source-sans-3'),
+                document.fonts.load('400 24px source-sans-3'),
+              ]);
+              if (id !== revision || !container.isConnected) return;
+              draw(
+                canvas,
+                brand,
+                brand.name[isPt ? 'pt-BR' : 'en'],
+                title,
+                size.value,
+                source,
+                tile,
+                seal,
+                section ? row.title : '',
+              );
+              canvas.setAttribute('aria-label', title);
+              canvas.removeAttribute('aria-busy');
+              filename =
+                [
+                  'ash-tra',
+                  language,
+                  row.path.split('/').filter(Boolean).join('-') || 'home',
+                  part.selectedIndex,
+                  size.value,
+                ].join('-') + '.png';
+              status.textContent = '';
+              save.disabled = false;
+            } catch {
+              if (id === revision) error();
+            }
+          }
+          function sections() {
+            const row = rows[page.selectedIndex];
+            selected = row.path;
+            part.replaceChildren(new Option(say('Page cover', 'Capa da página')));
+            row.sections.forEach(([label], n) => part.add(new Option(n + 1 + ' · ' + label)));
+            render();
+          }
+          page.onchange = sections;
+          part.onchange = size.onchange = render;
+          save.onclick = () => {
+            const file = filename;
+            canvas.toBlob((blob) => {
+              if (!blob) {
+                error();
+                return;
+              }
+              const anchor = document.createElement('a');
+              anchor.download = file;
+              anchor.href = URL.createObjectURL(blob);
+              anchor.click();
+              setTimeout(() => URL.revokeObjectURL(anchor.href), 60000);
+            }, 'image/png');
+          };
+          sections();
+        } catch {
+          error();
+        }
+      }
+      return setup;
+    })();
+
+    ('use strict');
+    const { brands, tagline, photos, films, icons, fonts } = collection;
+    const get = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    let pt = params.get('lang') === 'pt',
+      school = Object.hasOwn(brands, params.get('school')) ? params.get('school') : 'parent';
+    const t = (en, br) => (pt ? br : en);
+    const asset = '/assets/brand/';
+    const link = (href, name) => '<a href="' + href + '" download>' + name + '</a>';
+    const links = (items) => '<div class="links">' + items.join('') + '</div>';
+    const preview = (src, title, cls = '', more = '') =>
+      '<figure class="' +
+      cls +
+      '"><a download href="' +
+      src +
+      '"><img loading="lazy" src="' +
+      src +
+      '" alt="' +
+      title +
+      '"></a><figcaption>' +
+      title +
+      more +
+      '</figcaption></figure>';
+    const group = (items) => '<div class="grid">' + items.join('') + '</div>';
+    const section = (id, title, body) =>
+      '<section id="' + id + '"><h2>' + title + '</h2>' + body + '</section>';
+    const photoCredit = (meta) =>
+      ' <a href="' +
+      meta.provenance +
+      '">' +
+      meta.credit +
+      '</a> · <a href="' +
+      meta.rights +
+      '">CC ' +
+      meta.rights.split('/licenses/')[1].replaceAll('/', ' ').toUpperCase() +
+      '</a>';
+    function paint() {
+      const lang = pt ? 'pt-BR' : 'en',
+        b = brands[school],
+        prefix = pt ? '/pt-br' : '',
+        key = school + (pt && school !== 'parent' ? '-pt' : ''),
+        file = school + '-' + lang;
+      const s = asset + 'symbols/' + school,
+        l = asset + 'logos/' + key;
+      const root = document.documentElement;
+      root.lang = lang;
+      root.dataset.school = school;
+      document.title = b.name[lang] + ' · ' + t('Brand library', 'Acervo da marca');
+      get('home').href = prefix + b.route;
+      document.querySelector('link[rel=icon]').href = s + '-tab.svg';
+      get('locale').textContent = pt ? '🇮🇪' : '🇧🇷';
+      get('locale').setAttribute('aria-label', pt ? 'Switch to English' : 'Mudar para português');
+      get('teams').setAttribute('aria-label', t('Brand', 'Marca'));
+      const names = {
+        parent: 'ASH-TRA',
+        english: t('English School', 'Escola de Inglês'),
+        portuguese: t('Portuguese School', 'Escola de Português'),
+      };
+      for (const button of get('teams').children) {
+        button.setAttribute('aria-pressed', String(button.dataset.brand === school));
+        button.textContent = names[button.dataset.brand];
+      }
+      const headings = {
+        prints: t('Page and section artwork', 'Artes das páginas e seções'),
+        marks: t('Logos and symbols', 'Logotipos e símbolos'),
+        type: t('Type and colour', 'Tipografia e cores'),
+        art: t('Illustrations and details', 'Ilustrações e detalhes'),
+        film: t('Photography and film', 'Fotografia e vídeo'),
+        posts: t('Social media', 'Redes sociais'),
+        paper: t('Print and email', 'Impressos e e-mail'),
+      };
+      const lead = asset + 'illustrations/' + school + '.webp';
+      const description = {
+        parent: t('Globe, compass and open notebook', 'Globo, bússola e caderno aberto'),
+        english: t('Atlantic cove beneath slate headlands', 'Enseada atlântica entre falésias de ardósia'),
+        portuguese: t('Morning in a hillside town', 'Manhã numa cidade entre as montanhas'),
+      }[school];
+      const bundle = asset + 'downloads/ash-tra-' + school + '.zip';
+      let html =
+        '<div class="hero"><img src="' +
+        lead +
+        '" alt=""><div><div class="eyebrow">' +
+        t('Brand library', 'Acervo da marca') +
+        ' · ' +
+        b.name[lang] +
+        '</div><h1>' +
+        b.theme[lang] +
+        '</h1><p>' +
+        b.description[lang] +
+        '</p>' +
+        '<a class="bundle" href="' +
+        bundle +
+        '" download>' +
+        t('Download bilingual kit', 'Baixar kit bilíngue') +
+        ' <span>ZIP ↓</span></a></div></div>' +
+        '<p class="note">' +
+        link(lead, description) +
+        ' · ' +
+        t('AI-generated editorial illustration', 'Ilustração editorial gerada com IA') +
+        '</p>';
+      html +=
+        '<nav class="tabs" aria-label="' +
+        t('Library sections', 'Seções da biblioteca') +
+        '">' +
+        Object.entries(headings)
+          .map(([id, name]) => '<a href="#' + id + '">' + name + '</a>')
+          .join('') +
+        '</nav>';
+      html += section('prints', headings.prints, '<div class="press"></div>');
+      const logoNames = [
+        t('Horizontal', 'Horizontal'),
+        t('Stacked', 'Vertical'),
+        t('Symbol', 'Símbolo'),
+        t('Seal', 'Selo'),
+        t('Monogram', 'Monograma'),
+        t('Wordmark', 'Nome'),
+      ];
+      html += section(
+        'marks',
+        headings.marks,
+        group(
+          [l, l + '-stacked', s, s + '-seal', asset + 'symbols/monogram', asset + 'logos/wordmark'].map(
+            (base, i) =>
+              preview(
+                base + '-gold.svg',
+                logoNames[i],
+                i > 1 && i < 5 ? 'small' : '',
+                links(
+                  ['gold', 'ink', 'reverse'].map((tone, j) =>
+                    link(
+                      base + '-' + tone + '.svg',
+                      [t('Gold', 'Dourado'), t('Ink', 'Escuro'), t('Light', 'Claro')][j],
+                    ),
+                  ),
+                ),
+              ),
+          ),
+        ) +
+          links([
+            link(asset + 'ash-tra-logo.png', t('Original ASH-TRA logo', 'Logotipo original ASH-TRA')),
+            link(s + '-tab.svg', 'Favicon'),
+            link(asset + 'cards/' + file + '.vcf', t('Contact card', 'Cartão de contato')),
+          ]),
+      );
+      html += section(
+        'type',
+        headings.type,
+        '<div class="samples"><p>Bodoni Moda · ' +
+          b.headline[lang][0] +
+          '</p><p>Cormorant Garamond · ' +
+          b.headline[lang][1] +
+          '</p><p>Source Sans 3 · ' +
+          tagline[lang] +
+          '</p></div><div class="inks">' +
+          ['night', 'surface', 'accent', 'paper']
+            .map((k) => '<div class="tone-' + k + '">' + b[k] + '</div>')
+            .join('') +
+          '</div><details><summary>' +
+          t('Font files and licences', 'Arquivos de fontes e licenças') +
+          '</summary>' +
+          links(
+            [
+              ...fonts,
+              ...['bodoni-moda', 'charis-sil', 'cormorant-garamond', 'pinyon-script', 'source-sans-3'].map(
+                (x) => x + '.txt',
+              ),
+            ].map((name) => link('/media/edition/' + name, name)),
+          ) +
+          '</details>',
+      );
+      const pieces = {
+        parent: ['meridian', 'library'],
+        english: ['sound', 'quill'],
+        portuguese: ['portal', 'voice'],
+      }[school];
+      const labels = {
+        meridian: t('Meridian', 'Meridiano'),
+        library: t('Library', 'Biblioteca'),
+        sound: t('Atlantic', 'Atlântico'),
+        quill: t('Quill', 'Pena'),
+        portal: t('Archway', 'Portal'),
+        voice: t('Voice', 'Voz'),
+      };
+      html += section(
+        'art',
+        headings.art,
+        group([
+          ...pieces.map((x) => preview(asset + 'illustrations/' + x + '.svg', labels[x])),
+          preview(asset + 'ornaments/' + school + '-rule.svg', t('Divider', 'Divisor')),
+          preview(asset + 'ornaments/' + school + '-corner.svg', t('Corner', 'Canto'), 'small'),
+          preview(asset + 'patterns/' + school + '.svg', t('Pattern', 'Padrão'), 'tile'),
+          preview(asset + 'textures/' + school + '.svg', t('Texture', 'Textura'), 'tile'),
+        ]) +
+          '<h3>' +
+          t('Icons', 'Ícones') +
+          '</h3><div class="icons">' +
+          icons
+            .map(
+              (x) =>
+                '<a download href="/assets/icons/' +
+                x +
+                '.svg"><img loading="lazy" alt="" src="/assets/icons/' +
+                x +
+                '.svg">' +
+                x +
+                '</a>',
+            )
+            .join('') +
+          '</div>' +
+          links([link('/assets/icons/LICENSE.txt', t('Licence', 'Licença'))]),
+      );
+      const f = films[school],
+        film = asset + 'films/' + school;
+      html += section(
+        'film',
+        headings.film,
+        '<video class="film" controls muted playsinline preload="none" poster="' +
+          film +
+          '.webp" aria-label="' +
+          f.alt[+pt] +
+          '"><source src="' +
+          film +
+          '.webm" type="video/webm"><source src="' +
+          film +
+          '.mp4" type="video/mp4"></video><p class="note">' +
+          f.place[+pt] +
+          ' · <a href="' +
+          f.source +
+          '">' +
+          f.credit +
+          '</a> · <a href="' +
+          f.rights +
+          '">' +
+          f.licence +
+          '</a> · ' +
+          t('edited excerpt', 'trecho editado') +
+          '</p>' +
+          links([
+            link(film + '.mp4', 'MP4'),
+            link(film + '.webm', 'WebM'),
+            link(film + '.webp', 'WebP'),
+            link(asset + 'films/credits.json', t('Film credits', 'Créditos dos vídeos')),
+          ]) +
+          group(
+            Object.values(photos).map((p) =>
+              preview(p.src, p.alt, 'photo', ' · ' + photoCredit(p) + ' · ' + t('crop', 'recorte')),
+            ),
+          ),
+      );
+      html += section(
+        'posts',
+        headings.posts,
+        group(
+          ['square', 'story', 'banner'].map((fmt, i) =>
+            preview(
+              asset + 'social/' + file + '-' + fmt + '.jpg',
+              ['1080 × 1080', '1080 × 1920', '1200 × 630'][i],
+              '',
+              ' · ' +
+                photoCredit(photos[b.social[fmt]]) +
+                ' · ' +
+                t('crop and layout', 'recorte e composição'),
+            ),
+          ),
+        ),
+      );
+      html += section(
+        'paper',
+        headings.paper,
+        links(
+          ['letterhead', 'journal', 'certificate'].map((kind, i) =>
+            link(
+              asset + 'print/' + file + '-' + kind + '.pdf',
+              [
+                t('Letterhead', 'Papel timbrado'),
+                t('Learning journal', 'Diário de aprendizagem'),
+                t('Certificate for review', 'Certificado para revisão'),
+              ][i] + ' · PDF',
+            ),
+          ),
+        ) +
+          links([
+            link(asset + 'email/' + file + '.html', t('Email signature', 'Assinatura de e-mail')),
+            link(asset + 'cards/' + file + '.vcf', t('Contact card', 'Cartão de contato')),
+          ]) +
+          '<p class="note">' +
+          t(
+            'For ASH-TRA use. Keep the source, author, changes and licence with each reused photograph and film. Certificate samples have no official validity.',
+            'Para uso da ASH-TRA. Ao reutilizar fotos e vídeos, mantenha a fonte, a autoria, as alterações e a licença. Os modelos de certificado não têm validade oficial.',
+          ) +
+          '</p>',
+      );
+      html += section(
+        'web',
+        t('Web and editorial layouts', 'Web e composição editorial'),
+        links([
+          link(asset + 'identity.css', 'CSS · ' + t('artwork and motion', 'arte e movimento')),
+          link(asset + 'studio/tokens.css', 'CSS · ' + t('type and colour', 'tipografia e cor')),
+          link(
+            key === 'parent' ? '/site.webmanifest' : asset + 'metadata/' + key + '.webmanifest',
+            'Web manifest',
+          ),
+          link('/media/features/' + school + '-' + t('en', 'pt') + '.jpg', 'Open Graph'),
+        ]) +
+          '<nav class="tabs" aria-label="' +
+          t('Examples on the site', 'Exemplos no site') +
+          '">' +
+          [
+            [b.route, t('School cover', 'Capa')],
+            ['/about/', t('Profile', 'Perfil')],
+            ['/blog/', t('Editorial', 'Editorial')],
+            ['/pricing/', t('Tuition', 'Valores')],
+            ['/contact/', t('Contact', 'Contato')],
+          ]
+            .map(([path, title]) => '<a href="' + prefix + path + '">' + title + '</a>')
+            .join('') +
+          '</nav>',
+      );
+      get('library').innerHTML = html;
+      editionPress(get('prints').querySelector('.press'), school, pt);
+    }
+    function change() {
+      const url = new URL(location.href);
+      url.searchParams.set('school', school);
+      url.searchParams.set('lang', pt ? 'pt' : 'en');
+      history.replaceState(null, '', url);
+      paint();
+    }
+    for (const k of Object.keys(brands)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.brand = k;
+      button.onclick = () => {
+        school = k;
+        change();
+      };
+      get('teams').append(button);
+    }
+    get('locale').onclick = () => {
+      pt = !pt;
+      change();
+    };
+    paint();
+  }
+})();

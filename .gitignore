@@ -1,41 +1,36 @@
-# Ignore vscode AI rules
-.github/instructions/codacy.instructions.md
-.github/*.chatmode.md
-.github/instructions/
-
-# Local virtualenv / caches that may still exist on dev machines
+# Dependencies, local tools and build output
+node_modules/
 .venv/
 __pycache__/
-*.pyc
-.codacy/
-.codex
-.codex/
+*.py[cod]
+.wrangler/
+.pages-dist/
 .seo-state.json
 seo-sync.log
-.vscode/
-.sixth/
-
-# Next.js app outputs
-apps/web/node_modules
-apps/web/.next
-apps/web/.open-next
-.wrangler/
-node_modules/
 screenshots/
+.tmp/
+tmp????????.cjs
+.DS_Store
 
-# High-resolution founder originals are local source files; publish reviewed responsive derivatives only.
-assets/profile-pictures/*.png
+# Editor state
+.vscode/
+.codex/
+.sixth/
+.codacy/
+.calva/
+.clj-kondo/.cache/
+.cph-ng/
+.joyride/
+.lsp/.cache/
+.github/instructions/
+.github/*.chatmode.md
 
-# Local SaaS storage
-storage/optimise-ai
-portfolio-sites/
-.pages-dist/
-
-# Local env files
+# Private settings, local data and unedited portrait originals
 .env
-.env.local
-apps/web/.env
-apps/web/.env.local
-
-# Temporary generated browser capture scripts
-/tmp????????.cjs
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+storage/
+portfolio-sites/
+assets/profile-pictures/*.png

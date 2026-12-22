@@ -1,5 +1,7 @@
 # Campus operations
 
+[Implementation and acceptance tests](../../scripts/backend/campus/)
+
 [Sign in](https://ash-tra.com/campus/) · [Entrar](https://ash-tra.com/campus/?lang=pt) · [Calendar and offers](../phase3/README.md)
 
 The campus is a private application with a public sign-in page. The browser uses a publishable key, Supabase password authentication and the authenticated ashtra_campus RPC. It stores no session in local storage. The page clears after 30 minutes or on navigation. Refreshing requires sign-in. All access checks occur in the database. Keep the ashtra_private schema out of exposed schemas. Never use a service key in website code.
@@ -38,4 +40,4 @@ For a verified data request, use the scoped learner view and a controlled operat
 
 ## Checks
 
-The migration in campus.sql is installed. The synthetic acceptance.sql uses transaction-local claims and rolls back. Run on an isolated database with phase 3 installed and an empty test calendar. Run python3 project002/test_campus.py with Playwright and python3 project002/review_templates.py from the repository root. The browser test intercepts every request. No provider delivery, actual learner, certificate issue or real account reset is simulated as a completed production event.
+The migration in campus.sql is installed. The synthetic acceptance.sql uses transaction-local claims and rolls back. Run on an isolated database with phase 3 installed and an empty test calendar. Run python3 scripts/test_campus.py with Playwright from the repository root. The browser test intercepts every request. No provider delivery, actual learner, certificate issue or real account reset is simulated as a completed production event.

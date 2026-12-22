@@ -1,1 +1,11 @@
-{"release": "ashtra-static-20261221-1", "routes": 472, "briefs": 228, "contact_email": "ashtra.hq@gmail.com", "articles": 100, "languages": ["en", "pt-BR"]}
+{
+  "release": "ashtra-static-20261221-2",
+  "routes": 472,
+  "briefs": 228,
+  "contact_email": "ashtra.hq@gmail.com",
+  "articles": 100,
+  "languages": [
+    "en",
+    "pt-BR"
+  ]
+}

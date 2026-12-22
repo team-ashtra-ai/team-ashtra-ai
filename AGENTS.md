@@ -1,19 +1,9 @@
-# Website development and production deployment
+# ASH-TRA website
 
-This repository publishes ash-tra.com through the Cloudflare Pages Git integration.
-The production branch is main. The founder wants pushes to main to deploy automatically.
-
-- Do not put CI/deployment skip directives in website production commit messages.
-  HQ's historical skip-CI convention does not apply to this website repository.
-- Validate local links/assets, shared JavaScript syntax and `npm run test:forms`
-  before publishing a website change.
-- Verify the Cloudflare deployment and live content after a push. A successful
-  Git push alone is not evidence that the website deployed.
-- Preserve unrelated local files such as reviews/ and never commit private .env files.
-- School contact and reply-to inbox: ashtra.hq@gmail.com. Resend's FROM must use
-  a verified sending domain; the Gmail inbox is not a substitute sender domain.
-- Use Resend exclusively for outbound school email, through the protected approved-message function. Route public submissions to the dedicated school intake only. Do not add third-party form relays, browser-side email calls or automatic messaging fallbacks.
-
-## Public bilingual publishing · 20 December 2026
-
-The founder resumed Brazilian Portuguese publication. Use project002/PUBLIC-SCHOOLS.md for the current build, content and test instructions. Keep both reading languages in sync, preserve canonical routes, and keep lesson materials out of the public output. Historical English-only notes apply to earlier releases.
+- Cloudflare Pages publishes the repository root from main. Do not add skip-CI instructions to production commits.
+- Edit page HTML directly in the corresponding URL folders. Preserve English and Brazilian Portuguese equivalents, canonical URLs, credits and privacy controls. Keep private teaching materials out of public pages.
+- Use the shared partial, language dictionary, stylesheet and browser script described in README.md. Campus and Brand Studio have their own scoped behaviour in those files. The two CSS examples in the brand library are downloadable artwork resources.
+- Run npm test for local links, assets, shared JavaScript syntax and the bilingual form handler before publishing. Check changed interactions in the browser. After pushing, verify Cloudflare deployment and live content against release.json.
+- Preserve unrelated local files and reviews. Never commit private environment files, real student records or service keys.
+- Public requests go only to the protected Supabase intake with Turnstile. Only the approved-message function may send school email through Resend. Use a verified sender domain. The contact and reply-to inbox is ashtra.hq@gmail.com.
+- Keep Stripe in test mode unless live provider activation has been explicitly authorised. Do not apply historical SQL during website deployment.

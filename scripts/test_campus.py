@@ -1,0 +1,77 @@
+"""Intercept all browser requests. Run from website root with Playwright."""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from urllib.parse import urlsplit
+import os,mimetypes
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN'))
+ p=b.new_page()
+ p.set_default_timeout(3500)
+ errors=[]
+ p.on('pageerror',lambda e:errors.append(str(e)))
+ def route(r):
+  u=urlsplit(r.request.url)
+  if u.hostname=='ash-tra.com':
+   src=Path(u.path.strip('/'))
+   if src.is_dir():src=src/'index.html'
+   csp=Path('_headers').read_text().split('Content-Security-Policy: ')[-1].splitlines()[0]
+   r.fulfill(path=src,content_type=mimetypes.guess_type(str(src))[0],headers={'Content-Security-Policy':csp})
+   return
+  assert u.hostname=='girhytnjqizlklfpynkk.supabase.co'
+  cors={'Access-Control-Allow-Origin':'https://ash-tra.com','Access-Control-Allow-Headers':'apikey,authorization,content-type'}
+  if r.request.method=='OPTIONS':r.fulfill(status=204,headers=cors);return
+  if u.path=='/auth/v1/token':d={'access_token':'mock','expires_in':900}
+  elif u.path=='/auth/v1/logout':d={}
+  elif u.path=='/functions/v1/ashtra-stripe-test':
+   assert role=='learner' and r.request.post_data_json=={'lead':'one','trial':'test'}
+   d={'url':'https://checkout.stripe.com.example.invalid/blocked'}
+  elif u.path=='/rest/v1/rpc/ashtra_billing':
+   j=r.request.post_data_json
+   action=j['p_action']
+   assert j['p_lead']=='one'
+   if action=='create':
+    assert role=='staff' and j['p_id']=='course' and j['p_cents']==5050 and j['p_request']
+   if action=='cancel':assert role=='staff' and j['p_id']=='test'
+   pending=action=='create' or role=='learner'
+   trials=[{'id':'test','amount':5050,'paid':0,'refunded':0,'status':'pending'}] if pending else None
+   d={'enabled':True,'courses':[{'id':'course','title':'Example','total':10000,'trials':trials}]} if width!=820 else {'enabled':False}
+  else:
+   j=r.request.post_data_json
+   if j['p_action']=='list':d={'role':role,'people':[{'name':'Example','id':'one','programme':'english_with_ashlyn/help'}]}
+   else:
+    assert j['p_lead']=='one'
+    d={'staff':role=='staff','contact':{'status':'new','email':'test@example.invalid','goal':'<script>bad</script>'},'appointments':[{'title':'private title','start':'2099-01-08T10:00:00-03:00','end':'2099-01-08T11:00:00-03:00'}],'courses':[{'name':'Example','status':'active','minutes':240,'id':'enrolment','tasks':[{'prompt':'Practice','id':'task'}]}]}
+  r.fulfill(json=d,headers=cors)
+ p.route('**/*',route)
+ for role in ['learner','staff']:
+  for width in [320,390,820,1440]:
+   p.set_viewport_size(dict(width=width,height=900))
+   p.goto('https://ash-tra.com/campus/'+('?lang=pt' if width==390 else ''))
+   p.fill('#email','test@example.invalid');p.fill('#password','synthetic');p.click('#enter')
+   p.wait_for_selector('#view h2')
+   if not role=='staff' and width==390:
+    with p.expect_download() as download:
+     p.click('#calendar-download')
+    payload=download.value.path().read_text()
+    assert 'DTSTART:20990108T130000Z' in payload and 'DTEND:20990108T140000Z' in payload
+    assert 'private title' not in payload and 'example.invalid' not in payload
+   assert p.locator('#tabs button').count()==(6 if role=='staff' else 5)
+   for button in p.locator('#tabs button').all()[:-1]:
+    button.click()
+    if p.query_selector('#billing'):
+     if width==820:
+      p.wait_for_load_state('networkidle')
+      assert not p.inner_text('#billing')
+     elif role=='staff':
+      p.fill('#billing input','50.50')
+      p.click('#billing button')
+      p.click('#billing form[data-action=cancel] button')
+      p.wait_for_selector('#billing input')
+     else:
+      p.click('#billing button')
+      p.wait_for_selector('#notice:not(:empty)')
+      assert p.url.startswith('https://ash-tra.com/')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+   p.click('#logout')
+   assert not p.inner_text('#view') and not errors,errors
+ print('Both roles at four widths, in-memory logout and EN/PT passed')

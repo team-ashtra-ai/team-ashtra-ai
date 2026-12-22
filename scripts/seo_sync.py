@@ -179,7 +179,7 @@ def _last_modified(headers: dict[str, str]) -> str:
 
 def local_pages(source: Path, base_url: str) -> dict[str, dict[str, str]]:
     pages: dict[str, dict[str, str]] = {}
-    ignored = {".git", "node_modules", "docs", "scripts", "screenshots", ".tmp", "partials"}
+    ignored = {".git", "node_modules", "docs", "scripts", "screenshots", ".tmp", "partials", "assets"}
     for path in sorted(source.rglob("*.html")):
         if any(part in ignored for part in path.relative_to(source).parts): continue
         content = path.read_bytes()
@@ -217,7 +217,7 @@ def make_robots(path: Path, sitemap_url: str) -> bytes:
 
 
 def make_llms(pages: dict[str, dict[str, str]]) -> bytes:
-    out = ["# ASH-TRA Languages Brazil", "", "> Brazilian Portuguese language study and cultural learning in Brazil.",
+    out = ["# ASH-TRA Languages Brazil", "", "> Online English and Brazilian Portuguese lessons for adults worldwide.",
            "", "## Indexable pages", ""]
     for url, meta in sorted(pages.items()):
         label = meta.get("title") or url
@@ -358,7 +358,7 @@ def main() -> int:
                                 canonical_parts.netloc, args.timeout, args.retries, False)
                 submission_complete = before or not submit_list
         else:
-            LOG.info("IndexNow submission disabled; changed URLs: %s", submit_list)
+            LOG.info("IndexNow disabled. Pending URL count %d", len(submit_list))
         # Keep changes pending until IndexNow accepted them (or there were none).
         if submission_complete and not args.dry_run:
             atomic_write(args.state_file, (json.dumps(pages, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode())

@@ -13,87 +13,72 @@
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 /application/confirmation/*
   X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 /booking/confirmation/*
   X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 /checkout/*
   X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 /email/verify/*
   X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 /enrolment/confirmation/*
   X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 /newsletter/confirmation/*
   X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 /newsletter/unsubscribe/*
   X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 /payment/*
   X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 /portal/*
   X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 /submission/confirmation/*
   X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   ! Cache-Control
   Cache-Control: private, no-store
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://girhytnjqizlklfpynkk.supabase.co/auth/v1/ https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_campus https://girhytnjqizlklfpynkk.supabase.co/rest/v1/rpc/ashtra_billing https://girhytnjqizlklfpynkk.supabase.co/functions/v1/ashtra-stripe-test; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
 
-/school.css
+/partials/*
+  X-Robots-Tag: noindex, nofollow
   ! Cache-Control
-  Cache-Control: public, max-age=86400, must-revalidate
-
-/navigation.js
-  ! Cache-Control
-  Cache-Control: public, max-age=86400, must-revalidate
-
-/requests.js
-  ! Cache-Control
-  Cache-Control: public, max-age=86400, must-revalidate
-
-/school.js
-  ! Cache-Control
-  Cache-Control: public, max-age=86400, must-revalidate
-
-/prospectus.js
-  ! Cache-Control
-  Cache-Control: public, max-age=86400, must-revalidate
+  Cache-Control: no-cache
 
 /assets/brand/illustrations/frames/*
   ! Cache-Control
@@ -110,3 +95,6 @@
 /assets/brand/symbols/*
   ! Cache-Control
   Cache-Control: public, max-age=86400, must-revalidate
+
+/assets/brand/email/*
+  X-Robots-Tag: noindex, nofollow

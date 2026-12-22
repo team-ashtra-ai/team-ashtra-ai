@@ -1,6 +1,6 @@
 # Phase 3 · Operating the two school inboxes
 
-**Current public mode** · The visitor reviews a bilingual draft and sends it using their own mail application. The planner does not post or save anything remotely. The private staff calendar, offer register, admission decisions and transactional drafts are installed in the ASH-TRA Supabase project. Staff must enter commitments from any other calendar. No external calendar sync, automatic message dispatch, payment or enrolment is enabled.
+The bilingual form submits verified requests to Supabase for school review. A receipt confirms intake only.
 
 [English requests](https://ash-tra.com/english/contact/) · [Portuguese requests](https://ash-tra.com/portuguese/contact/) · [Application](https://ash-tra.com/apply/) · [Consultation](https://ash-tra.com/consultation/)
 
@@ -70,13 +70,13 @@ Inspect public.ashtra_messages in the private dashboard. The intake trigger prep
 
 Only the existing protected send-approved-email function may send through Resend. A named approver must record approved_by and approved_at alongside approved status. Invoke it from the authorised operator environment with the message ID and its scoped authorisation. Never place that token in browser code. Check the delivery status and provider ID. Investigate failed or interrupted deliveries before any retry. No test or live email was dispatched in this release.
 
-## 5. Activate protected intake later
+## 5. Protected intake settings
 
 1. Configure the matching Cloudflare Turnstile widget for ash-tra.com and www.ash-tra.com. Keep TURNSTILE_SECRET_KEY and private service credentials in Edge secrets. Confirm the verified Resend sender, staff inbox, reply address and operator token.
-2. Set only the public site key in project002/requests.json and switch enableIntake to true in a local acceptance build. Run python3 project002/public_site.py --write. This builds the intake adapter, explicit Turnstile loader and limited CSP. Run npm run public:check, npm run check, npm run test:forms and node --check requests.js. Do not hand-edit generated files.
+2. Keep the public Turnstile site key in the configuration in `assets/js/site.js`. Run `npm test` before publication.
 3. Before general activation verify a controlled request for each school on an authorised hostname, in each locale. Verify failed proof, outages, duplicate retry, persistence, draft counts, approved staff and learner delivery, replies, suppression, one confirmed booking and one written offer with designated test inboxes. The deployed intake allowlist accepts only the apex and www origins. A staging origin requires coordinated changes to the widget and intake allowlist.
-4. Verify the deployed release and direct email fallback. To revert to the local planner set enableIntake to false and rebuild. Do not remove stored records, loosen the CSP, or replace Turnstile with test credentials.
+4. Verify the deployed release. Keep stored records, Turnstile and the content security policy intact.
 
 ## Evidence and scope
 
-[Installed SQL](private_calendar.sql) · [Synthetic rollback test](acceptance.sql). The migration is already installed. Do not rerun the schema creation. The test uses a transaction sub-block and discards its synthetic case. Use an isolated environment for repeat tests where real calendar commitments may exist. Inbound browser acceptance used intercepted providers. No real inbox delivery or external booking was exercised.
+[Installed SQL](../../scripts/backend/calendar/private_calendar.sql) · [Synthetic rollback test](../../scripts/backend/calendar/acceptance.sql). The migration is already installed. Do not rerun the schema creation. The test uses a transaction sub-block and discards its synthetic case. Use an isolated environment for repeat tests where real calendar commitments may exist. Inbound browser acceptance used intercepted providers. No real inbox delivery or external booking was exercised.

@@ -1,5 +1,7 @@
 # Stripe test checkout · off by default
 
+[Implementation and acceptance tests](../../scripts/backend/stripe-test/)
+
 The founder chose Stripe and deferred setup. The ASH-TRA Supabase project has the test ledger and the `ashtra-stripe-test` Edge Function. No live payments, refund initiation, fiscal documents, automatic receipts or changes to actual tuition balances are implemented here. Do not reapply the installed migration.
 
 [Campus operations](../phase4/README.md) · [Roadmap](../PROJECT-002-ROADMAP.md) · [Stripe testing](https://docs.stripe.com/testing) · [Webhook signatures](https://docs.stripe.com/webhooks/signature)
@@ -47,6 +49,6 @@ select trial, event_id, status from ashtra_private.test_receipts;
 
 ## Verification and remaining work
 
-Run acceptance.sql against an isolated database with Phases 3–5 installed. Its synthetic changes roll back. Run test_stripe.mjs with Node 24 and stripe@23.4.0 installed in an isolated working directory alongside index.ts. It intercepts all provider and database traffic. Run project002/test_campus.py with Chromium and Playwright from the website root. These checks cannot prove actual provider delivery.
+Run acceptance.sql against an isolated database with Phases 3–5 installed. Its synthetic changes roll back. Run test_stripe.mjs with Node 24 and stripe@23.4.0 installed in an isolated working directory alongside index.ts. It intercepts all provider and database traffic. Run scripts/test_campus.py with Chromium and Playwright from the website root. These checks cannot prove actual provider delivery.
 
 A separate production implementation and approval are required. Agree settlement currency, costs, refund authority, tax handling and fiscal references. Implement production reconciliation, reviewed receipts through the protected Resend-only approval workflow, and exception handling before authorising any specific live payment or reversal. Never put live keys into this function or forward test receipts to the real message queue.
