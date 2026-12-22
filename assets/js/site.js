@@ -324,15 +324,26 @@
     for (const group of head.querySelectorAll('#at-menu>.at-group')) {
       const details = group.querySelector(':scope>details');
       if (!details) continue;
+      const panel = details.querySelector(':scope>.at-panel');
+      let closeTimer;
+      const cancelClose = () => {
+        clearTimeout(closeTimer);
+        closeTimer = undefined;
+      };
       group.addEventListener('pointerenter', (event) => {
         if (event.pointerType !== 'mouse' || small.matches) return;
+        cancelClose();
         close(details);
         details.open = true;
       });
       group.addEventListener('pointerleave', (event) => {
-        if (event.pointerType === 'mouse' && !small.matches && !group.contains(document.activeElement))
-          details.open = false;
+        if (event.pointerType !== 'mouse' || small.matches || group.contains(document.activeElement)) return;
+        cancelClose();
+        closeTimer = setTimeout(() => {
+          if (!group.matches(':hover') && !group.contains(document.activeElement)) details.open = false;
+        }, 300);
       });
+      panel?.addEventListener('pointerenter', cancelClose);
     }
     const currentPath = location.pathname.endsWith('/') ? location.pathname : location.pathname + '/';
     for (const a of document.querySelectorAll('.at a[href^="/"]')) {

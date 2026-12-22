@@ -4552,36 +4552,59 @@
   main.about-editorial[data-layout="steps"] .chapter h2 {
     max-width: 18ch;
   }
-  main.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
-    .chapters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(0.8rem, 2vw, 1.8rem);
-    align-items: stretch;
+  @media (min-width: 47.5625rem) and (max-width: 74.999rem) {
+    main.prospect.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
+      .chapters:has(> :nth-child(3)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      align-items: stretch;
+    }
+    main.prospect.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
+      .chapter {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      padding: clamp(1rem, 2.4vw, 1.6rem);
+      border: 1px solid var(--about-line);
+      background: var(--about-panel) !important;
+    }
+    main.prospect.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
+      .chapters:has(> :nth-child(3)) > .chapter:last-child:nth-child(odd) {
+      grid-column: 1/-1;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    main.prospect.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
+      .chapter
+      :is(.folio, h2, .prose) {
+      grid-column: 1;
+      grid-row: auto;
+    }
   }
-  main.wrap.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
-    .chapters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  main.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
-    .chapter {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    gap: 1rem;
-    padding: clamp(1.1rem, 2vw, 2rem);
-    border: 1px solid var(--about-line);
-    background: var(--about-panel) !important;
-  }
-  main.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
-    .chapter
-    .folio,
-  main.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
-    .chapter
-    h2,
-  main.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
-    .chapter
-    .prose {
-    grid-column: 1;
-    grid-row: auto;
+  @media (min-width: 75rem) {
+    main.prospect.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
+      .chapters {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(0.8rem, 2vw, 1.8rem);
+      align-items: stretch;
+    }
+    main.prospect.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
+      .chapter {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      padding: clamp(1.1rem, 2vw, 2rem);
+      border: 1px solid var(--about-line);
+      background: var(--about-panel) !important;
+    }
+    main.prospect.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
+      .chapter:last-child:nth-child(odd) {
+      grid-column: auto;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    main.prospect.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
+      .chapter
+      :is(.folio, h2, .prose) {
+      grid-column: 1;
+      grid-row: auto;
+    }
   }
   main.about-editorial:is([data-layout="dialogue"], [data-layout="testimony"], [data-layout="directory"])
     .chapter
@@ -5440,6 +5463,9 @@
     .prospect.coverstory .front {
       margin-inline: calc(50% - 49vw);
       padding-inline: max(7vw, calc((98vw - 1200px) / 2));
+    }
+    .prospect[data-layout="atlantic"] .front h1 {
+      font-size: clamp(3.1rem, 5.3vw, 5.3rem);
     }
   }
   .at .quick-contact {
@@ -6497,16 +6523,10 @@
   .home-review,
   .home-journal,
   .home-contact {
-    padding: clamp(3.5rem, 8vw, 8rem) max(6vw, calc((100vw - 1240px) / 2));
-  }
-  .home-schools,
-  .home-organisation,
-  .home-founder,
-  .home-essay,
-  .home-review,
-  .home-journal,
-  .home-contact {
-    padding-right: max(var(--tool-margin, 0px), max(6vw, calc((100vw - 1240px) / 2)));
+    --home-gutter: clamp(1.25rem, max(6vw, calc((100vw - 1240px) / 2)), 10rem);
+    padding-block: clamp(3.5rem, 8vw, 8rem);
+    padding-left: var(--home-gutter);
+    padding-right: max(var(--tool-margin, 0px), var(--home-gutter));
   }
   .home-schools h2,
   .home-organisation h2,
@@ -7985,8 +8005,8 @@
   }
   @media screen and (max-width: 40rem) {
     main.wrap:is([data-layout="horizon"], [data-layout="atlantic"], [data-layout="passage"]) .front:has(.plate) {
-      margin-inline: calc(-1 * var(--gutter)) calc(-1 * var(--tool-margin, var(--gutter)));
-      padding-inline: calc(var(--gutter) + 0.35rem) var(--tool-margin, var(--gutter));
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: calc(var(--gutter) + 0.35rem) max(var(--tool-margin, var(--gutter)), var(--gutter));
     }
     main.wrap[data-layout="horizon"] .front h1 em {
       display: inline;
@@ -9202,5 +9222,13 @@ html[data-public] footer:not(.at-foot) {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+@media screen and (max-width: 63rem) {
+  html[data-public] main.prospect[data-layout="street"] .front {
+    align-content: start;
+    min-height: 0;
+    padding-block-start: 0;
   }
 }
