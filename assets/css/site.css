@@ -8906,7 +8906,11 @@ body.portuguese {
   .at-head.at .at-alert .at-story > span > span,
   .at-head.at .at-alert .at-story a,
   .at-head.at .at-alert [data-rotation]:focus-visible { color: #f3ebdd; }
-  .at-head.at .at-alert .at-story > span > .icon { color: #17141c; stroke: #17141c; }
+  .at-head.at .at-alert .at-story > span > .icon {
+    display: block;
+    color: #17141c;
+    stroke: #17141c;
+  }
   .at-head.at .at-alert .at-story a {
     min-height: 31px;
     max-width: 42%;
