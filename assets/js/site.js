@@ -128,9 +128,6 @@
   if (isPublic)
     shellReady.then((markup) => {
       if (installNavigation(markup)) initNavigation();
-      delete root.dataset.shellPending;
-    }).catch(() => {
-      delete root.dataset.shellPending;
     });
   if (campus) runCampus();
   if (!isPublic) return;

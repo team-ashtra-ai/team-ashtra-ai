@@ -60,6 +60,7 @@ for (const [path, markup] of pages) {
     assert.equal(markup.match(/<script[^>]+src="/g)?.length, 1, path);
     assert.equal(markup.match(/rel="stylesheet"/g)?.length, 1, path);
     assert.ok(markup.includes('/assets/css/site.css') && markup.includes('/assets/js/site.js'), path);
+    assert.ok(!markup.includes('shellPending'), path + ' must not use the retired shell-pending state');
     assert.ok(markup.includes('<main') && markup.includes('</main>'), path);
     if (indexed.has(path)) {
       assert.ok(markup.includes('rel="canonical" href="' + origin + path + '"'), path);

@@ -2,10 +2,10 @@
 
 ## Current implementation
 
-- The production frontend is static HTML on Cloudflare Pages. The checked-in `site.css` is the only stylesheet referenced by the 514 HTML files in the repository.
-- `assets/css/site.css` contains three large root-scoped systems (`data-campus`, `data-studio` and `data-public`), followed by substantial public component and responsive rules. It is 9,000+ lines and contains 116 media queries. The last public-token block currently acts as a late cascade correction layer.
-- The 514 pages use a substantial set of `data-layout` variants (including `record`, `desk`, `letter`, `steps`, `dialogue`, `portrait`, `directory` and `studio`). These variants are the current page composition API and should be mapped before replacement.
-- `assets/js/site.js` is the single browser entry point (3,410 lines). It owns shared shell loading, translations and several independent features: public intake, Campus interfaces, calendar, downloads and Brand Studio. It has many DOM bindings and network boundaries, so changing its boot order or selectors has cross-feature risk.
+- The production frontend is static HTML on Cloudflare Pages. The 513 served page documents and the shared partial use `assets/css/site.css` and `assets/js/site.js` as their only stylesheet and browser entry point.
+- `assets/css/site.css` contains root-scoped Campus, public and Brand Studio systems plus shared component rules. It is 9,197 lines and contains 129 media queries. Public foundation tokens have moved beside the public base; the final public component-foundation block is still a consolidation target.
+- The 513 pages use a substantial set of `data-layout` variants (including `record`, `desk`, `letter`, `steps`, `dialogue`, `portrait`, `directory` and `studio`). These variants are the current page composition API and should be mapped before replacement.
+- `assets/js/site.js` is the single browser entry point (3,402 lines). It owns shared shell loading, translations and several independent features: public intake, Campus interfaces, calendar, downloads and Brand Studio. It has many DOM bindings and network boundaries, so changing its boot order or selectors has cross-feature risk.
 - Pages retain static fallback headers and footers while the shared shell is fetched from `/partials/site/`. This supports navigation if JavaScript or the fetch fails; preserve this resilience while reducing duplicated markup through a safely generated or synchronized mechanism.
 - `assets/data/pt-br.json`, the shared partial and bilingual page pairs are active architecture. Public requests and protected operational surfaces must retain their existing integrations and access controls.
 
@@ -16,12 +16,13 @@ The terminal public typography rule sized every `summary` inside every `main[dat
 ## Phase 2 progress
 
 - Navigation initialization now runs after the asynchronous shared partial has been installed. Previously it ran once against the pre-install DOM, found no `.at-head`, and returned before wiring the mobile menu, announcement rotation, keyboard controls and active-page state. This lifecycle fix is in `b2051819`.
-- The pending state no longer hides the styled static fallback. A delayed or failed request keeps the page's direct sitemap, language, contact and privacy links visible until the full shell replaces them.
+- The unused `data-shell-pending` marker and its CSP-blocked inline error handler have been removed from all 513 pages. Neither CSS nor JavaScript read the marker. If the shared partial request fails, the static header and footer remain available in the document.
 - Local Chrome renders of the homepage at 1440px and 390px show the loaded shell and existing visual identity. Keyboard and blocked-network interaction checks remain part of this phase.
 - The ribbon's successive conflicting overrides have been replaced with one scoped component rule set. The shared edge token now caps the header shell on ultrawide screens and drives page gutters; the homepage uses one section-rhythm token. The global late heading-size overrides were removed so editorial page compositions retain their own type scale.
 - Browser rendering at 390px verified the open mobile menu and expanded control state. Rendering at 2560px showed the About page remains centred within the wide container. The announcement initializer also had an undeclared dismissal state that aborted subsequent menu setup; that stale branch is removed and empty announcement sets are guarded.
 - Shared public tokens now live at the public foundation instead of the end-of-file correction block. Footer atlas/link sizing and icon rules were moved beside the footer composition, and the detached duplicate footer override section was removed.
 - A 1259px screenshot/box measurement found a second inset inside the already gutter-aligned utility bar. Removing it aligns the utility links and account with the logo and booking action. The announcement item's inherited 1rem padding was also removed; its action now shares the same right edge at desktop and 390px.
+- A local Chrome smoke check confirmed the shared shell replaces the fallback, the mobile menu opens at 390px, and blocking `/partials/site/` leaves the static navigation, contact and main content available.
 
 ## Reconstruction plan
 
@@ -34,7 +35,7 @@ The terminal public typography rule sized every `summary` inside every `main[dat
 
 ## Completion gates
 
-- No route depends on a retired layout selector or legacy override; all 514 page files and active dynamic surfaces are accounted for.
+- No route depends on a retired layout selector or legacy override; all 513 served pages and active dynamic surfaces are accounted for.
 - Desktop, mobile and intermediate screenshots preserve the established visual identity and show no clipping, overlap, overflow or lost content.
 - Header and page interactions work with mouse, keyboard, touch, reduced motion and script/fetch failure where fallback is promised.
 - Bilingual links, canonical/alternate URLs, image credits, privacy controls, forms, Campus permissions and test-mode payment boundaries remain intact.
