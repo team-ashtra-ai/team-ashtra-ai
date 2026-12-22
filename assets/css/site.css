@@ -8736,7 +8736,7 @@ body.portuguese {
     display: flex;
     height: 31px;
     min-height: 31px;
-    padding: 0;
+    padding: 0 var(--padX, max(4vw, (100% - 1320px) / 2));
     gap: 0;
     overflow: hidden;
     background: #302832;
