@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Proof of enrolment · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <meta name="description" content="A university, sponsor or employer may ask whether you currently hold a place and which dates it covers.">
     <meta name="robots" content="index,follow">

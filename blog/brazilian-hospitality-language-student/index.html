@@ -6,7 +6,8 @@
     <meta name="robots" content="index,follow">
     <title>An extra chair at lunch · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <link rel="preload" as="image" fetchpriority="high" imagesrcset="/assets/brand/illustrations/frames/chairs-m.webp 224w, /assets/brand/illustrations/frames/chairs.webp 496w" imagesizes="(max-width: 42rem) 75vw, 320px">
     <meta name="description" content="An invitation to Sunday lunch arrives in a message so short it leaves a newcomer with a dozen questions.">

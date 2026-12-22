@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Brazilian culture and conversation · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <link rel="preload" as="image" fetchpriority="high" type="image/avif" href="/media/features/brasilia-m.avif" media="(max-width: 42rem)">
     <meta name="description" content="An invitation to lunch can leave you wondering when to arrive, what to bring and how seriously to take the time you were given.">

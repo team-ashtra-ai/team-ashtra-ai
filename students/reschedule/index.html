@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Reschedule a lesson · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <meta name="description" content="If a date no longer works, ask about a change as soon as you know. Keep the original appointment in your diary until the change is confirmed.">
     <meta name="robots" content="index,follow">

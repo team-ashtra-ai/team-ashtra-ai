@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>We couldn’t find that address · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <meta name="description" content="An older link or a missing word in the address may have brought you here. Your course and account have not been changed.">
     <meta name="robots" content="noindex,nofollow">

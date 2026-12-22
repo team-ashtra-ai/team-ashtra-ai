@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Privacidade na ASH-TRA · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <meta name="description" content="A ASH-TRA é uma organização independente de ensino de idiomas sediada no Brasil, com aulas on-line de inglês e português brasileiro para adultos em vários países. Este aviso explica como usamos dados pessoais em consultas, cursos, pagamentos e funções do site.">
     <meta name="robots" content="index,follow">

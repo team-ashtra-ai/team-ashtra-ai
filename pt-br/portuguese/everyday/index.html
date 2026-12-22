@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Português no dia a dia · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <link rel="preload" as="image" fetchpriority="high" type="image/avif" href="/media/features/paraty-m.avif" media="(max-width: 42rem)">
     <meta name="description" content="Uma coisa é entender a mensagem do proprietário. Outra é ligar e combinar o conserto no apartamento.">

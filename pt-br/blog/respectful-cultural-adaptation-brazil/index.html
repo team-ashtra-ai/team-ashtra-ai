@@ -6,7 +6,8 @@
     <meta name="robots" content="index,follow">
     <title>Na mesa de outra família · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <link rel="preload" as="image" fetchpriority="high" imagesrcset="/assets/brand/illustrations/frames/lunch-m.webp 224w, /assets/brand/illustrations/frames/lunch.webp 496w" imagesizes="(max-width: 42rem) 75vw, 320px">
     <meta name="description" content="No fim do jantar, uma visita começa a recolher os pratos. Outra é convidada a se sentar de novo.">

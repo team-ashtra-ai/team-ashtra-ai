@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Uma escola à qual você pode voltar · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <link rel="preload" as="image" fetchpriority="high" type="image/avif" href="/media/edition/mantiqueira-m.avif" media="(max-width: 42rem)">
     <meta name="description" content="O idioma necessário para uma candidatura pode mudar quando você começa um curso ou um novo trabalho. Queremos que a escola continue sendo um lugar conhecido ao qual você possa voltar quando seus objetivos mudarem.">

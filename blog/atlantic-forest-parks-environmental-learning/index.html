@@ -6,7 +6,8 @@
     <meta name="robots" content="index,follow">
     <title>At the edge of the Atlantic Forest · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <link rel="preload" as="image" fetchpriority="high" type="image/avif" href="/media/edition/mantiqueira-m.avif" media="(max-width: 42rem)">
     <meta name="description" content="From the car park, the trail looks like a narrow opening in a wall of green.">

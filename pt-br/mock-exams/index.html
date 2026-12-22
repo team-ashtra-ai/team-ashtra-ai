@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Simulados de prova · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <link rel="preload" as="image" fetchpriority="high" imagesrcset="/assets/brand/illustrations/frames/exam-m.webp 224w, /assets/brand/illustrations/frames/exam.webp 496w" imagesizes="(max-width: 42rem) 52vw, 336px">
     <meta name="description" content="Um simulado ajuda a perceber o efeito do tempo e do formato da prova no seu desempenho.">

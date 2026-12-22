@@ -6,7 +6,8 @@
     <meta name="robots" content="index,follow">
     <title>The story behind a celebration · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <link rel="preload" as="image" fetchpriority="high" type="image/avif" href="/media/features/paraty-m.avif" media="(max-width: 42rem)">
     <meta name="description" content="There’s an official programme for the celebration and then there’s the family version.">

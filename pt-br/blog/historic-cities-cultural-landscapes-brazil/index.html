@@ -6,7 +6,8 @@
     <meta name="robots" content="index,follow">
     <title>Quando a rua muda de cor · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <script defer src="/assets/js/site.js"></script>
+    <script>document.documentElement.dataset.shellPending = "";</script>
+    <script defer src="/assets/js/site.js" onerror="delete document.documentElement.dataset.shellPending"></script>
     <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <link rel="preload" as="image" fetchpriority="high" type="image/avif" href="/media/features/paraty-m.avif" media="(max-width: 42rem)">
     <meta name="description" content="Duas fotos da mesma rua. Na mais recente, o reboco está inteiro e a tinta ainda brilha.">
