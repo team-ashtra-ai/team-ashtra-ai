@@ -9171,6 +9171,10 @@ html[data-public] main[data-layout] {
 html[data-public] .at {
   --padX: var(--layout-inline);
 }
+html[data-public] .at-head > :is(.at-alert, .at-util, .at-base, #at-menu),
+html[data-public] .at-foot {
+  padding-inline: var(--layout-inline);
+}
 html[data-public] .at-foot {
   padding-inline: var(--padX);
 }
