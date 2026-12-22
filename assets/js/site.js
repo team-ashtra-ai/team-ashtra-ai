@@ -253,6 +253,10 @@
       function show(slide, manual = false) {
         active = slide;
         for (const item of slides) item.setAttribute('aria-hidden', String(item !== active));
+        if (!slide) {
+          feedback.textContent = '';
+          return;
+        }
         feedback.textContent = manual
           ? slide.querySelector('span').textContent + ' ' + slide.querySelector('a').textContent
           : '';
@@ -287,7 +291,7 @@
           else if (active?.contains(focused) && !available.includes(active)) focusHeader();
         }
         show(available.includes(active) ? active : available[0]);
-        if (!dismissed && Number.isFinite(next)) {
+        if (Number.isFinite(next)) {
           boundary = setTimeout(refresh, Math.min(next - now, 2147483647));
         }
       }
@@ -311,16 +315,6 @@
       bar.addEventListener('focusin', schedule);
       bar.addEventListener('focusout', () => queueMicrotask(schedule));
       document.addEventListener('visibilitychange', refresh);
-      const reset = document.querySelector('[data-reset-notice]');
-      if (reset)
-        reset.onclick = () => {
-          dismissed = false;
-          try {
-            localStorage.removeItem(key);
-          } catch {}
-          refresh();
-          if (!bar.hidden) active.querySelector('a').focus();
-        };
       refresh();
     }
     const menu = head.querySelector('#at-menu');

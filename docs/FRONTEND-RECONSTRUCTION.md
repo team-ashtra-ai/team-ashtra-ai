@@ -15,9 +15,11 @@ The terminal public typography rule sized every `summary` inside every `main[dat
 
 ## Phase 2 progress
 
-- Navigation initialization now runs after the asynchronous shared partial has been installed. Previously it ran once against the pre-install DOM, found no `.at-head`, and returned before wiring the mobile menu, announcement rotation, keyboard controls and active-page state. See the current shell milestone commit.
+- Navigation initialization now runs after the asynchronous shared partial has been installed. Previously it ran once against the pre-install DOM, found no `.at-head`, and returned before wiring the mobile menu, announcement rotation, keyboard controls and active-page state. This lifecycle fix is in `b2051819`.
 - The pending state no longer hides the styled static fallback. A delayed or failed request keeps the page's direct sitemap, language, contact and privacy links visible until the full shell replaces them.
 - Local Chrome renders of the homepage at 1440px and 390px show the loaded shell and existing visual identity. Keyboard and blocked-network interaction checks remain part of this phase.
+- The ribbon's successive conflicting overrides have been replaced with one scoped component rule set. The shared edge token now caps the header shell on ultrawide screens and drives page gutters; the homepage uses one section-rhythm token. The global late heading-size overrides were removed so editorial page compositions retain their own type scale.
+- Browser rendering at 390px verified the open mobile menu and expanded control state. Rendering at 2560px showed the About page remains centred within the wide container. The announcement initializer also had an undeclared dismissal state that aborted subsequent menu setup; that stale branch is removed and empty announcement sets are guarded.
 
 ## Reconstruction plan
 
