@@ -791,7 +791,13 @@
         for (const row of entries) {
           row.node.hidden = true;
           if (
-            !filters.every((el) => !el.value || row.node.dataset[el.dataset.filter] === el.value) ||
+            !filters.every((el) => {
+              if (!el.value) return true;
+              const value = row.node.dataset[el.dataset.filter];
+              // Shared course pages may need a school recommendation. Keep
+              // those entries visible for either language selection.
+              return value === el.value || (el.dataset.filter === 'lang' && value === 'ask');
+            }) ||
             !terms.every((x) => row.text.includes(x))
           )
             continue;
