@@ -9232,3 +9232,376 @@ html[data-public] footer:not(.at-foot) {
     padding-block-start: 0;
   }
 }
+
+/* Admissions pages: give the application sequence, entry checks and
+   international guidance layouts that match how readers use each page. */
+html[data-public] main.admissions-composition .chapters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  max-width: none;
+  margin: 0;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+html[data-public] main.admissions-composition .chapter {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.1rem;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 4%, var(--paper));
+}
+html[data-public] main.admissions-composition .chapter::before {
+  content: none;
+}
+html[data-public] main.admissions-composition .chapter .folio {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--accent);
+  font-size: 0.82rem;
+}
+html[data-public] main.admissions-composition .chapter h2 {
+  max-width: 17ch;
+  font-size: clamp(1.65rem, 2.35vw, 2.65rem);
+  line-height: 1.08;
+}
+html[data-public] main.admissions-composition .chapter .prose {
+  min-width: 0;
+  max-width: 62ch;
+}
+html[data-public] main.admissions-composition .chapter .prose p {
+  font-size: clamp(1rem, 1.1vw, 1.13rem);
+  line-height: 1.7;
+}
+html[data-public] main.admissions-composition .chapter .print-frame {
+  float: right;
+  width: min(30%, 9rem);
+  margin: 0 0 0.75rem 1rem;
+}
+html[data-public] main.admissions-composition .pathways {
+  gap: 0.8rem 1.5rem;
+  border: 0;
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+}
+html[data-public] main.admissions-composition .pathways a {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  background: var(--soft);
+}
+html[data-public] main.admissions-composition .finish {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem 2rem;
+  margin-top: 0;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  padding-block: clamp(1.25rem, 2.5vw, 2rem);
+  background: none;
+}
+html[data-public] main.admissions-composition .finish::before {
+  content: none;
+}
+html[data-public] main.admissions-composition .finish .destination {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+}
+
+@media (min-width: 43.75rem) {
+  html[data-public] main.admissions-composition:not([data-admission-page="overview"]) .chapters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-public] main.admissions-composition[data-admission-page="overview"] .chapters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 68rem) {
+  html[data-public] main.admissions-composition[data-admission-page="overview"] .chapters,
+  html[data-public] main.admissions-composition[data-admission-page="process"] .chapters,
+  html[data-public] main.admissions-composition[data-admission-page="requirements"] .chapters,
+  html[data-public] main.admissions-composition[data-admission-page="international"] .chapters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.8rem, 1.5vw, 1.5rem);
+  }
+  html[data-public] main.admissions-composition[data-admission-page="overview"] .chapters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html[data-public] main.admissions-composition .finish {
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 60rem) {
+  html[data-public] main.admissions-composition:not([data-admission-page="overview"]) .chapters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-public] main.admissions-composition .chapters > .chapter:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+/* Keep sitewide reading widths comfortable on broad desktop displays. */
+@media (min-width: 120rem) {
+  html[data-public] {
+    --layout-shell: 128rem;
+    --layout-wide: min(100%, 128rem);
+  }
+}
+@media (min-width: 160rem) {
+  html[data-public] {
+    --layout-shell: 160rem;
+    --layout-wide: min(100%, 160rem);
+  }
+}
+
+/* Final actions should close a page cleanly without cropped ornament or a
+   full-column button. */
+html[data-public] .prospect .finish::before {
+  content: none;
+}
+html[data-public] .prospect .finish {
+  padding-block: clamp(1.5rem, 3vw, 2.8rem);
+}
+html[data-public] .prospect .finish .destination {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* Pricing and payment pages keep the estimator prominent and group the
+   supporting decisions into short, readable panels. */
+html[data-public] main.financial-composition .chapters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  max-width: none;
+  margin: 0;
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+html[data-public] main.financial-composition .chapter {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 4%, var(--paper));
+}
+html[data-public] main.financial-composition .chapter::before {
+  content: none;
+}
+html[data-public] main.financial-composition .chapter .folio {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--accent);
+  font-size: 0.82rem;
+}
+html[data-public] main.financial-composition .chapter h2 {
+  max-width: 19ch;
+  font-size: clamp(1.55rem, 2.1vw, 2.35rem);
+  line-height: 1.08;
+}
+html[data-public] main.financial-composition .chapter .prose {
+  min-width: 0;
+  max-width: 62ch;
+}
+html[data-public] main.financial-composition .chapter .prose p {
+  font-size: clamp(1rem, 1.08vw, 1.12rem);
+  line-height: 1.7;
+}
+html[data-public] main.financial-composition .finish {
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  margin-block: 0 clamp(2rem, 4vw, 3.5rem);
+  padding: clamp(1rem, 2vw, 1.5rem) clamp(1.25rem, 3vw, 2.25rem);
+  border-block: 1px solid var(--accent);
+  background: transparent;
+}
+html[data-public] main.financial-composition .finish .destination {
+  font-size: 1rem;
+}
+html[data-public] main.financial-composition .finish .connections {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem 1.25rem;
+}
+html[data-public] main.financial-composition .finish .connections a {
+  min-height: 2.75rem;
+  padding-block: 0.55rem;
+}
+@media (min-width: 43.75rem) {
+  html[data-public] main.financial-composition .chapters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-public] main.financial-composition[data-financial-page="quote"] .chapters > .chapter:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 60rem) {
+  html[data-public] main.financial-composition[data-financial-page="quote"] .chapters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-public] main.financial-composition[data-financial-page="quote"] .chapters > .chapter:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+@media (min-width: 68rem) {
+  html[data-public] main.financial-composition[data-financial-page="overview"] .front h1 {
+    max-width: none;
+    font-size: clamp(2.7rem, 3.6vw, 4.1rem);
+  }
+  html[data-public] main.financial-composition[data-financial-page="overview"] .chapters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  html[data-public] main.financial-composition[data-financial-page="overview"] .reader {
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  }
+}
+
+/* Let the founder portrait carry the About opening, with the heading and
+   introduction held in a clear text column beside it. */
+@media (min-width: 64rem) {
+  html[data-public] main.about-editorial[data-layout="portrait"] .front:has(> picture.responsive-plate) {
+    min-height: clamp(33rem, 40vw, 42rem);
+    overflow: hidden;
+    padding: clamp(2rem, 4.5vw, 4.5rem) clamp(1.5rem, 6vw, 6rem);
+    grid-template-columns: minmax(0, 1.08fr) minmax(15rem, 0.82fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: clamp(1rem, 2vw, 1.75rem);
+    background: var(--surface);
+  }
+  html[data-public] main.about-editorial[data-layout="portrait"] .front > picture.responsive-plate {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 0;
+    display: block;
+    width: 46%;
+    height: 100%;
+  }
+  html[data-public] main.about-editorial[data-layout="portrait"] .front .plate[data-founder-portrait] {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: center 28%;
+    margin: 0;
+  }
+  html[data-public] main.about-editorial[data-layout="portrait"] .front::before {
+    z-index: 1;
+    background: linear-gradient(
+      90deg,
+      var(--surface) 0%,
+      var(--surface) 40%,
+      color-mix(in srgb, var(--surface) 76%, transparent) 56%,
+      transparent 83%
+    );
+  }
+  html[data-public] main.about-editorial[data-layout="portrait"] .front :is(.mast, .lead) {
+    z-index: 2;
+    grid-column: 1;
+    min-width: 0;
+  }
+  html[data-public] main.about-editorial[data-layout="portrait"] .front h1 {
+    max-width: 12ch;
+  }
+}
+@media (min-width: 160rem) {
+  html[data-public] main.about-editorial .front {
+    max-width: 128rem;
+    margin-inline: auto;
+  }
+  html[data-public] main.about-editorial .chapters,
+  html[data-public] main.about-editorial .finish,
+  html[data-public] main.about-editorial .about-chapter-index {
+    max-width: 144rem;
+    margin-inline: auto;
+  }
+}
+
+/* Keep the price estimate and its practical notes close enough to read as
+   one decision, while retaining room around the estimator itself. */
+@media (min-width: 68rem) {
+  html[data-public] main.financial-composition[data-financial-page="overview"] .reader {
+    padding-block: clamp(1rem, 2vw, 1.75rem);
+  }
+  html[data-public] main.financial-composition[data-financial-page="overview"] .chapters {
+    padding-block: clamp(0.75rem, 1.5vw, 1.2rem);
+  }
+}
+@media (max-width: 42rem) {
+  html[data-public] main.financial-composition .finish {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-public] main.financial-composition .finish .connections {
+    justify-content: flex-start;
+  }
+}
+
+/* Give each illustrated story a centered reading column beneath its cover. */
+html[data-public] main.wrap:has(> .story-cover) > .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 46rem) minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+  margin-block: clamp(3rem, 7vw, 6rem);
+}
+html[data-public] main.wrap:has(> .story-cover) > .layout > .copy {
+  grid-column: 2;
+  width: 100%;
+  max-width: 68ch;
+  margin-inline: auto;
+  font-size: clamp(1.08rem, 1.22vw, 1.2rem);
+  line-height: 1.82;
+}
+html[data-public] main.wrap:has(> .story-cover) .copy > p:first-of-type::first-letter {
+  float: left;
+  padding: 0.28rem 0.48rem 0 0;
+  color: var(--accent);
+  font: 400 4.2rem/0.78 var(--display);
+}
+html[data-public] main.wrap:has(> .story-cover) .copy .sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+html[data-public] main.wrap:has(> .story-cover) .copy .sources a {
+  min-width: 0;
+  min-height: 2.75rem;
+  align-content: center;
+}
+@media (max-width: 47.5rem) {
+  html[data-public] main.wrap:has(> .story-cover) > .layout {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: 2.75rem 3.5rem;
+    padding-inline: clamp(0.5rem, 2vw, 0.75rem);
+  }
+  html[data-public] main.wrap:has(> .story-cover) > .layout > .copy {
+    grid-column: 1;
+    font-size: 1.08rem;
+  }
+  html[data-public] main.wrap:has(> .story-cover) .copy > p:first-of-type::first-letter {
+    font-size: 3.3rem;
+  }
+}
+
+/* Centre a single final story card when a category has an odd number of
+   entries, so the last row feels intentional. */
+@media (min-width: 47.5rem) {
+  html[data-public] main.wrap:has(> .category-cover) #articles > .service:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 42rem);
+  }
+}
