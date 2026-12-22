@@ -9143,6 +9143,15 @@ html[data-public] {
   --space-4: clamp(1.5rem, 3.2vw, 3rem);
   --space-5: clamp(2rem, 5vw, 4.5rem);
 }
+html[data-public] :where(main, header, footer, section, article, nav, aside, figure, form, fieldset) {
+  min-width: 0;
+}
+html[data-public] :where(img, video, canvas, iframe) {
+  max-width: 100%;
+}
+html[data-public] :where(main, .at-foot, .at-util, .at-base) > * {
+  min-width: 0;
+}
 html[data-public] .wrap {
   width: min(calc(100% - var(--layout-gutter) - var(--layout-gutter)), var(--layout-wide));
   margin-inline: auto;
