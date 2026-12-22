@@ -1,4 +1,6 @@
-# ASH-TRA Project 002 · Public release and remaining milestones
+# Historical Project 002 roadmap
+
+This roadmap predates the active static HTML architecture. Its build and generated-output references are not current instructions. Use [the frontend reconstruction record](FRONTEND-RECONSTRUCTION.md) for current work and [README](../README.md) for local and production workflows.
 
 19 December 2026 · Website release project002-public-20261219-6
 

@@ -1,6 +1,8 @@
-# Project 002 · Visual transformation mission tracker
+# Historical visual transformation tracker
 
-The [ASH-TRA Master Visual Transformation Mission](master-visual-transformation-mission.md), received 20 December 2026, sets the acceptance criteria. The table records the latest evidence. Earlier log entries describe the release at that point in time.
+> This tracker records an earlier generated-site effort. Its references to `project002/`, `public:build`, `public:check`, `edition.css`, and the old split CSS/JavaScript files do not describe the active repository and must not be used to build or deploy the site. The current implementation and work status are in [the frontend reconstruction record](../FRONTEND-RECONSTRUCTION.md), with publishing instructions in [README](../../README.md) and repository rules in [AGENTS.md](../../AGENTS.md). Historical captures and design decisions below are reference material only; verify them against current HTML and assets before reuse.
+
+The entries below are dated reports from the retired implementation effort. Their route counts, generated-build commands, test claims and completion statuses are historical and have not been revalidated against the current repository. Follow the current architecture and validation gates in [the frontend reconstruction record](../FRONTEND-RECONSTRUCTION.md).
 
 Cloudflare Pages deploys from `main`. Validate each milestone before pushing. Visual checks use local or simulated data and leave payments and live student records alone.
 

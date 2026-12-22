@@ -1,4 +1,6 @@
-# ASH-TRA — Master Visual Transformation Mission
+# Historical visual transformation mission
+
+> This earlier design brief is retained as creative history. Its implementation and completion claims are superseded by the active repository architecture in [the frontend reconstruction record](../FRONTEND-RECONSTRUCTION.md) and the rules in [AGENTS.md](../../AGENTS.md). Do not use old generated-build paths or CSS/JavaScript filenames below as implementation instructions.
 
 **Project 002 | Codex implementation brief | Phases 0–15**
 

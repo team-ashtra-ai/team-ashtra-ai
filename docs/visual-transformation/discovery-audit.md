@@ -1,6 +1,8 @@
-# Project 002 · Discovery audit
+# Historical discovery audit · 20 December 2026
 
-**Scope:** Current production-site foundation `33935766f0edd75a63a99e33fca6769854c31e23`, inspected in the `main` worktree on 20 December 2026. Later rate and CSP changes are in the milestone tracker.
+> This audit describes an earlier generated-site experiment and is not a current architecture record. Its references to `project002/`, `school.css`, `prospectus.css`, and `navigation.css` are historical; the active source is static HTML plus `assets/css/site.css` and `assets/js/site.js`. Use [the current frontend reconstruction record](../FRONTEND-RECONSTRUCTION.md) and the repository [README](../../README.md) for present-day instructions.
+
+**Scope:** Historical snapshot of foundation `33935766f0edd75a63a99e33fca6769854c31e23`, inspected on 20 December 2026. Its implementation claims and test results are not current evidence.
 
 ## Repository and architecture
 
