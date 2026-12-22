@@ -9129,10 +9129,10 @@ body.portuguese {
 /* Sitewide public layout tokens. Components can vary in composition while
    sharing the same fluid page edges, reading measure and vertical rhythm. */
 html[data-public] {
-  --layout-gutter: clamp(1rem, 4vw, 3.5rem);
+  --layout-gutter: clamp(1rem, 2.4vw, 3rem);
   --layout-reading: min(100%, 72rem);
-  --layout-wide: min(100%, 88rem);
-  --layout-inline: max(var(--layout-gutter), calc((100% - 88rem) / 2));
+  --layout-wide: 100%;
+  --layout-inline: var(--layout-gutter);
   --space-1: clamp(0.5rem, 0.7vw, 0.75rem);
   --space-2: clamp(0.75rem, 1.2vw, 1.25rem);
   --space-3: clamp(1rem, 2vw, 2rem);
@@ -9162,9 +9162,9 @@ html[data-public] main[data-layout] {
 html[data-public] .at {
   --padX: var(--layout-inline);
 }
-html[data-public] .at-head > :is(.at-alert, .at-util, .at-base, #at-menu),
-html[data-public] .at-foot {
-  padding-inline: var(--layout-inline);
+html[data-public] .at-head {
+  --header-width: 100%;
+  --header-gutter: var(--layout-gutter);
 }
 html[data-public][data-shell-pending] .site-fallback { visibility: hidden; }
 html[data-public] .at-head .at-util {
