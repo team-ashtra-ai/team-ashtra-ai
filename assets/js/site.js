@@ -39,7 +39,15 @@
         .then((r) => r.text())
         .catch(() => null)
     : null;
-  const [labels, markup] = await Promise.all([labelsReady, shellReady]);
+  // Optional shared content and translations must never hold up unrelated
+  // controls. Floating actions can now initialise while these requests finish.
+  let labels = null;
+  labelsReady?.then((data) => {
+    labels = data;
+    const head = document.querySelector('.at-head');
+    const foot = document.querySelector('.at-foot');
+    if (portuguese && labels && head && foot) bilingual([head, foot])(true);
+  });
 
   // Keep the original strings so that changing language never resets a session or draft.
   function bilingual(nodes) {
@@ -81,8 +89,8 @@
     return (pt) => changes.forEach((change) => change(pt));
   }
 
-  function installNavigation() {
-    if (!markup || (portuguese && !labels)) return;
+  function installNavigation(markup) {
+    if (!markup) return;
     const template = document.createElement('template');
     template.innerHTML = markup;
     const header = template.content.querySelector('header.at-head');
@@ -116,7 +124,7 @@
     bottom.replaceWith(footer);
     if (portuguese) bilingual([header, footer])(true);
   }
-  if (isPublic) installNavigation();
+  if (isPublic) shellReady.then(installNavigation).catch(() => {});
   if (campus) runCampus();
   if (!isPublic) return;
 
