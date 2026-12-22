@@ -7502,6 +7502,64 @@
   .at-bottom > div {
     margin-right: auto;
   }
+  .at-foot .directory-icon {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: 0 0 auto;
+    color: var(--ui-metal);
+  }
+  .at-foot .at-dir summary,
+  .at-foot .at-bottom a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.48rem;
+    min-height: 44px;
+    line-height: 1.25;
+  }
+  .at-foot .at-dir summary span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .at-foot .at-dir summary:after {
+    margin-inline-start: auto;
+    flex: none;
+    font-size: 1rem;
+  }
+  .at-foot .at-dir details > a,
+  .prospect #atlas-list a:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 44px;
+  }
+  .at-foot .at-dir details > a::before,
+  .prospect #atlas-list a::before {
+    content: "";
+    width: 0.34rem;
+    height: 0.34rem;
+    flex: 0 0 auto;
+    border: solid var(--ui-metal);
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+    margin-inline: 0.12rem 0.15rem;
+  }
+  .at-foot .at-bottom { gap: 0.15rem 1rem; }
+  .at-foot .at-bottom a {
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+  .at-foot .at-bottom a:is(:hover, :focus-visible) span {
+    text-decoration: underline var(--ui-metal);
+    text-underline-offset: 0.27em;
+  }
+  @media (max-width: 80rem) {
+    .at-foot .at-bottom {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .at-foot .at-bottom > div { grid-column: 1/-1; margin-bottom: 0.5rem; }
+  }
   @media (max-width: 74rem) {
     .at-columns {
       grid-template-columns: 1fr;
@@ -7600,6 +7658,12 @@
       grid-column: 1/-1;
     }
   }
+  @media (max-width: 43rem) {
+    .at-foot .at-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4vw; }
+    .at-foot .at-dir summary,
+    .at-foot .at-bottom a { gap: 0.35rem; font-size: 0.88rem; }
+    .at-foot .directory-icon { width: 0.94rem; height: 0.94rem; }
+  }
   @media (max-width: 32rem) {
     .at-bottom {
       grid-template-columns: repeat(2, 1fr);
@@ -7609,6 +7673,7 @@
     }
   }
   @media (max-width: 23rem) {
+    .at-foot .at-dir { grid-template-columns: 1fr; }
     .at-foot .at-contacts > a {
       grid-template-columns: auto 1fr;
       row-gap: 0;
@@ -9027,92 +9092,6 @@ body.portuguese {
     .ashtra-tools .ashtra-tool:hover {
       transform: translateY(-2px);
     }
-  }
-}
-
-/* Small line drawings distinguish directory groups. A single fine chevron
-   marks links inside each group and keeps long Site Atlas lists quiet. */
-.at-foot .directory-icon {
-  width: 1.05rem;
-  height: 1.05rem;
-  flex: 0 0 auto;
-  color: var(--ui-metal);
-}
-.at-foot .at-dir summary,
-.at-foot .at-bottom a {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.48rem;
-  min-height: 44px;
-  line-height: 1.25;
-}
-.at-foot .at-dir summary span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.at-foot .at-dir summary:after {
-  margin-inline-start: auto;
-  flex: none;
-  font-size: 1rem;
-}
-.at-foot .at-dir details > a,
-.prospect #atlas-list a:not([hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-height: 44px;
-}
-.at-foot .at-dir details > a::before,
-.prospect #atlas-list a::before {
-  content: "";
-  width: 0.34rem;
-  height: 0.34rem;
-  flex: 0 0 auto;
-  border: solid var(--ui-metal);
-  border-width: 1.5px 1.5px 0 0;
-  transform: rotate(45deg);
-  margin-inline: 0.12rem 0.15rem;
-}
-.at-foot .at-bottom {
-  gap: 0.15rem 1rem;
-}
-.at-foot .at-bottom a {
-  font-size: 0.92rem;
-  text-decoration: none;
-}
-.at-foot .at-bottom a:is(:hover, :focus-visible) span {
-  text-decoration: underline var(--ui-metal);
-  text-underline-offset: 0.27em;
-}
-@media (max-width: 80rem) {
-  .at-foot .at-bottom {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .at-foot .at-bottom > div {
-    grid-column: 1/-1;
-    margin-bottom: 0.5rem;
-  }
-}
-@media (max-width: 43rem) {
-  .at-foot .at-bottom {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 4vw;
-  }
-  .at-foot .at-dir summary,
-  .at-foot .at-bottom a {
-    gap: 0.35rem;
-    font-size: 0.88rem;
-  }
-  .at-foot .directory-icon {
-    width: 0.94rem;
-    height: 0.94rem;
-  }
-}
-@media (max-width: 23rem) {
-  .at-foot .at-dir {
-    grid-template-columns: 1fr;
   }
 }
 
