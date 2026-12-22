@@ -5736,7 +5736,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: clamp(0.25rem, 0.65vw, 0.8rem);
-    font-size: clamp(0.78rem, 0.9vw, 0.94rem);
+    font-size: clamp(0.94rem, 1.12vw, 1.08rem);
     white-space: nowrap;
   }
   .at-head #at-menu > a:not(.at-action):not(.quick-contact) {
@@ -5747,8 +5747,8 @@
     gap: 0;
   }
   .at-head .at-group > details > summary {
-    width: 1.1rem;
-    min-width: 1.1rem;
+    width: 1.55rem;
+    min-width: 1.55rem;
     min-height: 2.8rem;
   }
   .at-head .at-panel {
@@ -5822,11 +5822,10 @@
       grid-column: 1/-1;
       grid-row: 2;
       width: 100%;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: stretch;
-      justify-content: flex-start;
-      gap: 0;
+      gap: 0 0.65rem;
       padding: 0.4rem 0 1rem;
       white-space: normal;
     }
@@ -5835,6 +5834,7 @@
     }
     .at-head #at-menu > a:not(.at-action):not(.quick-contact),
     .at-head .at-group {
+      grid-column: 1 / -1;
       width: 100%;
       box-sizing: border-box;
       border-top: 1px solid var(--header-line);
@@ -6133,9 +6133,8 @@
       white-space: nowrap;
     }
     .at-head .at-story > span > span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      white-space: normal;
+      text-wrap: balance;
     }
     .at-head .at-story svg {
       width: 0.8rem;
@@ -7229,7 +7228,7 @@
   }
   .at
     :is(
-      #at-menu a:not(.at-action):not(.at-mobile-whatsapp),
+      :where(#at-menu) a:not(.at-action):not(.quick-contact):not(.at-mobile-whatsapp),
       .at-group > details > summary,
       .at-utility-links a,
       .at-account > summary,
@@ -7239,8 +7238,6 @@
       .at-contacts a,
       .at-dir summary
     ) {
-    background-color: transparent;
-    border-color: transparent;
     text-decoration-line: underline;
     text-decoration-color: transparent;
     text-decoration-thickness: 1px;
@@ -7251,7 +7248,7 @@
   }
   .at
     :is(
-      #at-menu a:not(.at-action):not(.at-mobile-whatsapp),
+      :where(#at-menu) a:not(.at-action):not(.quick-contact):not(.at-mobile-whatsapp),
       .at-group > details > summary,
       .at-utility-links a,
       .at-account > summary,
@@ -7374,8 +7371,14 @@
   }
   .at-shortcuts span:after,
   .at-contacts a:not([href^="mailto"]) span:last-child:after {
-    content: " ↗";
-    color: var(--gold);
+    content: "";
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-left: 0.45em;
+    border-top: 1px solid var(--ui-metal);
+    border-right: 1px solid var(--ui-metal);
+    background: linear-gradient(135deg, transparent 44%, var(--ui-metal) 45% 55%, transparent 56%);
   }
   .at-sign .at-proof {
     font-size: 0.95rem;
@@ -7589,12 +7592,8 @@
     bottom: max(var(--edge), env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 3px;
-    background: var(--paper);
-    border: 1px solid var(--accent);
-    border-radius: 16px;
-    box-shadow: 0 5px 22px #00000038;
+    gap: 0.4rem;
+    padding: 0;
   }
   .ashtra-tools .ashtra-tool {
     display: grid;
@@ -7605,13 +7604,14 @@
     height: var(--control);
     min-height: 0;
     border: 0;
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--ink);
+    border-radius: var(--ui-radius);
+    background: var(--widget-bg);
+    color: var(--widget-fg);
+    box-shadow:
+      0 2px 8px #08050b4d,
+      inset 0 0 0 1px #ffffff40;
     cursor: pointer;
-    transition:
-      background-color var(--motion-fast),
-      color var(--motion-fast);
+    transition: transform 160ms ease;
   }
   .ashtra-tool:before {
     content: "";
@@ -7623,12 +7623,18 @@
   }
   .astra-whatsapp {
     --icon: url(/assets/icons/whatsapp.svg);
+    --widget-bg: #25d366;
+    --widget-fg: white;
   }
   .astra-edbot {
     --icon: url(/assets/icons/circle-help.svg);
+    --widget-bg: #503d4d;
+    --widget-fg: #f2ede4;
   }
   .astra-top {
     --icon: url(/assets/icons/arrow-up.svg);
+    --widget-bg: #c5a574;
+    --widget-fg: #17141c;
   }
   .ashtra-tools :focus-visible,
   .edbot-panel :focus-visible {
@@ -7819,10 +7825,7 @@
     }
     .ashtra-tools {
       --edge: 3px;
-      gap: 2px;
-      padding: 1px;
-      border-radius: 13px;
-      box-shadow: none;
+      gap: 0.35rem;
     }
     .at-foot :is(.at-bottom, .at-sign, .at-social) {
       flex-wrap: wrap;
@@ -8475,5 +8478,561 @@ header.site-fallback {
 @media (min-width: 74rem) {
   header.site-fallback {
     min-height: 12rem;
+  }
+}
+
+/* Shared interaction colours. School identity follows the page or signed-in course. */
+:root {
+  --ui-ground: #17141c;
+  --ui-panel: #292330;
+  --ui-ivory: #f2ede4;
+  --ui-metal: #c5a574;
+  --ui-radius: 0.55rem;
+  --ui-ink: #17141c;
+  --ui-line: color-mix(in srgb, var(--ui-metal) 32%, transparent);
+  --ui-shadow: 0 0.6rem 1.6rem #08050b44;
+}
+:root[data-school="english"],
+body.english {
+  --ui-ground: #111d19;
+  --ui-panel: #1b3027;
+  --ui-ivory: #efeee4;
+  --ui-metal: #be9266;
+}
+:root[data-school="portuguese"],
+body.portuguese {
+  --ui-ground: #101d27;
+  --ui-panel: #193441;
+  --ui-ivory: #f0e8d8;
+  --ui-metal: #d4ae68;
+}
+
+@media screen {
+  /* Primary, secondary, and editorial text actions. */
+  main :is(.actions .invitation, .finish .destination, .button, .planner),
+  body :is(main, dialog) button:not(.month-days button),
+  .at-head #at-menu > :is(.quick-contact, .at-action),
+  .edbot-panel button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0.62rem 1.05rem;
+    border-radius: var(--ui-radius);
+    font:
+      600 1rem/1.25 source-sans-3,
+      system-ui,
+      sans-serif;
+    letter-spacing: 0.01em;
+    text-align: center;
+    text-decoration: none;
+    background: transparent;
+    color: var(--ui-metal);
+    border: 1px solid var(--ui-metal);
+    box-shadow: none;
+    cursor: pointer;
+  }
+  main :is(.actions .invitation, .finish .destination, .button, .planner),
+  body main :is(button[type="submit"], #confirm-request, #enter, button[aria-selected="true"]),
+  .at-head #at-menu > .at-action {
+    background: var(--ui-metal);
+    color: var(--ui-ink);
+  }
+  body main :is(.connections a, .clear, .action-text) {
+    background: transparent;
+    color: var(--ui-ivory);
+    border: 0;
+    text-decoration: underline;
+    text-decoration-color: var(--ui-metal);
+    text-underline-offset: 0.3em;
+    text-decoration-thickness: 1px;
+  }
+  body main .clear {
+    padding-inline: 0.5rem;
+  }
+  .at-head #at-menu > :is(.quick-contact, .at-action) svg {
+    width: 1.12rem;
+    height: 1.12rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  /* Keep the primary destination visible without adding a second desktop contact link. */
+  @media (min-width: 74.001rem) {
+    .at-head #at-menu > .quick-contact {
+      display: none;
+    }
+  }
+  .at-head .at-util {
+    background: var(--ui-ground);
+    border: 1px solid var(--ui-line);
+    color: var(--ui-ivory);
+    box-shadow: none;
+  }
+  .at-head .at-util :is(.at-utility-links a, .at-account > summary, .read-language, #language) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--ui-ivory);
+    font-size: 0.93rem;
+  }
+  .at-head .at-util .at-utility-links svg,
+  .at-head .at-util .at-account > summary svg {
+    color: var(--ui-metal);
+    stroke: currentColor;
+    opacity: 1;
+    width: 1.08rem;
+    height: 1.08rem;
+  }
+  .at-head .at-util .at-language-switch {
+    border-color: var(--ui-line);
+  }
+  .at-head .at-util .at-account[open] > summary {
+    background: var(--ui-panel);
+    color: var(--ui-ivory);
+  }
+  .at-head .at-util .at-account > summary::after {
+    color: var(--ui-metal);
+  }
+  .at-head .at-util .at-account > summary {
+    border: 1px solid var(--ui-metal);
+    border-radius: var(--ui-radius);
+    padding: 0 0.75rem;
+    min-height: 38px;
+  }
+  .at-head .at-util .at-account > div,
+  .at-head .at-base #at-menu .at-panel {
+    background: var(--ui-panel);
+    color: var(--ui-ivory);
+    border: 1px solid var(--ui-line);
+    box-shadow: var(--ui-shadow);
+    border-radius: var(--ui-radius);
+  }
+  .at-head .at-util .at-account > div {
+    right: 0;
+    left: auto;
+    max-width: calc(100vw - 3rem);
+  }
+  .at-head .at-util .at-account > div a {
+    min-height: 44px;
+    color: var(--ui-ivory);
+  }
+  .at-head #at-menu .at-group > details > summary:after {
+    color: var(--ui-metal);
+  }
+  .at-head #at-menu a:not(.at-action)[aria-current="page"],
+  .at-head .at-util a[aria-current="page"] {
+    color: var(--ui-ivory);
+    text-decoration: underline 2px var(--ui-metal);
+    text-underline-offset: 0.35em;
+  }
+  @media (max-width: 74rem) {
+    .at-head #at-menu {
+      font-size: 1rem;
+    }
+    .at-head .at-base .at-toggle:not([hidden]) {
+      width: auto;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0.4rem 0.75rem;
+      gap: 0.55rem;
+      border: 1px solid var(--ui-metal);
+      border-radius: var(--ui-radius);
+      background: var(--ui-ground);
+      color: var(--ui-ivory);
+      box-shadow: none;
+      font:
+        600 0.95rem/1.2 source-sans-3,
+        system-ui,
+        sans-serif;
+    }
+    .at-head .at-base .at-toggle:after {
+      color: var(--ui-metal);
+      width: 1rem;
+      height: 0.8rem;
+    }
+    .at-head .at-base .at-toggle[aria-expanded="true"]:after {
+      height: 1rem;
+    }
+    .at-head #at-menu > .at-group,
+    .at-head #at-menu > a:not(.at-action):not(.quick-contact) {
+      border-top: 1px solid var(--ui-line);
+    }
+    .at-head #at-menu .at-group > a,
+    .at-head #at-menu .at-panel a {
+      min-height: 44px;
+      color: var(--ui-ivory);
+    }
+    .at-head #at-menu > :is(.quick-contact, .at-action) {
+      display: flex;
+      min-width: 0;
+      width: 100%;
+      min-height: 46px;
+      margin: 0.85rem 0 0;
+      padding: 0.6rem 0.3rem;
+    }
+    .at-head #at-menu > .quick-contact {
+      grid-column: 1;
+    }
+    .at-head #at-menu > .at-action {
+      grid-column: 2;
+    }
+    .at-head #at-menu > .at-mobile-whatsapp {
+      display: none;
+    }
+    .at-head .at-base #at-menu .at-panel {
+      padding: 0.6rem;
+      box-shadow: none;
+    }
+  }
+  @media (max-width: 48rem) {
+    .at-head .at-util {
+      gap: 0.25rem;
+      padding: 0.12rem 0.25rem;
+    }
+    .at-head .at-util .at-utility-links {
+      gap: 0.25rem;
+    }
+    .at-head .at-util .at-utility-links a {
+      min-height: 44px;
+      font-size: 0.85rem;
+    }
+    .at-head .at-util .at-account > summary {
+      padding-inline: 0.5rem;
+      font-size: 0.85rem;
+    }
+  }
+  @media (max-width: 34rem) {
+    .at-head .at-util .at-account > summary span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .at-head .at-util .at-account > summary {
+      width: 44px;
+      min-width: 44px;
+      padding: 0;
+    }
+    .at-head .at-util .at-utility-links svg,
+    .at-head .at-util .at-account > summary svg {
+      width: 19px;
+      height: 19px;
+    }
+  }
+
+  /* Let longer translations wrap instead of hiding the end of a notice. */
+  .at-head.at .at-alert[hidden] {
+    display: none;
+  }
+  .at-head.at .at-alert:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    background: #d9ba87;
+    color: var(--ui-ink);
+    padding: 0.15rem clamp(0.35rem, 3vw, 3rem);
+    gap: 0.15rem;
+    font:
+      600 1rem/1.25 source-sans-3,
+      system-ui,
+      sans-serif;
+  }
+  .at-head.at .at-alert .at-story {
+    color: var(--ui-ink);
+    white-space: normal;
+  }
+  .at-head.at .at-alert .at-story > span {
+    white-space: normal;
+    min-width: 0;
+  }
+  .at-head.at .at-alert .at-story a {
+    color: var(--ui-ink);
+    background: none;
+    min-height: 36px;
+    max-width: none;
+    padding: 0.25rem 0.45rem;
+    border: 0;
+    box-shadow: none;
+    font-size: 0.96em;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.23em;
+    text-decoration-thickness: 1.5px;
+    white-space: normal;
+    text-align: center;
+  }
+  .at-head.at .at-alert button:not([hidden]) {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    color: var(--ui-ink);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    cursor: pointer;
+  }
+  .at-head.at .at-alert button svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+  }
+  @media (max-width: 46rem) {
+    .at-head.at .at-alert:not([hidden]) {
+      font-size: 0.9rem;
+      padding: 0.2rem 0.45rem;
+      gap: 0;
+    }
+    .at-head.at .at-alert .at-story {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 35%);
+      gap: 0.25rem;
+    }
+    .at-head.at .at-alert .at-story a {
+      padding: 0.2rem 0;
+      overflow-wrap: anywhere;
+    }
+    .at-head.at .at-alert .at-story > span svg {
+      display: none;
+    }
+    .at-head.at .at-alert button:not([hidden]) {
+      width: 32px;
+      min-width: 32px;
+    }
+  }
+
+  /* Forms, native selectors, detail panels and the private workspace. */
+  body
+    :is(main, dialog)
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="submit"]),
+      select,
+      textarea
+    ) {
+    color-scheme: dark;
+    background-color: var(--ui-panel);
+    color: var(--ui-ivory);
+    border: 1px solid color-mix(in srgb, var(--ui-metal) 78%, var(--ui-ground));
+    border-radius: var(--ui-radius);
+    min-height: 46px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.65rem 0.8rem;
+    font:
+      400 1rem/1.4 source-sans-3,
+      system-ui,
+      sans-serif;
+  }
+  body main textarea {
+    resize: vertical;
+  }
+  body :is(input, textarea)::placeholder {
+    color: var(--ui-ivory);
+    opacity: 0.76;
+  }
+  body :is(progress, input[type="checkbox"], input[type="radio"], input[type="range"]) {
+    accent-color: var(--ui-metal);
+  }
+  body main :is(input, textarea, select):is([aria-invalid="true"], :user-invalid) {
+    border-color: #ffa69c;
+  }
+  body :is(main, dialog) details > summary {
+    cursor: pointer;
+    min-height: 44px;
+  }
+  body main details > summary::marker {
+    color: var(--ui-metal);
+  }
+  body main details[open] > summary {
+    text-decoration: underline var(--ui-metal);
+    text-underline-offset: 0.3em;
+  }
+  body :is(dialog.edbot-panel, [role="dialog"], [role="tooltip"], .cookie-banner) {
+    background: var(--ui-panel);
+    color: var(--ui-ivory);
+    border: 1px solid var(--ui-metal);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow);
+  }
+  dialog::backdrop {
+    background: #08070cc9;
+  }
+  body :is([role="status"], [role="alert"]):not(:empty):not(.at-feedback) {
+    border-inline-start: 3px solid var(--ui-metal);
+    padding-inline-start: 0.75rem;
+  }
+  body :is([role="alert"], [data-status="error"]) {
+    --ui-metal: #ffa69c;
+  }
+  body [data-status="success"] {
+    --ui-metal: #97dab7;
+  }
+  body [data-status="warning"] {
+    --ui-metal: #ffce77;
+  }
+  body
+    :is(main, dialog)
+    :is(button, [role="tab"]):is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) {
+    background: var(--ui-metal);
+    color: var(--ui-ink);
+  }
+  body :is(button, input, select, textarea):disabled {
+    opacity: 0.62;
+    cursor: not-allowed;
+  }
+  body [aria-busy="true"] {
+    cursor: progress;
+  }
+  .ashtra-tools .astra-whatsapp::before {
+    filter: drop-shadow(0 1px 1px #084f32);
+  }
+  @media (forced-colors: active) {
+    .ashtra-tools .ashtra-tool {
+      border: 1px solid ButtonText;
+    }
+    .ashtra-tools .ashtra-tool::before {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+  }
+  body :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #ffe3a6 !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px #17141c !important;
+  }
+  @media (hover: hover) {
+    body :is(button, .button, .invitation, .destination, .planner):not(:disabled):hover {
+      filter: brightness(1.1);
+    }
+    .at-head .at-util :is(a, summary):hover,
+    body main .home-text-link:hover {
+      text-decoration: underline var(--ui-metal);
+    }
+    .at-head.at .at-alert button:not([hidden]):hover {
+      background: #17141c15;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    body :is(button, .button, .invitation, .destination, .planner, summary) {
+      transition:
+        background-color 0.16s,
+        color 0.16s,
+        transform 0.16s;
+    }
+    body :is(button, .button, .invitation, .destination, .planner):not(:disabled):active {
+      transform: translateY(1px);
+    }
+    .ashtra-tools .ashtra-tool:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* Small line drawings distinguish directory groups. A single fine chevron
+   marks links inside each group and keeps long Site Atlas lists quiet. */
+.at-foot .directory-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: 0 0 auto;
+  color: var(--ui-metal);
+}
+.at-foot .at-dir summary,
+.at-foot .at-bottom a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.48rem;
+  min-height: 44px;
+  line-height: 1.25;
+}
+.at-foot .at-dir summary span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.at-foot .at-dir summary:after {
+  margin-inline-start: auto;
+  flex: none;
+  font-size: 1rem;
+}
+.at-foot .at-dir details > a,
+.prospect #atlas-list a:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+}
+.at-foot .at-dir details > a::before,
+.prospect #atlas-list a::before {
+  content: "";
+  width: 0.34rem;
+  height: 0.34rem;
+  flex: 0 0 auto;
+  border: solid var(--ui-metal);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  margin-inline: 0.12rem 0.15rem;
+}
+.at-foot .at-bottom {
+  gap: 0.15rem 1rem;
+}
+.at-foot .at-bottom a {
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+.at-foot .at-bottom a:is(:hover, :focus-visible) span {
+  text-decoration: underline var(--ui-metal);
+  text-underline-offset: 0.27em;
+}
+@media (max-width: 80rem) {
+  .at-foot .at-bottom {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .at-foot .at-bottom > div {
+    grid-column: 1/-1;
+    margin-bottom: 0.5rem;
+  }
+}
+@media (max-width: 43rem) {
+  .at-foot .at-bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4vw;
+  }
+  .at-foot .at-dir summary,
+  .at-foot .at-bottom a {
+    gap: 0.35rem;
+    font-size: 0.88rem;
+  }
+  .at-foot .directory-icon {
+    width: 0.94rem;
+    height: 0.94rem;
+  }
+}
+@media (max-width: 23rem) {
+  .at-foot .at-dir {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 22rem) {
+  .at-head .at-util .at-utility-links a span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

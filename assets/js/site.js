@@ -175,6 +175,16 @@
       }
       link.href = url.href;
     }
+    // Compact utility controls retain their accessible names when labels collapse.
+    function nameUtilities() {
+      for (const link of head.querySelectorAll('.at-utility-links a, .at-account > summary')) {
+        const label = link.textContent.trim();
+        link.title = label;
+        link.setAttribute('aria-label', label);
+      }
+    }
+    nameUtilities();
+    document.addEventListener('campus-language', () => queueMicrotask(nameUtilities));
     const bar = head.querySelector('.at-alert');
     if (bar) {
       const key = 'ashtra.notice.dismissed';
@@ -194,6 +204,30 @@
         dismissed = localStorage.getItem(key) === '1';
       } catch {}
 
+      const rotationControl = bar.querySelector('[data-rotation]');
+      function updateRotation() {
+        if (!rotationControl) return;
+        const pt = document.documentElement.lang === 'pt-BR';
+        const name = paused
+          ? pt
+            ? 'Retomar avisos'
+            : 'Resume announcements'
+          : pt
+            ? 'Pausar avisos'
+            : 'Pause announcements';
+        rotationControl.hidden = available.length < 2;
+        rotationControl.title = name;
+        rotationControl.setAttribute('aria-label', name);
+        rotationControl.setAttribute('aria-pressed', String(paused));
+      }
+      if (rotationControl)
+        rotationControl.onclick = () => {
+          paused = !paused;
+          if (!paused) move(1, true);
+          updateRotation();
+          schedule();
+        };
+      document.addEventListener('campus-language', updateRotation);
       function schedule() {
         clearTimeout(rotation);
         if (
@@ -239,6 +273,7 @@
         const focused = document.activeElement;
         bar.hidden = dismissed || !available.length;
         dismiss.hidden = false;
+        updateRotation();
         if (bar.contains(focused)) {
           if (bar.hidden) focusHeader();
           else if (active?.contains(focused) && !available.includes(active)) dismiss.focus();
@@ -251,6 +286,7 @@
       motion.addEventListener('change', () => {
         if (motion.matches) {
           paused = true;
+          updateRotation();
           schedule();
         }
       });
@@ -313,6 +349,7 @@
         : 'Menu';
     }
     display(small.matches && location.hash === '#at-menu');
+    document.addEventListener('campus-language', () => display(false));
     small.addEventListener('change', () => display(false));
     toggle.onclick = () => display(menu.hidden);
     for (const box of boxes) {
@@ -483,7 +520,7 @@
         ),
       ],
     ];
-    const openLabel = t('Open EdBot', 'Abrir EdBot');
+    const openLabel = t('Help · Open EdBot', 'Ajuda · Abrir EdBot');
     const topLabel = t('Back to top', 'Voltar ao início');
     const tools = document.createElement('div');
     tools.className = 'ashtra-tools';
@@ -1315,6 +1352,7 @@
       if (busy) return;
       verified('');
       if (!review.hidden) edit.click();
+      result.dataset.status = 'warning';
       result.textContent = cannotVerify;
     }
     function loadVerification() {
@@ -1325,6 +1363,7 @@
           widget = window.turnstile.render('#verification', {
             sitekey,
             action: 'student_intake',
+            theme: 'dark',
             size: by('verification').clientWidth < 300 ? 'compact' : 'flexible',
             language: locale,
             callback: verified,
@@ -1439,11 +1478,14 @@
       if (busy || !request) return;
       if (!proof) return;
       busy = send.disabled = edit.disabled = true;
+      review.setAttribute('aria-busy', 'true');
+      delete result.dataset.status;
       result.textContent = text('Submitting…', 'Enviando…');
       try {
         const code = await submitToSchool(english ? 'english' : 'portuguese', request, proof);
         if (code !== 202) throw Error();
         review.hidden = true;
+        result.dataset.status = 'success';
         result.tabIndex = -1;
         result.focus();
         result.textContent =
@@ -1457,7 +1499,10 @@
         busy = edit.disabled = false;
         edit.click();
         resetProof();
+        result.dataset.status = 'error';
         result.textContent = failure;
+      } finally {
+        review.removeAttribute('aria-busy');
       }
     };
     desk.hidden = false;
