@@ -9131,6 +9131,39 @@ body.portuguese {
   }
 }
 
+/* Sitewide public layout tokens. Components can vary in composition while
+   sharing the same fluid page edges, reading measure and vertical rhythm. */
+html[data-public] {
+  --layout-gutter: clamp(1rem, 4vw, 3.5rem);
+  --layout-reading: min(100%, 72rem);
+  --layout-wide: min(100%, 88rem);
+  --space-1: clamp(0.5rem, 0.7vw, 0.75rem);
+  --space-2: clamp(0.75rem, 1.2vw, 1.25rem);
+  --space-3: clamp(1rem, 2vw, 2rem);
+  --space-4: clamp(1.5rem, 3.2vw, 3rem);
+  --space-5: clamp(2rem, 5vw, 4.5rem);
+}
+html[data-public] .wrap {
+  width: min(calc(100% - var(--layout-gutter) - var(--layout-gutter)), var(--layout-wide));
+  margin-inline: auto;
+}
+html[data-public] main[data-layout] {
+  --measure: var(--layout-gutter);
+  --trim: var(--space-4);
+  --opening: clamp(2.1rem, 4.5vw, 4.85rem);
+  width: min(calc(100% - var(--layout-gutter) - var(--layout-gutter)), var(--layout-wide));
+  margin-inline: auto;
+}
+html[data-public] .at {
+  --padX: max(var(--layout-gutter), (100% - 88rem) / 2);
+}
+html[data-public] .at-foot {
+  padding-inline: var(--padX);
+}
+html[data-public] footer:not(.at-foot) {
+  padding: var(--space-5) var(--layout-gutter) var(--space-3);
+}
+
 @media (max-width: 22rem) {
   .at-head .at-util .at-utility-links a span {
     position: absolute;
