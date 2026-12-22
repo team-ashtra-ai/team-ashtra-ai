@@ -9227,7 +9227,6 @@ html[data-public] .at-head .at-logo img {
   height: clamp(2.5rem, 3vw, 3rem);
 }
 html[data-public] .at-head .at-base { min-height: clamp(4.25rem, 5.2vw, 5rem); }
-html[data-public][data-shell-pending] .site-fallback { visibility: hidden; }
 html[data-public] .at-head .at-util {
   border: 0;
   border-radius: 0;

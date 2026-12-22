@@ -90,7 +90,7 @@
   }
 
   function installNavigation(markup) {
-    if (!markup) return;
+    if (!markup) return false;
     const template = document.createElement('template');
     template.innerHTML = markup;
     const header = template.content.querySelector('header.at-head');
@@ -108,7 +108,7 @@
       !bottom ||
       !header.querySelector('#at-menu')
     )
-      return;
+      return false;
     if (campus) {
       picker.replaceWith(previous.querySelector('#language'));
       account.append(previous.querySelector('#logout'));
@@ -123,10 +123,11 @@
     previous.replaceWith(header);
     bottom.replaceWith(footer);
     if (portuguese) bilingual([header, footer])(true);
+    return true;
   }
   if (isPublic)
     shellReady.then((markup) => {
-      installNavigation(markup);
+      if (installNavigation(markup)) initNavigation();
       delete root.dataset.shellPending;
     }).catch(() => {
       delete root.dataset.shellPending;
@@ -152,7 +153,7 @@
   }
 
   /* Navigation, announcements, keyboard controls and reading language */
-  (() => {
+  function initNavigation() {
     const head = document.querySelector('.at-head');
     if (!head) return;
     // Native fragment navigation cannot always reveal nested closed details.
@@ -403,7 +404,7 @@
         (index + (['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1) + stops.length) % stops.length
       ].focus();
     });
-  })();
+  }
 
   /* Quick actions and the local student guide */
   /* EdBot is a local guide. Only a visitor following a link leaves this page. */

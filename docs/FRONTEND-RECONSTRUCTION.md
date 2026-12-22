@@ -13,6 +13,12 @@
 
 The terminal public typography rule sized every `summary` inside every `main[data-layout]` as a section heading. That selector included disclosure summaries used for FAQs and other interactions. It now targets `h2` only. The existing component rules continue to own disclosure typography. The fix is in commit `fee49d0b` on `main`.
 
+## Phase 2 progress
+
+- Navigation initialization now runs after the asynchronous shared partial has been installed. Previously it ran once against the pre-install DOM, found no `.at-head`, and returned before wiring the mobile menu, announcement rotation, keyboard controls and active-page state. See the current shell milestone commit.
+- The pending state no longer hides the styled static fallback. A delayed or failed request keeps the page's direct sitemap, language, contact and privacy links visible until the full shell replaces them.
+- Local Chrome renders of the homepage at 1440px and 390px show the loaded shell and existing visual identity. Keyboard and blocked-network interaction checks remain part of this phase.
+
 ## Reconstruction plan
 
 1. **Map and baseline the current contract.** Inventory each public route's layout variant, content structures, interactive controls, language pair, asset use and loaded behaviour. Capture the existing visual direction at agreed representative widths, including 320/390, tablet, 1280, 1440 and ultrawide; distinguish intentional art direction from defects.
