@@ -555,9 +555,23 @@
     --sea: #103f61;
     --serif: AshtraDisplay, Georgia, serif;
     --sans: AshtraSans, system-ui, sans-serif;
-    --gutter: clamp(18px, 5.2vw, 84px);
-    --section: clamp(42px, 6vw, 88px);
+    --layout-gutter: clamp(1rem, 3vw, 4rem);
+    --layout-shell: 112rem;
+    --layout-reading: 62ch;
+    --layout-wide: min(100%, 100rem);
+    --layout-edge: max(var(--layout-gutter), calc((100% - var(--layout-shell)) / 2));
+    --layout-inline: var(--layout-edge);
+    --gutter: var(--layout-gutter);
+    --section: clamp(3.5rem, 7vw, 7rem);
     --pad: clamp(20px, 3vw, 44px);
+    --type-display: clamp(2.8rem, 6.5vw, 5rem);
+    --control-size: 2.75rem;
+    --space-1: clamp(0.5rem, 0.7vw, 0.75rem);
+    --space-2: clamp(0.75rem, 1.2vw, 1.25rem);
+    --space-3: clamp(1rem, 2vw, 2rem);
+    --space-4: clamp(1.5rem, 3.2vw, 3rem);
+    --space-5: clamp(2rem, 5vw, 4.5rem);
+    --focus-ring: #176e77;
     --radius: 4px;
     --speed: 0.18s;
   }
@@ -9102,25 +9116,7 @@ body.portuguese {
   }
 }
 
-/* Sitewide public layout tokens. Components can vary in composition while
-   sharing the same fluid page edges, reading measure and vertical rhythm. */
-html[data-public] {
-  --layout-gutter: clamp(1rem, 3vw, 4rem);
-  --layout-shell: 112rem;
-  --layout-reading: 62ch;
-  --layout-wide: min(100%, 100rem);
-  --layout-edge: max(var(--layout-gutter), calc((100% - var(--layout-shell)) / 2));
-  --layout-inline: var(--layout-edge);
-  --focus-ring: #176e77;
-  --type-display: clamp(2.8rem, 6.5vw, 5rem);
-  --control-size: 2.75rem;
-  --space-1: clamp(0.5rem, 0.7vw, 0.75rem);
-  --space-2: clamp(0.75rem, 1.2vw, 1.25rem);
-  --space-3: clamp(1rem, 2vw, 2rem);
-  --space-4: clamp(1.5rem, 3.2vw, 3rem);
-  --space-5: clamp(2rem, 5vw, 4.5rem);
-  --space-section: clamp(3.5rem, 7vw, 7rem);
-}
+/* Public component foundations. Shared tokens live with the public base above. */
 html[data-public] :where(main, header, footer, section, article, nav, aside, figure, form, fieldset) {
   min-width: 0;
 }
@@ -9168,7 +9164,7 @@ html[data-public] main[data-layout="parent-home"] :is(
   .home-journal,
   .home-contact
 ) {
-  padding-block: var(--space-section);
+  padding-block: var(--section);
 }
 html[data-public] .at-head .at-logo img {
   width: clamp(2.5rem, 3vw, 3rem);
