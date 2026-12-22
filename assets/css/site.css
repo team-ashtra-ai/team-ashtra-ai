@@ -7579,7 +7579,7 @@
     }
   }
   .ashtra-tools {
-    --control: clamp(42px, calc(38px + 0.65vw), 48px);
+    --control: var(--control-size, clamp(42px, calc(38px + 0.65vw), 48px));
     --edge: clamp(0.6rem, 1.15vw, 1.25rem);
     position: fixed;
     z-index: 40;
@@ -9130,9 +9130,15 @@ body.portuguese {
    sharing the same fluid page edges, reading measure and vertical rhythm. */
 html[data-public] {
   --layout-gutter: clamp(1rem, 3vw, 4rem);
+  --layout-shell: min(100%, 112rem);
   --layout-reading: min(100%, 72rem);
   --layout-wide: 100%;
   --layout-inline: var(--layout-gutter);
+  --type-display: clamp(2.75rem, 7vw, 7rem);
+  --type-title: clamp(2.35rem, 5vw, 5rem);
+  --type-section: clamp(1.75rem, 3vw, 2.65rem);
+  --type-subsection: clamp(1.3rem, 2vw, 1.75rem);
+  --control-size: clamp(2.75rem, 3.2vw, 3.25rem);
   --space-1: clamp(0.5rem, 0.7vw, 0.75rem);
   --space-2: clamp(0.75rem, 1.2vw, 1.25rem);
   --space-3: clamp(1rem, 2vw, 2rem);
@@ -9163,9 +9169,19 @@ html[data-public] .at {
   --padX: var(--layout-inline);
 }
 html[data-public] .at-head {
-  --header-width: min(100%, 112rem);
+  --header-width: var(--layout-shell);
   --header-gutter: var(--layout-gutter);
 }
+html[data-public] :is(main[data-layout] h1, main[data-layout] .home-cover h1) {
+  font-size: var(--type-title);
+}
+html[data-public] main[data-layout] :is(h2, summary) { font-size: var(--type-section); }
+html[data-public] main[data-layout] h3 { font-size: var(--type-subsection); }
+html[data-public] .at-head .at-logo img {
+  width: clamp(2.5rem, 3vw, 3rem);
+  height: clamp(2.5rem, 3vw, 3rem);
+}
+html[data-public] .at-head .at-base { min-height: clamp(4.25rem, 5.2vw, 5rem); }
 html[data-public][data-shell-pending] .site-fallback { visibility: hidden; }
 html[data-public] .at-head .at-util {
   border: 0;
