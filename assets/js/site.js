@@ -9,6 +9,83 @@
   const campus = root.hasAttribute('data-campus');
   const isPublic = root.hasAttribute('data-public');
   const portuguese = root.lang === 'pt-BR';
+  // Shared, progressive validation for standalone and dynamically rendered forms.
+  // The multi-step public intake has richer step-specific feedback below.
+  if (campus || isPublic) {
+    const seen = new WeakSet();
+    const touched = new WeakSet();
+    const br = root.lang.toLowerCase().startsWith('pt');
+    const copy = br
+      ? { valid: 'Tudo certo.', required: 'Preencha este campo.', bad: 'Confira este campo.' }
+      : { valid: 'Looks good.', required: 'Please complete this field.', bad: 'Check this field.' };
+    const messageFor = (field) => {
+      const v = field.validity;
+      if (v.valueMissing) return copy.required;
+      if (v.typeMismatch) return br ? 'Informe um endereço de e-mail válido.' : 'Enter a valid email address.';
+      if (v.tooShort) return br ? 'Acrescente mais alguns caracteres.' : 'Add a few more characters.';
+      if (v.tooLong) return br ? 'Reduza o texto para continuar.' : 'Shorten this text to continue.';
+      if (v.rangeUnderflow || v.rangeOverflow || v.stepMismatch) return br ? 'Escolha um valor dentro do intervalo permitido.' : 'Choose a value within the allowed range.';
+      if (v.patternMismatch) return br ? 'Confira o formato informado.' : 'Check the format you entered.';
+      return field.validationMessage || copy.bad;
+    };
+    const paint = (field) => {
+      if (!field.matches('input, select, textarea') || field.disabled || field.type === 'hidden') return;
+      const form = field.form;
+      if (!form || form.id === 'study-request') return;
+      let note = field.nextElementSibling?.classList.contains('field-feedback') ? field.nextElementSibling : null;
+      if (!note) {
+        note = document.createElement('small');
+        note.className = 'field-feedback';
+        note.id = 'field-feedback-' + Math.random().toString(36).slice(2);
+        note.setAttribute('aria-live', 'polite');
+        field.insertAdjacentElement('afterend', note);
+        const ids = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        field.setAttribute('aria-describedby', [...ids, note.id].join(' '));
+      }
+      const valid = field.checkValidity();
+      const value = field.type === 'checkbox' || field.type === 'radio' ? field.checked : !!String(field.value).trim();
+      field.setAttribute('aria-invalid', String(!valid));
+      field.classList.toggle('is-valid', valid && value);
+      note.dataset.state = valid ? (value ? 'valid' : '') : 'invalid';
+      note.textContent = valid ? (value ? copy.valid : '') : messageFor(field);
+    };
+    const setup = (form) => {
+      if (seen.has(form) || form.id === 'study-request') return;
+      seen.add(form);
+      form.addEventListener('focusout', (event) => {
+        if (!event.target.matches?.('input, select, textarea')) return;
+        touched.add(event.target);
+        paint(event.target);
+      });
+      form.addEventListener('input', (event) => {
+        if (event.target.matches?.('input, select, textarea') && touched.has(event.target)) paint(event.target);
+      });
+      form.addEventListener('change', (event) => {
+        if (!event.target.matches?.('input, select, textarea')) return;
+        touched.add(event.target);
+        paint(event.target);
+      });
+      form.addEventListener('invalid', (event) => {
+        if (!event.target.matches?.('input, select, textarea')) return;
+        touched.add(event.target);
+        paint(event.target);
+      }, true);
+      form.addEventListener('submit', () => {
+        form.querySelectorAll('input, select, textarea').forEach((field) => {
+          touched.add(field);
+          paint(field);
+        });
+      }, true);
+    };
+    const scan = (node = document) => {
+      if (node.matches?.('form')) setup(node);
+      node.querySelectorAll?.('form').forEach(setup);
+    };
+    scan();
+    new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node.nodeType === 1) scan(node);
+    }))).observe(document.documentElement, { childList: true, subtree: true });
+  }
   const config = {
     api: 'https://girhytnjqizlklfpynkk.supabase.co',
     sitekey: '0x4AAAAAAG44PT98VVqgXTNr',
@@ -113,9 +190,16 @@
 
   // A small editorial rule marks section transitions without holding up content.
   function initGoldDividers() {
-    const sections = document.querySelectorAll(
-      'main[data-layout] .chapter, main.revamp-page > section'
-    );
+    let sections = [...document.querySelectorAll('main section, main article, main .chapter, main > .finish')];
+    // A few compact utility pages have no section/article markup; mark their
+    // principal content blocks so the shared visual signature still appears.
+    for (const main of document.querySelectorAll('main')) {
+      if (main.querySelector('section, article, .chapter, .finish')) continue;
+      sections.push(...[...main.children].filter((node) =>
+        !node.matches('nav, .front, form, script, style')
+      ));
+    }
+    sections = [...new Set(sections)];
     if (!sections.length) return;
     for (const section of sections) {
       const divider = document.createElement('span');
