@@ -6408,8 +6408,14 @@
     z-index: 2;
     max-width: min(48rem, calc(100% - var(--tool-margin, 0px)));
   }
+  .home-cover .home-cover-kicker {
+    margin: 0 0 clamp(0.8rem, 2vw, 1.5rem);
+    color: #f0c878;
+    font-size: clamp(0.68rem, 0.9vw, 0.8rem);
+    letter-spacing: 0.15em;
+  }
   .home-cover h1 {
-    margin: 0 0 1.2rem;
+    margin: 0 0 0.65rem;
     color: #fff;
     font: 400 clamp(4rem, 11vw, 9rem) / 0.9 var(--serif);
     letter-spacing: -0.045em;
