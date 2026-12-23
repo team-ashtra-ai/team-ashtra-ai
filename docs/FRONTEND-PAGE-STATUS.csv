@@ -1,5 +1,5 @@
 route,language,data_layout,composition_status,responsive_status
-/,en,parent-home,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/,en,editorial-home,"Eight-chapter editorial homepage rebuilt; bilingual discovery and review controls added","Chrome checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no horizontal overflow; images and controls checked"
 /403/,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /404.html,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /404/,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
@@ -229,7 +229,7 @@ route,language,data_layout,composition_status,responsive_status
 /portuguese/residency/,en,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pricing/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /proficiency/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/pt-br/,pt-BR,parent-home,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/pt-br/,pt-BR,editorial-home,"Eight-chapter editorial homepage rebuilt; Portuguese discovery and review controls added","Chrome checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no horizontal overflow; images and controls checked"
 /pt-br/403/,pt-BR,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/404/,pt-BR,,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/500/,pt-BR,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow

@@ -3787,3 +3787,88 @@
     paint();
   }
 })();
+
+/* Homepage editorial discovery and testimonial controls. */
+(() => {
+  const page = document.querySelector('main[data-home-editorial]');
+  if (!page) return;
+  const pt = document.documentElement.lang.toLowerCase().startsWith('pt');
+  const goals = {
+    university: {
+      title: pt ? 'Apresente sua candidatura à universidade com autenticidade.' : 'Make a university application your own.',
+      copy: pt ? 'Organize seus interesses acadêmicos e desenvolva o inglês necessário para expressá-los com clareza em candidaturas, textos e entrevistas.' : 'Bring your academic interests into focus, then work on the English needed to express them clearly in applications, essays and interviews.',
+      links: pt ? [['Candidaturas universitárias','/pt-br/english/university-applications/'],['Redação acadêmica','/pt-br/english/academic-writing/'],['Entrevistas universitárias','/pt-br/english/university-interviews/'],['IELTS Academic','/pt-br/english/ielts/academic/']] : [['University applications','/english/university-applications/'],['Academic writing','/english/academic-writing/'],['University interviews','/english/university-interviews/'],['IELTS Academic','/english/ielts/academic/']]
+    },
+    career: {
+      title: pt ? 'Prepare o idioma para as situações que fazem parte do seu trabalho.' : 'Prepare for the language your work asks of you.',
+      copy: pt ? 'Pratique reuniões, comunicação com clientes, escrita profissional ou uma entrevista para a próxima etapa da sua carreira.' : 'Practise meetings, client communication, professional writing or an interview for the next stage of your career.',
+      links: pt ? [['Inglês profissional','/pt-br/english/academic/'],['Português profissional','/pt-br/portuguese/professional/'],['Entrevistas profissionais','/pt-br/english/professional-interviews/'],['Aulas personalizadas','/pt-br/courses/customised/']] : [['Professional English','/english/academic/'],['Professional Portuguese','/portuguese/professional/'],['Professional interviews','/english/professional-interviews/'],['Customised tuition','/courses/customised/']]
+    },
+    exams: {
+      title: pt ? 'Escolha a preparação adequada ao exame que você fará.' : 'Study for the examination you intend to take.',
+      copy: pt ? 'Desenvolva habilidades específicas, pratique tarefas e use devolutivas para decidir onde concentrar o trabalho.' : 'Develop specific skills, practise tasks and use feedback to decide where to focus your work.',
+      links: pt ? [['IELTS','/pt-br/english/ielts/'],['IELTS Academic','/pt-br/english/ielts/academic/'],['IELTS General Training','/pt-br/english/ielts/general/'],['Celpe-Bras','/pt-br/portuguese/celpe-bras/']] : [['IELTS','/english/ielts/'],['IELTS Academic','/english/ielts/academic/'],['IELTS General Training','/english/ielts/general/'],['Celpe-Bras','/portuguese/celpe-bras/']]
+    },
+    travel: {
+      title: pt ? 'Prepare-se para participar mais durante uma viagem.' : 'Prepare to take part more fully when you travel.',
+      copy: pt ? 'Conversação e situações práticas podem ajudar você a fazer perguntas, compreender respostas e se aproximar da vida cotidiana de um lugar.' : 'Conversation and practical situations can help you ask questions, understand replies and engage with the everyday life of a place.',
+      links: pt ? [['Idioma para viajar','/pt-br/courses/travel/'],['Conversação','/pt-br/courses/conversation/'],['Português para estrangeiros','/pt-br/portuguese/foreigners/'],['Jornal','/pt-br/blog/']] : [['Language for travel','/courses/travel/'],['Conversation','/courses/conversation/'],['Portuguese for foreigners','/portuguese/foreigners/'],['Journal','/blog/']]
+    },
+    moving: {
+      title: pt ? 'Construa confiança para as situações do cotidiano no Brasil.' : 'Build confidence for everyday situations in Brazil.',
+      copy: pt ? 'Estude português para conversas, serviços e rotinas que podem parecer desconhecidos quando você chega a um novo lugar.' : 'Study Portuguese for conversations, services and routines that can feel unfamiliar when you arrive somewhere new.',
+      links: pt ? [['Português para estrangeiros','/pt-br/portuguese/foreigners/'],['Comunicação cotidiana','/pt-br/portuguese/everyday/'],['Residência','/pt-br/portuguese/residency/'],['Celpe-Bras','/pt-br/portuguese/celpe-bras/']] : [['Portuguese for foreigners','/portuguese/foreigners/'],['Everyday communication','/portuguese/everyday/'],['Residency-related language','/portuguese/residency/'],['Celpe-Bras','/portuguese/celpe-bras/']]
+    },
+    interest: {
+      title: pt ? 'Siga uma curiosidade e veja onde ela leva.' : 'Follow an interest and see where it leads.',
+      copy: pt ? 'Conversação, leitura, cultura e estudo geral podem oferecer um percurso aberto para aprender sem uma meta de exame ou candidatura.' : 'Conversation, reading, culture and general study can offer an open path for learning without an examination or application deadline.',
+      links: pt ? [['Português e cultura','/pt-br/portuguese/culture/'],['Leitura','/pt-br/courses/reading/'],['Estudo geral','/pt-br/courses/general/'],['Jornal','/pt-br/blog/']] : [['Portuguese and culture','/portuguese/culture/'],['Reading','/courses/reading/'],['General study','/courses/general/'],['Journal','/blog/']]
+    }
+  };
+  const title = page.querySelector('[data-goal-title]');
+  const copy = page.querySelector('[data-goal-copy]');
+  const links = page.querySelector('[data-goal-links]');
+  page.querySelectorAll('[data-home-goal]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const selection = goals[button.dataset.homeGoal];
+      if (!selection) return;
+      page.querySelectorAll('[data-home-goal]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      title.textContent = selection.title;
+      copy.textContent = selection.copy;
+      links.replaceChildren(...selection.links.map(([label, href]) => {
+        const anchor = document.createElement('a');
+        anchor.href = href;
+        anchor.textContent = label;
+        return anchor;
+      }));
+    });
+  });
+  const reviews = [
+    { quote: '“Ashlyn has been incredibly helpful with English learning, essay reviews, and so on! She is always optimistic and will cheer you on if you face any difficulties :D”', name: 'Roman' },
+    { quote: '“Ash’s class was super helpful in boosting my IELTS Speaking score to an 8.5. She provided key feedback that made all the difference on test day.”', name: 'Hasan' },
+    { quote: '“…what I love about working with her is the ease with which she adapts to your needs and how thoughtfully she provides feedback.”', name: 'Anna Soboleva' }
+  ];
+  let reviewIndex = 0;
+  const review = page.querySelector('[data-home-review]');
+  const count = page.querySelector('[data-review-count]');
+  const renderReview = () => {
+    const item = reviews[reviewIndex];
+    const quote = document.createElement('blockquote');
+    quote.textContent = item.quote;
+    const caption = document.createElement('figcaption');
+    caption.append(document.createTextNode(item.name + ' '));
+    const subject = document.createElement('span');
+    subject.textContent = pt ? '· Aulas de inglês' : '· English lessons';
+    caption.append(subject);
+    review.replaceChildren(quote, caption);
+    count.textContent = `${reviewIndex + 1} / ${reviews.length}`;
+  };
+  page.querySelector('[data-review-prev]')?.addEventListener('click', () => {
+    reviewIndex = (reviewIndex + reviews.length - 1) % reviews.length;
+    renderReview();
+  });
+  page.querySelector('[data-review-next]')?.addEventListener('click', () => {
+    reviewIndex = (reviewIndex + 1) % reviews.length;
+    renderReview();
+  });
+})();
