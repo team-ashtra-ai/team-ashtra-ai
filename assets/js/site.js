@@ -258,7 +258,7 @@
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     revealTargets.forEach((section) => observer.observe(section));
   }
-  initGoldDividers();
+  if (!document.querySelector('main.edition')) initGoldDividers();
 
   // The calculator and enquiry estimates must agree. Never quote a stale rate on error.
   let tuition;
@@ -339,6 +339,37 @@
         boundary;
 
       const rotationControl = bar.querySelector('[data-rotation]');
+      const dismiss = bar.querySelector('[data-dismiss-notice]');
+      const restore = document.querySelector('[data-reset-notice]');
+      const noticeKey = 'ashtra.notice.dismissed';
+      let dismissed = false;
+      try {
+        dismissed = localStorage.getItem(noticeKey) === '1';
+      } catch {
+        // Private browsing may disable persistent preferences.
+      }
+      function setDismissed(value) {
+        dismissed = value;
+        try {
+          if (value) localStorage.setItem(noticeKey, '1');
+          else localStorage.removeItem(noticeKey);
+        } catch {
+          // The choice still works on this page.
+        }
+        refresh();
+        if (value) focusHeader();
+        else if (!bar.hidden) bar.querySelector('.at-story[aria-hidden="false"] a')?.focus();
+      }
+      if (dismiss) {
+        dismiss.hidden = false;
+        dismiss.addEventListener('click', () => setDismissed(true));
+      }
+      restore?.addEventListener('click', () => setDismissed(false));
+      window.addEventListener('storage', (event) => {
+        if (event.key !== noticeKey && event.key !== null) return;
+        dismissed = event.newValue === '1';
+        refresh();
+      });
       function updateRotation() {
         if (!rotationControl) return;
         const pt = document.documentElement.lang === 'pt-BR';
@@ -409,7 +440,7 @@
           return start <= now && now < end;
         });
         const focused = document.activeElement;
-        bar.hidden = !available.length;
+        bar.hidden = dismissed || !available.length;
         updateRotation();
         if (bar.contains(focused)) {
           if (bar.hidden) focusHeader();
@@ -686,7 +717,10 @@
       <p class="edbot-privacy">${t('EdBot looks up topics on this device. Your question stays here.', 'O EdBot busca assuntos neste aparelho. Sua pergunta fica aqui.')}</p>
       <a class="edbot-cta" href="${path('/contact/')}">${t('Contact the school', 'Falar com a escola')} <span aria-hidden="true">→</span></a>
     </div>`;
-    document.body.append(tools, panel, pageProgress);
+    const main = document.querySelector('main.edition');
+    if (main) main.after(tools);
+    else document.body.append(tools);
+    document.body.append(panel, pageProgress);
     const launcher = tools.querySelector('.astra-edbot');
     const topProgress = topButton.querySelector('.astra-top-progress-value');
     const footer = document.querySelector('.at-foot');
@@ -709,7 +743,7 @@
         : desktopFooterBehavior.matches
           ? footerContacts
           : footer;
-      if (stopLine) {
+      if (stopLine && getComputedStyle(tools).position === 'fixed') {
         const baseBottom = Math.max(
           0,
           window.innerHeight - tools.getBoundingClientRect().bottom - footerClearance,
