@@ -10127,41 +10127,6 @@ html[data-public] main.about-editorial[data-layout="portrait"] .photo-caption-co
   }
 }
 
-/* Gold chapter markers give public editorial pages a quiet, shared rhythm. */
-html[data-public] main :is(section, article, .chapter, .finish) > .gold-divider,
-html[data-public] main > :is(section, article, .chapter, .finish, div) > .gold-divider {
-  display: block;
-  position: relative;
-  grid-column: 1 / -1;
-  flex: 0 0 100%;
-  width: min(100%, 34rem);
-  height: 1px;
-  margin: 0 0 clamp(1.25rem, 2.4vw, 2.25rem);
-  background: linear-gradient(90deg, var(--accent, #b5965a), rgb(181 150 90 / 14%));
-  transform: scaleX(0.08);
-  transform-origin: left center;
-  transition: transform 720ms cubic-bezier(.2, .7, .2, 1);
-}
-html[data-public] main :is(section, article, .chapter, .finish) > .gold-divider::after,
-html[data-public] main > :is(section, article, .chapter, .finish, div) > .gold-divider::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: 0;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  border: 1px solid var(--accent, #b5965a);
-  background: var(--paper, #f7f3eb);
-  transform: translateY(-50%) rotate(45deg);
-}
-html[data-public] main :is(section, article, .chapter, .finish).gold-divider-visible > .gold-divider,
-html[data-public] main > :is(section, article, .chapter, .finish, div).gold-divider-visible > .gold-divider {
-  transform: scaleX(1);
-}
-@media (prefers-reduced-motion: reduce) {
-  html[data-public] .gold-divider { transition: none; transform: none; }
-}
-
 /* Give each illustrated story a centered reading column beneath its cover. */
 html[data-public] main.wrap:has(> .story-cover) > .layout {
   display: grid;
@@ -10470,56 +10435,6 @@ html[data-public] main[data-art-direction="lesson-dialogue"] .chapter .folio {
 html[data-public] main[data-art-direction="lesson-dialogue"] .chapter h2 { max-width: 19ch; font-size: clamp(1.75rem, 2.5vw, 3rem); }
 
 /* Teacher directory: a faculty profile beside a clear matching and booking desk. */
-/* A philosophy statement gets its own quiet, typographic pause in the reading flow. */
-html[data-public] .editorial-quote {
-  position: relative;
-  width: min(100% - 2rem, 68rem);
-  margin: clamp(2rem, 5vw, 4rem) auto;
-  padding: 1.25rem 0 1.5rem;
-  text-align: center;
-}
-html[data-public] .editorial-quote::before {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 2.5rem;
-  height: 2px;
-  content: "";
-  background: var(--accent);
-  transform: translateX(-50%);
-}
-html[data-public] .editorial-quote__mark {
-  display: block;
-  margin: 0 0 0.15rem;
-  color: var(--accent);
-  font-family: "Bodoni Moda", Georgia, serif;
-  font-size: 2rem;
-  line-height: 1;
-}
-html[data-public] .editorial-quote blockquote {
-  max-width: 34ch;
-  margin: 0 auto;
-  color: var(--ink);
-  font-family: "Bodoni Moda", Georgia, serif;
-  font-size: clamp(1.75rem, 3vw, 3rem);
-  font-weight: 400;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-html[data-public] .editorial-quote blockquote em { color: color-mix(in srgb, var(--accent) 78%, var(--ink)); }
-html[data-public] .editorial-quote figcaption {
-  margin-top: 0.8rem;
-  color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  line-height: 1.5;
-}
-@media (max-width: 42rem) {
-  html[data-public] .editorial-quote { width: calc(100% - 1.25rem); padding: 1.1rem 0 1.25rem; }
-  html[data-public] .editorial-quote blockquote { max-width: 26ch; font-size: clamp(1.65rem, 7vw, 2.4rem); }
-}
-
 /* Teacher directory: a faculty profile beside a clear matching and booking desk. */
 html[data-public] main[data-art-direction="faculty-index"] > .front {
   display: grid;
@@ -11730,78 +11645,13 @@ html[data-public] .chapter-card-image {
   border: 1px solid color-mix(in srgb, var(--ui-metal, #c5a574) 44%, transparent);
 }
 
-/* Sequential chapters carry a quiet editorial number that enters with the section. */
-html[data-public] main .chapter .folio {
-  color: var(--ui-metal, #c5a574);
-  font-family: var(--display, var(--serif, Georgia, serif));
-  font-size: clamp(1rem, 1.25vw, 1.28rem);
-  font-weight: 500;
-  font-variant-numeric: oldstyle-nums proportional-nums;
-  letter-spacing: 0.08em;
-  transition: color 500ms ease, opacity 650ms ease, transform 650ms cubic-bezier(.2,.7,.2,1);
-}
-html[data-public] main .chapter .folio::after {
-  width: clamp(1.8rem, 3vw, 3.2rem);
-  transform-origin: left center;
-  transition: transform 700ms cubic-bezier(.2,.7,.2,1), opacity 500ms ease;
-}
-html[data-public][data-folio-reveal] main .chapter:has(> .gold-divider):not(.gold-divider-visible) .folio {
-  opacity: 0.56;
-  transform: translateY(.45rem);
-}
-html[data-public][data-folio-reveal] main .chapter:has(> .gold-divider):not(.gold-divider-visible) .folio::after {
-  transform: scaleX(.35);
-  opacity: .6;
-}
-html[data-public] main .chapter.gold-divider-visible .folio {
-  opacity: 1;
-  transform: translateY(0);
-}
-html[data-public] main .chapter.gold-divider-visible .folio::after {
-  transform: scaleX(1);
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  html[data-public] main .chapter .folio,
-  html[data-public] main .chapter .folio::after {
-    transition: none;
-    transform: none;
-  }
-  html[data-public] main .chapter .folio { opacity: 1; }
-}
-
-/* Minimal gold signature, shared across every public page. */
+/* Editorial colour tokens shared by public pages. */
 html[data-public] {
   --editorial-gold: #c5a574;
-}
-html[data-public] body::before {
-  content: "";
-  position: fixed;
-  z-index: 1000;
-  inset: 0 0 auto;
-  height: 1px;
-  background: var(--editorial-gold);
-  pointer-events: none;
-}
-html[data-public] main h1::after {
-  content: "";
-  display: block;
-  width: 2.75rem;
-  height: 1px;
-  margin-top: .8rem;
-  background: var(--editorial-gold);
-}
-html[data-public] main .chapter > .gold-divider,
-html[data-public] main.revamp-page > section > .gold-divider {
-  background: linear-gradient(90deg, var(--editorial-gold), transparent 72%);
 }
 html[data-public] main .chapter .folio {
   color: var(--editorial-gold);
   background-color: transparent;
-}
-html[data-public] main .chapter .folio::after {
-  color: var(--editorial-gold);
-  background-color: var(--editorial-gold);
 }
 
 /* Application route: keep the form readable and prevent the guidance grid
@@ -11944,12 +11794,6 @@ html[data-public] main.application-page > .finish { margin-top: clamp(1.5rem, 4v
   html[data-public] main.application-page > .finish { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* The shared divider's 100% flex basis means full height in column cards. */
-html[data-public] main.revamp-page .revamp-card > .gold-divider {
-  flex: 0 0 1px;
-  width: 100%;
-  height: 1px;
-}
 html[data-public] main.revamp-page .revamp-card h3 { order: 2; }
 html[data-public] main.revamp-page .revamp-card p { order: 3; }
 @media (prefers-reduced-motion: reduce) {
@@ -12141,4 +11985,254 @@ html[data-public] main[data-art-direction="accessibility-statement"] .access-clo
 /* Approach belongs to the shared About editorial family. */
 html[data-public] main.revamp-page .approach-hero {
   background: linear-gradient(118deg, #18332d 0 62%, #24443b 62% 100%);
+}
+
+/* Responsive credited photography between content sections. */
+html[data-public] main .photo-interlude {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.72fr);
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border-block: 1px solid color-mix(in srgb, var(--accent, #b69b70) 55%, transparent);
+  background: var(--surface, #eee8dc);
+  color: var(--ink, #211d24);
+}
+html[data-public] main .photo-interlude > picture {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  background: #201d22;
+}
+html[data-public] main .photo-interlude > picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 23rem;
+  aspect-ratio: 1.52;
+  object-fit: cover;
+  object-position: center;
+}
+html[data-public] main .photo-interlude > figcaption {
+  display: grid;
+  align-content: center;
+  gap: clamp(1rem, 2vw, 1.65rem);
+  min-width: 0;
+  padding: clamp(1.35rem, 3vw, 3.25rem);
+  border-left: 1px solid color-mix(in srgb, var(--accent, #b69b70) 45%, transparent);
+}
+html[data-public] main .photo-interlude__place {
+  color: var(--ink, #211d24);
+  font: 400 clamp(1.15rem, 1.55vw, 1.55rem)/1.35 var(--serif);
+}
+html[data-public] main .photo-interlude__credit {
+  display: block;
+  max-width: 34ch;
+  color: var(--text, #51494a);
+  font: 400 0.74rem/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+html[data-public] main .photo-interlude__credit a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+html[data-public] main .photo-interlude__credit a:hover { color: var(--accent, #806642); }
+@media (max-width: 64rem) {
+  html[data-public] main .photo-interlude { grid-template-columns: minmax(0, 1fr); }
+  html[data-public] main .photo-interlude > picture > img { min-height: 0; aspect-ratio: 1.6; }
+  html[data-public] main .photo-interlude > figcaption { border-top: 1px solid color-mix(in srgb, var(--accent, #b69b70) 45%, transparent); border-left: 0; }
+}
+@media (max-width: 42rem) {
+  html[data-public] main .photo-interlude > picture > img { aspect-ratio: 1.24; }
+  html[data-public] main .photo-interlude > figcaption { gap: 0.9rem; padding: 1.2rem; }
+  html[data-public] main .photo-interlude__credit { font-size: 0.7rem; }
+}
+
+/* Universal ASH-TRA signature separator. The same component marks section
+   openings, front titles, cards and testimonial voices across public routes. */
+html[data-public] main .gold-divider {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  grid-column: 1 / -1;
+  align-self: start;
+  width: min(100%, clamp(10rem, 34vw, 34rem));
+  height: 0.625rem;
+  margin: 0 0 clamp(1rem, 2vw, 1.75rem);
+  color: var(--editorial-gold, #c5a574);
+  pointer-events: none;
+}
+html[data-public] main .gold-divider::before {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  background: var(--paper, var(--surface, transparent));
+  content: "";
+  transform: translateY(-50%) rotate(45deg);
+}
+html[data-public] main .gold-divider__stem {
+  position: absolute;
+  top: 50%;
+  left: 2.5px;
+  width: 1px;
+  height: 0.38rem;
+  background: currentColor;
+  transform-origin: top center;
+}
+html[data-public] main .gold-divider__line {
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: calc(100% - 3px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    currentColor 0%,
+    color-mix(in srgb, currentColor 62%, transparent) 66%,
+    transparent 100%
+  );
+  transform-origin: left center;
+}
+html[data-public] main .gold-divider--title {
+  width: min(100%, clamp(7.5rem, 18vw, 14rem));
+  margin: 0.65rem 0 0;
+}
+html[data-public] main .chapter { position: relative; }
+html[data-public] main .chapter > .gold-divider {
+  position: absolute;
+  top: 0.65rem;
+  left: 0;
+  margin: 0;
+}
+html[data-public] main :is(.editorial-quote, .testimonial) > .gold-divider {
+  width: min(100%, clamp(8rem, 18vw, 13rem));
+  margin-inline: auto;
+}
+html[data-public] main :is(.voice, .student-review, .revamp-card, .home-review-item) > .gold-divider {
+  width: min(100%, clamp(7.5rem, 16vw, 11rem));
+  margin-bottom: 1.15rem;
+}
+html[data-public] main .photo-interlude > .gold-divider {
+  width: min(100%, clamp(9rem, 22vw, 18rem));
+  margin-bottom: clamp(0.9rem, 1.8vw, 1.5rem);
+}
+
+html[data-public][data-editorial-reveal] main .gold-divider::before {
+  opacity: 0;
+  transform: translateY(-50%) rotate(45deg) scale(0.72);
+  transition: opacity 180ms ease, transform 260ms cubic-bezier(.2, .7, .2, 1);
+}
+html[data-public][data-editorial-reveal] main .gold-divider__stem {
+  opacity: 0;
+  transform: scaleY(0);
+  transition: opacity 240ms ease, transform 340ms cubic-bezier(.2, .7, .2, 1);
+  transition-delay: 100ms;
+}
+html[data-public][data-editorial-reveal] main .gold-divider__line {
+  opacity: 0;
+  transform: scaleX(0);
+  transition: opacity 300ms ease, transform 620ms cubic-bezier(.2, .7, .2, 1);
+  transition-delay: 190ms;
+}
+html[data-public][data-editorial-reveal] main .gold-divider-visible > .gold-divider::before {
+  opacity: 1;
+  transform: translateY(-50%) rotate(45deg) scale(1);
+}
+html[data-public][data-editorial-reveal] main .gold-divider-visible > .gold-divider > .gold-divider__stem {
+  opacity: 1;
+  transform: scaleY(1);
+}
+html[data-public][data-editorial-reveal] main .gold-divider-visible > .gold-divider > .gold-divider__line {
+  opacity: 1;
+  transform: scaleX(1);
+}
+html[data-public][data-editorial-reveal] main .gold-divider-visible .gold-divider--title::before {
+  opacity: 1;
+  transform: translateY(-50%) rotate(45deg) scale(1);
+}
+html[data-public][data-editorial-reveal] main .gold-divider-visible .gold-divider--title > .gold-divider__stem {
+  opacity: 1;
+  transform: scaleY(1);
+}
+html[data-public][data-editorial-reveal] main .gold-divider-visible .gold-divider--title > .gold-divider__line {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Remove older plain rules only where the signature now does that job. */
+html[data-public] main section:not(.chapter) { border-top: 0; }
+html[data-public] main.prospect:not(.admissions-composition, .financial-composition) .chapter:not(:has(.plate)),
+html[data-public] main.about-editorial .chapter,
+html[data-public] main[data-art-direction="career-timeline"] .chapter,
+html[data-public] main[data-art-direction="manifesto"] .chapter,
+html[data-public] main[data-art-direction="learning-cycle"] .chapter,
+html[data-public] main[data-art-direction="quality-ledger"] .chapter,
+html[data-public] main[data-art-direction="practical-outcomes"] .chapter,
+html[data-public] main[data-art-direction="student-voices"] .chapter,
+html[data-public] main[data-art-direction="learner-journeys"] .chapter,
+html[data-public] main[data-art-direction="site-directory"] .chapter,
+html[data-public] main[data-art-direction="faculty-index"] .chapter,
+html[data-public] main[data-art-direction="teacher-credentials"] .chapter {
+  border-top: 0;
+}
+html[data-public] main[data-art-direction] > .finish,
+html[data-public] main.revamp-page .revamp-close,
+html[data-public] main.revamp-page .revamp-statement {
+  border-top: 0;
+}
+html[data-public] main.revamp-page .revamp-statement { border-bottom: 0; }
+html[data-public] main.prospect .finish::before { content: none; display: none; }
+html[data-public] main.prospect .voice { border-top: 0; }
+html[data-public] main .testimonial { border-top: 0; }
+html[data-public] main .editorial-quote::before { content: none; display: none; }
+html[data-public] main .chapter .folio::after { content: none; display: none; }
+html[data-public] main.revamp-page .revamp-card { border-top: 0; }
+html[data-public] main .home-review-item { border-top: 0; }
+html[data-public] main .services { border-top: 0; }
+html[data-public] main .service { border-bottom: 0; }
+html[data-public] main .photo-interlude {
+  padding-top: clamp(1rem, 2vw, 1.75rem);
+  border-top: 0;
+}
+html[data-public] main #review-list { border-top: 0; }
+html[data-public] main #review-list figure { border-bottom: 0; }
+html[data-public] main[data-art-direction="review-archive"] #review-list {
+  gap: clamp(0.75rem, 1.25vw, 1.35rem);
+  background: transparent;
+}
+html[data-public] main[data-art-direction="review-archive"] #review-list > .student-review {
+  border: 0;
+}
+html[data-public] main .service > .gold-divider {
+  width: min(100%, clamp(8rem, 18vw, 13rem));
+  margin-bottom: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-public] main .gold-divider::before,
+  html[data-public] main .gold-divider__stem,
+  html[data-public] main .gold-divider__line {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html[data-public] main .gold-divider::before {
+    transform: translateY(-50%) rotate(45deg);
+  }
+}
+
+/* Keep the homepage editorial grid inside the available width on small laptops. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  html[data-public] .home-essay {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.3fr) minmax(0, 0.8fr);
+    column-gap: clamp(1rem, 2vw, 1.5rem);
+  }
 }

@@ -188,30 +188,69 @@
   if (campus) runCampus();
   if (!isPublic) return;
 
-  // A small editorial rule marks section transitions without holding up content.
+  // One shared signature marks editorial sections and individual reading cards.
   function initGoldDividers() {
-    let sections = [...document.querySelectorAll('main section, main article, main .chapter, main > .finish')];
-    // A few compact utility pages have no section/article markup; mark their
-    // principal content blocks so the shared visual signature still appears.
+    const targets = new Set(document.querySelectorAll(
+      'main section:not(.front), main article:not(.front), main .chapter, main > .finish, main .editorial-quote, main .testimonial, main .voice, main .student-review, main .revamp-card, main .home-review-item, main .service, main .photo-interlude'
+    ));
+    // Compact utility pages may have no semantic sections. Their principal
+    // content blocks still receive the same signature.
     for (const main of document.querySelectorAll('main')) {
       if (main.querySelector('section, article, .chapter, .finish')) continue;
-      sections.push(...[...main.children].filter((node) =>
-        !node.matches('nav, .front, form, script, style')
-      ));
+      for (const node of main.children) {
+        if (node.matches('nav, .front, form, script, style')) continue;
+        if (!node.matches('.photo-interlude, .service, .student-review, .editorial-quote, .testimonial, .voice, .revamp-card, .home-review-item') &&
+          node.querySelector('.photo-interlude, .service, .student-review, .editorial-quote, .testimonial, .voice, .revamp-card, .home-review-item')) continue;
+        targets.add(node);
+      }
     }
-    sections = [...new Set(sections)];
-    if (!sections.length) return;
-    for (const section of sections) {
+    const sections = [...targets].filter((section) => {
+      if (section.matches('.front, script, style, nav, form, [hidden], [aria-hidden="true"]')) return false;
+      if (section.matches('main[data-art-direction="lesson-dialogue"] .chapter, main[data-layout="steps"] .chapter')) return false;
+      // A structural section that only groups independently headed chapters
+      // should not add another rule immediately above those chapters.
+      if (section.matches('section, article') && !section.matches('.chapter, .finish')) {
+        const headings = section.querySelectorAll('h1, h2, h3');
+        const hasOwnHeading = [...headings].some((heading) =>
+          heading.closest('section, article, .chapter, .finish') === section
+        );
+        const hasDirectEditorialContent = [...section.children].some((child) =>
+          child.matches('.editorial-quote, .testimonial, .voice, .student-review, .revamp-card, .home-review-item, .photo-interlude, .service')
+        );
+        if (!hasOwnHeading && !hasDirectEditorialContent) return false;
+      }
+      return true;
+    });
+    const titleHeadings = [...document.querySelectorAll('main .front h1')];
+    if (!sections.length && !titleHeadings.length) return;
+
+    const canAnimate = 'IntersectionObserver' in window &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (canAnimate) root.setAttribute('data-editorial-reveal', '');
+    const revealTargets = new Set(sections);
+    const createDivider = (className = '') => {
       const divider = document.createElement('span');
-      divider.className = 'gold-divider';
+      divider.className = `gold-divider${className ? ` ${className}` : ''}`;
       divider.setAttribute('aria-hidden', 'true');
-      section.prepend(divider);
+      divider.innerHTML = '<span class="gold-divider__stem"></span><span class="gold-divider__line"></span>';
+      return divider;
+    };
+    for (const section of sections) {
+      if (section.querySelector(':scope > .gold-divider')) continue;
+      section.prepend(createDivider());
     }
-    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      sections.forEach((section) => section.classList.add('gold-divider-visible'));
+    for (const heading of titleHeadings) {
+      const surroundingSection = heading.closest('section:not(.front), article:not(.front), .chapter, .finish');
+      if (surroundingSection?.querySelector(':scope > .gold-divider')) continue;
+      if (heading.nextElementSibling?.matches('.gold-divider--title')) continue;
+      heading.after(createDivider('gold-divider--title'));
+      const front = heading.closest('.front');
+      if (front) revealTargets.add(front);
+    }
+    if (!canAnimate) {
+      revealTargets.forEach((section) => section.classList.add('gold-divider-visible'));
       return;
     }
-    root.setAttribute('data-folio-reveal', '');
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
@@ -219,7 +258,7 @@
         observer.unobserve(entry.target);
       }
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-    sections.forEach((section) => observer.observe(section));
+    revealTargets.forEach((section) => observer.observe(section));
   }
   initGoldDividers();
 

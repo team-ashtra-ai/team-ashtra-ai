@@ -1,194 +1,194 @@
 route,language,data_layout,composition_status,responsive_status
-/,en,parent-home,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
+/,en,parent-home,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /403/,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/404.html,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/404.html,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /404/,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /500/,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/about/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/about/approach/,en,approach-rebuild,About editorial composition rebuilt,Chrome checked 320–3440px (8 widths); no visible overflow
-/about/benefits/,en,dialogue,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/about/leadership/,en,letter,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/about/mission/,en,letter,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/about/philosophy/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/about/qualifications/,en,record,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/about/responsibility/,en,record,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/about/story/,en,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/about/sustainability/,en,horizon,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/about/team/,en,letter,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/about/values/,en,letter,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/about/vision/,en,horizon,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/admissions/,en,steps,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/admissions/how-to-apply/,en,steps,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/admissions/international/,en,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/admissions/requirements/,en,record,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/about/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/about/approach/,en,approach-rebuild,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/about/benefits/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/about/leadership/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/about/mission/,en,letter,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/about/philosophy/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/about/qualifications/,en,record,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/about/responsibility/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/about/story/,en,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/about/sustainability/,en,horizon,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/about/team/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/about/values/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/about/vision/,en,horizon,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/admissions/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/admissions/how-to-apply/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/admissions/international/,en,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/admissions/requirements/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /application/confirmation/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /apply/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/articles/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/assessment/,en,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/articles/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/assessment/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /assets/brand/studio/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/availability/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/,en,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/15-hour-language-study-week-brazil/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/ask-for-help-solve-problems-portuguese/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/atlantic-forest-parks-environmental-learning/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/balanced-student-routine-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/beginner-to-independent-portuguese-journey/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/big-cities-interior-life-brazil/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/brazil-chapter-enquiry-confident-participation/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/brazil-five-regions-geography/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/brazilian-conversation-social-connection/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/brazilian-film-literature-art-language-study/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/brazilian-food-language-belonging/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/brazilian-hospitality-language-student/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/brazilian-portuguese-listening-beyond-textbook/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/carnival-history-music-community-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/category/cities-regions/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/category/culture-identity/,en,,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/category/festivals-arts/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/category/food-everyday-life/,en,,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/category/future-growth/,en,,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/category/history-heritage/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/category/language-immersion/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/category/nature-geography/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/category/practical-integration/,en,,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/category/student-life/,en,,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/choose-brazilian-city-language-immersion/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/community-belonging-through-language/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/cultural-events-classroom-brazil/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/daily-life-living-portuguese-language/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/discover-parana-beyond-usual-itinerary/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/documents-services-daily-systems-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/eating-local-brazil-menus-markets/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/festa-junina-language-food-tradition/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/historic-cities-cultural-landscapes-brazil/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/homework-exploration-brazil-language-programme/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/independence-first-months-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/indigenous-african-european-influences-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/language-brazil-landscapes-climate/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/language-emergencies-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/language-study-investment-future/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/learning-portuguese-brazilian-music/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/learning-portuguese-culture-community-conversation/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/living-brazil-adaptability/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/making-friends-community-student-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/migration-shaped-modern-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/nature-activities-language-homework-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/parana-coffee-culture-language/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/portuguese-museums-memory-heritage/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/portuguese-pharmacies-clinics-health-appointments/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/portuguese-supermarket-bakery-street-market/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/practical-portuguese-housing-transport-errands/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/prepare-study-abroad-brazil/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/regional-identity-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/respectful-cultural-adaptation-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/rivers-coastlines-geography-brazil/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/student-introduction-history-brazil/,en,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/blog/studying-portuguese-southern-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/understanding-brazil-cultural-diversity/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/why-study-live-londrina-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/why-study-portuguese-in-brazil/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/blog/year-in-brazil-worldview/,en,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/book/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/availability/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/,en,passage,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/15-hour-language-study-week-brazil/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/ask-for-help-solve-problems-portuguese/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/atlantic-forest-parks-environmental-learning/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/balanced-student-routine-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/beginner-to-independent-portuguese-journey/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/big-cities-interior-life-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/brazil-chapter-enquiry-confident-participation/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/brazil-five-regions-geography/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/brazilian-conversation-social-connection/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/brazilian-film-literature-art-language-study/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/brazilian-food-language-belonging/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/brazilian-hospitality-language-student/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/brazilian-portuguese-listening-beyond-textbook/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/carnival-history-music-community-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/category/cities-regions/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/category/culture-identity/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/category/festivals-arts/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/category/food-everyday-life/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/category/future-growth/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/category/history-heritage/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/category/language-immersion/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/category/nature-geography/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/category/practical-integration/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/category/student-life/,en,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/blog/choose-brazilian-city-language-immersion/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/community-belonging-through-language/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/cultural-events-classroom-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/daily-life-living-portuguese-language/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/discover-parana-beyond-usual-itinerary/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/documents-services-daily-systems-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/eating-local-brazil-menus-markets/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/festa-junina-language-food-tradition/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/historic-cities-cultural-landscapes-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/homework-exploration-brazil-language-programme/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/independence-first-months-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/indigenous-african-european-influences-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/language-brazil-landscapes-climate/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/language-emergencies-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/language-study-investment-future/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/learning-portuguese-brazilian-music/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/learning-portuguese-culture-community-conversation/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/living-brazil-adaptability/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/making-friends-community-student-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/migration-shaped-modern-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/nature-activities-language-homework-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/parana-coffee-culture-language/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/portuguese-museums-memory-heritage/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/portuguese-pharmacies-clinics-health-appointments/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/portuguese-supermarket-bakery-street-market/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/practical-portuguese-housing-transport-errands/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/prepare-study-abroad-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/regional-identity-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/respectful-cultural-adaptation-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/rivers-coastlines-geography-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/student-introduction-history-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/studying-portuguese-southern-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/understanding-brazil-cultural-diversity/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/why-study-live-londrina-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/why-study-portuguese-in-brazil/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/blog/year-in-brazil-worldview/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/book/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /booking/confirmation/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/calendar/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/calendar/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /campus/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/careers/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/case-studies/,en,steps,case-study composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/careers/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/case-studies/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /cefr/,en,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/certificates/,en,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/certificates/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /checkout/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/complaints/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/consultation/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/contact/,en,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/,en,directory,course catalogue directory reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/academic/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
+/complaints/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/consultation/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/contact/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/,en,directory,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/academic/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /courses/business/,en,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/conversation/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/conversation/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /courses/corporate/,en,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/customised/,en,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/customised/,en,letter,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /courses/employment/,en,steps,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/general/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/grammar/,en,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/groups/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/immigration/,en,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/courses/intensive/,en,steps,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/interviews/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/listening/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/online/,en,desk,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/private/,en,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/general/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/grammar/,en,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/groups/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/immigration/,en,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/intensive/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/interviews/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/listening/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/online/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/private/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /courses/professional/,en,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/pronunciation/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/reading/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/courses/speaking/,en,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/pronunciation/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/reading/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/speaking/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /courses/specialist/,en,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/travel/,en,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/courses/university/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/courses/vocabulary/,en,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/courses/writing/,en,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/downloads/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/courses/travel/,en,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/university/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/vocabulary/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/courses/writing/,en,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/downloads/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /email/verify/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/,en,atlantic,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/english/about/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/english/academic-writing/,en,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/academic/,en,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
+/english/,en,atlantic,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/about/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/academic-writing/,en,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/academic/,en,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /english/business/,en,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /english/contact/,en,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/conversation/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/english/ielts/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/english/ielts/academic/,en,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/ielts/general/,en,letter,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/conversation/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/ielts/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/ielts/academic/,en,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/ielts/general/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /english/ielts/listening/,en,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/ielts/mocks/,en,steps,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/mocks/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /english/ielts/reading/,en,portrait,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/ielts/speaking-assessment/,en,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/ielts/speaking/,en,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/ielts/writing-assessment/,en,record,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/ielts/writing/,en,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/personal-statements/,en,letter,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/professional-interviews/,en,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/university-applications/,en,steps,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/english/university-interviews/,en,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/enrolment/,en,steps,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/ielts/speaking-assessment/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/ielts/speaking/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/ielts/writing-assessment/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/ielts/writing/,en,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/personal-statements/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/professional-interviews/,en,dialogue,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/english/university-applications/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/english/university-interviews/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/enrolment/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /enrolment/confirmation/,en,,Campus protected-entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/enrolment/requirements/,en,desk,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/events/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/exam-registration/,en,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/exam-resources/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/exam-results/,en,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/examinations/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/faq/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/feedback/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/guides/,en,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/help/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/knowledge/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/legal/academic-integrity/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/enrolment/requirements/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/events/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/exam-registration/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/exam-resources/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/exam-results/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/examinations/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/faq/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/feedback/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/guides/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/help/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/knowledge/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/legal/academic-integrity/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /legal/accessibility/,en,accessibility-statement,accessibility statement composition rebuilt,Chrome checked 320px and 390px phone plus 1440px desktop; full 8-width sweep pending
-/legal/conduct/,en,letter,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/legal/cookie-preferences/,en,desk,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/legal/cookies/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/legal/copyright/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/legal/data-protection/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/legal/disclaimer/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/legal/notice/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/legal/privacy/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/legal/terms/,en,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/letters-of-admission/,en,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/maintenance/,en,,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/media/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/mock-exams/,en,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/news/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/newsletter/,en,letter,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/legal/conduct/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/legal/cookie-preferences/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/legal/cookies/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/legal/copyright/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/legal/data-protection/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/legal/disclaimer/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/legal/notice/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/legal/privacy/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/legal/terms/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/letters-of-admission/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/maintenance/,en,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/media/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/mock-exams/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/news/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/newsletter/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /newsletter/confirmation/,en,,Campus protected-entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /newsletter/unsubscribe/,en,,Campus protected-entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/orientation/,en,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/packages/,en,steps,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/payment-information/,en,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/payment-plans/,en,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/orientation/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/packages/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/payment-information/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/payment-plans/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /payment/failed/,en,,Campus protected-entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /payment/success/,en,,Campus protected-entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/placement/,en,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/policies/cancellation/,en,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/policies/refunds/,en,steps,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/placement/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/policies/cancellation/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/policies/refunds/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /portal/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/assessments/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/assignments/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
@@ -209,306 +209,306 @@ route,language,data_layout,composition_status,responsive_status
 /portal/schedule/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/settings/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/teachers/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portfolio/,en,studio,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portuguese/,en,street,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/portuguese/about/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/portuguese/brazilian/,en,horizon,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
+/portfolio/,en,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/,en,street,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/about/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/brazilian/,en,horizon,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /portuguese/business/,en,studio,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portuguese/celpe-bras/,en,studio,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portuguese/certificates/,en,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portuguese/celpe-bras/,en,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/certificates/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /portuguese/contact/,en,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portuguese/conversation/,en,dialogue,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portuguese/culture/,en,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/portuguese/documentation/,en,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portuguese/everyday/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/portuguese/foreigners/,en,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/portuguese/immigration/,en,steps,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portuguese/international-students/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/portuguese/naturalisation/,en,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portuguese/professional/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/portuguese/residency/,en,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pricing/,en,desk,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/proficiency/,en,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/,pt-BR,parent-home,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
+/portuguese/conversation/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/culture/,en,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/documentation/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/everyday/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/foreigners/,en,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/immigration/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/international-students/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/naturalisation/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/professional/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/portuguese/residency/,en,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pricing/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/proficiency/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/,pt-BR,parent-home,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/403/,pt-BR,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/404/,pt-BR,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/404/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/500/,pt-BR,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/about/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/about/approach/,pt-BR,approach-rebuild,About editorial composition rebuilt,Chrome checked 320–3440px (8 widths); no visible overflow
-/pt-br/about/benefits/,pt-BR,dialogue,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/about/leadership/,pt-BR,letter,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/about/mission/,pt-BR,letter,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/about/philosophy/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/about/qualifications/,pt-BR,record,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/about/responsibility/,pt-BR,record,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/about/story/,pt-BR,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/about/sustainability/,pt-BR,horizon,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/about/team/,pt-BR,letter,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/about/values/,pt-BR,letter,About editorial composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/about/vision/,pt-BR,horizon,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/admissions/,pt-BR,steps,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/admissions/how-to-apply/,pt-BR,steps,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/admissions/international/,pt-BR,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/admissions/requirements/,pt-BR,record,admissions page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/about/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/about/approach/,pt-BR,approach-rebuild,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/about/benefits/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/about/leadership/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/about/mission/,pt-BR,letter,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/about/philosophy/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/about/qualifications/,pt-BR,record,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/about/responsibility/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/about/story/,pt-BR,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/about/sustainability/,pt-BR,horizon,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/about/team/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/about/values/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/about/vision/,pt-BR,horizon,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/admissions/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/admissions/how-to-apply/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/admissions/international/,pt-BR,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/admissions/requirements/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/apply/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/articles/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/assessment/,pt-BR,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/availability/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/,pt-BR,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/15-hour-language-study-week-brazil/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/ask-for-help-solve-problems-portuguese/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/atlantic-forest-parks-environmental-learning/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/balanced-student-routine-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/beginner-to-independent-portuguese-journey/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/big-cities-interior-life-brazil/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/brazil-chapter-enquiry-confident-participation/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/brazil-five-regions-geography/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/brazilian-conversation-social-connection/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/brazilian-film-literature-art-language-study/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/brazilian-food-language-belonging/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/brazilian-hospitality-language-student/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/brazilian-portuguese-listening-beyond-textbook/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/carnival-history-music-community-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/category/cities-regions/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/category/culture-identity/,pt-BR,,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/category/festivals-arts/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/category/food-everyday-life/,pt-BR,,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/category/future-growth/,pt-BR,,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/category/history-heritage/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/category/language-immersion/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/category/nature-geography/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/category/practical-integration/,pt-BR,,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/category/student-life/,pt-BR,,journal directory composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/choose-brazilian-city-language-immersion/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/community-belonging-through-language/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/cultural-events-classroom-brazil/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/daily-life-living-portuguese-language/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/discover-parana-beyond-usual-itinerary/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/documents-services-daily-systems-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/eating-local-brazil-menus-markets/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/festa-junina-language-food-tradition/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/historic-cities-cultural-landscapes-brazil/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/homework-exploration-brazil-language-programme/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/independence-first-months-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/indigenous-african-european-influences-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/language-brazil-landscapes-climate/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/language-emergencies-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/language-study-investment-future/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/learning-portuguese-brazilian-music/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/learning-portuguese-culture-community-conversation/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/living-brazil-adaptability/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/making-friends-community-student-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/migration-shaped-modern-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/nature-activities-language-homework-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/parana-coffee-culture-language/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/portuguese-museums-memory-heritage/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/portuguese-pharmacies-clinics-health-appointments/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/portuguese-supermarket-bakery-street-market/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/practical-portuguese-housing-transport-errands/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/prepare-study-abroad-brazil/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/regional-identity-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/respectful-cultural-adaptation-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/rivers-coastlines-geography-brazil/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/student-introduction-history-brazil/,pt-BR,,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/blog/studying-portuguese-southern-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/understanding-brazil-cultural-diversity/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/why-study-live-londrina-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/why-study-portuguese-in-brazil/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/blog/year-in-brazil-worldview/,pt-BR,,editorial story composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/book/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/calendar/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/careers/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/case-studies/,pt-BR,steps,case-study composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/articles/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/assessment/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/availability/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/,pt-BR,passage,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/15-hour-language-study-week-brazil/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/ask-for-help-solve-problems-portuguese/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/atlantic-forest-parks-environmental-learning/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/balanced-student-routine-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/beginner-to-independent-portuguese-journey/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/big-cities-interior-life-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/brazil-chapter-enquiry-confident-participation/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/brazil-five-regions-geography/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/brazilian-conversation-social-connection/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/brazilian-film-literature-art-language-study/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/brazilian-food-language-belonging/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/brazilian-hospitality-language-student/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/brazilian-portuguese-listening-beyond-textbook/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/carnival-history-music-community-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/category/cities-regions/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/category/culture-identity/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/category/festivals-arts/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/category/food-everyday-life/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/category/future-growth/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/category/history-heritage/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/category/language-immersion/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/category/nature-geography/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/category/practical-integration/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/category/student-life/,pt-BR,,Photo and copy review complete,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/blog/choose-brazilian-city-language-immersion/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/community-belonging-through-language/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/cultural-events-classroom-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/daily-life-living-portuguese-language/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/discover-parana-beyond-usual-itinerary/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/documents-services-daily-systems-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/eating-local-brazil-menus-markets/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/festa-junina-language-food-tradition/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/historic-cities-cultural-landscapes-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/homework-exploration-brazil-language-programme/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/independence-first-months-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/indigenous-african-european-influences-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/language-brazil-landscapes-climate/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/language-emergencies-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/language-study-investment-future/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/learning-portuguese-brazilian-music/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/learning-portuguese-culture-community-conversation/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/living-brazil-adaptability/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/making-friends-community-student-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/migration-shaped-modern-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/nature-activities-language-homework-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/parana-coffee-culture-language/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/portuguese-museums-memory-heritage/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/portuguese-pharmacies-clinics-health-appointments/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/portuguese-supermarket-bakery-street-market/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/practical-portuguese-housing-transport-errands/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/prepare-study-abroad-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/regional-identity-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/respectful-cultural-adaptation-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/rivers-coastlines-geography-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/student-introduction-history-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/studying-portuguese-southern-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/understanding-brazil-cultural-diversity/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/why-study-live-londrina-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/why-study-portuguese-in-brazil/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/blog/year-in-brazil-worldview/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/book/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/calendar/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/careers/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/case-studies/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/cefr/,pt-BR,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/certificates/,pt-BR,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/complaints/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/consultation/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/contact/,pt-BR,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/,pt-BR,directory,course catalogue directory reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/academic/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
+/pt-br/certificates/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/complaints/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/consultation/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/contact/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/,pt-BR,directory,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/academic/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/courses/business/,pt-BR,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/conversation/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/conversation/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/courses/corporate/,pt-BR,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/customised/,pt-BR,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/customised/,pt-BR,letter,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/courses/employment/,pt-BR,steps,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/general/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/grammar/,pt-BR,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/groups/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/immigration/,pt-BR,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/courses/intensive/,pt-BR,steps,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/interviews/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/listening/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/online/,pt-BR,desk,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/private/,pt-BR,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/general/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/grammar/,pt-BR,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/groups/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/immigration/,pt-BR,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/intensive/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/interviews/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/listening/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/online/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/private/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/courses/professional/,pt-BR,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/pronunciation/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/reading/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/courses/speaking/,pt-BR,dialogue,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/courses/pronunciation/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/reading/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/speaking/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/courses/specialist/,pt-BR,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/travel/,pt-BR,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/courses/university/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/courses/vocabulary/,pt-BR,letter,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/courses/writing/,pt-BR,studio,course detail composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/downloads/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/,pt-BR,atlantic,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/english/about/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/english/academic-writing/,pt-BR,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/academic/,pt-BR,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
+/pt-br/courses/travel/,pt-BR,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/university/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/vocabulary/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/courses/writing/,pt-BR,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/downloads/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/,pt-BR,atlantic,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/about/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/academic-writing/,pt-BR,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/academic/,pt-BR,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/english/business/,pt-BR,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/english/contact/,pt-BR,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/conversation/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/english/ielts/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/english/ielts/academic/,pt-BR,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/ielts/general/,pt-BR,letter,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/conversation/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/ielts/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/ielts/academic/,pt-BR,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/ielts/general/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/english/ielts/listening/,pt-BR,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/ielts/mocks/,pt-BR,steps,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/mocks/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/english/ielts/reading/,pt-BR,portrait,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/ielts/speaking-assessment/,pt-BR,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/ielts/speaking/,pt-BR,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/ielts/writing-assessment/,pt-BR,record,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/ielts/writing/,pt-BR,studio,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/personal-statements/,pt-BR,letter,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/professional-interviews/,pt-BR,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/university-applications/,pt-BR,steps,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/english/university-interviews/,pt-BR,dialogue,English programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/enrolment/,pt-BR,steps,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/enrolment/requirements/,pt-BR,desk,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/events/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/exam-registration/,pt-BR,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/exam-resources/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/exam-results/,pt-BR,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/examinations/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/faq/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/feedback/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/guides/,pt-BR,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/help/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/knowledge/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/legal/academic-integrity/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/ielts/speaking-assessment/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/ielts/speaking/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/ielts/writing-assessment/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/ielts/writing/,pt-BR,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/personal-statements/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/professional-interviews/,pt-BR,dialogue,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/english/university-applications/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/english/university-interviews/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/enrolment/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/enrolment/requirements/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/events/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/exam-registration/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/exam-resources/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/exam-results/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/examinations/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/faq/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/feedback/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/guides/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/help/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/knowledge/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/legal/academic-integrity/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/legal/accessibility/,pt-BR,accessibility-statement,accessibility statement composition rebuilt,Chrome checked 320px and 390px phone plus 1440px desktop; full 8-width sweep pending
-/pt-br/legal/conduct/,pt-BR,letter,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/legal/cookie-preferences/,pt-BR,desk,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/legal/cookies/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/legal/copyright/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/legal/data-protection/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/legal/disclaimer/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/legal/notice/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/legal/privacy/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/legal/terms/,pt-BR,record,legal information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/letters-of-admission/,pt-BR,record,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/maintenance/,pt-BR,,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/media/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/mock-exams/,pt-BR,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/news/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/newsletter/,pt-BR,letter,enrolment and newsletter composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/orientation/,pt-BR,steps,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/packages/,pt-BR,steps,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/payment-information/,pt-BR,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/payment-plans/,pt-BR,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/placement/,pt-BR,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/policies/cancellation/,pt-BR,record,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/policies/refunds/,pt-BR,steps,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/portfolio/,pt-BR,studio,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/portuguese/,pt-BR,street,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/portuguese/about/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/portuguese/brazilian/,pt-BR,horizon,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
+/pt-br/legal/conduct/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/legal/cookie-preferences/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/legal/cookies/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/legal/copyright/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/legal/data-protection/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/legal/disclaimer/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/legal/notice/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/legal/privacy/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/legal/terms/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/letters-of-admission/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/maintenance/,pt-BR,,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/media/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/mock-exams/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/news/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/newsletter/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/orientation/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/packages/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/payment-information/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/payment-plans/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/placement/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/policies/cancellation/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/policies/refunds/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portfolio/,pt-BR,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/,pt-BR,street,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/about/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/brazilian/,pt-BR,horizon,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/portuguese/business/,pt-BR,studio,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/portuguese/celpe-bras/,pt-BR,studio,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/portuguese/certificates/,pt-BR,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/celpe-bras/,pt-BR,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/certificates/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/portuguese/contact/,pt-BR,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/portuguese/conversation/,pt-BR,dialogue,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/portuguese/culture/,pt-BR,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/portuguese/documentation/,pt-BR,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/portuguese/everyday/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/portuguese/foreigners/,pt-BR,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/portuguese/immigration/,pt-BR,steps,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/portuguese/international-students/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/portuguese/naturalisation/,pt-BR,record,Portuguese programme page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/portuguese/professional/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/portuguese/residency/,pt-BR,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/pricing/,pt-BR,desk,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/proficiency/,pt-BR,letter,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/report/,pt-BR,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/request-information/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/request-quote/,pt-BR,desk,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/resources/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/reviews/,pt-BR,directory,review directory composition reviewed,swept 320–3440px; no horizontal overflow
-/pt-br/schedules/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/school/,pt-BR,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/school/curriculum/,pt-BR,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/school/environment/,pt-BR,desk,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/school/international/,pt-BR,horizon,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/pt-br/school/methodology/,pt-BR,steps,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/school/standards/,pt-BR,record,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/school/teachers/,pt-BR,directory,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/portuguese/conversation/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/culture/,pt-BR,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/documentation/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/everyday/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/foreigners/,pt-BR,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/immigration/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/international-students/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/naturalisation/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/professional/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/portuguese/residency/,pt-BR,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/pricing/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/proficiency/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/report/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/request-information/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/request-quote/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/resources/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/reviews/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/schedules/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/school/,pt-BR,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/school/curriculum/,pt-BR,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/school/environment/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/school/international/,pt-BR,horizon,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/school/methodology/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/school/standards/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/school/teachers/,pt-BR,directory,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/school/teachers/ashlyn/,pt-BR,portrait,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/search/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/services/,pt-BR,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/sitemap/,pt-BR,directory,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/academic-feedback/,pt-BR,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/academic-support/,pt-BR,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/assessment-policy/,pt-BR,steps,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/attendance-policy/,pt-BR,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/cancel/,pt-BR,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/conduct/,pt-BR,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/handbook/,pt-BR,directory,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/homework/,pt-BR,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/library/,pt-BR,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/progress/,pt-BR,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/proof-of-enrolment/,pt-BR,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/proof-of-payment/,pt-BR,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/request-certificate/,pt-BR,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/request-documents/,pt-BR,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/reschedule/,pt-BR,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/support/,pt-BR,directory,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/technical-support/,pt-BR,steps,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/students/wellbeing/,pt-BR,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/success-stories/,pt-BR,testimony,testimonial composition reviewed,swept 320–3440px; no horizontal overflow
-/pt-br/support/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/testimonials/,pt-BR,testimony,testimonial composition reviewed,swept 320–3440px; no horizontal overflow
+/pt-br/search/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/services/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/sitemap/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/academic-feedback/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/academic-support/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/assessment-policy/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/attendance-policy/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/cancel/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/conduct/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/handbook/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/homework/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/library/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/progress/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/proof-of-enrolment/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/proof-of-payment/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/request-certificate/,pt-BR,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/request-documents/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/reschedule/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/support/,pt-BR,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/technical-support/,pt-BR,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/students/wellbeing/,pt-BR,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/success-stories/,pt-BR,testimony,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/support/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/testimonials/,pt-BR,testimony,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /pt-br/trial/,pt-BR,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/verify/,pt-BR,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/webinars/,pt-BR,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/pt-br/workshops/,pt-BR,studio,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/report/,en,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/request-information/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/request-quote/,en,desk,pricing and payment composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/resources/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/reviews/,en,directory,review directory composition reviewed,swept 320–3440px; no horizontal overflow
-/schedules/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/school/,en,passage,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/school/curriculum/,en,portrait,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/school/environment/,en,desk,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/school/international/,en,horizon,Editorial photo captions added; composition review pending,Caption layout spot checked at 390px and 1440px; full family sweep pending
-/school/methodology/,en,steps,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/school/standards/,en,record,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/school/teachers/,en,directory,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/pt-br/verify/,pt-BR,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/webinars/,pt-BR,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/pt-br/workshops/,pt-BR,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/report/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/request-information/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/request-quote/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/resources/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/reviews/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/schedules/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/school/,en,passage,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/school/curriculum/,en,portrait,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/school/environment/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/school/international/,en,horizon,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/school/methodology/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/school/standards/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/school/teachers/,en,directory,Photo interlude composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /school/teachers/ashlyn/,en,portrait,school composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/search/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/services/,en,directory,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/sitemap/,en,directory,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/academic-feedback/,en,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/academic-support/,en,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/assessment-policy/,en,steps,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/attendance-policy/,en,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/cancel/,en,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/conduct/,en,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/handbook/,en,directory,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/homework/,en,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/library/,en,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/progress/,en,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/proof-of-enrolment/,en,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/proof-of-payment/,en,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/request-certificate/,en,record,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/request-documents/,en,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/reschedule/,en,desk,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/support/,en,directory,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/technical-support/,en,steps,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/students/wellbeing/,en,letter,student services composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/search/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/services/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/sitemap/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/academic-feedback/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/academic-support/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/assessment-policy/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/attendance-policy/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/cancel/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/conduct/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/handbook/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/homework/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/library/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/progress/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/proof-of-enrolment/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/proof-of-payment/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/request-certificate/,en,record,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/request-documents/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/reschedule/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/support/,en,directory,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/technical-support/,en,steps,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/students/wellbeing/,en,letter,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /submission/confirmation/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/success-stories/,en,testimony,testimonial composition reviewed,swept 320–3440px; no horizontal overflow
-/support/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/testimonials/,en,testimony,testimonial composition reviewed,swept 320–3440px; no horizontal overflow
+/success-stories/,en,testimony,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/support/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/testimonials/,en,testimony,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
 /trial/,en,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/verify/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/webinars/,en,dialogue,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/workshops/,en,studio,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/verify/,en,desk,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/webinars/,en,dialogue,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
+/workshops/,en,studio,Photo interlude added; composition review pending,Responsive review pending after photo and copy revision
