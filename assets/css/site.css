@@ -12321,6 +12321,8 @@ html[data-public] main[data-home-editorial] .ed-intro {
 html[data-public] main[data-home-editorial] .ed-intro-mark { color: var(--accent); font-size: 1.15rem; }
 html[data-public] main[data-home-editorial] .ed-intro h2 { max-width: 16ch; margin-bottom: 1.6rem; }
 html[data-public] main[data-home-editorial] .ed-intro-copy { max-width: 70ch; font-size: clamp(1.05rem, 1.4vw, 1.27rem); line-height: 1.75; }
+html[data-public] main[data-home-editorial] .ed-intro > .ed-inline-links > a { display: inline-flex; align-items: center; gap: .4rem; }
+html[data-public] main[data-home-editorial] .ed-intro > .ed-inline-links > a img { width: 19px; height: 19px; object-fit: contain; }
 html[data-public] main[data-home-editorial] .ed-inline-links,
 html[data-public] main[data-home-editorial] .ed-links,
 html[data-public] main[data-home-editorial] .ed-subjects,
@@ -12354,8 +12356,8 @@ html[data-public] main[data-home-editorial] .ed-section-head { display: grid; gr
 html[data-public] main[data-home-editorial] .ed-section-head .ed-kicker { grid-column: 1 / -1; }
 html[data-public] main[data-home-editorial] .ed-section-head h2 { max-width: 15ch; }
 html[data-public] main[data-home-editorial] .ed-section-head > p:last-child { padding-bottom: .35rem; }
-html[data-public] main[data-home-editorial] .ed-school { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; margin-block: 2.5rem 4.5rem; }
-html[data-public] main[data-home-editorial] .ed-school > figure img { aspect-ratio: 1.35; }
+html[data-public] main[data-home-editorial] .ed-school { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; margin-block: 2.5rem 4.5rem; }
+html[data-public] main[data-home-editorial] .ed-school > figure img { aspect-ratio: 1200 / 630; }
 html[data-public] main[data-home-editorial] .ed-school-copy h3 { max-width: 17ch; margin-bottom: 1rem; }
 html[data-public] main[data-home-editorial] .ed-school-copy .ed-links { margin-top: 1.2rem; }
 html[data-public] main[data-home-editorial] .ed-school-portuguese { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
@@ -12368,6 +12370,8 @@ html[data-public] main[data-home-editorial] .ed-discovery-controls button,
 html[data-public] main[data-home-editorial] .ed-review-stage button {
   border: 1px solid var(--line); border-radius: 0; padding: .65rem .85rem; background: transparent; color: var(--ink); font: 600 .92rem var(--sans); cursor: pointer;
 }
+html[data-public] main[data-home-editorial] .ed-discovery-controls button { display: inline-flex; align-items: center; gap: .45rem; }
+html[data-public] main[data-home-editorial] .ed-discovery-controls button img { width: 18px; height: 18px; object-fit: contain; }
 html[data-public] main[data-home-editorial] .ed-discovery-controls button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); }
 html[data-public] main[data-home-editorial] .ed-discovery-result { grid-column: 2; border-top: 1px solid var(--line); padding-top: 1.15rem; }
 html[data-public] main[data-home-editorial] .ed-discovery-result h3 { margin-bottom: .55rem; }
@@ -12422,6 +12426,12 @@ html[data-public] main[data-home-editorial] .ed-assessment h3 { margin-bottom: .
 html[data-public] main[data-home-editorial] .ed-assessment a { display: inline-block; margin: .75rem .9rem 0 0; }
 html[data-public] main[data-home-editorial] .ed-founder { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(10rem, 2fr); gap: 2rem; align-items: center; }
 html[data-public] main[data-home-editorial] .ed-founder-copy h2 { margin-bottom: 1rem; }
+html[data-public] main[data-home-editorial] .ed-interview { margin-top: 1rem; border-top: 1px solid var(--line); }
+html[data-public] main[data-home-editorial] .ed-interview details { border-bottom: 1px solid var(--line); }
+html[data-public] main[data-home-editorial] .ed-interview summary { padding: .75rem 1.4rem .75rem 0; font: 1.08rem/1.3 var(--serif); cursor: pointer; list-style: none; }
+html[data-public] main[data-home-editorial] .ed-interview summary::after { content: "+"; float: right; color: var(--accent); }
+html[data-public] main[data-home-editorial] .ed-interview details[open] summary::after { content: "−"; }
+html[data-public] main[data-home-editorial] .ed-interview details p { padding-bottom: .8rem; font-size: .94rem; }
 html[data-public] main[data-home-editorial] .ed-founder figure img { aspect-ratio: .86; object-position: center 28%; }
 html[data-public] main[data-home-editorial] .ed-founder-quote { border-left: 1px solid var(--accent); padding-left: 1rem; font: italic 1.4rem/1.45 var(--serif); }
 html[data-public] main[data-home-editorial] .ed-founder-quote span,
@@ -12473,7 +12483,10 @@ html[data-public] main[data-home-editorial] .ed-resources { display: grid; grid-
 html[data-public] main[data-home-editorial] .ed-resources h2 { max-width: 12ch; margin-bottom: .8rem; }
 html[data-public] main[data-home-editorial] .ed-resources nav { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: .55rem 1.5rem; }
 html[data-public] main[data-home-editorial] .ed-resources nav a { padding-bottom: .45rem; border-bottom: 1px solid var(--line); }
-html[data-public] main[data-home-editorial] .ed-resources .ed-note { grid-column: 2; }
+html[data-public] main[data-home-editorial] .ed-feed { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.2rem; margin-top: .3rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+html[data-public] main[data-home-editorial] .ed-feed > div { flex: 1 1 18rem; }
+html[data-public] main[data-home-editorial] .ed-feed > div > p:last-child { font-size: .88rem; color: var(--quiet); }
+html[data-public] main[data-home-editorial] .ed-feed > a { display: inline-block; }
 html[data-public] main[data-home-editorial] .ed-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 3rem; }
 html[data-public] main[data-home-editorial] .ed-faq h2 { margin-bottom: .8rem; }
 html[data-public] main[data-home-editorial] .ed-faq-list details { border-bottom: 1px solid var(--line); }
@@ -12499,7 +12512,7 @@ html[data-public] main[data-home-editorial] .ed-invitation nav { display: flex; 
   html[data-public] main[data-home-editorial] .ed-school,
   html[data-public] main[data-home-editorial] .ed-school-portuguese { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   html[data-public] main[data-home-editorial] .ed-school-english > figure { grid-column: 1 / -1; }
-  html[data-public] main[data-home-editorial] .ed-school-english > figure img { aspect-ratio: 1.9; }
+  html[data-public] main[data-home-editorial] .ed-school-english > figure img { aspect-ratio: 1200 / 630; }
   html[data-public] main[data-home-editorial] .ed-school-english .ed-school-copy { grid-column: 1 / -1; columns: 2; column-gap: 2rem; }
   html[data-public] main[data-home-editorial] .ed-school-english .ed-school-copy > * { break-inside: avoid; }
   html[data-public] main[data-home-editorial] .ed-school-portuguese .ed-diptych { grid-column: 1 / -1; grid-row: 1; }
@@ -12548,9 +12561,14 @@ html[data-public] main[data-home-editorial] .ed-invitation nav { display: flex; 
   html[data-public] main[data-home-editorial] .ed-school-portuguese .ed-diptych,
   html[data-public] main[data-home-editorial] .ed-school-portuguese .ed-school-copy { grid-column: auto; }
   html[data-public] main[data-home-editorial] .ed-school-english .ed-school-copy { columns: auto; }
-  html[data-public] main[data-home-editorial] .ed-school-english > figure img { aspect-ratio: 1.45; }
+  html[data-public] main[data-home-editorial] .ed-school-english > figure img { aspect-ratio: 1200 / 630; }
   html[data-public] main[data-home-editorial] .ed-school-portuguese .ed-diptych { grid-row: auto; }
   html[data-public] main[data-home-editorial] .ed-school-portuguese .ed-diptych img { aspect-ratio: .85; }
+  html[data-public] main[data-home-editorial] .ed-inline-links,
+  html[data-public] main[data-home-editorial] .ed-links,
+  html[data-public] main[data-home-editorial] .ed-student-links,
+  html[data-public] main[data-home-editorial] .ed-categories,
+  html[data-public] main[data-home-editorial] .ed-reading { padding-right: 3rem; }
   html[data-public] main[data-home-editorial] .ed-discovery { gap: 1rem; padding: 1rem; }
   html[data-public] main[data-home-editorial] .ed-discovery-result { grid-column: auto; }
   html[data-public] main[data-home-editorial] .ed-discovery-controls button { flex: 1 1 7rem; }
@@ -12592,7 +12610,7 @@ html[data-public] main[data-home-editorial] .ed-invitation nav { display: flex; 
   html[data-public] main[data-home-editorial] .ed-categories,
   html[data-public] main[data-home-editorial] .ed-reading { grid-column: auto; }
   html[data-public] main[data-home-editorial] .ed-resources nav { grid-template-columns: 1fr 1fr; }
-  html[data-public] main[data-home-editorial] .ed-resources .ed-note { grid-column: auto; }
+  html[data-public] main[data-home-editorial] .ed-feed { align-items: flex-start; }
   html[data-public] main[data-home-editorial] .ed-directory-grid { grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
   html[data-public] main[data-home-editorial] .ed-directory-grid h3 { font-size: 1.35rem; }
   html[data-public] main[data-home-editorial] .ed-invitation { min-height: 31rem; }
