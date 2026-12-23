@@ -214,10 +214,8 @@
         const hasOwnHeading = [...headings].some((heading) =>
           heading.closest('section, article, .chapter, .finish') === section
         );
-        const hasDirectEditorialContent = [...section.children].some((child) =>
-          child.matches('.editorial-quote, .testimonial, .voice, .student-review, .revamp-card, .home-review-item, .photo-interlude, .service')
-        );
-        if (!hasOwnHeading && !hasDirectEditorialContent) return false;
+        const hasNestedEditorialBlock = section.querySelector('section, article, .chapter, .finish');
+        if (!hasOwnHeading && hasNestedEditorialBlock) return false;
       }
       return true;
     });

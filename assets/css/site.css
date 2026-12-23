@@ -2602,7 +2602,7 @@
     text-underline-offset: 0.24em;
   }
   .prospect a:hover {
-    color: var(--ink);
+    color: inherit;
   }
   .prospect .trail {
     display: flex;
@@ -7052,6 +7052,23 @@
     border-top: 1px solid #22202740;
     padding-inline: 0.35rem;
     color: #403049;
+    text-decoration: none;
+    transform-origin: left center;
+    transition: transform 180ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .home-contact-links .home-text-link:hover,
+  .home-contact-links .home-text-link:focus-visible {
+    text-decoration: none;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .home-contact-links .home-text-link:hover {
+      transform: scale(1.035);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-contact-links .home-text-link {
+      transition: none;
+    }
   }
   @media (max-width: 860px) {
     .home-founder {
@@ -11493,9 +11510,7 @@ html[data-public] :where(a, button, [role="button"], summary) {
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html[data-public] :where(a, summary):hover {
-    text-decoration: underline;
-    text-decoration-color: var(--ui-metal, #c5a574);
-    text-underline-offset: 0.24em;
+    text-decoration: none;
   }
   html[data-public] :where(a, button, [role="button"], summary):hover :where(svg, .icon) {
     transform: translateX(3px);
@@ -11508,6 +11523,11 @@ html[data-public] :where(a, button, [role="button"], summary) {
   html[data-public] :where(a, button, [role="button"], summary):active {
     transform: translateY(1px);
   }
+}
+
+/* Keep hover feedback colour and motion based across the public site. */
+html[data-public] :where(a, summary):is(:hover, :focus-visible) {
+  text-decoration: none;
 }
 html[data-public] :where(a, button, [role="button"], summary):focus-visible :where(svg, .icon) {
   color: var(--ui-metal, #c5a574);
@@ -11987,18 +12007,16 @@ html[data-public] main.revamp-page .approach-hero {
   background: linear-gradient(118deg, #18332d 0 62%, #24443b 62% 100%);
 }
 
-/* Responsive credited photography between content sections. */
+/* Minimal photo bands give long pages a pause without taking over the page. */
 html[data-public] main .photo-interlude {
+  position: relative;
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.72fr);
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   min-width: 0;
-  margin: 0;
+  margin: clamp(0.65rem, 1.2vw, 1rem) 0;
   overflow: hidden;
-  border-block: 1px solid color-mix(in srgb, var(--accent, #b69b70) 55%, transparent);
-  background: var(--surface, #eee8dc);
   color: var(--ink, #211d24);
 }
 html[data-public] main .photo-interlude > picture {
@@ -12010,29 +12028,30 @@ html[data-public] main .photo-interlude > picture {
 html[data-public] main .photo-interlude > picture > img {
   display: block;
   width: 100%;
-  height: 100%;
-  min-height: 23rem;
-  aspect-ratio: 1.52;
+  height: clamp(5.5rem, 10vw, 9rem);
+  min-height: 0;
   object-fit: cover;
-  object-position: center;
+  object-position: center 50%;
 }
 html[data-public] main .photo-interlude > figcaption {
-  display: grid;
-  align-content: center;
-  gap: clamp(1rem, 2vw, 1.65rem);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
   min-width: 0;
-  padding: clamp(1.35rem, 3vw, 3.25rem);
-  border-left: 1px solid color-mix(in srgb, var(--accent, #b69b70) 45%, transparent);
+  padding: 0.35rem 0.05rem 0.4rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent, #b69b70) 40%, transparent);
 }
 html[data-public] main .photo-interlude__place {
   color: var(--ink, #211d24);
-  font: 400 clamp(1.15rem, 1.55vw, 1.55rem)/1.35 var(--serif);
+  font: 400 0.84rem/1.25 var(--serif);
 }
 html[data-public] main .photo-interlude__credit {
   display: block;
-  max-width: 34ch;
+  max-width: 68ch;
   color: var(--text, #51494a);
-  font: 400 0.74rem/1.5 var(--sans);
+  font: 400 0.62rem/1.35 var(--sans);
+  text-align: right;
   overflow-wrap: anywhere;
 }
 html[data-public] main .photo-interlude__credit a {
@@ -12041,15 +12060,15 @@ html[data-public] main .photo-interlude__credit a {
   text-underline-offset: 0.18em;
 }
 html[data-public] main .photo-interlude__credit a:hover { color: var(--accent, #806642); }
-@media (max-width: 64rem) {
-  html[data-public] main .photo-interlude { grid-template-columns: minmax(0, 1fr); }
-  html[data-public] main .photo-interlude > picture > img { min-height: 0; aspect-ratio: 1.6; }
-  html[data-public] main .photo-interlude > figcaption { border-top: 1px solid color-mix(in srgb, var(--accent, #b69b70) 45%, transparent); border-left: 0; }
-}
 @media (max-width: 42rem) {
-  html[data-public] main .photo-interlude > picture > img { aspect-ratio: 1.24; }
-  html[data-public] main .photo-interlude > figcaption { gap: 0.9rem; padding: 1.2rem; }
-  html[data-public] main .photo-interlude__credit { font-size: 0.7rem; }
+  html[data-public] main .photo-interlude > picture > img { height: 5.25rem; }
+  html[data-public] main .photo-interlude > figcaption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-block: 0.3rem 0.4rem;
+  }
+  html[data-public] main .photo-interlude__credit { text-align: left; }
 }
 
 /* Universal ASH-TRA signature separator. The same component marks section
@@ -12235,4 +12254,49 @@ html[data-public] main .service > .gold-divider {
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.3fr) minmax(0, 0.8fr);
     column-gap: clamp(1rem, 2vw, 1.5rem);
   }
+}
+
+/* Sitewide preference: links never gain decorative underlines on interaction. */
+:where(a, a:hover, a:focus, a:focus-visible, a:active, summary, summary:hover, summary:focus-visible, [role="link"], [role="link"]:hover, [role="link"]:focus-visible) {
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+}
+/* Footer labels have their own span-level hover decoration. */
+.at-foot .at-bottom a:is(:hover, :focus-visible) span {
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+}
+
+/* Photo interludes stay restrained, with a few larger frames and paired views. */
+html[data-public] main .photo-interlude--medium > picture > img {
+  height: clamp(8rem, 15vw, 14rem);
+}
+html[data-public] main .photo-interlude--collage {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.9fr);
+  gap: clamp(0.35rem, 0.8vw, 0.7rem);
+}
+html[data-public] main .photo-interlude--collage > picture > img {
+  height: clamp(9rem, 18vw, 16rem);
+}
+html[data-public] main .photo-interlude--collage > figcaption {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.3rem 1rem;
+}
+html[data-public] main .photo-interlude--collage > figcaption > :nth-child(1) { grid-column: 1; grid-row: 1; }
+html[data-public] main .photo-interlude--collage > figcaption > :nth-child(2) { grid-column: 1; grid-row: 2; }
+html[data-public] main .photo-interlude--collage > figcaption > :nth-child(3) { grid-column: 2; grid-row: 1; }
+html[data-public] main .photo-interlude--collage > figcaption > :nth-child(4) { grid-column: 2; grid-row: 2; }
+html[data-public] main .photo-interlude--collage .photo-interlude__credit { text-align: left; }
+@media (max-width: 42rem) {
+  html[data-public] main .photo-interlude--medium > picture > img { height: 7.25rem; }
+  html[data-public] main .photo-interlude--collage { gap: 0.3rem; }
+  html[data-public] main .photo-interlude--collage > picture > img { height: 7rem; }
+  html[data-public] main .photo-interlude--collage > figcaption {
+    gap: 0.2rem 0.5rem;
+    padding-block: 0.35rem 0.4rem;
+  }
+  html[data-public] main .photo-interlude--collage .photo-interlude__place { font-size: 0.72rem; }
+  html[data-public] main .photo-interlude--collage .photo-interlude__credit { font-size: 0.54rem; }
 }
