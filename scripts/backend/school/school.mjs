@@ -89,10 +89,18 @@ export function school(store,clock=Date.now){
     put('teachers',{...t,blocks:[...t.blocks,[a,b]]});audit('block',String(a),actor);
   }),
   // Guest details create an unlinked identity. Matching text alone never grants account access.
-  enrol:({name,email,locale,zone})=>run(({put})=>{
+  enrol:({name,email,locale,zone},intake)=>run(({get,put})=>{
     check(isText(name,90)&&isText(email,254)&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&['en','pt-BR'].includes(locale)&&isText(zone,80),'Invalid contact');
     new Intl.DateTimeFormat(locale,{timeZone:zone});
-    return put('students',{id:randomUUID(),name:name.trim(),email:email.toLowerCase(),locale,zone}).id;
+    const prior=intake&&get('intake',intake.id);
+    if(prior){
+      check(prior.fingerprint===intake.fingerprint,'Intake changed');
+      return prior.student;
+    }
+    const id=randomUUID();
+    put('students',{id,name:name.trim(),email:email.toLowerCase(),locale,zone});
+    if(intake)put('intake',{id:intake.id,fingerprint:intake.fingerprint,student:id});
+    return id;
   }),
   offer:(sid,tid)=>run(({student,teacher,eligible,balance})=>{
     student(sid);

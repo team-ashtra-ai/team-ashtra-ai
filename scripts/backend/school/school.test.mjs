@@ -150,3 +150,86 @@ test('Stripe contract double checks retrieved capture, signature, mode and repla
   await client.webhook('','fixture');await client.webhook('','fixture');
   assert.equal((await api.campus(sid)).receipts.length,1);
 });
+
+import {campusAccess,supabaseIdentity} from './campus.mjs';
+test('verified Campus claim is paid, email-bound, single-use and private across roles',async()=>{
+  const {api,db,clock,sid,order,pay}=await setup();
+  const other=await api.enrol({...details,email:'other@example.invalid'});
+  const o=await order(),second=await order({start:start+hour},other);
+  const identify=async sub=>({subject:sub,email:sub==='other'?'other@example.invalid':details.email});
+  const {issue,handle}=campusAccess(db,api,identify,clock);
+  await assert.rejects(issue(o.id));
+  await pay(o);await pay(second);
+  const first=await issue(o.id);
+  const claim={action:'claim',code:first.token};
+  await assert.rejects(handle('other',claim));
+  await assert.rejects(handle('alex',{action:'campus',student:sid}));
+  await handle('alex',claim);
+  await assert.rejects(handle('alex',claim));
+  await handle('other',{action:'claim',code:(await issue(second.id)).token});
+  await assert.rejects(handle('other',{action:'receipt',id:o.id}));
+  await assert.rejects(handle('other',{action:'access',id:o.id}));
+  await assert.rejects(handle('alex',{action:'diary',teacher:'ashlyn'}));
+  const receipt=await handle('alex',{action:'receipt',id:o.id});
+  assert.equal(receipt.subarray(0,5).toString(),'%PDF-');
+  assert.equal((await handle('alex',{action:'campus',student:other})).lessons[0].student,sid);
+  const staff={id:'staff',actor:'ashlyn',role:'teacher',active:true,email:details.email};
+  await db.run(tx=>tx.put('identities',staff));
+  assert.equal((await handle('staff',{action:'diary'})).length,2);
+  await db.run(tx=>tx.put('identities',{...staff,active:false}));
+  await assert.rejects(handle('staff',{action:'diary'}));
+});
+test('expired claims fail, verified Supabase identity ignores user-supplied role',async()=>{
+  const {api,db,clock,at,order,pay}=await setup();
+  const o=await order();await pay(o);
+  let confirmed=false;
+  const identity=supabaseIdentity('https://example.supabase.co','sb_publishable_test',async(url,opts)=>{
+    assert.equal(url.pathname,'/auth/v1/user');assert.equal(opts.headers.authorization,'Bearer test');
+    return Response.json({id:'alex',email:details.email,email_confirmed_at:confirmed?'2030-01-01':null,user_metadata:{role:'teacher'}});
+  });
+  await assert.rejects(identity('Bearer test'));confirmed=true;
+  assert.deepEqual(await identity('Bearer test'),{subject:'alex',email:details.email});
+  const {issue,handle}=campusAccess(db,api,identity,clock);
+  const claim=await issue(o.id);at(clock()+hour);
+  await assert.rejects(handle('Bearer test',{action:'claim',code:claim.token}));
+});
+import {learning,ollama} from './learning.mjs';
+test('optional local drafts use only selected shared material and honour withdrawal during generation',async()=>{
+  const {api,db,clock,sid,order,pay,at}=await setup();
+  const o=await order();await pay(o);at(start+hour);
+  await api.report('ashlyn',o.id,{attendance:'completed',result:'continue',notes:'PRIVATE',feedback:'Well done'});
+  await api.share('ashlyn',o.id,'Words','shared text');
+  const doc=(await api.campus(sid)).documents[0];
+  const {allow,draft}=learning(db,clock);
+  const model=ollama('local',async(url,options)=>{
+    assert.match(url,/^http:\/\/127\.0\.0\.1:/);
+    assert.doesNotMatch(options.body,/PRIVATE/);
+    assert.equal(JSON.parse(options.body).messages[1].content,'shared text');
+    return Response.json({message:{content:'draft only'}});
+  });
+  await assert.rejects(draft('ashlyn',o.id,doc.id,model));
+  await allow(sid,o.id,true);
+  await assert.rejects(draft('english1',o.id,doc.id,model));
+  assert.equal(await draft('ashlyn',o.id,doc.id,model),'draft only');
+  assert.doesNotMatch(JSON.stringify(await api.campus(sid)),/draft only/);
+  await assert.rejects(draft('ashlyn',o.id,doc.id,async()=>{await allow(sid,o.id,false);return 'withdrawn'}));
+});
+import {checkout} from './checkout.mjs';
+test('protected guest checkout retries and browser input never override the server price',async()=>{
+  const {api,db}=await setup();
+  const record={accepted:true,intent:'lesson',contact:details,submission:'fixture',teacher:'ashlyn',programme:'ielts',start,price:1,count:20};
+  const opened=new Set();
+  const c=checkout(api,null,{open:async o=>{
+    assert.equal(o.price.total,2500);
+    opened.add(o.id);
+    await api.bind(o.id,'cs_test_'+o.id);
+    return 'https://checkout.stripe.com/test';
+  }},async proof=>proof==='fixture'?record:null);
+  await assert.rejects(c.guest('wrong'));
+  for(const r of await Promise.all([c.guest('fixture'),c.guest('fixture')]))assert.equal(r.state,'held');
+  assert.equal(opened.size,1);
+  assert.equal(await db.run(tx=>tx.list('students').length),2);
+  assert.equal((await api.diary('ashlyn')).length,0);
+  record.start+=hour;
+  await assert.rejects(c.guest('fixture'));
+});
