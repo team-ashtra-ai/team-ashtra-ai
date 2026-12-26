@@ -27,12 +27,12 @@ with sync_playwright() as browser:
  for mode in [False,True]:
   for locale in ('','pt-br/'):
    for school in ('english','portuguese'):
-    for intent in ('contact','lesson','consultation','application','quote','interest','support'):
+    for intent in ('contact','lesson','application','quote','interest','support'):
      p.goto(f'https://ash-tra.com/{locale}{school}/contact/?intent={intent}&units=15')
      p.wait_for_selector('#request-desk')
      assert p.input_value('[name=intent]')==intent,errors
      p.fill('[name=full]','Sample Student');p.fill('[name=email]','example@example.invalid');p.fill('[name=goal]','Educational example')
-     if intent in ('lesson','consultation'):
+     if intent == 'lesson':
       p.fill('[name=day]','2030-01-07');p.fill('[name=hour]','11:00')
       assert p.inner_text('#local-time')
      if intent=='application':p.check('[name=accurate]')
@@ -53,4 +53,4 @@ with sync_playwright() as browser:
       assert received[-1]['fields']['topic']==intent
       assert received[-1]['fields']['meeting-language']==('pt-BR' if locale else 'en')
       assert not errors,errors
-  print('28 passed',mode,errors)
+  print('24 passed',mode,errors)

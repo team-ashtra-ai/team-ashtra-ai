@@ -14,6 +14,7 @@ for (const language of ['', 'pt-br/']) {
     assert.equal(markup.match(/src="\/assets\/js\/site\.js"/g)?.length, 1);
     assert.match(markup, /<form id="study-request"[^>]*method="post"/);
     assert.match(markup, /id="request-desk"[^>]*hidden/);
+    assert.doesNotMatch(markup, /value="consultation"/);
     assert.match(markup, /id="verification"/);
     assert.match(markup, /id="request-result" role="status"/);
     assert.match(markup, /name="privacy"[^>]*required/);

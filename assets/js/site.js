@@ -611,17 +611,6 @@
         ),
       ],
       [
-        'consult',
-        /consult|conversation|talk|conversa|orienta/,
-        '',
-        '/consultation/',
-        t('First conversation', 'Primeira conversa'),
-        t(
-          'A first conversation can help you decide which school and schedule suit you.',
-          'Uma primeira conversa pode ajudar a escolher a escola e o horário.',
-        ),
-      ],
-      [
         'faq',
         /faq|frequent|question|duvida|pergunta/,
         '',
@@ -1159,20 +1148,37 @@
           break;
         case 'date': {
           const time = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
+          const zones = lab.querySelector('#lesson-zone');
+          const local = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+          const available = new Set([local, 'America/Sao_Paulo', 'UTC', ...(Intl.supportedValuesOf?.('timeZone') || [])]);
+          if (zones) {
+            zones.replaceChildren(...Array.from(available, z => new Option(z.replaceAll('_', ' '), z)));
+            const selected = new URLSearchParams(location.search).get('zone');
+            if (available.has(selected)) zones.value = selected;
+            zones.parentElement.hidden = false;
+          }
+          const starts = Array.from({ length: 11 }, (_, i) => String(7 + i).padStart(2, '0') + ':00');
           lab.oninput = () => {
-            const date = new Date(input.value + 'T' + time.value + ':00-03:00');
-            const ok = Number.isFinite(+date) && date > new Date() && ![0, 6].includes(date.getUTCDay());
+            const zone = zones?.value || local;
+            const day = new Date(input.value + 'T12:00Z').getUTCDay();
+            const at = h => new Date(input.value + 'T' + h + ':00-03:00');
+            const fmt = new Intl.DateTimeFormat(document.documentElement.lang, {
+              timeZone: zone, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+            });
+            const previous = time.value;
+            const times = starts.filter(h => ![0, 6].includes(day) && (day !== 3 || h <= '12:00') && at(h) > new Date());
+            time.replaceChildren(...times.map(h => new Option(fmt.format(at(h)), h)));
+            time.disabled = !times.length;
+            if (times.includes(previous)) time.value = previous;
+            const ok = times.length > 0;
             out.textContent = ok
-              ? t('Your local time · ', 'Seu horário local · ') +
-                new Intl.DateTimeFormat(document.documentElement.lang, {
-                  dateStyle: 'full',
-                  timeStyle: 'short',
-                }).format(date) +
+              ? fmt.format(at(time.value)) + ' · ' + zone + ' / ' + time.value + ' · São Paulo' +
                 t(' · Subject to confirmation', ' · Sujeito à confirmação')
               : t('Choose a future weekday.', 'Escolha um dia útil futuro.');
             all('.planner').forEach((a) => {
               const u = new URL(a.href);
               for (const [key, value] of [
+                ['zone', zone],
                 ['day', input.value],
                 ['hour', time.value],
               ])
@@ -1180,6 +1186,7 @@
               a.href = u.href;
             });
           };
+          if (!lab.querySelector('#booking-school')) lab.oninput();
           break;
         }
       }
@@ -1299,14 +1306,12 @@
               'Universidade e escrita acadêmica',
               'Entrevistas e trabalho',
               'Conversação',
-              'Preciso de orientação',
             ],
             portuguese: [
               'Português cotidiano',
               'Português profissional',
               'CELPE-Bras',
               'Curso intensivo',
-              'Preciso de orientação',
             ],
           }
         : {
@@ -1315,24 +1320,22 @@
               'University and academic writing',
               'Interviews and work',
               'Conversation',
-              'Help me choose',
             ],
             portuguese: [
               'Everyday Portuguese',
               'Professional Portuguese',
               'CELPE-Bras',
               'Intensive study',
-              'Help me choose',
             ],
           };
       const keys = {
-        english: ['ielts', 'academic-writing', 'interview-preparation', 'advanced-communication', 'choose'],
-        portuguese: ['everyday', 'professional', 'celpe', 'study', 'choose'],
+        english: ['ielts', 'academic-writing', 'interview-preparation', 'advanced-communication'],
+        portuguese: ['everyday', 'professional', 'celpe', 'study'],
       };
       function carry() {
         const url = new URL(next.href);
         url.pathname = (br ? '/pt-br/' : '/') + route.value + '/contact/';
-        url.searchParams.set('programme', keys[route.value][focus.selectedIndex]);
+        url.searchParams.set('programme', keys[route.value][focus.selectedIndex] || keys[route.value][0]);
         url.searchParams.delete('focus');
         next.href = url.href;
         next.textContent = text('Request this time', 'Solicitar este horário');
@@ -1342,6 +1345,7 @@
         for (const link of document.querySelectorAll('.read-language')) {
           const target = new URL(link.href);
           target.searchParams.set('school', route.value);
+          target.searchParams.set('zone', lab.querySelector('#lesson-zone').value);
           target.searchParams.set('programme', focus.selectedIndex);
           target.searchParams.set('day', date.value);
           target.searchParams.set('hour', time.value);
@@ -1367,10 +1371,10 @@
       const lab = route.closest('[data-task]');
       const day = lab.querySelector('input[type=date]');
       const hour = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
-      if (/^[0-4]$/.test(params.get('programme'))) focus.selectedIndex = Number(params.get('programme'));
+      if (/^[0-3]$/.test(params.get('programme'))) focus.selectedIndex = Number(params.get('programme'));
       if (params.has('day')) day.value = params.get('day');
       if ([...hour.options].some((o) => o.value === params.get('hour'))) hour.value = params.get('hour');
-      if (day.value) day.dispatchEvent(new Event('input', { bubbles: true }));
+      day.dispatchEvent(new Event('input', { bubbles: true }));
       lab.addEventListener('input', carry);
       // A select emits input before change. Refresh programmes before deriving keys.
       route.addEventListener('input', choose);
@@ -1397,7 +1401,7 @@
     )
       throw Error('Incomplete request');
     // Interest in a course does not grant marketing permission.
-    const source = ['application', 'consultation'].includes(data.intent) ? data.intent : 'contact';
+    const source = data.intent === 'application' ? data.intent : 'contact';
     const fields = {
       'full-name': data.name.trim(),
       email: data.email.trim(),
@@ -1511,7 +1515,9 @@
       day.value = params.get('day') || '';
       hour.value = params.get('hour') || '';
     }
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    let zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const preferred = params.get('zone');
+    if (preferred && (preferred === 'UTC' || Intl.supportedValuesOf?.('timeZone').includes(preferred))) zone = preferred;
     const brTime = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'America/Sao_Paulo',
       hour: '2-digit',
@@ -1543,6 +1549,7 @@
     const estimate = by('estimate');
     function timing() {
       day.min = dateParts.format(new Date());
+      hour.max = new Date(day.value + 'T12:00Z').getUTCDay() === 3 ? '12:00' : '17:00';
       day.setCustomValidity('');
       by('local-time').textContent = '';
       if (day.disabled || !day.value || !hour.value) return;
@@ -1570,7 +1577,7 @@
         zone;
     }
     function update() {
-      const schedule = ['lesson', 'consultation'].includes(intent.value);
+      const schedule = intent.value === 'lesson';
       by('preferences').hidden = by('preferences').disabled = !schedule;
       day.disabled = hour.disabled = !schedule;
       day.required = schedule && (intent.value === 'lesson' || !!hour.value);

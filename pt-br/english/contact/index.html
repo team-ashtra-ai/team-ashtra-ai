@@ -121,7 +121,7 @@
             </div>
             <div><b>Comunicação</b><a href="/pt-br/english/conversation/">Conversação</a><a href="/pt-br/courses/speaking/">Expressão oral</a><a href="/pt-br/courses/pronunciation/">Pronúncia</a>
             </div>
-            <div><b>Comece aqui</b><a href="/pt-br/pricing/">Valores</a><a href="/pt-br/availability/">Disponibilidade</a><a href="/pt-br/consultation/">Primeira conversa</a><a href="/pt-br/book/">Agendar</a>
+            <div><b>Comece aqui</b><a href="/pt-br/pricing/">Valores</a><a href="/pt-br/availability/">Disponibilidade</a><a href="/pt-br/book/">Agendar</a>
             </div>
           </div>
         </details>
@@ -175,7 +175,7 @@
             </div>
             <div><b>Matrícula</b><a href="/pt-br/enrolment/">Matrícula</a><a href="/pt-br/enrolment/requirements/">Lista de verificação</a><a href="/pt-br/orientation/">Primeira aula</a><a href="/pt-br/letters-of-admission/">Cartas de admissão</a>
             </div>
-            <div><b>Agendamento</b><a href="/pt-br/calendar/">Calendário</a><a href="/pt-br/schedules/">Horários</a><a href="/pt-br/availability/">Disponibilidade</a><a href="/pt-br/consultation/">Primeira conversa</a>
+            <div><b>Agendamento</b><a href="/pt-br/calendar/">Calendário</a><a href="/pt-br/schedules/">Horários</a><a href="/pt-br/availability/">Disponibilidade</a>
             </div>
             <div><b>Atendimento</b><a href="/pt-br/request-information/">Solicitar informações</a><a href="/pt-br/portuguese/documentation/">Documentos</a><a href="/pt-br/faq/">Dúvidas frequentes</a><a href="/pt-br/support/">Suporte</a><a href="/pt-br/contact/">Contato</a>
             </div>
@@ -197,7 +197,7 @@
           <summary aria-label="Contato">
           </summary>
           <div class="at-panel at-1">
-            <div><b>Contato</b><a href="/pt-br/contact/">Informações</a><a href="/pt-br/request-information/">Solicitar informações</a><a href="/pt-br/consultation/">Primeira conversa</a><a href="/pt-br/support/">Suporte</a><a href="/pt-br/feedback/">Comentários</a><a href="/pt-br/complaints/">Reclamações</a>
+            <div><b>Contato</b><a href="/pt-br/contact/">Informações</a><a href="/pt-br/request-information/">Solicitar informações</a><a href="/pt-br/support/">Suporte</a><a href="/pt-br/feedback/">Comentários</a><a href="/pt-br/complaints/">Reclamações</a>
             </div>
           </div>
         </details>
@@ -227,8 +227,8 @@
               <fieldset>
                 <legend>Planos de estudo<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/compass.svg">
                 </legend>
-                <label>Como podemos ajudar?<select name="intent"><option value="contact">Tirar uma dúvida</option><option value="consultation">Solicitar uma conversa</option><option value="lesson">Planejar uma aula</option><option value="quote">Solicitar orçamento</option><option value="application">Fazer uma inscrição</option><option value="interest">Demonstrar interesse</option><option value="support">Suporte ao aluno</option></select></label>
-                <label>Área de estudo<select name="service"><option value="help" data-programme="choose">Preciso de orientação</option><option value="help" data-programme="ielts">IELTS</option><option value="ielts-speaking">IELTS Speaking</option><option value="ielts-writing">IELTS Writing</option><option value="academic-writing">Escrita acadêmica</option><option value="interview-preparation">Entrevistas</option><option value="university-applications">Candidaturas universitárias</option><option value="advanced-communication">Conversação avançada</option><option value="help" data-programme="mock">Simulado IELTS</option></select></label>
+                <label>Como podemos ajudar?<select name="intent"><option value="contact">Tirar uma dúvida</option><option value="lesson">Planejar uma aula</option><option value="quote">Solicitar orçamento</option><option value="application">Fazer uma inscrição</option><option value="interest">Demonstrar interesse</option><option value="support">Suporte ao aluno</option></select></label>
+                <label>Área de estudo<select name="service"><option value="help" data-programme="choose">Informações gerais</option><option value="help" data-programme="ielts">IELTS</option><option value="ielts-speaking">IELTS Speaking</option><option value="ielts-writing">IELTS Writing</option><option value="academic-writing">Escrita acadêmica</option><option value="interview-preparation">Entrevistas</option><option value="university-applications">Candidaturas universitárias</option><option value="advanced-communication">Conversação avançada</option><option value="help" data-programme="mock">Simulado IELTS</option></select></label>
                 <label hidden>Horas de aula<input name="units" type="number" min="1" max="100" step="1"></label>
                 <output id="estimate" aria-live="polite"></output>
                 <label>Seus objetivos, nível atual ou dúvida<textarea rows="4" name="goal" required minlength="3" maxlength="500" aria-describedby="request-help"></textarea></label>
@@ -237,9 +237,9 @@
               <fieldset id="preferences" hidden>
                 <legend>Horário de preferência<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/clock.svg">
                 </legend>
-                <p>De segunda a sexta, das 7h às 17h, horário de Brasília. A equipe verificará a agenda antes de confirmar.</p>
+                <p>De segunda a sexta, das 7h às 18h (às quartas, até as 13h), horário de Brasília. A equipe verificará a agenda antes de confirmar.</p>
                 <label>Data de preferência<input type="date" name="day"></label>
-                <label>Início em Brasília<input type="time" name="hour" min="07:00" max="16:59"></label>
+                <label>Início em Brasília<input type="time" name="hour" min="07:00" max="17:00" step="3600"></label>
                 <output id="local-time" aria-live="polite"></output>
                 <label>Outros horários e fuso horário (opcional)<input name="alternative" maxlength="120"></label>
               </fieldset>
@@ -331,7 +331,7 @@
           </details>
           <details>
             <summary><svg class="directory-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3h8v18h-8M3 12h12m-5-5 5 5-5 5"></path></svg><span>Admissão</span></summary>
-            <a href="/pt-br/admissions/">Visão geral</a><a href="/pt-br/admissions/requirements/">Requisitos</a><a href="/pt-br/admissions/how-to-apply/">Etapas</a><a href="/pt-br/admissions/international/">Internacional</a><a href="/pt-br/apply/">Inscrição</a><a href="/pt-br/enrolment/">Matrícula</a><a href="/pt-br/enrolment/requirements/">Lista de verificação</a><a href="/pt-br/orientation/">Primeira aula</a><a href="/pt-br/letters-of-admission/">Cartas de admissão</a><a href="/pt-br/calendar/">Calendário</a><a href="/pt-br/schedules/">Horários</a><a href="/pt-br/availability/">Disponibilidade</a><a href="/pt-br/consultation/">Primeira conversa</a><a href="/pt-br/book/">Agendar</a>
+            <a href="/pt-br/admissions/">Visão geral</a><a href="/pt-br/admissions/requirements/">Requisitos</a><a href="/pt-br/admissions/how-to-apply/">Etapas</a><a href="/pt-br/admissions/international/">Internacional</a><a href="/pt-br/apply/">Inscrição</a><a href="/pt-br/enrolment/">Matrícula</a><a href="/pt-br/enrolment/requirements/">Lista de verificação</a><a href="/pt-br/orientation/">Primeira aula</a><a href="/pt-br/letters-of-admission/">Cartas de admissão</a><a href="/pt-br/calendar/">Calendário</a><a href="/pt-br/schedules/">Horários</a><a href="/pt-br/availability/">Disponibilidade</a><a href="/pt-br/book/">Agendar</a>
           </details>
           <details>
             <summary><svg class="directory-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13 13 2h9v9L11 22zM17 7h.1"></path></svg><span>Valores</span></summary>
