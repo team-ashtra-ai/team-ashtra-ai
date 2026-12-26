@@ -16,6 +16,8 @@ Use Node 24 and run `npm run test:school` for the isolated tests or `npm run sch
 
 For an automated two-browser rehearsal, start `npm run school:pilot` in one terminal and run `python scripts/test_school_pilot.py` in another. It uses two synthetic browser contexts, fake media devices, localhost-only requests and the disposable pilot store. Restart the pilot before each run so the first available lesson slot is clear. The pilot binds only to loopback and uses fixtures.
 
+Inspect all eight school message types in both languages with `npm run school:email-preview`, then open http://127.0.0.1:8401. The preview server binds only to loopback, renders synthetic `.invalid` contacts through the pilot templates, and has no delivery adapter or provider credentials. Stop it with Ctrl+C. Preview coverage is included in `npm run test:school`.
+
 1. Select a teacher and time. Test a declined payment, retry and simulate success. Check My lessons for the PDF and Test inbox for the calendar invitation.
 2. Use Teacher to advance to ten minutes before class. Open the teacher room, then the latest student invitation from Test inbox. Test chat and, where permitted, microphone, camera and screen sharing. The local WebRTC exercise uses two peers without a relay. Reset by restarting if a peer disconnects.
 3. Finish the lesson in Teacher, save a completed assessment with continue, share a document and inspect My lessons. Check that the private assessment is missing there.

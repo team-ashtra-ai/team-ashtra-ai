@@ -16,6 +16,7 @@
     "seo:build": "python3 scripts/seo_sync.py --local --no-submit",
     "seo:sync": "python3 scripts/seo_sync.py",
     "test:school": "node --test scripts/backend/school/*.test.mjs",
-    "school:pilot": "node scripts/backend/school/pilot.mjs"
+    "school:pilot": "node scripts/backend/school/pilot.mjs",
+    "school:email-preview": "node scripts/backend/school/email-preview.mjs"
   }
 }

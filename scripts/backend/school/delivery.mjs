@@ -2,7 +2,7 @@
 // The sender must deduplicate the delivery key across worker restarts.
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const stamp=n=>new Date(n).toISOString().replace(/[-:]/g,'').replace('.000','');
-const mailTypes=['invitation','moved','cancelled','receipt','reminder','feedback','refunded','opt-in'];
+export const mailTypes=['invitation','moved','cancelled','receipt','reminder','feedback','refunded','opt-in'];
 export function calendar(l,now){
   const cancelled=l.state==='cancelled';
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ASH-TRA//Lessons//EN',
@@ -16,7 +16,7 @@ export function receiptText(r){
     new Date(r.at).toISOString(),r.teacher,
     r.price.count+' × USD '+(r.price.unit/100).toFixed(2),'Total USD '+(r.price.total/100).toFixed(2)].join('\n');
 }
-function render(tx,j,now,base){
+export function renderEmail(tx,j,now,base){
   const l=tx.get('lessons',j.ref), r=tx.get('receipts',j.ref), c=tx.get('consent',j.ref);
   const s=tx.get('students',(l||r||c).student);
   const t=(a,b)=>s.locale==='pt-BR'?b:a;
@@ -52,7 +52,7 @@ export async function deliver(store,clock,sendApproved,base){
     const j=tx.list('jobs').find(x=>mailTypes.includes(x.type)&&x.due<=now&&
       (x.state==='ready'||(x.state==='leased'&&x.lease<=now)));
     if(!j)return;
-    const mail=render(tx,j,now,base);
+    const mail=renderEmail(tx,j,now,base);
     tx.put('jobs',{...j,attempts:j.attempts+1,state:mail?'leased':'cancelled',lease:now+120000});
     return {id:j.id,attempt:j.attempts+1,mail};
   });
