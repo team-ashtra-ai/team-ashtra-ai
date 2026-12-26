@@ -60,3 +60,18 @@ with sync_playwright() as browser:
       assert received[-1]['fields']['meeting-language']==('pt-BR' if locale else 'en')
       assert not errors,errors
   print('24 passed',mode,errors)
+ for locale in ('','pt-br/'):
+  for school in ('english','portuguese'):
+   for width in (320,390,768,1024,1440,1920,2560,3440):
+    p.set_viewport_size({'width':width,'height':880})
+    p.goto(f'https://ash-tra.com/{locale}{school}/contact/?intent=lesson')
+    assert p.locator('#request-desk').count()==1,(locale,school,width)
+    p.fill('[name=goal]','Educational example')
+    p.click('#study-request .form-next')
+    p.fill('[name=day]','2030-01-07');p.fill('[name=hour]','11:00')
+    p.click('#study-request .form-next')
+    dims=p.evaluate('''() => ({doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,form:document.querySelector('#study-request').getBoundingClientRect().width,vw:innerWidth})''')
+    assert dims['doc']<=width and dims['body']<=width,(locale,school,width,dims)
+    fields=p.locator('#study-request input:visible').evaluate_all('xs=>xs.map(x=>{const r=x.getBoundingClientRect();return {left:r.left,right:r.right}})')
+    assert all(x['left']>=0 and x['right']<=width for x in fields),(locale,school,width,fields)
+ print('32 responsive staged-form layouts passed across eight widths',errors)
