@@ -68,7 +68,8 @@ export function school(store,clock=Date.now){
    // Late payments go to review. Never reuse a released reservation.
    for(const o of list('orders')){
      if(['held','pending'].includes(o.state)&&o.until<=now){
-       put('orders',{...o,state:'expired'});tx.release(o.id);
+      put('orders',{...o,state:'expired'});tx.release(o.id);
+      queue('checkout-expired/'+o.id,'checkout-expired',o.id);
      }
    }
    return fn({now,tx,put,get,list,teacher,student,balance,eligible,ledger,queue,audit,invalidate,invite,free,reserve,own});
@@ -145,7 +146,11 @@ export function school(store,clock=Date.now){
     if(['failed','expired'].includes(o.state)){
       if(status==='paid'){o.state='review';queue('review/'+id,'review',id)}
     } else if(status==='pending'){o.state='pending'}
-    else if(status!=='paid'){o.state=status;tx.release(id)}
+    else if(status==='failed'){
+      o.state='failed';tx.release(id);queue('payment-failed/'+id,'payment-failed',id);
+    } else if(status==='expired'){
+      o.state='expired';tx.release(id);queue('checkout-expired/'+id,'checkout-expired',id);
+    }
     else {
       const t=get('teachers',o.teacher);
       if(!t?.active||(o.price.count===1&&(!tx.slots().some(x=>x.lesson===id)||o.start<=now))){

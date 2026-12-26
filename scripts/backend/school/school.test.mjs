@@ -58,6 +58,36 @@ test('expiry releases the slot and quarantines late payments',async()=>{
   assert.equal((await api.settle(p)).state,'review');
   assert.equal((await api.campus(sid)).receipts.length,0);
 });
+test('failed payment and abandoned checkout expiration queue one safe bilingual outbox message each',async()=>{
+  const {api,db,order,at,clock,flush,inbox}=await setup();
+  const failed=await order({key:'failed'});
+  await api.bind(failed.id,'cs_test_failed');
+  const failure={id:failed.id,event:'evt_failed',session:'cs_test_failed',total:failed.price.total,currency:'usd',status:'failed'};
+  await api.settle(failure);await api.settle(failure);
+  await api.settle({...failure,event:'evt_failed_retry'});
+  const failedJobs=await db.run(tx=>tx.list('jobs').filter(j=>j.type==='payment-failed'&&j.ref===failed.id));
+  assert.equal(failedJobs.length,1);
+
+  const english=await api.enrol({...details,name:'English student',email:'english@example.invalid',locale:'en'});
+  const abandoned=await order({key:'abandoned'},english);
+  await api.bind(abandoned.id,'cs_test_abandoned');
+  await api.settle({id:abandoned.id,event:'evt_pending',session:'cs_test_abandoned',total:abandoned.price.total,currency:'usd',status:'pending'});
+  at(abandoned.until+1);
+  await api.catalogue();await api.catalogue();
+  const expiredJobs=await db.run(tx=>tx.list('jobs').filter(j=>j.type==='checkout-expired'&&j.ref===abandoned.id));
+  assert.equal(expiredJobs.length,1);
+  await flush();
+  assert.equal(inbox.length,2);
+  assert.equal(inbox.find(m=>m.key==='payment-failed/'+failed.id)?.subject,'O pagamento não foi concluído');
+  const expiredMail=inbox.find(m=>m.key==='checkout-expired/'+abandoned.id);
+  assert.equal(expiredMail?.subject,'Your temporary lesson hold expired');
+  assert.match(expiredMail.text,/lesson was not booked/);
+  for(const message of inbox){
+    assert.equal(message.attachments.length,0);
+    assert.match(message.text,/availability/);
+    assert.doesNotMatch(message.text,/checkout\.stripe\.com|stripe\.com/i);
+  }
+});
 test('invitation, reminder times, moved calendar, cancelled links and refund',async()=>{
   const {api,order,at,sid,pay,flush,inbox}=await setup();
   const o=await order();await pay(o);await flush();

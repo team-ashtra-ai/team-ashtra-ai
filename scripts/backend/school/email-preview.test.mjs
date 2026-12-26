@@ -12,7 +12,9 @@ const subjects={
   reminder:['Your lesson starts soon','Sua aula começa em breve'],
   feedback:['Your lesson update is ready in Campus','Confira sua aula no Campus'],
   refunded:['Your refund has been processed','Seu reembolso foi processado'],
-  'opt-in':['Confirm your email subscription','Confirme sua inscrição']
+  'opt-in':['Confirm your email subscription','Confirme sua inscrição'],
+  'payment-failed':['Payment wasn’t completed','O pagamento não foi concluído'],
+  'checkout-expired':['Your temporary lesson hold expired','Sua reserva temporária expirou']
 };
 
 test('every school message renders in English and Brazilian Portuguese from synthetic fixtures',()=>{
@@ -27,6 +29,10 @@ test('every school message renders in English and Brazilian Portuguese from synt
       assert.match(message.html,/Ana &lt;Example&gt;/);
       assert.doesNotMatch(message.html,/<script\b/i);
       assert.match(message.html,/example\.invalid/);
+      assert.doesNotMatch(message.text,/checkout\.stripe\.com|stripe\.com/i);
+      if(type==='payment-failed')assert.match(message.text,locale==='en'?/payment did not complete/:/pagamento não foi concluído/);
+      if(type==='checkout-expired')assert.match(message.text,locale==='en'?/temporary hold ended/:/reserva temporária terminou/);
+      if(type==='payment-failed'||type==='checkout-expired')assert.deepEqual(message.attachments,[]);
       if(type==='invitation'||type==='cancelled')assert.equal(message.attachments[0]?.name,'lesson.ics');
       if(type==='receipt')assert.equal(message.attachments[0]?.name,'receipt.txt');
     }

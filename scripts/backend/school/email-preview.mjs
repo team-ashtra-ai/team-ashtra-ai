@@ -16,6 +16,7 @@ export function renderPreview(type,locale){
   const lessonId='lesson-preview';
   const receiptId='receipt-preview';
   const consentId='consent-preview';
+  const orderId='order-preview';
   const teacherId='teacher-preview';
   const active=['invitation','moved','reminder'].includes(type);
   const start=type==='feedback'?previewNow-86400000:previewNow+86400000;
@@ -25,14 +26,18 @@ export function renderPreview(type,locale){
     price:{count:1,unit:2500,total:2500},at:previewNow,teacher:'Ashlyn (preview)'};
   const consent={id:consentId,student:studentId,state:'pending',requested:previewNow,
     topics:['English learning updates'],code:'synthetic-confirmation-code'};
+  const order={id:orderId,student:studentId,teacher:teacherId,programme:'ielts',school:'english',
+    start:previewNow+86400000,price:{count:1,unit:2500,total:2500,currency:'usd'},
+    state:type==='payment-failed'?'failed':'expired'};
   const student={id:studentId,name:'Ana <Example>',email:'ana@example.invalid',locale,zone:'America/Sao_Paulo'};
   const records=new Map([
     ['students:'+studentId,student],['teachers:'+teacherId,{id:teacherId,name:'Ashlyn (preview)'}],
-    ['lessons:'+lessonId,lesson],['receipts:'+receiptId,receipt],['consent:'+consentId,consent],
+    ['lessons:'+lessonId,lesson],['receipts:'+receiptId,receipt],['consent:'+consentId,consent],['orders:'+orderId,order],
     ['passes:pass-preview',{id:'pass-preview',token:'synthetic-classroom-token'}]
   ]);
   const tx={get:(kind,id)=>records.get(kind+':'+id)};
-  const ref=type==='receipt'||type==='refunded'?receiptId:type==='opt-in'?consentId:lessonId;
+  const ref=type==='receipt'||type==='refunded'?receiptId:type==='opt-in'?consentId:
+    type==='payment-failed'||type==='checkout-expired'?orderId:lessonId;
   const id=active?lessonId+'/'+lesson.version+'/'+type:'preview/'+type;
   const message=renderEmail(tx,{id,type,ref},previewNow,base);
   if(!message)throw new Error('The template could not be rendered from preview fixtures');
