@@ -8,11 +8,13 @@ Cloudflare Pages serves static files. The site talks to the ASH-TRA Supabase pro
 
 Backend references live in `scripts/backend/`. Publishing them as part of a Git commit does not install migrations or deploy an Edge Function. Keep secrets in the appropriate provider environment. Keep real correspondence, database exports and private learning materials outside the checkout.
 
-Optional local browser tests use Python with Playwright and Chromium. Run `python scripts/test_requests.py` and `python scripts/test_campus.py` from the repository root. Both intercept the network and use synthetic data. Set `CHROMIUM_BIN` if your browser executable is outside Playwright’s default location.
+Optional local browser tests use Python with Playwright and Chromium. Install `requirements-test.txt`, then run `python scripts/test_requests.py` and `python scripts/test_campus.py` from the repository root. Both intercept the network and use synthetic data. Set `CHROMIUM_BIN` if your browser executable is outside Playwright’s default location.
 
 ## School booking pilot
 
 Use Node 24 and run `npm run test:school` for the isolated tests or `npm run school:pilot` for the browser exercise. Open http://127.0.0.1:8391 in two tabs on the same computer. Restarting the process clears all data. Every local tab shares Alex, the teachers, the test inbox and the clock. Never expose this server through a tunnel or use real contact details. The six numbered teachers and their prices are fixtures.
+
+For an automated two-browser rehearsal, start `npm run school:pilot` in one terminal and run `python scripts/test_school_pilot.py` in another. It uses two synthetic browser contexts, fake media devices, localhost-only requests and the disposable pilot store. Restart the pilot before each run so the first available lesson slot is clear. The pilot binds only to loopback and uses fixtures.
 
 1. Select a teacher and time. Test a declined payment, retry and simulate success. Check My lessons for the PDF and Test inbox for the calendar invitation.
 2. Use Teacher to advance to ten minutes before class. Open the teacher room, then the latest student invitation from Test inbox. Test chat and, where permitted, microphone, camera and screen sharing. The local WebRTC exercise uses two peers without a relay. Reset by restarting if a peer disconnects.

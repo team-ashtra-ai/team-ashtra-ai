@@ -8,7 +8,7 @@ with sync_playwright() as w:
  p=b.new_page()
  p.set_default_timeout(3500)
  errors=[]
- p.on('pageerror',lambda e:errors.append(str(e)))
+ p.on('pageerror',lambda e:errors.append(e.stack or str(e)))
  def route(r):
   u=urlsplit(r.request.url)
   if u.hostname=='ash-tra.com':
@@ -18,7 +18,7 @@ with sync_playwright() as w:
    r.fulfill(path=src,content_type=mimetypes.guess_type(str(src))[0],headers={'Content-Security-Policy':csp})
    return
   assert u.hostname=='girhytnjqizlklfpynkk.supabase.co'
-  cors={'Access-Control-Allow-Origin':'https://ash-tra.com','Access-Control-Allow-Headers':'apikey,authorization,content-type'}
+  cors={'Access-Control-Allow-Origin':'https://ash-tra.com','Access-Control-Allow-Headers':'apikey,authorization,content-type','Access-Control-Allow-Methods':'POST, OPTIONS'}
   if r.request.method=='OPTIONS':r.fulfill(status=204,headers=cors);return
   if u.path=='/auth/v1/token':d={'access_token':'mock','expires_in':900}
   elif u.path=='/auth/v1/logout':d={}
@@ -73,5 +73,5 @@ with sync_playwright() as w:
       assert p.url.startswith('https://ash-tra.com/')
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
    p.click('#logout')
-   assert not p.inner_text('#view') and not errors,errors
+   assert not p.inner_text('#view') and not errors,f'{role} at {width}px: {errors}'
  print('Both roles at four widths, in-memory logout and EN/PT passed')

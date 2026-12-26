@@ -28,10 +28,7 @@
       if (v.patternMismatch) return br ? 'Confira o formato informado.' : 'Check the format you entered.';
       return field.validationMessage || copy.bad;
     };
-    const paint = (field) => {
-      if (!field.matches('input, select, textarea') || field.disabled || field.type === 'hidden') return;
-      const form = field.form;
-      if (!form || form.id === 'study-request') return;
+    const noteFor = (field) => {
       let note = field.nextElementSibling?.classList.contains('field-feedback') ? field.nextElementSibling : null;
       if (!note) {
         note = document.createElement('small');
@@ -42,7 +39,14 @@
         const ids = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
         field.setAttribute('aria-describedby', [...ids, note.id].join(' '));
       }
-      const valid = field.checkValidity();
+      return note;
+    };
+    const paint = (field) => {
+      if (!field.matches('input, select, textarea') || field.disabled || field.type === 'hidden') return;
+      const form = field.form;
+      if (!form || form.id === 'study-request') return;
+      const note = noteFor(field);
+      const valid = field.validity.valid;
       const value = field.type === 'checkbox' || field.type === 'radio' ? field.checked : !!String(field.value).trim();
       field.setAttribute('aria-invalid', String(!valid));
       field.classList.toggle('is-valid', valid && value);
@@ -52,6 +56,10 @@
     const setup = (form) => {
       if (seen.has(form) || form.id === 'study-request') return;
       seen.add(form);
+      form.addEventListener('focusin', (event) => {
+        if (event.target.matches?.('input, select, textarea') && !event.target.disabled && event.target.type !== 'hidden')
+          noteFor(event.target);
+      });
       form.addEventListener('focusout', (event) => {
         if (!event.target.matches?.('input, select, textarea')) return;
         touched.add(event.target);
@@ -1621,7 +1629,7 @@
       renderStage();
     }
     function visibleStages() {
-      return stages.filter((stage) => stage !== by('preferences') || !stage.hidden);
+      return stages.filter((stage) => stage !== by('preferences') || intent.value === 'lesson');
     }
     function renderStage() {
       const visible = visibleStages();
@@ -1668,6 +1676,9 @@
     service.addEventListener('change', () => {
       if (weekly !== (service.value === 'study')) units.value = '';
       weekly = service.value === 'study';
+    });
+    form.addEventListener('focusin', (event) => {
+      if (event.target.matches('input, select, textarea')) fieldFeedback(event.target);
     });
     form.addEventListener('focusout', (event) => {
       if (event.target.matches('input, select, textarea')) {

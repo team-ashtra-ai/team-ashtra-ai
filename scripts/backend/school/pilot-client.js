@@ -119,13 +119,29 @@ async function classroom(){
     '<button id="start">'+t('Connect','Conectar')+'</button><button id="mic">Mic</button><button id="cam">'+t('Camera','Câmera')+'</button><button id="screen">'+t('Share screen','Compartilhar tela')+'</button><button id="leave">'+t('Leave','Sair')+'</button>'+
     '<section><pre id="chat"></pre><textarea id="message" aria-label="Chat"></textarea><button id="send">'+t('Send','Enviar')+'</button></section>';
   let cursor=0,pc,stream,screen,started=false,closed=false;
+  const sessionId=crypto.randomUUID();
+  let activeSession=sessionId;
   const pending=[];
-  const send=message=>post('signal',{...auth,message});
+  const send=(message,session=activeSession)=>post('signal',{...auth,message:{...message,session}});
   const line=text=>$('#chat').textContent+=text+'\n';
-  const close=()=>{
+  const close=(notify=true)=>{
+    if(closed)return;
+    if(notify)send({leave:true}).catch(()=>{});
     closed=true;pc?.close();
     for(const s of [stream,screen])s?.getTracks().forEach(track=>track.stop());
     main.textContent=t('Classroom closed','Sala encerrada');
+  };
+  const connectPeer=()=>{
+    pc?.close();
+    pending.length=0;
+    $('#peer').srcObject=null;
+    const session=activeSession;
+    pc=new RTCPeerConnection();
+    stream.getAudioTracks().forEach(track=>pc.addTrack(track,stream));
+    const videoSource=screen?.active?screen:stream;
+    videoSource.getVideoTracks().forEach(track=>pc.addTrack(track,videoSource));
+    pc.ontrack=e=>$('#peer').srcObject=e.streams[0];
+    pc.onicecandidate=e=>{if(e.candidate)send({candidate:e.candidate},session).catch(showError)};
   };
   $('#leave').onclick=close;
   $('#send').onclick=async()=>{const box=$('#message');if(box.value){await send({text:box.value});line(box.value);box.value=''}};
@@ -133,10 +149,8 @@ async function classroom(){
     if(started)return;
     try{
       stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-      pc=new RTCPeerConnection();$('#mine').srcObject=stream;
-      stream.getTracks().forEach(track=>pc.addTrack(track,stream));
-      pc.ontrack=e=>$('#peer').srcObject=e.streams[0];
-      pc.onicecandidate=e=>{if(e.candidate)send({candidate:e.candidate}).catch(showError)};
+      $('#mine').srcObject=stream;
+      connectPeer();
       started=true;$('#start').disabled=true;await send({ready:true});
     }catch(e){showError(e)}
   };
@@ -151,7 +165,10 @@ async function classroom(){
       screen=await navigator.mediaDevices.getDisplayMedia({video:true});
       const sender=pc.getSenders().find(s=>s.track.kind==='video');
       const tr=screen.getVideoTracks()[0];
-      await sender.replaceTrack(tr);tr.onended=()=>sender.replaceTrack(stream.getVideoTracks()[0]);
+      await sender.replaceTrack(tr);tr.onended=()=>{
+        const active=pc?.getSenders().find(s=>s.track?.kind==='video');
+        if(active)active.replaceTrack(stream.getVideoTracks()[0]).catch(showError);
+      };
     }catch(e){showError(e)}
   };
   let offered=false,waiting=false;
@@ -163,25 +180,40 @@ async function classroom(){
       const left=Math.max(0,Math.ceil((access.start+3600000-access.now-(Date.now()-opened))/1000));
       $('time').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
       for(const {data:m} of r.messages){
+        if(staff&&m.ready&&m.session){
+          waiting=true;
+          if(m.session!==activeSession){
+            activeSession=m.session;
+            offered=false;
+            if(started)connectPeer();
+            else pending.length=0;
+          }
+          continue;
+        }
+        if(m.session!==activeSession)continue;
+        if(m.leave){close(false);break}
         if(m.text)line('› '+m.text);
         else if(m.ready)waiting=true;
         else pending.push(m);
       }
+      if(closed)return;
       if(started&&waiting&&!offered&&staff){
-        offered=true;await pc.setLocalDescription(await pc.createOffer());await send({description:pc.localDescription});
+        offered=true;const connection=pc,session=activeSession;
+        await connection.setLocalDescription(await connection.createOffer());
+        if(connection===pc&&session===activeSession&&!closed)await send({description:pc.localDescription},session);
       }
       if(started){
         for(const m of pending.splice(0)){
           if(m.description){
             await pc.setRemoteDescription(m.description);
-            if(m.description.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());await send({description:pc.localDescription})}
+            if(m.description.type==='offer'){const session=activeSession;await pc.setLocalDescription(await pc.createAnswer());await send({description:pc.localDescription},session)}
           }else if(m.candidate){
             if(pc.remoteDescription)await pc.addIceCandidate(m.candidate);else pending.push(m);
           }
         }
       }
       setTimeout(poll,850);
-    }catch(e){close();showError(e)}
+    }catch(e){close(false);showError(e)}
   }
   const opened=Date.now();poll();
 }

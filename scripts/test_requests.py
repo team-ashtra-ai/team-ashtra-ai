@@ -14,7 +14,7 @@ with sync_playwright() as browser:
    return r.fulfill(content_type='application/javascript',body='window.turnstile={render:(el,c)=>{window.opts=c;c.callback("synthetic-test-token");return 1},reset:()=>opts.callback("synthetic-test-token")}')
   if url.endswith('/functions/v1/intake'):
    if r.request.method=='OPTIONS':
-    return r.fulfill(status=204,headers={'Access-Control-Allow-Origin':'https://ash-tra.com','Access-Control-Allow-Headers':'content-type'})
+    return r.fulfill(status=204,headers={'Access-Control-Allow-Origin':'https://ash-tra.com','Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'POST, OPTIONS'})
    received.append(r.request.post_data_json)
    return r.fulfill(status=503 if len(received)==1 else 202,headers={'Access-Control-Allow-Origin':'https://ash-tra.com'},json={'ok':True})
   assert url.startswith('https://ash-tra.com/'),url
@@ -31,13 +31,19 @@ with sync_playwright() as browser:
      p.goto(f'https://ash-tra.com/{locale}{school}/contact/?intent={intent}&units=15')
      p.wait_for_selector('#request-desk')
      assert p.input_value('[name=intent]')==intent,errors
-     p.fill('[name=full]','Sample Student');p.fill('[name=email]','example@example.invalid');p.fill('[name=goal]','Educational example')
+     p.fill('[name=goal]','Educational example')
+     p.click('#study-request .form-next')
      if intent == 'lesson':
       p.fill('[name=day]','2030-01-07');p.fill('[name=hour]','11:00')
       assert p.inner_text('#local-time')
-     if intent=='application':p.check('[name=accurate]')
-     p.check('[name=privacy]')
-     p.click('#study-request button')
+      p.click('#study-request .form-next')
+     p.fill('[name=full]','Sample Student');p.fill('[name=email]','example@example.invalid')
+     if intent=='application':
+      p.locator('label.check').nth(1).click()
+      assert p.is_checked('[name=accurate]')
+     p.locator('label.check').first.click()
+     assert p.is_checked('[name=privacy]')
+     p.click('#study-request [type=submit]')
      p.wait_for_selector('#confirm-request')
      if not mode:
       assert 'Sample Student' in p.inner_text('.draft')
@@ -45,11 +51,11 @@ with sync_playwright() as browser:
      else:
       p.click('#confirm-request')
       if len(received)==1:
-       p.wait_for_selector('#study-request button')
+       p.wait_for_selector('#study-request [type=submit]')
        assert p.input_value('[name=full]')=='Sample Student'
-       p.click('#study-request button');p.click('#confirm-request')
+       p.click('#study-request [type=submit]');p.click('#confirm-request')
        assert received[0]['submission_id']==received[1]['submission_id']
-      p.wait_for_function("()=>document.querySelector('#request-result').textContent.includes('Refer')")
+      p.wait_for_selector('#request-result[data-status="success"]')
       assert received[-1]['fields']['topic']==intent
       assert received[-1]['fields']['meeting-language']==('pt-BR' if locale else 'en')
       assert not errors,errors
