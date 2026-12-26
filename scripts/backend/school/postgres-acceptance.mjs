@@ -81,15 +81,51 @@ try {
         IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
       END;
       $roles$;
+      CREATE SCHEMA auth;
+      CREATE FUNCTION auth.role() RETURNS text
+        LANGUAGE sql STABLE
+        AS $$ SELECT nullif(pg_catalog.current_setting('request.jwt.claim.role', true), '') $$;
+      GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
+      GRANT EXECUTE ON FUNCTION auth.role() TO anon, authenticated, service_role;
       CREATE TABLE public.ashtra_leads (
-        id uuid PRIMARY KEY,
-        marker text NOT NULL DEFAULT 'synthetic-only'
+        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        external_submission_id uuid NOT NULL UNIQUE,
+        source text NOT NULL CHECK (source IN ('contact','consultation','application','interest','whatsapp')),
+        full_name text CHECK (full_name IS NULL OR char_length(full_name) BETWEEN 2 AND 200),
+        email text NOT NULL CHECK (char_length(email) BETWEEN 3 AND 254),
+        whatsapp text,
+        consent_privacy boolean NOT NULL DEFAULT false CHECK (consent_privacy),
+        consent_marketing boolean NOT NULL DEFAULT false,
+        privacy_notice_version text NOT NULL DEFAULT '2026-11-22',
+        status text NOT NULL DEFAULT 'new',
+        data jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(data) = 'object'),
+        source_url text,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        updated_at timestamptz NOT NULL DEFAULT now()
+      );
+      CREATE SCHEMA ashtra_private;
+      CREATE TABLE ashtra_private.calendar (
+        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        lead_id uuid REFERENCES public.ashtra_leads(id),
+        kind text NOT NULL CHECK (kind IN ('lesson','consultation','block')),
+        starts_at timestamptz NOT NULL,
+        ends_at timestamptz NOT NULL,
+        staff text NOT NULL,
+        cancelled_at timestamptz,
+        CHECK (ends_at > starts_at)
+      );
+      CREATE TABLE public.ashtra_sessions (
+        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        starts_at timestamptz NOT NULL,
+        ends_at timestamptz NOT NULL,
+        status text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','completed','cancelled')),
+        CHECK (ends_at > starts_at)
       );`
   ], { env: psqlEnv });
 
   checked('psql', [
     '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, 'production-model.sql')
+    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226210643_ashtra_school_booking_intake.sql')
   ], { env: psqlEnv });
   checked('psql', [
     '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',

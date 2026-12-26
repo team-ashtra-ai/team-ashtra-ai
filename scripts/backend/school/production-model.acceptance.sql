@@ -1,7 +1,11 @@
 -- Runs only against the disposable PostgreSQL database started by
 -- postgres-acceptance.mjs. All IDs and contacts are synthetic.
-INSERT INTO public.ashtra_leads (id)
-SELECT ('20000000-0000-4000-8000-' || pg_catalog.lpad(n::text, 12, '0'))::uuid
+INSERT INTO public.ashtra_leads
+  (id, external_submission_id, source, full_name, email, consent_privacy)
+SELECT ('20000000-0000-4000-8000-' || pg_catalog.lpad(n::text, 12, '0'))::uuid,
+       ('40000000-0000-4000-8000-' || pg_catalog.lpad(n::text, 12, '0'))::uuid,
+       'contact', 'Synthetic Student ' || n,
+       'student-' || n || '@example.invalid', true
   FROM pg_catalog.generate_series(1, 40) AS n;
 
 INSERT INTO ashtra_school.teachers
@@ -37,6 +41,12 @@ DECLARE
   caught boolean;
   expires integer;
   rls_enabled boolean;
+  first_hold record;
+  retry_hold record;
+  lesson_fields jsonb := pg_catalog.jsonb_build_object(
+    'topic', 'lesson', 'privacy-consent', 'Yes', 'meeting-language', 'en',
+    'programme', 'synthetic-general', 'full-name', 'Synthetic First Booking',
+    'email', 'first-booking@example.invalid');
 BEGIN
   SELECT local_today + offset_days INTO next_weekday
     FROM pg_catalog.generate_series(1, 14) AS days(offset_days)
@@ -191,6 +201,76 @@ BEGIN
   END;
   IF NOT caught THEN RAISE EXCEPTION 'A second payment event reconfirmed the lesson'; END IF;
 
+  -- Only a verified service-role intake can atomically create the lead, hold
+  -- and opaque checkout handle. The retry is idempotent across all three.
+  starts_at := (next_full_day + time '13:00') AT TIME ZONE 'America/Sao_Paulo';
+  lesson_fields := lesson_fields || pg_catalog.jsonb_build_object(
+    'teacher-id', teacher_one::text, 'programme-key', 'synthetic-general',
+    'lesson-start', starts_at);
+  PERFORM pg_catalog.set_config('request.jwt.claim.role', 'anon', true);
+  caught := false;
+  BEGIN
+    PERFORM * FROM public.ashtra_create_lesson_hold(
+      '50000000-0000-4000-8000-000000000001', 'Synthetic First Booking',
+      'first-booking@example.invalid', NULL, false, lesson_fields,
+      'https://ash-tra.com', teacher_one, 'synthetic-general', starts_at);
+  EXCEPTION WHEN insufficient_privilege THEN caught := true;
+  END;
+  IF NOT caught THEN RAISE EXCEPTION 'Anonymous lesson intake reached the service RPC'; END IF;
+
+  PERFORM pg_catalog.set_config('request.jwt.claim.role', 'service_role', true);
+  SELECT * INTO first_hold FROM public.ashtra_create_lesson_hold(
+    '50000000-0000-4000-8000-000000000001', 'Synthetic First Booking',
+    'first-booking@example.invalid', NULL, false, lesson_fields,
+    'https://ash-tra.com', teacher_one, 'synthetic-general', starts_at);
+  IF first_hold.status <> 'held' OR first_hold.reservation_id IS NULL
+     OR first_hold.hold_expires_at <= pg_catalog.clock_timestamp() THEN
+    RAISE EXCEPTION 'Verified intake did not create an expiring hold';
+  END IF;
+  SELECT * INTO retry_hold FROM public.ashtra_create_lesson_hold(
+    '50000000-0000-4000-8000-000000000001', 'Synthetic First Booking',
+    'first-booking@example.invalid', NULL, false, lesson_fields,
+    'https://ash-tra.com', teacher_one, 'synthetic-general', starts_at);
+  IF retry_hold.reservation_id <> first_hold.reservation_id
+     OR retry_hold.hold_expires_at <> first_hold.hold_expires_at
+     OR (SELECT count(*) FROM public.ashtra_leads
+          WHERE external_submission_id = '50000000-0000-4000-8000-000000000001') <> 1
+     OR (SELECT count(*) FROM ashtra_school.checkout_handles
+          WHERE request_id = first_hold.reservation_id) <> 1 THEN
+    RAISE EXCEPTION 'Verified intake retry duplicated lead, hold, or handle';
+  END IF;
+
+  caught := false;
+  BEGIN
+    PERFORM * FROM public.ashtra_create_lesson_hold(
+      '50000000-0000-4000-8000-000000000001', 'Synthetic First Booking',
+      'first-booking@example.invalid', NULL, false, lesson_fields,
+      'https://ash-tra.com', teacher_one, 'synthetic-general', starts_at + interval '1 hour');
+  EXCEPTION WHEN SQLSTATE '22023' THEN caught := true;
+  END;
+  IF NOT caught THEN RAISE EXCEPTION 'Changed lesson retry was accepted'; END IF;
+
+  caught := false;
+  BEGIN
+    INSERT INTO ashtra_private.calendar (kind, starts_at, ends_at, staff)
+    VALUES ('block', starts_at + interval '30 minutes', starts_at + interval '90 minutes', 'Synthetic Staff');
+  EXCEPTION WHEN exclusion_violation THEN caught := true;
+  END;
+  IF NOT caught THEN RAISE EXCEPTION 'Legacy calendar overlapped an active lesson hold'; END IF;
+
+  starts_at := (next_full_day + time '15:00') AT TIME ZONE 'America/Sao_Paulo';
+  INSERT INTO public.ashtra_sessions (starts_at, ends_at, status)
+  VALUES (starts_at, starts_at + interval '1 hour', 'planned');
+  caught := false;
+  BEGIN
+    PERFORM ashtra_school.reserve_lesson(
+      '30000000-0000-4000-8000-000000000010',
+      '20000000-0000-4000-8000-000000000010', teacher_one,
+      'synthetic-general', starts_at);
+  EXCEPTION WHEN exclusion_violation THEN caught := true;
+  END;
+  IF NOT caught THEN RAISE EXCEPTION 'School reservation overlapped an existing class session'; END IF;
+
   SELECT NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_class c
     JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
@@ -200,8 +280,13 @@ BEGIN
   IF pg_catalog.has_schema_privilege('anon', 'ashtra_school', 'USAGE')
      OR pg_catalog.has_table_privilege('authenticated', 'ashtra_school.lesson_reservations', 'SELECT')
      OR pg_catalog.has_function_privilege('service_role',
-       'ashtra_school.reserve_lesson(uuid,uuid,uuid,text,timestamptz)', 'EXECUTE') THEN
+       'ashtra_school.reserve_lesson(uuid,uuid,uuid,text,timestamptz)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('anon',
+       'public.ashtra_create_lesson_hold(uuid,text,text,text,boolean,jsonb,text,uuid,text,timestamptz)', 'EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('service_role',
+       'public.ashtra_create_lesson_hold(uuid,text,text,text,boolean,jsonb,text,uuid,text,timestamptz)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Private schema grants were exposed';
   END IF;
+  PERFORM pg_catalog.set_config('request.jwt.claim.role', '', true);
 END;
 $acceptance$;

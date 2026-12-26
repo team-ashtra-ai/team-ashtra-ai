@@ -19,7 +19,8 @@ Run `npm test` before publishing. Cloudflare Pages deploys the repository root f
 | Hourly rate | `assets/data/pricing.json` |
 | Logos, artwork and downloads | `assets/brand/` |
 | Photographs, fonts and credits | `media/` |
-| Optional exports, tests and backend code | `scripts/` |
+| Optional exports, tests and local backend code | `scripts/` |
+| Supabase migrations and Edge Functions | `supabase/` |
 | Editorial sources, design references and operating notes | `docs/` |
 
 Keep English destinations in the shared source partial. The synchronizer writes the equivalent Portuguese destinations into Brazilian Portuguese pages. Page content, metadata and the complete shared shell are present in each page document.
