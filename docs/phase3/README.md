@@ -74,7 +74,7 @@ The public lesson checkout is still a Stripe test path. It is default-off unless
 
 ## 5. Protected intake settings
 
-1. Configure the matching Cloudflare Turnstile widget for ash-tra.com and www.ash-tra.com. Keep TURNSTILE_SECRET_KEY and private service credentials in Edge secrets. Confirm the verified Resend sender, staff inbox, reply address and operator token.
+1. Use [`supabase/functions/.env.example`](../../supabase/functions/.env.example) to identify the Edge Function settings. Configure real credentials only in Supabase Edge Function secrets or an ignored local env file. Keep `ASHTRA_STRIPE_TEST_BOOKING_ENABLED=false` until Turnstile, the private Supabase key and Stripe test keys are ready. Never use a live Stripe key here. Confirm the verified Resend sender, staff inbox, reply address and operator token before enabling any approved delivery.
 2. Keep the public Turnstile site key in the configuration in `assets/js/site.js`. Run `npm test` before publication.
 3. Before general activation verify a controlled request for each school on an authorised hostname, in each locale. Verify failed proof, outages, duplicate retry, persistence, draft counts, approved staff and learner delivery, replies, suppression, one confirmed booking and one written offer with designated test inboxes. The deployed intake allowlist accepts only the apex and www origins. A staging origin requires coordinated changes to the widget and intake allowlist.
 4. Verify the deployed release. Keep stored records, Turnstile and the content security policy intact.
