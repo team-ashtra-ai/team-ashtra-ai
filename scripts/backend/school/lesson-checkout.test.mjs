@@ -7,6 +7,7 @@ const now = Date.parse('2026-12-26T12:00:00.000Z');
 const env = {
   SUPABASE_URL: 'https://project.supabase.co',
   ASHTRA_SUPABASE_SECRET_KEY: 'test-service-key',
+  ASHTRA_STRIPE_TEST_BOOKING_ENABLED: 'true',
   ASHTRA_STRIPE_TEST_KEY: 'sk_test_fixture',
   ASHTRA_STRIPE_TEST_SIGNING_SECRET: 'whsec_fixture',
 };
@@ -102,6 +103,16 @@ const post = (handler, body, origin = 'https://ash-tra.com') => handler(new Requ
 test('keeps lesson checkout unavailable until test secrets and server access exist', async () => {
   const handler = createLessonCheckoutHandler({
     stripe: null, env: { ...env, ASHTRA_STRIPE_TEST_KEY: 'sk_live_never' },
+    fetchImpl: async () => { throw new Error('database must not be called'); },
+  });
+  const response = await post(handler, { action: 'checkout', checkout_handle: handle });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { configured: false });
+});
+
+test('keeps the public test booking path off by default even with valid test Stripe keys', async () => {
+  const handler = createLessonCheckoutHandler({
+    stripe: {}, env: { ...env, ASHTRA_STRIPE_TEST_BOOKING_ENABLED: 'false' },
     fetchImpl: async () => { throw new Error('database must not be called'); },
   });
   const response = await post(handler, { action: 'checkout', checkout_handle: handle });

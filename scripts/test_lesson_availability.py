@@ -158,7 +158,7 @@ def main() -> None:
             assert received["checkout"][0]["checkout_handle"] == "8b67c972-28da-4b2c-9189-8d0c52bfdf56"
             page.goto(base + "/book/?payment=returned&session_id=cs_test_e2e", wait_until="networkidle")
             page.locator('[data-lesson-status][data-state="success"]').wait_for()
-            assert page.locator("[data-lesson-status]").inner_text() == "Payment confirmed. Your lesson is booked."
+            assert page.locator("[data-lesson-status]").inner_text() == "Test payment confirmed. This is not a real lesson booking, and no real money was charged."
 
             page.goto(base + "/pt-br/book/", wait_until="networkidle")
             page.locator("[data-lesson-results] .lesson-slot").first.wait_for()

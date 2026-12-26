@@ -2,7 +2,8 @@ import { buildLessonHoldRequest } from "./lesson-booking.mjs";
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (request: Request) => Promise<Response>): void };
 // ASH-TRA public intake with Turnstile-gated lesson holds.
 // Requires ASHTRA_SUPABASE_SECRET_KEY and TURNSTILE_SECRET_KEY in Edge secrets.
-// A lesson hold is created only when both Stripe secrets are test-mode configured.
+// Public lesson intake is test-only, default-off, and creates an isolated test reservation.
+// It requires ASHTRA_STRIPE_TEST_BOOKING_ENABLED=true and both Stripe test secrets.
 // Deploy only to Supabase project girhytnjqizlklfpynkk, verify_jwt=false.
 // Lesson intake creates a temporary reservation. This function does not charge or send email.
 const ORIGINS = new Set(["https://ash-tra.com", "https://www.ash-tra.com"]);
@@ -101,6 +102,9 @@ Deno.serve(async (request: Request) => {
   const endpoint = Deno.env.get("SUPABASE_URL");
   if (!turnstileSecret || !key || !endpoint)
     return reply(503, { error: "Service not configured" }, origin);
+  if (source === "lesson" &&
+      Deno.env.get("ASHTRA_STRIPE_TEST_BOOKING_ENABLED") !== "true")
+    return reply(503, { error: "Lesson test booking is disabled" }, origin);
   if (source === "lesson" &&
       (!(Deno.env.get("ASHTRA_STRIPE_TEST_KEY") || "").startsWith("sk_test_") ||
        !(Deno.env.get("ASHTRA_STRIPE_TEST_SIGNING_SECRET") || "").startsWith("whsec_")))

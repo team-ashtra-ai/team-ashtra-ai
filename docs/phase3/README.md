@@ -70,6 +70,8 @@ Inspect public.ashtra_messages in the private dashboard. The intake trigger prep
 
 Only the existing protected send-approved-email function may send through Resend. A named approver must record approved_by and approved_at alongside approved status. Invoke it from the authorised operator environment with the message ID and its scoped authorisation. Never place that token in browser code. Check the delivery status and provider ID. Investigate failed or interrupted deliveries before any retry. No test or live email was dispatched in this release.
 
+The public lesson checkout is still a Stripe test path. It is default-off unless `ASHTRA_STRIPE_TEST_BOOKING_ENABLED=true` and all required Edge secrets are configured. Requests made through it create test-only reservations that do not consume public slots or block operational calendars. Its success page says that no real lesson or charge was created. A future verified payment may prepare a transactional message draft; the existing named-approver flow must remain the only way to send it.
+
 ## 5. Protected intake settings
 
 1. Configure the matching Cloudflare Turnstile widget for ash-tra.com and www.ash-tra.com. Keep TURNSTILE_SECRET_KEY and private service credentials in Edge secrets. Confirm the verified Resend sender, staff inbox, reply address and operator token.

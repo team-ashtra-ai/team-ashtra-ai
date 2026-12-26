@@ -112,6 +112,7 @@ DECLARE
   next_saturday date;
   next_sunday date;
   starts_at timestamptz;
+  test_slot_start timestamptz;
   booking ashtra_school.lesson_reservations;
   same_request ashtra_school.lesson_reservations;
   caught boolean;
@@ -121,6 +122,7 @@ DECLARE
   retry_hold record;
   checkout_details record;
   checkout_state text;
+  available_test_count integer;
   second_fields jsonb;
   lesson_fields jsonb := pg_catalog.jsonb_build_object(
     'topic', 'lesson', 'privacy-consent', 'Yes', 'meeting-language', 'en',
@@ -283,6 +285,7 @@ BEGIN
   -- Only a verified service-role intake can atomically create the lead, hold
   -- and opaque checkout handle. The retry is idempotent across all three.
   starts_at := (next_full_day + time '13:00') AT TIME ZONE 'America/Sao_Paulo';
+  test_slot_start := starts_at;
   lesson_fields := lesson_fields || pg_catalog.jsonb_build_object(
     'teacher-id', teacher_one::text, 'programme-key', 'synthetic-general',
     'lesson-start', starts_at);
@@ -317,6 +320,16 @@ BEGIN
      OR (SELECT count(*) FROM ashtra_school.checkout_handles
           WHERE request_id = first_hold.reservation_id) <> 1 THEN
     RAISE EXCEPTION 'Verified intake retry duplicated lead, hold, or handle';
+  END IF;
+  IF NOT (SELECT test_only FROM ashtra_school.lesson_reservations
+           WHERE request_id = first_hold.reservation_id) THEN
+    RAISE EXCEPTION 'Public lesson intake was not isolated as test-only';
+  END IF;
+  SELECT count(*) INTO available_test_count
+    FROM public.ashtra_lesson_availability('english', next_full_day, 1) AS slot
+   WHERE slot.teacher_id = teacher_one AND slot.starts_at = test_slot_start;
+  IF available_test_count <> 1 THEN
+    RAISE EXCEPTION 'A test hold hid a real public slot';
   END IF;
 
   SELECT * INTO checkout_details
@@ -358,6 +371,24 @@ BEGIN
        '50000000-0000-4000-8000-000000000001', 'evt_syntheticPaid',
        'cs_test_syntheticOne', 2500, 'usd') <> 'confirmed' THEN
     RAISE EXCEPTION 'Verified test payment did not confirm idempotently';
+  END IF;
+  SELECT count(*) INTO available_test_count
+    FROM public.ashtra_lesson_availability('english', next_full_day, 1) AS slot
+   WHERE slot.teacher_id = teacher_one AND slot.starts_at = test_slot_start;
+  IF available_test_count <> 1 THEN
+    RAISE EXCEPTION 'A confirmed test payment hid a real public slot';
+  END IF;
+  booking := ashtra_school.reserve_lesson(
+    '70000000-0000-4000-8000-000000000001', student_one, teacher_one,
+    'synthetic-general', test_slot_start);
+  IF booking.test_only OR booking.status <> 'held' THEN
+    RAISE EXCEPTION 'A real reservation could not overlap an isolated test reservation';
+  END IF;
+  SELECT count(*) INTO available_test_count
+    FROM public.ashtra_lesson_availability('english', next_full_day, 1) AS slot
+   WHERE slot.teacher_id = teacher_one AND slot.starts_at = test_slot_start;
+  IF available_test_count <> 0 THEN
+    RAISE EXCEPTION 'A real hold did not hide the public slot after an isolated test booking';
   END IF;
 
   second_fields := lesson_fields || pg_catalog.jsonb_build_object(

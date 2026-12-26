@@ -137,6 +137,10 @@ try {
   ], { env: psqlEnv });
   checked('psql', [
     '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226223435_lesson_test_isolation.sql')
+  ], { env: psqlEnv });
+  checked('psql', [
+    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, 'production-model.acceptance.sql')
   ], { env: psqlEnv });
 

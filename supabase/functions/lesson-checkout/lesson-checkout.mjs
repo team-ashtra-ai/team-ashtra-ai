@@ -25,10 +25,11 @@ function reply(status, body, origin = '') {
 export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, now = () => Date.now(), cryptoProvider }) {
   const endpoint = env?.SUPABASE_URL || '';
   const serviceKey = env?.ASHTRA_SUPABASE_SECRET_KEY || '';
+  const testBookingEnabled = env?.ASHTRA_STRIPE_TEST_BOOKING_ENABLED === 'true';
   const apiSecret = env?.ASHTRA_STRIPE_TEST_KEY || '';
   const signingSecret = env?.ASHTRA_STRIPE_TEST_SIGNING_SECRET || '';
   const configured = Boolean(
-    stripe && endpoint.startsWith('https://') && serviceKey &&
+    testBookingEnabled && stripe && endpoint.startsWith('https://') && serviceKey &&
     apiSecret.startsWith('sk_test_') && signingSecret.startsWith('whsec_'),
   );
 
