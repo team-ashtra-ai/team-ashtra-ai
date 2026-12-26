@@ -1409,7 +1409,8 @@
     )
       throw Error('Incomplete request');
     // Interest in a course does not grant marketing permission.
-    const source = data.intent === 'application' ? data.intent : 'contact';
+    const selectedLesson = data.intent === 'lesson' && !!data.teacherId && !!data.lessonStart && !!data.programme;
+    const source = data.intent === 'application' ? data.intent : selectedLesson ? 'lesson' : 'contact';
     const fields = {
       'full-name': data.name.trim(),
       email: data.email.trim(),
@@ -1428,6 +1429,25 @@
         data.detail || '',
       ].filter(Boolean).join('\n');
     }
+    if (source === 'lesson') {
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const start = new Date(data.lessonStart || '');
+      const schoolTime = Number.isFinite(start.getTime()) && start.toISOString() === data.lessonStart
+        ? Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+          }).formatToParts(start).map(({ type, value }) => [type, value]))
+        : null;
+      const expectedWindow = schoolTime
+        ? `${schoolTime.year}-${schoolTime.month}-${schoolTime.day} ${schoolTime.hour}:${schoolTime.minute} America/Sao_Paulo`
+        : '';
+      if (!uuid.test(data.teacherId || '') || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.programme || '') ||
+          !schoolTime || data.window !== expectedWindow)
+        throw Error('The selected lesson time changed. Please choose a current time again.');
+      fields['teacher-id'] = data.teacherId;
+      fields['programme-key'] = data.programme;
+      fields['lesson-start'] = data.lessonStart;
+    }
     if (school === 'portuguese') fields['school-documents'] = data.documents;
     if (source === 'application') fields['accurate-information'] = 'Yes';
     if (fields.goals.length < 3 || fields['full-name'].length < 2) return 400;
@@ -1439,7 +1459,28 @@
       body: JSON.stringify({ submission_id: data.id, source, fields, turnstile_token: proof }),
       signal: AbortSignal.timeout(20000),
     });
-    if (response.status === 202 && (await response.json()).ok === true) return 202;
+    if (response.status === 202) {
+      const accepted = await response.json();
+      if (accepted.ok !== true) throw Error('Intake was not accepted');
+      if (source !== 'lesson') return 202;
+      if (typeof accepted.checkout_handle !== 'string') throw Error('Lesson checkout handle missing');
+      const checkout = await fetch(config.api + '/functions/v1/lesson-checkout', {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'error',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'checkout', checkout_handle: accepted.checkout_handle }),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!checkout.ok) throw Error('Lesson checkout unavailable');
+      const payment = await checkout.json();
+      if (payment.ok !== true || typeof payment.url !== 'string' ||
+          new URL(payment.url).origin !== 'https://checkout.stripe.com')
+        throw Error('Lesson checkout unavailable');
+      try { sessionStorage.setItem('ashtra_lesson_checkout_handle', accepted.checkout_handle); } catch { /* optional resume state */ }
+      window.location.assign(payment.url);
+      return 'checkout';
+    }
     if ([400, 403, 413].includes(response.status)) return response.status;
     throw Error('No receipt');
   }
@@ -1532,6 +1573,8 @@
     }
     const requestedProgramme = params.get('programme') || '';
     const requestedTeacher = params.get('teacher') || '';
+    const requestedTeacherId = params.get('teacher-id') || '';
+    const requestedLessonStart = params.get('lesson-start') || '';
     let zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const preferred = params.get('zone');
     if (preferred && (preferred === 'UTC' || Intl.supportedValuesOf?.('timeZone').includes(preferred))) zone = preferred;
@@ -1718,6 +1761,10 @@
       'No receipt. Your details are still here. Retry verification or contact us by email.',
       'Sem confirmação. Seus dados continuam aqui. Tente verificar novamente ou fale conosco por e-mail.',
     );
+    const lessonFailure = text(
+      'Checkout did not open, so no lesson or payment was confirmed. Retry with the same request or contact the school.',
+      'O pagamento não abriu, então nenhuma aula nem pagamento foi confirmado. Tente de novo com a mesma solicitação ou fale com a escola.',
+    );
     const retry = by('retry-verification');
     const cannotVerify = text(
       'Verification is unavailable. Retry or email ' + config.email + '. Your details are still here.',
@@ -1820,6 +1867,8 @@
         intent: intent.value,
         programme: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedProgramme) ? requestedProgramme : '',
         teacher: requestedTeacher === 'ashlyn' ? 'Ashlyn' : '',
+        teacherId: requestedTeacherId,
+        lessonStart: requestedLessonStart,
         privacy: privacy.checked,
         accurate: accurate.required && accurate.checked,
         window: windowText,
@@ -1876,6 +1925,7 @@
       result.textContent = text('Submitting…', 'Enviando…');
       try {
         const code = await submitToSchool(english ? 'english' : 'portuguese', request, proof);
+        if (code === 'checkout') return;
         if (code !== 202) throw Error();
         review.hidden = true;
         result.dataset.status = 'success';
@@ -1908,7 +1958,9 @@
         edit.click();
         resetProof();
         result.dataset.status = 'error';
-        result.textContent = failure;
+        result.textContent = request?.intent === 'lesson' && request?.teacherId && request?.lessonStart
+          ? lessonFailure
+          : failure;
       } finally {
         review.removeAttribute('aria-busy');
       }

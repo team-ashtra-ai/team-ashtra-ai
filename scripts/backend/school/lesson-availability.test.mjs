@@ -21,7 +21,8 @@ test('uses IANA timezone rules across daylight saving changes', () => {
 
 test('builds a bilingual contact link with the selected teacher, programme and school-local time', () => {
   const href = lessonRequestUrl({
-    school: 'english', teacher_slug: 'ashlyn', teacher_timezone: 'America/Sao_Paulo',
+    school: 'english', teacher_id: '10000000-0000-4000-8000-000000000001',
+    teacher_slug: 'ashlyn', teacher_timezone: 'America/Sao_Paulo',
     starts_at: '2026-12-28T10:00:00.000Z',
   }, 'ielts-preparation', 'Pacific/Kiritimati', 'pt-BR');
   assert.match(href, /^\/pt-br\/english\/contact\/\?/);
@@ -32,6 +33,8 @@ test('builds a bilingual contact link with the selected teacher, programme and s
   assert.equal(params.get('zone'), 'Pacific/Kiritimati');
   assert.equal(params.get('programme'), 'ielts-preparation');
   assert.equal(params.get('teacher'), 'ashlyn');
+  assert.equal(params.get('teacher-id'), '10000000-0000-4000-8000-000000000001');
+  assert.equal(params.get('lesson-start'), '2026-12-28T10:00:00.000Z');
 });
 
 test('labels public programmes in English and Brazilian Portuguese', () => {

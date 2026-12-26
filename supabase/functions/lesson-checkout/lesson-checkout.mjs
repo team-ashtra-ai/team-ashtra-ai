@@ -1,0 +1,233 @@
+const ORIGINS = new Set(['https://ash-tra.com', 'https://www.ash-tra.com']);
+const HANDLE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const SESSION = /^cs_test_[A-Za-z0-9]+$/;
+const EVENT = /^evt_[A-Za-z0-9]+$/;
+const MAX_BODY = 16_000;
+const MIN_SESSION_LIFETIME = 32 * 60 * 1000;
+const PROGRAMMES = {
+  'ielts-preparation': 'IELTS preparation',
+  'academic-english': 'Academic English',
+  'professional-english': 'Professional English',
+  'english-conversation': 'English conversation',
+};
+
+function reply(status, body, origin = '') {
+  const headers = {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store',
+    'Vary': 'Origin',
+    'X-Content-Type-Options': 'nosniff',
+  };
+  if (ORIGINS.has(origin)) headers['Access-Control-Allow-Origin'] = origin;
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, now = () => Date.now(), cryptoProvider }) {
+  const endpoint = env?.SUPABASE_URL || '';
+  const serviceKey = env?.ASHTRA_SUPABASE_SECRET_KEY || '';
+  const apiSecret = env?.ASHTRA_STRIPE_TEST_KEY || '';
+  const signingSecret = env?.ASHTRA_STRIPE_TEST_SIGNING_SECRET || '';
+  const configured = Boolean(
+    stripe && endpoint.startsWith('https://') && serviceKey &&
+    apiSecret.startsWith('sk_test_') && signingSecret.startsWith('whsec_'),
+  );
+
+  async function rpc(name, params) {
+    const response = await fetchImpl(new URL(`/rest/v1/rpc/${name}`, endpoint), {
+      method: 'POST',
+      redirect: 'error',
+      headers: { apikey: serviceKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error('Protected lesson RPC failed');
+    return response.json();
+  }
+
+  function validSession(session, handle, amount, expectedStatus) {
+    return Boolean(
+      session && SESSION.test(session.id || '') && session.livemode === false &&
+      session.mode === 'payment' && session.status === expectedStatus &&
+      session.client_reference_id === handle &&
+      session.metadata?.ashtra_lesson_handle === handle &&
+      session.currency === 'usd' && session.amount_total === amount,
+    );
+  }
+
+  async function checkout(handle, origin) {
+    if (!HANDLE.test(handle || '')) return reply(400, { ok: false }, origin);
+    const rows = await rpc('ashtra_lesson_checkout_details', { p_checkout_handle: handle });
+    const details = Array.isArray(rows) ? rows[0] : null;
+    if (!details) return reply(404, { ok: false }, origin);
+    if (details.reservation_status !== 'held')
+      return reply(409, { ok: false, status: details.reservation_status }, origin);
+    if (!Number.isSafeInteger(details.price_cents) || details.price_cents < 50 ||
+        details.price_currency !== 'USD' || !Number.isFinite(Date.parse(details.hold_expires_at)))
+      return reply(409, { ok: false }, origin);
+
+    const expiryMs = Date.parse(details.hold_expires_at);
+    if (expiryMs - now() < MIN_SESSION_LIFETIME)
+      return reply(409, { ok: false, status: 'expired' }, origin);
+
+    const amount = details.price_cents;
+    const sessionOptions = {
+      mode: 'payment',
+      payment_method_types: ['card'],
+      client_reference_id: handle,
+      customer_email: details.student_email,
+      metadata: { ashtra_lesson_handle: handle },
+      payment_intent_data: { metadata: { ashtra_lesson_handle: handle } },
+      expires_at: Math.floor(expiryMs / 1000),
+      success_url: `${origin}/book/?payment=returned&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/book/?payment=cancelled`,
+      line_items: [{
+        quantity: 1,
+        price_data: {
+          currency: 'usd',
+          unit_amount: amount,
+          product_data: {
+            name: `ASH-TRA · English lesson · ${PROGRAMMES[details.programme_key] || 'Private English'}`,
+          },
+        },
+      }],
+    };
+    const session = details.stripe_session_id
+      ? await stripe.checkout.sessions.retrieve(details.stripe_session_id)
+      : await stripe.checkout.sessions.create(sessionOptions, { idempotencyKey: `ashtra-lesson/${handle}` });
+
+    if (!validSession(session, handle, amount, 'open') ||
+        !session.url || new URL(session.url).origin !== 'https://checkout.stripe.com')
+      return reply(409, { ok: false }, origin);
+
+    const bound = await rpc('ashtra_bind_lesson_checkout', {
+      p_checkout_handle: handle,
+      p_stripe_session_id: session.id,
+      p_amount_cents: amount,
+      p_currency: 'usd',
+    });
+    if (bound !== 'bound') {
+      try { await stripe.checkout.sessions.expire(session.id); } catch { /* session may already have completed */ }
+      return reply(409, { ok: false, status: bound }, origin);
+    }
+    return reply(200, { ok: true, url: session.url, session_id: session.id }, origin);
+  }
+
+  async function status(sessionId, origin) {
+    if (!SESSION.test(sessionId || '')) return reply(400, { ok: false }, origin);
+    const value = await rpc('ashtra_lesson_checkout_status', { p_stripe_session_id: sessionId });
+    if (!['confirmed', 'pending', 'expired', 'unknown'].includes(value))
+      return reply(503, { ok: false }, origin);
+    return reply(200, { ok: true, status: value }, origin);
+  }
+
+  async function receive(event) {
+    if (!event || event.livemode !== false || !EVENT.test(event.id || '')) return 'ignored';
+    const supported = new Set([
+      'checkout.session.completed',
+      'checkout.session.expired',
+      'checkout.session.async_payment_succeeded',
+    ]);
+    if (!supported.has(event.type)) return 'ignored';
+    const object = event.data?.object;
+    const sessionId = object?.id || '';
+    const handle = object?.metadata?.ashtra_lesson_handle || '';
+    if (!SESSION.test(sessionId) || !HANDLE.test(handle) || object?.client_reference_id !== handle)
+      return 'ignored';
+
+    const session = await stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ['payment_intent.latest_charge'],
+    });
+    if (!validSession(session, handle, session.amount_total, session.status))
+      throw new Error('Stripe session verification failed');
+    if (event.type === 'checkout.session.expired' || session.status === 'expired') {
+      const expired = await rpc('ashtra_expire_lesson_checkout', {
+        p_checkout_handle: handle, p_stripe_session_id: session.id,
+      });
+      return expired;
+    }
+    if (session.payment_status !== 'paid') return 'waiting';
+
+    let intent = session.payment_intent;
+    if (typeof intent === 'string')
+      intent = await stripe.paymentIntents.retrieve(intent, { expand: ['latest_charge'] });
+    const charge = typeof intent?.latest_charge === 'object' ? intent.latest_charge : null;
+    if (!intent || intent.status !== 'succeeded' || intent.amount_received !== session.amount_total ||
+        intent.currency !== 'usd' || intent.metadata?.ashtra_lesson_handle !== handle ||
+        !charge || charge.livemode !== false || !charge.paid || charge.currency !== 'usd' ||
+        charge.amount_captured !== session.amount_total || charge.amount_refunded !== 0)
+      throw new Error('Stripe payment verification failed');
+
+    const result = await rpc('ashtra_confirm_lesson_checkout', {
+      p_checkout_handle: handle,
+      p_event_id: event.id,
+      p_stripe_session_id: session.id,
+      p_amount_cents: session.amount_total,
+      p_currency: 'usd',
+    });
+    if (result === 'expired') {
+      const refund = await stripe.refunds.create({
+        payment_intent: intent.id,
+        amount: session.amount_total,
+        reason: 'requested_by_customer',
+        metadata: { ashtra_lesson_late_payment: session.id },
+      }, { idempotencyKey: `ashtra-late-lesson-refund/${event.id}` });
+      if (refund.livemode !== false || refund.amount !== session.amount_total || refund.status === 'failed')
+        throw new Error('Late payment refund verification failed');
+      return 'expired_refunded';
+    }
+    if (result !== 'confirmed') throw new Error('Lesson payment was not confirmed');
+    return 'confirmed';
+  }
+
+  return async function handle(request) {
+    const origin = request.headers.get('Origin') || '';
+    const signature = request.headers.get('stripe-signature');
+    if (signature) {
+      if (request.method !== 'POST') return reply(405, { ok: false });
+      if (!configured) return reply(503, { configured: false });
+      const length = Number(request.headers.get('Content-Length') || '0');
+      if (length > MAX_BODY) return reply(413, { ok: false });
+      const raw = await request.text();
+      if (raw.length > MAX_BODY) return reply(413, { ok: false });
+      let event;
+      try {
+        event = await stripe.webhooks.constructEventAsync(raw, signature, signingSecret, 300, cryptoProvider);
+      } catch {
+        return reply(400, { ok: false });
+      }
+      try { return reply(200, { result: await receive(event) }); }
+      catch { return reply(503, { ok: false }); }
+    }
+
+    if (!ORIGINS.has(origin)) return reply(403, { ok: false });
+    if (request.method === 'OPTIONS')
+      return new Response(null, { status: 204, headers: {
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Max-Age': '300',
+        'Cache-Control': 'no-store',
+        'Vary': 'Origin',
+      } });
+    if (request.method !== 'POST') return reply(405, { ok: false }, origin);
+    if (!configured) return reply(503, { configured: false }, origin);
+    if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json'))
+      return reply(415, { ok: false }, origin);
+    if (Number(request.headers.get('Content-Length') || '0') > MAX_BODY)
+      return reply(413, { ok: false }, origin);
+    let body;
+    try {
+      const raw = await request.text();
+      if (raw.length > MAX_BODY) return reply(413, { ok: false }, origin);
+      body = JSON.parse(raw);
+    } catch { return reply(400, { ok: false }, origin); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, { ok: false }, origin);
+    try {
+      if (body.action === 'status') return await status(body.session_id, origin);
+      if (body.action === 'checkout') return await checkout(body.checkout_handle, origin);
+      return reply(400, { ok: false }, origin);
+    } catch {
+      return reply(503, { ok: false }, origin);
+    }
+  };
+}

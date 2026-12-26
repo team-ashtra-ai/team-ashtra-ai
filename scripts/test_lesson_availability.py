@@ -105,10 +105,60 @@ def main() -> None:
             assert "intent=lesson" in contact.get_attribute("href")
             assert "teacher=ashlyn" in contact.get_attribute("href")
             assert "programme=ielts-preparation" in contact.get_attribute("href")
+            assert "teacher-id=11111111-1111-4111-8111-111111111111" in contact.get_attribute("href")
+            assert "lesson-start=" in contact.get_attribute("href")
             request_href = contact.get_attribute("href")
+            def turnstile(route):
+                route.fulfill(content_type="application/javascript", body='window.turnstile={render:(el,c)=>{window.opts=c;c.callback("synthetic-test-token");return 1},reset:()=>opts.callback("synthetic-test-token")}')
+
+            page.route("**/challenges.cloudflare.com/**", turnstile)
             page.goto(base + request_href, wait_until="domcontentloaded")
             assert page.locator('#study-request input[name="day"]').input_value() == start.strftime("%Y-%m-%d")
             assert page.locator('#study-request input[name="hour"]').input_value() == "07:00"
+
+            received = {"intake": [], "checkout": []}
+
+            def intake(route):
+                if route.request.method == "OPTIONS":
+                    route.fulfill(status=204, headers={"Access-Control-Allow-Origin": base, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS"}, body="")
+                    return
+                received["intake"].append(route.request.post_data_json)
+                route.fulfill(status=202, headers={"Access-Control-Allow-Origin": base}, json={"ok": True, "checkout_handle": "8b67c972-28da-4b2c-9189-8d0c52bfdf56", "hold_expires_at": "2027-01-01T00:00:00.000Z"})
+
+            def checkout(route):
+                if route.request.method == "OPTIONS":
+                    route.fulfill(status=204, headers={"Access-Control-Allow-Origin": base, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS"}, body="")
+                    return
+                payload = route.request.post_data_json
+                received["checkout"].append(payload)
+                if payload.get("action") == "status":
+                    route.fulfill(status=200, headers={"Access-Control-Allow-Origin": base}, json={"ok": True, "status": "confirmed"})
+                    return
+                route.fulfill(status=200, headers={"Access-Control-Allow-Origin": base}, json={"ok": True, "url": "https://checkout.stripe.com/c/pay/cs_test_e2e", "session_id": "cs_test_e2e"})
+
+            page.route("**/functions/v1/intake", intake)
+            page.route("**/functions/v1/lesson-checkout", checkout)
+            page.route("https://checkout.stripe.com/**", lambda route: route.fulfill(status=200, content_type="text/html", body="<title>Synthetic Checkout</title>"))
+            page.fill('[name="goal"]', "IELTS speaking practice")
+            page.locator("#study-request .form-next").click()
+            page.locator("#study-request .form-next").click()
+            page.fill('[name="full"]', "Synthetic Student")
+            page.fill('[name="email"]', "student@example.invalid")
+            page.locator("label.check").first.click()
+            page.locator('#study-request [type="submit"]').click()
+            page.locator("#confirm-request").wait_for()
+            page.locator("#confirm-request").click()
+            page.wait_for_url("https://checkout.stripe.com/**")
+            request_payload = received["intake"][0]
+            assert request_payload["source"] == "lesson"
+            assert request_payload["fields"]["teacher-id"] == "11111111-1111-4111-8111-111111111111"
+            assert request_payload["fields"]["programme-key"] == "ielts-preparation"
+            assert request_payload["fields"]["lesson-start"] == starts[0]
+            assert received["checkout"][0]["action"] == "checkout"
+            assert received["checkout"][0]["checkout_handle"] == "8b67c972-28da-4b2c-9189-8d0c52bfdf56"
+            page.goto(base + "/book/?payment=returned&session_id=cs_test_e2e", wait_until="networkidle")
+            page.locator('[data-lesson-status][data-state="success"]').wait_for()
+            assert page.locator("[data-lesson-status]").inner_text() == "Payment confirmed. Your lesson is booked."
 
             page.goto(base + "/pt-br/book/", wait_until="networkidle")
             page.locator("[data-lesson-results] .lesson-slot").first.wait_for()

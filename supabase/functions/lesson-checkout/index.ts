@@ -1,0 +1,28 @@
+import Stripe from "npm:stripe@23.4.0";
+import { createLessonCheckoutHandler } from "./lesson-checkout.mjs";
+
+declare const Deno: {
+  env: { get(name: string): string | undefined };
+  serve(handler: (request: Request) => Promise<Response>): void;
+};
+
+const env = {
+  SUPABASE_URL: Deno.env.get("SUPABASE_URL"),
+  ASHTRA_SUPABASE_SECRET_KEY: Deno.env.get("ASHTRA_SUPABASE_SECRET_KEY"),
+  ASHTRA_STRIPE_TEST_KEY: Deno.env.get("ASHTRA_STRIPE_TEST_KEY"),
+  ASHTRA_STRIPE_TEST_SIGNING_SECRET: Deno.env.get("ASHTRA_STRIPE_TEST_SIGNING_SECRET"),
+};
+const key = env.ASHTRA_STRIPE_TEST_KEY || "";
+const stripe = key.startsWith("sk_test_")
+  ? new Stripe(key, {
+      httpClient: Stripe.createFetchHttpClient(),
+      maxNetworkRetries: 1,
+      timeout: 12000,
+    })
+  : null;
+
+Deno.serve(createLessonCheckoutHandler({
+  stripe,
+  env,
+  cryptoProvider: Stripe.createSubtleCryptoProvider(),
+}));

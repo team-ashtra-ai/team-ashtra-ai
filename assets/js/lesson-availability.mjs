@@ -1,5 +1,6 @@
 const API = 'https://girhytnjqizlklfpynkk.supabase.co';
 const PUBLISHABLE_KEY = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
+const CHECKOUT_API = API + '/functions/v1/lesson-checkout';
 
 const PROGRAMMES = {
   'ielts-preparation': ['IELTS preparation', 'Preparação para o IELTS'],
@@ -49,6 +50,8 @@ export function lessonRequestUrl(slot, programme, zone, locale = 'en', origin = 
   url.searchParams.set('zone', zone);
   url.searchParams.set('programme', programme);
   url.searchParams.set('teacher', slot.teacher_slug);
+  url.searchParams.set('teacher-id', slot.teacher_id);
+  url.searchParams.set('lesson-start', new Date(slot.starts_at).toISOString());
   return url.pathname + url.search;
 }
 
@@ -62,7 +65,14 @@ const labels = locale => locale === 'pt-BR' ? {
   failed: 'Não foi possível carregar os horários agora. Atualize a página ou fale com a escola.',
   selectionLost: 'Esse horário já não aparece como disponível. Atualize a lista e escolha outro.',
   note: 'Os horários vêm da agenda atual da professora e aparecem no fuso escolhido. Selecionar um horário não o reserva.',
-  payment: 'Para concluir a aula, a escola combinará o pagamento com você. O horário ainda não está reservado.',
+  payment: 'Ao enviar seus dados, este horário ficará reservado temporariamente. O pagamento confirma a aula.',
+  checkingPayment: 'Conferindo a confirmação do pagamento…',
+  paymentConfirmed: 'Pagamento confirmado. Sua aula está marcada.',
+  paymentPending: 'A confirmação ainda está sendo processada. Não pague novamente; atualize esta página em instantes.',
+  paymentExpired: 'Esta reserva temporária expirou. Escolha outro horário. Se aparecer uma cobrança, fale com a escola.',
+  paymentUnavailable: 'Não foi possível conferir o pagamento agora. Não pague novamente; fale com a escola para verificar.',
+  paymentCancelled: 'O pagamento não foi concluído e a aula ainda não está marcada.',
+  resumePayment: 'Continuar para o pagamento',
   contact: 'Falar com a escola',
 } : {
   english: 'English', portuguese: 'Brazilian Portuguese', school: 'Language', programme: 'Programme',
@@ -74,7 +84,14 @@ const labels = locale => locale === 'pt-BR' ? {
   failed: 'Live times could not load. Refresh the page or contact the school.',
   selectionLost: 'That time is no longer listed as available. Refresh the list and choose another.',
   note: 'Times come from the teacher’s current schedule and use the selected time zone. Choosing a time does not hold it.',
-  payment: 'The school will arrange payment with you to complete the lesson. The time is not reserved yet.',
+  payment: 'When you send your details, this time will be held briefly. Payment confirms the lesson.',
+  checkingPayment: 'Checking payment confirmation…',
+  paymentConfirmed: 'Payment confirmed. Your lesson is booked.',
+  paymentPending: 'Confirmation is still processing. Do not pay again. Refresh this page shortly.',
+  paymentExpired: 'This temporary hold expired. Choose a new time. If a charge appears, contact the school.',
+  paymentUnavailable: 'Payment could not be checked right now. Do not pay again; contact the school to verify.',
+  paymentCancelled: 'Payment was not completed, so the lesson is not booked yet.',
+  resumePayment: 'Continue to payment',
   contact: 'Contact the school',
 };
 
@@ -101,7 +118,7 @@ async function readAvailability(school) {
   return rows;
 }
 
-function init(root) {
+async function init(root) {
   const locale = document.documentElement.lang === 'pt-BR' ? 'pt-BR' : 'en';
   const copy = labels(locale);
   const school = root.querySelector('[data-lesson-school]');
@@ -116,6 +133,95 @@ function init(root) {
   if (!school || !programme || !zone || !status || !results || !refresh) return;
 
   const params = new URLSearchParams(location.search);
+  async function checkoutCall(body) {
+    const response = await fetch(CHECKOUT_API, {
+      method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) throw new Error('Checkout request failed');
+    const result = await response.json();
+    if (result.ok !== true) throw new Error('Checkout response was not accepted');
+    return result;
+  }
+
+  function showPaymentCard(titleText, messageText, state = 'success') {
+    if (selected) {
+      selected.replaceChildren();
+      const card = document.createElement('article');
+      card.className = 'lesson-selected-card';
+      const heading = document.createElement('h3');
+      heading.textContent = titleText;
+      const message = document.createElement('p');
+      message.textContent = messageText;
+      card.append(heading, message);
+      selected.append(card);
+    }
+    status.textContent = titleText;
+    status.dataset.state = state;
+    results.replaceChildren();
+  }
+
+  async function showPaymentReturn() {
+    const payment = params.get('payment');
+    if (root.dataset.purpose !== 'book' || !['returned', 'cancelled'].includes(payment)) return false;
+    if (payment === 'cancelled') {
+      showPaymentCard(copy.paymentCancelled, copy.paymentCancelled, 'warning');
+      let checkoutHandle = '';
+      try { checkoutHandle = sessionStorage.getItem('ashtra_lesson_checkout_handle') || ''; } catch { /* unavailable */ }
+      if (checkoutHandle && selected) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'planner';
+        button.textContent = copy.resumePayment;
+        button.addEventListener('click', async () => {
+          button.disabled = true;
+          try {
+            const result = await checkoutCall({ action: 'checkout', checkout_handle: checkoutHandle });
+            if (new URL(result.url).origin !== 'https://checkout.stripe.com') throw new Error('Invalid Checkout URL');
+            window.location.assign(result.url);
+          } catch {
+            showPaymentCard(copy.paymentUnavailable, copy.paymentUnavailable, 'warning');
+          } finally {
+            button.disabled = false;
+          }
+        });
+        selected.querySelector('.lesson-selected-card')?.append(button);
+      }
+      return true;
+    }
+
+    const sessionId = params.get('session_id') || '';
+    showPaymentCard(copy.checkingPayment, copy.checkingPayment, 'loading');
+    if (!/^cs_test_[A-Za-z0-9]+$/.test(sessionId)) {
+      showPaymentCard(copy.paymentUnavailable, copy.paymentUnavailable, 'warning');
+      return true;
+    }
+    let value = 'pending';
+    try {
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        const result = await checkoutCall({ action: 'status', session_id: sessionId });
+        value = result.status;
+        if (value === 'confirmed' || value === 'expired') break;
+        await new Promise(resolve => setTimeout(resolve, 1500));
+      }
+    } catch {
+      value = 'unavailable';
+    }
+    if (value === 'confirmed') {
+      try { sessionStorage.removeItem('ashtra_lesson_checkout_handle'); } catch { /* unavailable */ }
+      showPaymentCard(copy.paymentConfirmed, copy.paymentConfirmed, 'success');
+    } else if (value === 'expired') {
+      try { sessionStorage.removeItem('ashtra_lesson_checkout_handle'); } catch { /* unavailable */ }
+      showPaymentCard(copy.paymentExpired, copy.paymentExpired, 'warning');
+    } else if (value === 'pending' || value === 'unknown') {
+      showPaymentCard(copy.paymentPending, copy.paymentPending, 'warning');
+    } else {
+      showPaymentCard(copy.paymentUnavailable, copy.paymentUnavailable, 'warning');
+    }
+    return true;
+  }
+
   const initialSchool = params.get('school');
   if (initialSchool === 'english' || initialSchool === 'portuguese') school.value = initialSchool;
   const detected = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
@@ -268,6 +374,8 @@ function init(root) {
       refresh.disabled = false;
     }
   }
+
+  if (await showPaymentReturn()) return;
 
   school.addEventListener('change', () => {
     params.delete('programme');

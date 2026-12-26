@@ -119,6 +119,9 @@ DECLARE
   rls_enabled boolean;
   first_hold record;
   retry_hold record;
+  checkout_details record;
+  checkout_state text;
+  second_fields jsonb;
   lesson_fields jsonb := pg_catalog.jsonb_build_object(
     'topic', 'lesson', 'privacy-consent', 'Yes', 'meeting-language', 'en',
     'programme', 'synthetic-general', 'full-name', 'Synthetic First Booking',
@@ -316,6 +319,69 @@ BEGIN
     RAISE EXCEPTION 'Verified intake retry duplicated lead, hold, or handle';
   END IF;
 
+  SELECT * INTO checkout_details
+    FROM public.ashtra_lesson_checkout_details('50000000-0000-4000-8000-000000000001');
+  IF checkout_details.reservation_status <> 'held'
+     OR checkout_details.student_email <> 'first-booking@example.invalid'
+     OR checkout_details.teacher_name <> 'Synthetic Teacher One'
+     OR checkout_details.price_currency <> 'USD'
+     OR checkout_details.price_cents <> 2500 THEN
+    RAISE EXCEPTION 'Protected checkout details did not use database identity and price';
+  END IF;
+  checkout_state := public.ashtra_bind_lesson_checkout(
+    '50000000-0000-4000-8000-000000000001', 'cs_test_syntheticOne', 2500, 'usd');
+  IF checkout_state <> 'bound'
+     OR public.ashtra_bind_lesson_checkout(
+       '50000000-0000-4000-8000-000000000001', 'cs_test_syntheticOne', 2500, 'usd') <> 'bound' THEN
+    RAISE EXCEPTION 'Checkout binding did not safely reuse its idempotent session';
+  END IF;
+  caught := false;
+  BEGIN
+    PERFORM public.ashtra_bind_lesson_checkout(
+      '50000000-0000-4000-8000-000000000001', 'cs_test_otherSession', 3000, 'usd');
+  EXCEPTION WHEN SQLSTATE '22023' THEN caught := true;
+  END;
+  IF NOT caught THEN RAISE EXCEPTION 'Checkout binding accepted a changed session or amount'; END IF;
+  caught := false;
+  BEGIN
+    PERFORM public.ashtra_confirm_lesson_checkout(
+      '50000000-0000-4000-8000-000000000001', 'evt_syntheticPaid',
+      'cs_test_syntheticOne', 3000, 'usd');
+  EXCEPTION WHEN SQLSTATE '22023' THEN caught := true;
+  END;
+  IF NOT caught THEN RAISE EXCEPTION 'Payment confirmation accepted a changed amount'; END IF;
+  IF public.ashtra_confirm_lesson_checkout(
+       '50000000-0000-4000-8000-000000000001', 'evt_syntheticPaid',
+       'cs_test_syntheticOne', 2500, 'usd') <> 'confirmed'
+     OR public.ashtra_lesson_checkout_status('cs_test_syntheticOne') <> 'confirmed'
+     OR public.ashtra_confirm_lesson_checkout(
+       '50000000-0000-4000-8000-000000000001', 'evt_syntheticPaid',
+       'cs_test_syntheticOne', 2500, 'usd') <> 'confirmed' THEN
+    RAISE EXCEPTION 'Verified test payment did not confirm idempotently';
+  END IF;
+
+  second_fields := lesson_fields || pg_catalog.jsonb_build_object(
+    'full-name', 'Synthetic Second Booking', 'email', 'second-booking@example.invalid',
+    'teacher-id', teacher_two::text, 'programme-key', 'synthetic-general',
+    'lesson-start', starts_at);
+  SELECT * INTO retry_hold FROM public.ashtra_create_lesson_hold(
+    '50000000-0000-4000-8000-000000000002', 'Synthetic Second Booking',
+    'second-booking@example.invalid', NULL, false, second_fields,
+    'https://ash-tra.com', teacher_two, 'synthetic-general', starts_at);
+  IF retry_hold.status <> 'held' OR public.ashtra_bind_lesson_checkout(
+       '50000000-0000-4000-8000-000000000002', 'cs_test_syntheticTwo', 2500, 'usd') <> 'bound' THEN
+    RAISE EXCEPTION 'Second synthetic checkout did not bind';
+  END IF;
+  UPDATE ashtra_school.lesson_reservations
+     SET expires_at = pg_catalog.clock_timestamp() - interval '1 second'
+   WHERE request_id = retry_hold.reservation_id;
+  IF public.ashtra_confirm_lesson_checkout(
+       '50000000-0000-4000-8000-000000000002', 'evt_syntheticLate',
+       'cs_test_syntheticTwo', 2500, 'usd') <> 'expired'
+     OR public.ashtra_lesson_checkout_status('cs_test_syntheticTwo') <> 'expired' THEN
+    RAISE EXCEPTION 'Late payment confirmed an expired checkout hold';
+  END IF;
+
   caught := false;
   BEGIN
     PERFORM * FROM public.ashtra_create_lesson_hold(
@@ -359,6 +425,16 @@ BEGIN
        'ashtra_school.reserve_lesson(uuid,uuid,uuid,text,timestamptz)', 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon',
        'public.ashtra_create_lesson_hold(uuid,text,text,text,boolean,jsonb,text,uuid,text,timestamptz)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('anon', 'public.ashtra_lesson_checkout_details(uuid)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('authenticated', 'public.ashtra_bind_lesson_checkout(uuid,text,integer,text)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('anon', 'public.ashtra_confirm_lesson_checkout(uuid,text,text,integer,text)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('anon', 'public.ashtra_expire_lesson_checkout(uuid,text)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('authenticated', 'public.ashtra_lesson_checkout_status(text)', 'EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('service_role', 'public.ashtra_lesson_checkout_details(uuid)', 'EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('service_role', 'public.ashtra_bind_lesson_checkout(uuid,text,integer,text)', 'EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('service_role', 'public.ashtra_confirm_lesson_checkout(uuid,text,text,integer,text)', 'EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('service_role', 'public.ashtra_expire_lesson_checkout(uuid,text)', 'EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('service_role', 'public.ashtra_lesson_checkout_status(text)', 'EXECUTE')
      OR NOT pg_catalog.has_function_privilege('service_role',
        'public.ashtra_create_lesson_hold(uuid,text,text,text,boolean,jsonb,text,uuid,text,timestamptz)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Private schema grants were exposed';

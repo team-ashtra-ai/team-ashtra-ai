@@ -1,0 +1,185 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createLessonCheckoutHandler } from '../../../supabase/functions/lesson-checkout/lesson-checkout.mjs';
+
+const handle = '8b67c972-28da-4b2c-9189-8d0c52bfdf56';
+const now = Date.parse('2026-12-26T12:00:00.000Z');
+const env = {
+  SUPABASE_URL: 'https://project.supabase.co',
+  ASHTRA_SUPABASE_SECRET_KEY: 'test-service-key',
+  ASHTRA_STRIPE_TEST_KEY: 'sk_test_fixture',
+  ASHTRA_STRIPE_TEST_SIGNING_SECRET: 'whsec_fixture',
+};
+
+function createHarness({ confirmed = 'confirmed' } = {}) {
+  const db = {
+    confirmed,
+    calls: [],
+    details: {
+      reservation_status: 'held',
+      hold_expires_at: new Date(now + 60 * 60 * 1000).toISOString(),
+      stripe_session_id: null,
+      student_email: 'student@example.invalid',
+      teacher_name: 'Ashlyn',
+      programme_key: 'ielts-preparation',
+      price_currency: 'USD',
+      price_cents: 2500,
+      starts_at: '2026-12-28T10:00:00.000Z',
+    },
+  };
+  let session = null;
+  const refunded = [];
+  const stripe = {
+    checkout: { sessions: {
+      create: async (options, requestOptions) => {
+        db.calls.push(['stripe.create', options, requestOptions]);
+        session = {
+          ...options,
+          id: 'cs_test_fixture123',
+          livemode: false,
+          url: 'https://checkout.stripe.com/c/pay/cs_test_fixture123',
+          status: 'open',
+          amount_total: options.line_items[0].price_data.unit_amount,
+          currency: 'usd',
+        };
+        return session;
+      },
+      retrieve: async id => {
+        db.calls.push(['stripe.retrieve', id]);
+        if (!session || session.id !== id) throw new Error('missing session');
+        return session;
+      },
+      expire: async id => {
+        if (session?.id === id) session.status = 'expired';
+        return session;
+      },
+    } },
+    paymentIntents: { retrieve: async () => session.payment_intent },
+    refunds: { create: async (options, requestOptions) => {
+      refunded.push({ options, requestOptions });
+      return { id: 're_test_fixture123', livemode: false, amount: options.amount, status: 'succeeded' };
+    } },
+    webhooks: { constructEventAsync: async (raw, signature, secret) => {
+      if (signature !== 'signature-fixture' || secret !== env.ASHTRA_STRIPE_TEST_SIGNING_SECRET)
+        throw new Error('signature');
+      return JSON.parse(raw);
+    } },
+  };
+  const fetchImpl = async (url, options) => {
+    const functionName = new URL(url).pathname.split('/').at(-1);
+    const params = JSON.parse(options.body);
+    db.calls.push([functionName, params]);
+    if (functionName === 'ashtra_lesson_checkout_details')
+      return Response.json(params.p_checkout_handle === handle ? [db.details] : []);
+    if (functionName === 'ashtra_bind_lesson_checkout') {
+      db.details.stripe_session_id = params.p_stripe_session_id;
+      return Response.json('bound');
+    }
+    if (functionName === 'ashtra_lesson_checkout_status')
+      return Response.json(db.status || 'pending');
+    if (functionName === 'ashtra_confirm_lesson_checkout')
+      return Response.json(db.confirmed);
+    if (functionName === 'ashtra_expire_lesson_checkout')
+      return Response.json('expired');
+    throw new Error('unexpected RPC');
+  };
+  return {
+    db, stripe, refunded,
+    handler: createLessonCheckoutHandler({ stripe, env, fetchImpl, now: () => now }),
+    setSession(value) { session = value; },
+    getSession() { return session; },
+  };
+}
+
+const post = (handler, body, origin = 'https://ash-tra.com') => handler(new Request(
+  'https://project.supabase.co/functions/v1/lesson-checkout', {
+    method: 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  },
+));
+
+test('keeps lesson checkout unavailable until test secrets and server access exist', async () => {
+  const handler = createLessonCheckoutHandler({
+    stripe: null, env: { ...env, ASHTRA_STRIPE_TEST_KEY: 'sk_live_never' },
+    fetchImpl: async () => { throw new Error('database must not be called'); },
+  });
+  const response = await post(handler, { action: 'checkout', checkout_handle: handle });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { configured: false });
+});
+
+test('creates a price-locked test Checkout Session from the protected hold and reuses it', async () => {
+  const { db, handler } = createHarness();
+  const first = await post(handler, { action: 'checkout', checkout_handle: handle, price_cents: 1 });
+  assert.equal(first.status, 200);
+  const firstBody = await first.json();
+  assert.equal(firstBody.url, 'https://checkout.stripe.com/c/pay/cs_test_fixture123');
+  assert.equal(firstBody.session_id, 'cs_test_fixture123');
+  const [, options, requestOptions] = db.calls.find(call => call[0] === 'stripe.create');
+  assert.equal(options.line_items[0].price_data.unit_amount, 2500);
+  assert.equal(options.customer_email, 'student@example.invalid');
+  assert.equal(options.client_reference_id, handle);
+  assert.equal(options.metadata.ashtra_lesson_handle, handle);
+  assert.equal(options.payment_intent_data.metadata.ashtra_lesson_handle, handle);
+  assert.equal(new URL(options.success_url).searchParams.get('payment'), 'returned');
+  assert.equal(options.cancel_url, 'https://ash-tra.com/book/?payment=cancelled');
+  assert.equal(requestOptions.idempotencyKey, 'ashtra-lesson/' + handle);
+  assert.equal(db.details.stripe_session_id, 'cs_test_fixture123');
+
+  const replay = await post(handler, { action: 'checkout', checkout_handle: handle });
+  assert.equal(replay.status, 200);
+  assert.equal(db.calls.filter(call => call[0] === 'stripe.create').length, 1);
+  db.status = 'confirmed';
+  const status = await post(handler, { action: 'status', session_id: 'cs_test_fixture123' });
+  assert.deepEqual(await status.json(), { ok: true, status: 'confirmed' });
+});
+
+test('rejects other origins and invalid or expired handles before creating a session', async () => {
+  const { handler, db } = createHarness();
+  assert.equal((await post(handler, { action: 'checkout', checkout_handle: handle }, 'https://evil.invalid')).status, 403);
+  assert.equal((await post(handler, { action: 'checkout', checkout_handle: 'bad' })).status, 400);
+  db.details.reservation_status = 'expired';
+  assert.equal((await post(handler, { action: 'checkout', checkout_handle: handle })).status, 409);
+  assert.equal(db.calls.some(call => call[0] === 'stripe.create'), false);
+});
+
+test('verifies paid test webhooks, confirms once, and refunds a late paid lesson', async () => {
+  const { db, handler, refunded, getSession } = createHarness();
+  const opened = await post(handler, { action: 'checkout', checkout_handle: handle });
+  assert.equal(opened.status, 200);
+  const session = getSession();
+  session.status = 'complete';
+  session.payment_status = 'paid';
+  session.payment_intent = {
+    id: 'pi_test_fixture123', status: 'succeeded', amount_received: 2500, currency: 'usd',
+    metadata: { ashtra_lesson_handle: handle },
+    latest_charge: {
+      paid: true, livemode: false, currency: 'usd', amount_captured: 2500, amount_refunded: 0,
+    },
+  };
+  const event = {
+    id: 'evt_paidfixture123', type: 'checkout.session.completed', livemode: false,
+    data: { object: {
+      id: session.id, client_reference_id: handle, metadata: { ashtra_lesson_handle: handle },
+    } },
+  };
+  const webhook = () => handler(new Request('https://project.supabase.co/functions/v1/lesson-checkout', {
+    method: 'POST', headers: { 'stripe-signature': 'signature-fixture' }, body: JSON.stringify(event),
+  }));
+  const badSignature = await handler(new Request('https://project.supabase.co/functions/v1/lesson-checkout', {
+    method: 'POST', headers: { 'stripe-signature': 'invalid' }, body: JSON.stringify(event),
+  }));
+  assert.equal(badSignature.status, 400);
+  assert.equal((await webhook()).status, 200);
+  assert.equal(db.calls.filter(call => call[0] === 'ashtra_confirm_lesson_checkout').length, 1);
+
+  db.confirmed = 'expired';
+  event.id = 'evt_latefixture123';
+  const late = await webhook();
+  assert.equal(late.status, 200);
+  assert.deepEqual(await late.json(), { result: 'expired_refunded' });
+  assert.equal(refunded.length, 1);
+  assert.equal(refunded[0].options.amount, 2500);
+  assert.equal(refunded[0].requestOptions.idempotencyKey, 'ashtra-late-lesson-refund/evt_latefixture123');
+});
