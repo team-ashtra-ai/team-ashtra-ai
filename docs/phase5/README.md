@@ -2,7 +2,7 @@
 
 [Implementation and acceptance tests](../../scripts/backend/stripe-test/)
 
-The founder chose Stripe and deferred setup. The ASH-TRA Supabase project has the test ledger and the `ashtra-stripe-test` Edge Function. No live payments, refund initiation, fiscal documents, automatic receipts or changes to actual tuition balances are implemented here. Do not reapply the installed migration.
+The founder chose Stripe and deferred setup. The ASH-TRA Supabase project has the test ledger and the `ashtra-stripe-test` Edge Function. No live payments, refund initiation, fiscal documents, automatic receipts or changes to actual tuition balances are implemented here. Do not reapply the installed migration. As of 2026-12-26, a synthetic unauthenticated POST to the deployed function returned HTTP 503 with `configured:false`; the required Stripe sandbox key, webhook signing secret and server Supabase key are not configured. The lesson availability page is live, but test checkout cannot start until those secrets are provisioned.
 
 [Campus operations](../phase4/README.md) · [Roadmap](../PROJECT-002-ROADMAP.md) · [Stripe testing](https://docs.stripe.com/testing) · [Webhook signatures](https://docs.stripe.com/webhooks/signature)
 

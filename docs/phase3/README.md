@@ -6,7 +6,7 @@ The bilingual form submits verified requests to Supabase for school review. A re
 
 ## 1. Check the request
 
-Use the [private SQL editor](https://supabase.com/dashboard/project/girhytnjqizlklfpynkk/sql/new) as an authorised project operator. There is no student-facing calendar API. Do not grant dashboard access to learners. Use named staff identifiers. Keep real personal data out of issue reports, saved query text and screenshots.
+Use the [private SQL editor](https://supabase.com/dashboard/project/girhytnjqizlklfpynkk/sql/new) as an authorised project operator. The public availability RPC is read-only; there is no student-facing booking, hold or checkout endpoint. Do not grant dashboard access to learners. Use named staff identifiers. Keep real personal data out of issue reports, saved query text and screenshots.
 
 If an email arrives manually, first verify that the sender agreed to the processing notice. Use the private table editor for public.ashtra_leads, look for an existing submission, and reuse its lead ID when appropriate. For a new one assign a fresh UUID to external_submission_id and keep it stable for that request. Enter the full name and email. Record consent_privacy only with evidence. Keep consent_marketing false. Source is application or consultation for those topics and contact otherwise. For applications also require the accuracy declaration.
 

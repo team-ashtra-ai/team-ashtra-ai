@@ -22,7 +22,83 @@ INSERT INTO ashtra_school.teacher_weekly_availability
 SELECT t.id, d.weekday, time '07:00',
        CASE WHEN d.weekday = 3 THEN time '13:00' ELSE time '18:00' END
   FROM ashtra_school.teachers t
- CROSS JOIN pg_catalog.generate_series(1, 5) AS d(weekday);
+ CROSS JOIN pg_catalog.generate_series(1, 5) AS d(weekday)
+ WHERE t.slug LIKE 'synthetic-%';
+
+DO $public_availability$
+DECLARE
+  local_today date := (pg_catalog.clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date;
+  week_start date;
+  ashlyn uuid;
+  first_slot timestamptz;
+  available_count integer;
+  public_count integer;
+  expired_count integer;
+BEGIN
+  week_start := local_today + 7 + ((8 - pg_catalog.date_part('isodow', local_today)::integer) % 7);
+  SELECT id INTO ashlyn FROM ashtra_school.teachers WHERE slug = 'ashlyn';
+  IF ashlyn IS NULL OR (SELECT count(*) FROM ashtra_school.teachers WHERE active) <> 3 THEN
+    RAISE EXCEPTION 'Only Ashlyn plus the two private synthetic fixtures should be active';
+  END IF;
+  IF (SELECT count(*) FROM ashtra_school.teacher_programmes WHERE teacher_id = ashlyn) <> 4
+     OR (SELECT count(*) FROM ashtra_school.teacher_weekly_availability WHERE teacher_id = ashlyn) <> 5 THEN
+    RAISE EXCEPTION 'Ashlyn seed programmes or weekday schedule are incomplete';
+  END IF;
+  SELECT count(*) INTO available_count
+    FROM public.ashtra_lesson_availability('english', week_start, 7) AS slot
+   WHERE slot.teacher_id = ashlyn;
+  IF available_count <> 200 THEN
+    RAISE EXCEPTION 'Expected 50 weekly Ashlyn slots across four programmes, got %', available_count;
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.ashtra_lesson_availability('english', week_start, 7) AS slot
+     WHERE slot.teacher_id = ashlyn
+       AND slot.starts_at AT TIME ZONE 'America/Sao_Paulo'::text =
+           (week_start + 2 + time '13:00')
+  ) OR EXISTS (
+    SELECT 1 FROM public.ashtra_lesson_availability('english', week_start, 7) AS slot
+     WHERE slot.teacher_id = ashlyn
+       AND pg_catalog.date_part('isodow', slot.starts_at AT TIME ZONE 'America/Sao_Paulo') IN (6, 7)
+  ) THEN
+    RAISE EXCEPTION 'The public reader exposed Wednesday afternoon or weekend slots';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.ashtra_lesson_availability('portuguese', week_start, 7)) THEN
+    RAISE EXCEPTION 'The public reader exposed a Portuguese teacher without an approved record';
+  END IF;
+  SELECT slot.starts_at INTO first_slot
+    FROM public.ashtra_lesson_availability('english', week_start, 7) AS slot
+   WHERE slot.teacher_id = ashlyn
+   ORDER BY slot.starts_at LIMIT 1;
+  PERFORM ashtra_school.reserve_lesson(
+    '30000000-0000-4000-8000-000000000099',
+    '20000000-0000-4000-8000-000000000040', ashlyn,
+    'ielts-preparation', first_slot);
+  SELECT count(*) INTO public_count
+    FROM public.ashtra_lesson_availability('english', week_start, 7) AS slot
+   WHERE slot.teacher_id = ashlyn;
+  IF public_count <> 196 THEN
+    RAISE EXCEPTION 'A held slot remained public across its four programmes';
+  END IF;
+  UPDATE ashtra_school.lesson_reservations
+     SET expires_at = pg_catalog.clock_timestamp() - interval '1 second'
+   WHERE request_id = '30000000-0000-4000-8000-000000000099';
+  expired_count := ashtra_school.expire_lesson_holds();
+  SELECT count(*) INTO public_count
+    FROM public.ashtra_lesson_availability('english', week_start, 7) AS slot
+   WHERE slot.teacher_id = ashlyn;
+  IF expired_count <> 1 OR public_count <> 200 THEN
+    RAISE EXCEPTION 'Expired holds did not release public availability';
+  END IF;
+  IF NOT pg_catalog.has_function_privilege('anon',
+       'public.ashtra_lesson_availability(text,date,integer)', 'EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('authenticated',
+       'public.ashtra_lesson_availability(text,date,integer)', 'EXECUTE')
+     OR pg_catalog.has_schema_privilege('anon', 'ashtra_school', 'USAGE')
+     OR pg_catalog.has_table_privilege('anon', 'ashtra_school.teachers', 'SELECT') THEN
+    RAISE EXCEPTION 'Public availability grants exposed private tables';
+  END IF;
+END;
+$public_availability$;
 
 DO $acceptance$
 DECLARE

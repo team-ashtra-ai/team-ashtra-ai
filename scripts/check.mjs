@@ -57,7 +57,8 @@ for (const route of indexed) {
 }
 for (const [path, markup] of pages) {
   if (path !== '/partials/site/') {
-    assert.equal(markup.match(/<script[^>]+src="/g)?.length, 1, path);
+    const lessonAvailability = markup.includes('/assets/js/lesson-availability.mjs');
+    assert.equal(markup.match(/<script[^>]+src="/g)?.length, lessonAvailability ? 2 : 1, path);
     assert.equal(markup.match(/rel="stylesheet"/g)?.length, 1, path);
     assert.ok(markup.includes('/assets/css/site.css') && markup.includes('/assets/js/site.js'), path);
     assert.ok(!markup.includes('shellPending'), path + ' must not use the retired shell-pending state');

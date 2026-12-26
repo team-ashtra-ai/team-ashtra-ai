@@ -11861,3 +11861,101 @@ html[data-public] main .photo-interlude--collage .photo-interlude__credit { text
 .home-cover-copy .home-lesson-actions a:focus-visible {outline: 3px solid white;outline-offset: 4px}
 .lab[data-task="date"] .lesson-hours {grid-column: 1 / -1; font-size: .95rem; line-height: 1.6}
 .lab[data-task="date"] select {min-width: 0; max-width: 100%}
+
+/* Live public lesson schedule: compact filters, roomy date groups and
+   flexible slot buttons at narrow phone through ultrawide widths. */
+html[data-public] .lesson-availability {
+  width: 100%;
+  max-width: none;
+  border-left: 2px solid var(--accent);
+}
+html[data-public] .lesson-picker-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .8rem 1.2rem;
+  align-items: end;
+  margin-block: 1.25rem 1.5rem;
+}
+html[data-public] .lesson-picker-controls label {
+  display: block;
+  min-width: 0;
+}
+html[data-public] .lesson-picker-controls label span {
+  display: block;
+  margin-bottom: .35rem;
+  font-weight: 650;
+}
+html[data-public] .lesson-picker-controls select {
+  min-height: 48px;
+}
+html[data-public] .lesson-availability-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .8rem;
+  margin-block: .75rem 1rem;
+}
+html[data-public] .lesson-availability-meta p {
+  margin: 0;
+  padding: .4rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .2rem;
+}
+html[data-public] .lesson-day {
+  min-width: 0;
+  padding-block: .8rem 1rem;
+  border-top: 1px solid var(--line);
+}
+html[data-public] .lesson-day h3 {
+  margin: .2rem 0 .8rem;
+  overflow-wrap: anywhere;
+}
+html[data-public] .lesson-slot-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .55rem;
+}
+html[data-public] .lesson-slot {
+  display: flex;
+  min-width: 0;
+  min-height: 3.4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: .2rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+html[data-public] .lesson-slot:hover,
+html[data-public] .lesson-slot:focus-visible {
+  border-color: var(--accent);
+  background: var(--paper);
+}
+html[data-public] .lesson-slot span {
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-size: .84rem;
+}
+html[data-public] .lesson-availability-note {
+  max-width: 66ch;
+  margin-block: .7rem;
+  line-height: 1.6;
+}
+html[data-public] .lesson-selected-card {
+  max-width: 56rem;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--accent);
+  background: var(--paper);
+}
+html[data-public] .lesson-selected-card > :first-child { margin-top: 0; }
+html[data-public] .lesson-selected-card .planner { display: inline-flex; align-items: center; }
+html[data-public] [data-lesson-status][data-state="warning"] { color: #f0b976; }
+html[data-public] [data-lesson-status][data-state="loading"] { color: var(--text); }
+html[data-public] [data-lesson-status]:empty { display: none; }
+@media (max-width: 460px) {
+  html[data-public] main.appointment .lesson-availability { padding-right: 3.5rem; }
+  html[data-public] .lesson-slot-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-public] .lesson-slot { padding-inline: .55rem; }
+  html[data-public] .lesson-slot span { font-size: .75rem; }
+}

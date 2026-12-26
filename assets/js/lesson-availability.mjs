@@ -1,0 +1,286 @@
+const API = 'https://girhytnjqizlklfpynkk.supabase.co';
+const PUBLISHABLE_KEY = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
+
+const PROGRAMMES = {
+  'ielts-preparation': ['IELTS preparation', 'Preparação para o IELTS'],
+  'academic-english': ['Academic English', 'Inglês acadêmico'],
+  'professional-english': ['Professional English', 'Inglês profissional'],
+  'english-conversation': ['English conversation', 'Conversação em inglês'],
+};
+
+export function programmeLabel(key, locale = 'en') {
+  const values = PROGRAMMES[key];
+  if (!values) return key;
+  return values[locale === 'pt-BR' ? 1 : 0];
+}
+
+export function formatSlot(slot, timeZone, locale = 'en') {
+  const start = new Date(slot.starts_at);
+  if (!Number.isFinite(start.getTime())) throw new TypeError('Invalid lesson start');
+  const date = new Intl.DateTimeFormat(locale === 'pt-BR' ? 'pt-BR' : 'en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone,
+  }).format(start);
+  const time = new Intl.DateTimeFormat(locale === 'pt-BR' ? 'pt-BR' : 'en-GB', {
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone,
+  }).format(start);
+  return { date, time, key: date };
+}
+
+export function getZones(detected = 'America/Sao_Paulo') {
+  const zones = new Set([detected, 'America/Sao_Paulo', 'UTC']);
+  for (const zone of Intl.supportedValuesOf?.('timeZone') || []) zones.add(zone);
+  return [...zones];
+}
+
+export function lessonRequestUrl(slot, programme, zone, locale = 'en', origin = 'https://ash-tra.com') {
+  const base = locale === 'pt-BR' ? '/pt-br/' : '/';
+  const schoolPath = slot.school === 'portuguese' ? 'portuguese' : 'english';
+  const local = new Date(slot.starts_at);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: slot.teacher_timezone || 'America/Sao_Paulo',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(local);
+  const part = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  const url = new URL(base + schoolPath + '/contact/', origin);
+  url.searchParams.set('intent', 'lesson');
+  url.searchParams.set('day', `${part.year}-${part.month}-${part.day}`);
+  url.searchParams.set('hour', `${part.hour}:${part.minute}`);
+  url.searchParams.set('zone', zone);
+  url.searchParams.set('programme', programme);
+  url.searchParams.set('teacher', slot.teacher_slug);
+  return url.pathname + url.search;
+}
+
+const labels = locale => locale === 'pt-BR' ? {
+  english: 'Inglês', portuguese: 'Português brasileiro', school: 'Idioma', programme: 'Programa',
+  zone: 'Seu fuso horário', loading: 'Consultando os horários publicados…', refresh: 'Atualizar horários',
+  teacher: 'Professora', duration: 'Duração', durationValue: '60 minutos', price: 'Primeira aula',
+  choose: 'Escolher horário', request: 'Continuar com a solicitação da aula',
+  selected: 'Horário selecionado', empty: 'Não há horários abertos neste período. Tente atualizar ou fale com a escola.',
+  noTeacher: 'Ainda não há professor de português com horários publicados. Fale com a escola para consultar esse idioma.',
+  failed: 'Não foi possível carregar os horários agora. Atualize a página ou fale com a escola.',
+  selectionLost: 'Esse horário já não aparece como disponível. Atualize a lista e escolha outro.',
+  note: 'Os horários vêm da agenda atual da professora e aparecem no fuso escolhido. Selecionar um horário não o reserva.',
+  payment: 'Para concluir a aula, a escola combinará o pagamento com você. O horário ainda não está reservado.',
+  contact: 'Falar com a escola',
+} : {
+  english: 'English', portuguese: 'Brazilian Portuguese', school: 'Language', programme: 'Programme',
+  zone: 'Your time zone', loading: 'Checking the published schedule…', refresh: 'Refresh times',
+  teacher: 'Teacher', duration: 'Length', durationValue: '60 minutes', price: 'First lesson',
+  choose: 'Choose a time', request: 'Continue with the lesson request',
+  selected: 'Selected time', empty: 'No open times in this date range. Refresh the list or contact the school.',
+  noTeacher: 'No Portuguese teacher has published times yet. Contact the school to ask about this language.',
+  failed: 'Live times could not load. Refresh the page or contact the school.',
+  selectionLost: 'That time is no longer listed as available. Refresh the list and choose another.',
+  note: 'Times come from the teacher’s current schedule and use the selected time zone. Choosing a time does not hold it.',
+  payment: 'The school will arrange payment with you to complete the lesson. The time is not reserved yet.',
+  contact: 'Contact the school',
+};
+
+function todayInSaoPaulo() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date()).map(({ type, value }) => [type, value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+async function readAvailability(school) {
+  const response = await fetch(`${API}/rest/v1/rpc/ashtra_lesson_availability`, {
+    method: 'POST',
+    credentials: 'omit',
+    redirect: 'error',
+    cache: 'no-store',
+    headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_school: school, p_from: todayInSaoPaulo(), p_days: 28 }),
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!response.ok) throw new Error('Availability request failed');
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new Error('Availability response is invalid');
+  return rows;
+}
+
+function init(root) {
+  const locale = document.documentElement.lang === 'pt-BR' ? 'pt-BR' : 'en';
+  const copy = labels(locale);
+  const school = root.querySelector('[data-lesson-school]');
+  const programme = root.querySelector('[data-lesson-programme]');
+  const zone = root.querySelector('[data-lesson-zone]');
+  const status = root.querySelector('[data-lesson-status]');
+  const results = root.querySelector('[data-lesson-results]');
+  const selected = root.querySelector('[data-lesson-selected]');
+  const refresh = root.querySelector('[data-lesson-refresh]');
+  const teacherMeta = root.querySelector('[data-lesson-teacher-meta]');
+  const priceMeta = root.querySelector('[data-lesson-price-meta]');
+  if (!school || !programme || !zone || !status || !results || !refresh) return;
+
+  const params = new URLSearchParams(location.search);
+  const initialSchool = params.get('school');
+  if (initialSchool === 'english' || initialSchool === 'portuguese') school.value = initialSchool;
+  const detected = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+  const allowedZones = getZones(detected);
+  zone.replaceChildren(...allowedZones.map(value => new Option(value.replaceAll('_', ' '), value)));
+  const requestedZone = params.get('zone');
+  zone.value = allowedZones.includes(requestedZone) ? requestedZone : detected;
+
+  const all = new Map();
+  let busy = false;
+  function selectedProgramme() {
+    const key = params.get('programme');
+    if (key && [...programme.options].some(option => option.value === key)) programme.value = key;
+  }
+
+  function linkFor(slot) {
+    if (root.dataset.purpose !== 'book') {
+      const url = new URL('/book/', location.origin);
+      url.searchParams.set('school', slot.school);
+      url.searchParams.set('programme', programme.value);
+      url.searchParams.set('start', slot.starts_at);
+      url.searchParams.set('zone', zone.value);
+      return url.pathname + url.search;
+    }
+    return lessonRequestUrl(slot, programme.value, zone.value, locale);
+  }
+
+  function render() {
+    results.replaceChildren();
+    if (selected) selected.replaceChildren();
+    const schoolRows = all.get(school.value) || [];
+    const rows = schoolRows.filter(row => row.programme_key === programme.value);
+    if (teacherMeta) {
+      teacherMeta.hidden = schoolRows.length === 0;
+      if (schoolRows.length) teacherMeta.textContent = `${copy.teacher} · ${schoolRows[0].teacher_name}`;
+    }
+    if (priceMeta) {
+      priceMeta.hidden = schoolRows.length === 0;
+      if (schoolRows.length) {
+        const amount = new Intl.NumberFormat(locale === 'pt-BR' ? 'pt-BR' : 'en-US', {
+          style: 'currency', currency: schoolRows[0].price_currency,
+        }).format(schoolRows[0].price_cents / 100);
+        priceMeta.textContent = `${copy.price} · ${amount}`;
+      }
+    }
+    const picked = params.get('start');
+    if (picked && root.dataset.purpose === 'book') {
+      const match = rows.find(row => new Date(row.starts_at).toISOString() === new Date(picked).toISOString());
+      if (!match) {
+        status.textContent = copy.selectionLost;
+        status.dataset.state = 'warning';
+      } else if (selected) {
+        const time = formatSlot(match, zone.value, locale);
+        const card = document.createElement('article');
+        card.className = 'lesson-selected-card';
+        const heading = document.createElement('h3');
+        heading.textContent = time.date;
+        const details = document.createElement('p');
+        details.textContent = `${copy.teacher} · ${match.teacher_name} · ${time.time} · ${zone.value}`;
+        const price = document.createElement('p');
+        const amount = new Intl.NumberFormat(locale === 'pt-BR' ? 'pt-BR' : 'en-US', {
+          style: 'currency', currency: match.price_currency,
+        }).format(match.price_cents / 100);
+        price.textContent = `${copy.price} · ${amount}`;
+        const action = document.createElement('a');
+        action.className = 'planner';
+        action.href = linkFor(match);
+        action.textContent = copy.request;
+        const note = document.createElement('p');
+        note.className = 'lesson-availability-note';
+        note.textContent = copy.payment;
+        card.append(heading, details, price, action, note);
+        selected.append(card);
+        status.textContent = copy.selected;
+        status.dataset.state = 'success';
+      }
+      return;
+    }
+    if (school.value === 'portuguese') {
+      status.textContent = copy.noTeacher;
+      status.dataset.state = 'warning';
+      return;
+    }
+    if (!rows.length) {
+      status.textContent = copy.empty;
+      status.dataset.state = 'empty';
+      return;
+    }
+    const groups = new Map();
+    for (const row of rows) {
+      const formatted = formatSlot(row, zone.value, locale);
+      if (!groups.has(formatted.key)) groups.set(formatted.key, []);
+      groups.get(formatted.key).push({ row, formatted });
+    }
+    for (const [day, slots] of groups) {
+      const group = document.createElement('section');
+      group.className = 'lesson-day';
+      const heading = document.createElement('h3');
+      heading.textContent = day;
+      const list = document.createElement('div');
+      list.className = 'lesson-slot-list';
+      for (const { row, formatted } of slots) {
+        const link = document.createElement('a');
+        link.className = 'lesson-slot';
+        link.href = linkFor(row);
+        link.dataset.start = row.starts_at;
+        link.setAttribute('aria-label', `${formatted.date}, ${formatted.time} ${zone.value}, ${row.teacher_name}`);
+        const time = document.createElement('strong');
+        time.textContent = formatted.time;
+        const teacher = document.createElement('span');
+        teacher.textContent = row.teacher_name;
+        link.append(time, teacher);
+        list.append(link);
+      }
+      group.append(heading, list);
+      results.append(group);
+    }
+    status.textContent = '';
+    delete status.dataset.state;
+  }
+
+  async function load() {
+    if (busy) return;
+    busy = true;
+    refresh.disabled = true;
+    status.textContent = copy.loading;
+    status.dataset.state = 'loading';
+    if (teacherMeta) teacherMeta.hidden = true;
+    if (priceMeta) priceMeta.hidden = true;
+    results.replaceChildren();
+    try {
+      all.set(school.value, await readAvailability(school.value));
+      programme.replaceChildren(new Option(copy.programme, ''));
+      const keys = [...new Set((all.get(school.value) || []).map(row => row.programme_key))];
+      for (const key of keys) programme.add(new Option(programmeLabel(key, locale), key));
+      programme.disabled = keys.length === 0;
+      if (keys.length) {
+        selectedProgramme();
+        if (!programme.value || !keys.includes(programme.value)) programme.value = keys[0];
+      }
+      render();
+    } catch {
+      status.textContent = copy.failed;
+      status.dataset.state = 'warning';
+      results.replaceChildren();
+      programme.replaceChildren(new Option(copy.programme, ''));
+      programme.disabled = true;
+    } finally {
+      busy = false;
+      refresh.disabled = false;
+    }
+  }
+
+  school.addEventListener('change', () => {
+    params.delete('programme');
+    params.delete('start');
+    history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : ''));
+    load();
+  });
+  programme.addEventListener('change', render);
+  zone.addEventListener('change', render);
+  refresh.addEventListener('click', load);
+  load();
+}
+
+if (typeof document !== 'undefined') {
+  document.querySelectorAll('[data-lesson-availability]').forEach(init);
+}

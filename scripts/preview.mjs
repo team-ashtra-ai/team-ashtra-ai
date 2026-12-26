@@ -10,6 +10,7 @@ const { values } = parseArgs({
 const types = {
   html: 'text/html',
   js: 'text/javascript',
+  mjs: 'text/javascript',
   css: 'text/css',
   txt: 'text/plain',
   xml: 'application/xml',

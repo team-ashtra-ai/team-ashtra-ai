@@ -3,24 +3,25 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Solicite uma aula particular · ASH-TRA</title>
+    <title>Agende uma aula particular · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
     <script defer src="/assets/js/site.js"></script>
-    <meta name="description" content="Escolha um idioma, um assunto e um dia da semana. Os horários aparecem no seu fuso. Vamos verificar a agenda do professor e responder por e-mail.">
+    <script type="module" src="/assets/js/lesson-availability.mjs"></script>
+    <meta name="description" content="Escolha um programa de inglês e um horário disponível com Ashlyn. A primeira aula de uma hora custa US$ 25.">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://ash-tra.com/pt-br/book/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ASH-TRA">
-    <meta property="og:title" content="Solicite uma aula particular · ASH-TRA">
-    <meta property="og:description" content="Escolha um idioma, um assunto e um dia da semana. Os horários aparecem no seu fuso. Vamos verificar a agenda do professor e responder por e-mail.">
+    <meta property="og:title" content="Agende uma aula particular · ASH-TRA">
+    <meta property="og:description" content="Escolha um programa de inglês e um horário disponível com Ashlyn. A primeira aula de uma hora custa US$ 25.">
     <meta property="og:url" content="https://ash-tra.com/pt-br/book/">
     <meta property="og:image" content="https://ash-tra.com/media/world/photo-0339.webp">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/media/edition/source-sans-3-latin-400-normal.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/media/edition/bodoni-moda-latin-400-normal.woff2">
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://ash-tra.com/pt-br/book/#page","@type":"WebPage","url":"https://ash-tra.com/pt-br/book/","name":"Solicite uma aula particular","description":"Escolha um idioma, um assunto e um dia da semana. Os horários aparecem no seu fuso. Vamos verificar a agenda do professor e responder por e-mail.","inLanguage":"pt-BR","isPartOf":{"@id":"https://ash-tra.com/#website"},"publisher":{"@id":"https://ash-tra.com/#school"},"image":"https://ash-tra.com/media/world/photo-0339.webp","breadcrumb":{"@id":"https://ash-tra.com/pt-br/book/#breadcrumb"}},{"@type":"EducationalOrganization","@id":"https://ash-tra.com/#school","name":"ASH-TRA","url":"https://ash-tra.com/","email":"ashtra.hq@gmail.com","address":{"@type":"PostalAddress","addressCountry":"BR"}},{"@type":"WebSite","@id":"https://ash-tra.com/#website","name":"ASH-TRA","url":"https://ash-tra.com/","publisher":{"@id":"https://ash-tra.com/#school"},"inLanguage":["en","pt-BR"]},{"@type":"BreadcrumbList","@id":"https://ash-tra.com/pt-br/book/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://ash-tra.com/pt-br/"},{"@type":"ListItem","position":2,"name":"Admissão","item":"https://ash-tra.com/pt-br/admissions/"},{"@type":"ListItem","position":3,"name":"Solicite uma aula particular","item":"https://ash-tra.com/pt-br/book/"}]}]}</script>
-    <meta name="twitter:title" content="Solicite uma aula particular · ASH-TRA">
-    <meta name="twitter:description" content="Escolha um idioma, um assunto e um dia da semana. Os horários aparecem no seu fuso. Vamos verificar a agenda do professor e responder por e-mail.">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://ash-tra.com/pt-br/book/#page","@type":"WebPage","url":"https://ash-tra.com/pt-br/book/","name":"Agende uma aula particular","description":"Escolha um programa de inglês e um horário disponível com Ashlyn. A primeira aula de uma hora custa US$ 25.","inLanguage":"pt-BR","isPartOf":{"@id":"https://ash-tra.com/#website"},"publisher":{"@id":"https://ash-tra.com/#school"},"image":"https://ash-tra.com/media/world/photo-0339.webp","breadcrumb":{"@id":"https://ash-tra.com/pt-br/book/#breadcrumb"}},{"@type":"EducationalOrganization","@id":"https://ash-tra.com/#school","name":"ASH-TRA","url":"https://ash-tra.com/","email":"ashtra.hq@gmail.com","address":{"@type":"PostalAddress","addressCountry":"BR"}},{"@type":"WebSite","@id":"https://ash-tra.com/#website","name":"ASH-TRA","url":"https://ash-tra.com/","publisher":{"@id":"https://ash-tra.com/#school"},"inLanguage":["en","pt-BR"]},{"@type":"BreadcrumbList","@id":"https://ash-tra.com/pt-br/book/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://ash-tra.com/pt-br/"},{"@type":"ListItem","position":2,"name":"Admissão","item":"https://ash-tra.com/pt-br/admissions/"},{"@type":"ListItem","position":3,"name":"Agendar aula","item":"https://ash-tra.com/pt-br/book/"}]}]}</script>
+    <meta name="twitter:title" content="Agende uma aula particular · ASH-TRA">
+    <meta name="twitter:description" content="Escolha um programa de inglês e um horário disponível com Ashlyn. A primeira aula de uma hora custa US$ 25.">
     <meta name="twitter:image" content="https://ash-tra.com/media/world/photo-0339.webp">
     <meta property="og:locale" content="pt_BR">
     <link rel="alternate" hreflang="en" href="https://ash-tra.com/book/">
@@ -203,66 +204,28 @@
   </div>
 </header>
     <!-- Page content -->
-    <main class="wrap prospect appointment" id="main" tabindex="-1" data-layout="desk">
-      <nav class="trail" aria-label="Navegação"><a href="/pt-br/">Início</a><a href="/pt-br/admissions/">Admissão</a><span aria-current="page">Solicite uma aula particular</span>
-      </nav>
-      <div class="front" data-content-id="page.134.opening">
-        <span class="print-frame ticket" aria-hidden="true" data-print="time"><img src="/assets/brand/illustrations/frames/time-m.webp" width="224" height="224" alt="" decoding="async" loading="eager"></span>
-        <div class="mast">
-          <p class="rubric">ASH-TRA · Idiomas</p>
-          <h1>Solicite uma aula particular</h1>
-        </div>
-        <div class="lead">
-          <p>Escolha um idioma, um assunto e um dia da semana. Os horários aparecem no seu fuso. Vamos verificar a agenda do professor e responder por e-mail.</p>
-          <div class="actions"></div>
-        </div>
-      </div>
+    <main class="wrap prospect appointment" id="main" tabindex="-1" data-layout="lesson-booking">
+      <nav class="trail" aria-label="Navegação"><a href="/pt-br/">Início</a><a href="/pt-br/admissions/">Admissão</a><span aria-current="page">Agendar aula</span></nav>
+      <div class="front" data-content-id="lesson.schedule.opening"><span class="print-frame ticket" aria-hidden="true" data-print="time"><img src="/assets/brand/illustrations/frames/time-m.webp" width="224" height="224" alt="" decoding="async" loading="eager"></span><div class="mast"><p class="rubric">ASH-TRA · Aulas particulares</p><h1>Agende uma aula particular</h1></div><div class="lead"><p>Escolha uma aula de inglês de 60 minutos com Ashlyn. A agenda mostra os horários abertos no seu fuso; a primeira aula custa US$ 25.</p><div class="actions"><a class="invitation" href="/pt-br/contact/">Falar com a escola</a></div></div></div>
       <figure class="photo-interlude photo-interlude--thin">
   <picture><img src="/media/world/photo-0339.webp" width="1280" height="960" loading="lazy" decoding="async" alt="View of Hora Tovsta, Ukraine"></picture>
   <figcaption><span class="photo-interlude__place">Hora Tovsta, Ukraine</span><small class="photo-interlude__credit"><a href="https://commons.wikimedia.org/wiki/File%3A%D0%93%D0%BE%D1%80%D0%B0_%D0%A2%D0%BE%D0%B2%D1%81%D1%82%D0%B0_%28%D0%B2%D0%B8%D0%B3%D0%BB%D1%8F%D0%B4_%D0%B7_%D0%BF%D1%96%D0%B2%D0%B4%D0%B5%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE_%D1%81%D1%85%D0%B8%D0%BB%D1%83_%D0%B3%D0%BE%D1%80%D0%B8_%D0%9F%D1%96%D0%BA%D1%83%D0%BD%29.JPG" target="_blank" rel="noopener">Photo © Volodymyr Tomyn</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="license noopener">CC BY-SA 4.0</a></small></figcaption>
 </figure>
-      <div class="reader" id="options">
-        <section class="lab" data-task="date">
-          <div>
-            <h2>Com quem quer estudar?</h2>
-            <label>Idioma<select id="booking-school"><option value="english">Inglês</option><option value="portuguese">Português brasileiro</option></select></label><label>Programa<select id="booking-focus"></select></label>
-            <p id="booking-teacher"></p>
-          </div>
-          <h2>Sugira uma data<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/calendar.svg">
-          </h2>
-          <label>Dia útil em Brasília<input type="date"></label><label>Início<select><option>07:00</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option></select></label><label class="lesson-zone" hidden>Fuso horário<select id="lesson-zone"></select></label><p class="lesson-hours">Aulas de 60 minutos, das 7h às 18h de segunda a sexta. Às quartas, terminamos às 13h. As datas seguem o horário de São Paulo. O pedido não reserva a aula.</p><output role="status"></output>
-        </section>
-        <div class="tool-links"><a class="planner" href="/pt-br/english/contact/?intent=lesson">Falar com a Ashlyn</a>
+      <div class="reader"><section class="lab lesson-availability" data-lesson-availability data-purpose="book">
+        <h2>Escolha sua aula</h2>
+        <div class="lesson-picker-controls">
+          <label><span>Idioma</span><select data-lesson-school aria-label="Idioma"><option value="english">Inglês</option><option value="portuguese">Português brasileiro</option></select></label>
+          <label><span>Programa</span><select data-lesson-programme disabled><option value="">Programa</option></select></label>
+          <label><span>Seu fuso horário</span><select data-lesson-zone aria-label="Seu fuso horário"></select></label>
         </div>
-      </div>
-<div class="chapters">
-        <section class="chapter" id="chapter-1" data-content-id="page.134.section.1"><span class="folio" aria-hidden="true">01<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/users.svg"></span>
-          <h2>Seu professor e assunto</h2>
-          <div class="prose">
-            <p>Para aulas de inglês com Ashlyn, conte sobre o trabalho que gostaria de trazer. Para português, informe seu nível atual ou uma situação para a qual está se preparando.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-2" data-content-id="page.134.section.2"><span class="folio" aria-hidden="true">02<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/compass.svg"></span>
-          <h2>Escolher um horário possível</h2>
-          <div class="prose">
-            <p>O planejador usa o horário de Brasília. Siga o link do idioma escolhido para levar sua preferência à solicitação e confira o horário local antes de enviar.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-3" data-content-id="page.134.section.3"><span class="folio" aria-hidden="true">03<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/clock.svg"></span>
-          <h2>O que a aula inclui</h2>
-          <div class="prose">
-            <p>Combine antes qualquer leitura extra ou comentário por escrito. Se a aula for perto de uma prova ou viagem, pergunte sobre as condições de alteração.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-4" data-content-id="page.134.section.4"><span class="folio" aria-hidden="true">04<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/message-square.svg"></span>
-          <h2>A resposta que você deve aguardar</h2>
-          <div class="prose">
-            <p>Use um endereço de e-mail que consiga consultar. Aguarde a confirmação por escrito do horário, valor e forma de acesso antes de se organizar em função da aula.</p>
-          </div>
-        </section>
-      </div>
-      <div class="finish" data-content-id="page.134.action"><a class="destination" href="#options">Ver opções</a><a class="" href="/pt-br/pricing/">Valores</a>
-      </div>
+        <div class="lesson-availability-meta"><p data-lesson-teacher-meta>Professora · Ashlyn</p><p>Duração · 60 minutos</p><p data-lesson-price-meta>Primeira aula · US$ 25</p></div>
+        <p class="lesson-availability-note">As aulas duram 60 minutos. Ashlyn dá aulas de segunda a sexta, das 7h às 18h, e encerra às 13h nas quartas, no horário de São Paulo.</p>
+        <button class="button" type="button" data-lesson-refresh>Atualizar horários</button>
+        <output role="status" aria-live="polite" data-lesson-status>Consultando horários…</output>
+        <div data-lesson-selected></div><div class="lesson-slot-results" data-lesson-results aria-live="polite"></div>
+      </section><nav class="tool-links" aria-label="Falar com a escola"><a class="destination" href="/pt-br/availability/">Ver horários disponíveis</a><a href="/pt-br/contact/">Falar com a escola</a></nav></div>
+      <div class="chapters"><section class="chapter" id="chapter-1" data-content-id="lesson.schedule.1"><span class="folio" aria-hidden="true">01</span><h2>Escolha um programa</h2><div class="prose"><p>Ashlyn trabalha com adultos que se preparam para o IELTS, os estudos universitários, entrevistas profissionais e conversas do dia a dia.</p></div></section><section class="chapter" id="chapter-2" data-content-id="lesson.schedule.2"><span class="folio" aria-hidden="true">02</span><h2>Escolha um horário</h2><div class="prose"><p>A agenda é atualizada com os horários da professora e os compromissos conhecidos. Selecione um horário para conferir os detalhes.</p></div></section><section class="chapter" id="chapter-3" data-content-id="lesson.schedule.3"><span class="folio" aria-hidden="true">03</span><h2>Primeira aula · US$ 25</h2><div class="prose"><p>A primeira aula individual dura 60 minutos. A seleção não reserva o horário, e a escola combinará o pagamento para concluir o agendamento.</p></div></section></div>
+      <div class="finish" data-content-id="lesson.schedule.action"><a class="destination" href="/pt-br/availability/">Ver disponibilidade</a><nav class="connections" aria-label="Related information"><a href="/pt-br/pricing/">Valores</a><a href="/pt-br/school/teachers/">Professores</a></nav></div>
     </main>
     <footer class="at at-foot">
   <div class="at-inner">

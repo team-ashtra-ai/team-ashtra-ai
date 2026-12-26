@@ -1415,12 +1415,19 @@
       email: data.email.trim(),
       'privacy-consent': 'Yes',
       goals: data.goal.trim(),
-      programme: programmes[school] + '/' + data.service,
+      programme: programmes[school] + '/' + (data.intent === 'lesson' && data.programme ? data.programme : data.service),
       'meeting-language': data.locale,
       topic: data.intent,
       'preferred-start': data.window || '',
       message: data.detail || '',
     };
+    if (data.intent === 'lesson') {
+      fields.message = [
+        data.teacher ? 'Teacher: ' + data.teacher : '',
+        data.programme ? 'Programme: ' + data.programme : '',
+        data.detail || '',
+      ].filter(Boolean).join('\n');
+    }
     if (school === 'portuguese') fields['school-documents'] = data.documents;
     if (source === 'application') fields['accurate-information'] = 'Yes';
     if (fields.goals.length < 3 || fields['full-name'].length < 2) return 400;
@@ -1523,6 +1530,8 @@
       day.value = params.get('day') || '';
       hour.value = params.get('hour') || '';
     }
+    const requestedProgramme = params.get('programme') || '';
+    const requestedTeacher = params.get('teacher') || '';
     let zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const preferred = params.get('zone');
     if (preferred && (preferred === 'UTC' || Intl.supportedValuesOf?.('timeZone').includes(preferred))) zone = preferred;
@@ -1809,6 +1818,8 @@
             : '') + goal.value.trim(),
         service: service.value,
         intent: intent.value,
+        programme: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedProgramme) ? requestedProgramme : '',
+        teacher: requestedTeacher === 'ashlyn' ? 'Ashlyn' : '',
         privacy: privacy.checked,
         accurate: accurate.required && accurate.checked,
         window: windowText,
@@ -1830,6 +1841,7 @@
       review.querySelector('.draft').textContent = [
         'ASH-TRA ' + school,
         selected(intent) + ' · ' + selected(service),
+        data.programme ? data.programme + (data.teacher ? ' · ' + data.teacher : '') : '',
         data.name,
         data.email,
         docs ? text('School records', 'Documentos escolares') + ' · ' + selected(docs) : '',

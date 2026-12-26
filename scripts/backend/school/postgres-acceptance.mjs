@@ -129,6 +129,10 @@ try {
   ], { env: psqlEnv });
   checked('psql', [
     '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226230000_ashtra_public_lesson_availability.sql')
+  ], { env: psqlEnv });
+  checked('psql', [
+    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, 'production-model.acceptance.sql')
   ], { env: psqlEnv });
 
@@ -181,7 +185,7 @@ try {
       AND starts_at = '${raceSlot}'::timestamptz AND status IN ('held', 'confirmed')`);
   if (count !== '1') throw new Error(`Race slot contains ${count} active reservations, expected one`);
 
-  console.log('PostgreSQL 17 acceptance passed: private grants/RLS, configurable schedule and exceptions, idempotency, expiry, confirmation, overlap constraints and 20-way race (1 winner).');
+  console.log('PostgreSQL 17 acceptance passed: private grants/RLS, public live availability, configurable schedule and exceptions, idempotency, expiry, confirmation, overlap constraints and 20-way race (1 winner).');
 } finally {
   if (started) run('docker', ['rm', '-f', container]);
 }

@@ -3,24 +3,25 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Request a private lesson · ASH-TRA</title>
+    <title>Book a private lesson · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
     <script defer src="/assets/js/site.js"></script>
-    <meta name="description" content="Choose the language, subject and a weekday in Brasília time. Continue to the school’s form to send your request. Your appointment is booked when the school confirms it in writing.">
+    <script type="module" src="/assets/js/lesson-availability.mjs"></script>
+    <meta name="description" content="Choose an English programme and a live available time with Ashlyn. A one-hour first lesson is US$25.">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://ash-tra.com/book/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ASH-TRA">
-    <meta property="og:title" content="Request a private lesson · ASH-TRA">
-    <meta property="og:description" content="Choose the language, subject and a weekday in Brasília time. Continue to the school’s form to send your request. Your appointment is booked when the school confirms it in writing.">
+    <meta property="og:title" content="Book a private lesson · ASH-TRA">
+    <meta property="og:description" content="Choose an English programme and a live available time with Ashlyn. A one-hour first lesson is US$25.">
     <meta property="og:url" content="https://ash-tra.com/book/">
     <meta property="og:image" content="https://ash-tra.com/media/world/photo-0106.webp">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/media/edition/source-sans-3-latin-400-normal.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/media/edition/bodoni-moda-latin-400-normal.woff2">
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://ash-tra.com/book/#page","@type":"WebPage","url":"https://ash-tra.com/book/","name":"Request a private lesson","description":"Choose a language, a subject and a weekday. You’ll see the start times in your time zone. We’ll check the teacher’s diary and reply by email.","inLanguage":"en","isPartOf":{"@id":"https://ash-tra.com/#website"},"publisher":{"@id":"https://ash-tra.com/#school"},"image":"https://ash-tra.com/media/world/photo-0106.webp","breadcrumb":{"@id":"https://ash-tra.com/book/#breadcrumb"}},{"@type":"EducationalOrganization","@id":"https://ash-tra.com/#school","name":"ASH-TRA","url":"https://ash-tra.com/","email":"ashtra.hq@gmail.com","address":{"@type":"PostalAddress","addressCountry":"BR"}},{"@type":"WebSite","@id":"https://ash-tra.com/#website","name":"ASH-TRA","url":"https://ash-tra.com/","publisher":{"@id":"https://ash-tra.com/#school"},"inLanguage":"en"},{"@type":"BreadcrumbList","@id":"https://ash-tra.com/book/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ash-tra.com/"},{"@type":"ListItem","position":2,"name":"Admissions","item":"https://ash-tra.com/admissions/"},{"@type":"ListItem","position":3,"name":"Request a private lesson","item":"https://ash-tra.com/book/"}]}]}</script>
-    <meta name="twitter:title" content="Request a private lesson · ASH-TRA">
-    <meta name="twitter:description" content="Choose the language, subject and a weekday in Brasília time. Continue to the school’s form to send your request. Your appointment is booked when the school confirms it in writing.">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://ash-tra.com/book/#page","@type":"WebPage","url":"https://ash-tra.com/book/","name":"Book a private lesson","description":"Choose an English programme and a live available time with Ashlyn. A one-hour first lesson is US$25.","inLanguage":"en","isPartOf":{"@id":"https://ash-tra.com/#website"},"publisher":{"@id":"https://ash-tra.com/#school"},"image":"https://ash-tra.com/media/world/photo-0106.webp","breadcrumb":{"@id":"https://ash-tra.com/book/#breadcrumb"}},{"@type":"EducationalOrganization","@id":"https://ash-tra.com/#school","name":"ASH-TRA","url":"https://ash-tra.com/","email":"ashtra.hq@gmail.com","address":{"@type":"PostalAddress","addressCountry":"BR"}},{"@type":"WebSite","@id":"https://ash-tra.com/#website","name":"ASH-TRA","url":"https://ash-tra.com/","publisher":{"@id":"https://ash-tra.com/#school"},"inLanguage":"en"},{"@type":"BreadcrumbList","@id":"https://ash-tra.com/book/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ash-tra.com/"},{"@type":"ListItem","position":2,"name":"Admissions","item":"https://ash-tra.com/admissions/"},{"@type":"ListItem","position":3,"name":"Book a lesson","item":"https://ash-tra.com/book/"}]}]}</script>
+    <meta name="twitter:title" content="Book a private lesson · ASH-TRA">
+    <meta name="twitter:description" content="Choose an English programme and a live available time with Ashlyn. A one-hour first lesson is US$25.">
     <meta name="twitter:image" content="https://ash-tra.com/media/world/photo-0106.webp">
     <meta property="og:locale" content="en_GB">
     <link rel="alternate" hreflang="en" href="https://ash-tra.com/book/">
@@ -203,66 +204,28 @@
   </div>
 </header>
     <!-- Page content -->
-    <main class="wrap prospect appointment" id="main" tabindex="-1" data-layout="desk">
-      <nav class="trail" aria-label="Breadcrumb"><a href="/">Home</a><a href="/admissions/">Admissions</a><span aria-current="page">Request a private lesson</span>
-      </nav>
-      <div class="front" data-content-id="page.134.opening">
-        <span class="print-frame ticket" aria-hidden="true" data-print="time"><img src="/assets/brand/illustrations/frames/time-m.webp" width="224" height="224" alt="" decoding="async" loading="eager"></span>
-        <div class="mast">
-          <p class="rubric">ASH-TRA · Admissions</p>
-          <h1>Request a private lesson</h1>
-        </div>
-        <div class="lead">
-          <p>Choose a language, a subject and a weekday. You’ll see the start times in your time zone. We’ll check the teacher’s diary and reply by email.</p>
-          <div class="actions"></div>
-        </div>
-      </div>
+    <main class="wrap prospect appointment" id="main" tabindex="-1" data-layout="lesson-booking">
+      <nav class="trail" aria-label="Breadcrumb"><a href="/">Home</a><a href="/admissions/">Admissions</a><span aria-current="page">Book a lesson</span></nav>
+      <div class="front" data-content-id="lesson.schedule.opening"><span class="print-frame ticket" aria-hidden="true" data-print="time"><img src="/assets/brand/illustrations/frames/time-m.webp" width="224" height="224" alt="" decoding="async" loading="eager"></span><div class="mast"><p class="rubric">ASH-TRA · Private lessons</p><h1>Book a private lesson</h1></div><div class="lead"><p>Choose a 60-minute English lesson with Ashlyn. Her live schedule shows open times in your time zone; the first lesson is US$25.</p><div class="actions"><a class="invitation" href="/contact/">Contact the school</a></div></div></div>
       <figure class="photo-interlude photo-interlude--medium">
   <picture><img src="/media/world/photo-0106.webp" width="1280" height="960" loading="lazy" decoding="async" alt="View of Nouakchott, Mauritania"></picture>
   <figcaption><span class="photo-interlude__place">Nouakchott, Mauritania</span><small class="photo-interlude__credit"><a href="https://commons.wikimedia.org/wiki/File%3A15-Nouakchott-eH-R0058185.jpg" target="_blank" rel="noopener">Photo © Laminesall96</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="license noopener">CC BY-SA 4.0</a></small></figcaption>
 </figure>
-      <div class="reader" id="options">
-        <section class="lab" data-task="date">
-          <div>
-            <h2>Who would you like to study with?</h2>
-            <label>Language<select id="booking-school"><option value="english">English</option><option value="portuguese">Brazilian Portuguese</option></select></label><label>Programme<select id="booking-focus"></select></label>
-            <p id="booking-teacher"></p>
-          </div>
-          <h2>Propose a date<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/calendar.svg">
-          </h2>
-          <label>Weekday in Brasília<input type="date"></label><label>Start time<select><option>07:00</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option></select></label><label class="lesson-zone" hidden>Time zone<select id="lesson-zone"></select></label><p class="lesson-hours">Lessons last 60 minutes. We teach weekdays from 07:00 to 18:00 and finish at 13:00 on Wednesdays. Dates follow São Paulo time. Sending a request doesn’t reserve a lesson.</p><output role="status"></output>
-        </section>
-        <div class="tool-links"><a class="planner" href="/english/contact/?intent=lesson">Continue with Ashlyn</a>
+      <div class="reader"><section class="lab lesson-availability" data-lesson-availability data-purpose="book">
+        <h2>Choose your lesson</h2>
+        <div class="lesson-picker-controls">
+          <label><span>Language</span><select data-lesson-school aria-label="Language"><option value="english">English</option><option value="portuguese">Brazilian Portuguese</option></select></label>
+          <label><span>Programme</span><select data-lesson-programme disabled><option value="">Programme</option></select></label>
+          <label><span>Your time zone</span><select data-lesson-zone aria-label="Your time zone"></select></label>
         </div>
-      </div>
-      <div class="chapters">
-        <section class="chapter" id="chapter-1" data-content-id="page.134.section.1"><span class="folio" aria-hidden="true">01<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/users.svg"></span>
-          <h2>Your teacher and subject</h2>
-          <div class="prose">
-            <p>For English with Ashlyn, mention the work you’d like to bring. For Portuguese, tell us about your current level or a situation you’re preparing for.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-2" data-content-id="page.134.section.2"><span class="folio" aria-hidden="true">02<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/compass.svg"></span>
-          <h2>Choose a possible time</h2>
-          <div class="prose">
-            <p>The planner uses Brasília time. Follow the link for your language to carry your preference into the enquiry and check the local time before sending.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-3" data-content-id="page.134.section.3"><span class="folio" aria-hidden="true">03<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/clock.svg"></span>
-          <h2>What the hour covers</h2>
-          <div class="prose">
-            <p>Agree any extra reading or written feedback in advance. Ask for the change conditions if you’re booking close to an exam or trip.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-4" data-content-id="page.134.section.4"><span class="folio" aria-hidden="true">04<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/message-square.svg"></span>
-          <h2>The reply to look for</h2>
-          <div class="prose">
-            <p>Use an email address you can check. Wait for written agreement on the appointment, price and joining arrangements before making plans around it.</p>
-          </div>
-        </section>
-      </div>
-      <div class="finish" data-content-id="page.134.action"><a class="destination" href="#options">Choose a school and time</a><a class="" href="/pricing/">Check pricing</a>
-      </div>
+        <div class="lesson-availability-meta"><p data-lesson-teacher-meta>Teacher · Ashlyn</p><p>Length · 60 minutes</p><p data-lesson-price-meta>First lesson · US$25</p></div>
+        <p class="lesson-availability-note">Lessons last 60 minutes. Ashlyn teaches Monday to Friday, 07:00–18:00, and finishes at 13:00 on Wednesdays in São Paulo time.</p>
+        <button class="button" type="button" data-lesson-refresh>Refresh times</button>
+        <output role="status" aria-live="polite" data-lesson-status>Checking available times…</output>
+        <div data-lesson-selected></div><div class="lesson-slot-results" data-lesson-results aria-live="polite"></div>
+      </section><nav class="tool-links" aria-label="Contact the school"><a class="destination" href="/availability/">See live availability</a><a href="/contact/">Contact the school</a></nav></div>
+      <div class="chapters"><section class="chapter" id="chapter-1" data-content-id="lesson.schedule.1"><span class="folio" aria-hidden="true">01</span><h2>Choose a programme</h2><div class="prose"><p>Ashlyn teaches adults preparing for IELTS, university study, professional interviews and everyday conversations.</p></div></section><section class="chapter" id="chapter-2" data-content-id="lesson.schedule.2"><span class="folio" aria-hidden="true">02</span><h2>Choose a time</h2><div class="prose"><p>The schedule refreshes from current teacher availability and calendar commitments. Select a time to review your lesson details.</p></div></section><section class="chapter" id="chapter-3" data-content-id="lesson.schedule.3"><span class="folio" aria-hidden="true">03</span><h2>First lesson · US$25</h2><div class="prose"><p>The first lesson is a private 60-minute session. A selected time is not held, and the school will arrange payment to complete the booking.</p></div></section></div>
+      <div class="finish" data-content-id="lesson.schedule.action"><a class="destination" href="/availability/">View availability</a><nav class="connections" aria-label="Related information"><a href="/pricing/">Pricing</a><a href="/school/teachers/">Teachers</a></nav></div>
     </main>
     <footer class="at at-foot">
   <div class="at-inner">
