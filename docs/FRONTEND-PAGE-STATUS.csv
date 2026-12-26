@@ -98,7 +98,7 @@ route,language,data_layout,composition_status,responsive_status
 /certificates/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /checkout/,en,,protected and specialist entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /complaints/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/consultation/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/consultation/,en,,301 redirect to /contact/; no HTML page is served,Responsive destination: /contact/
 /contact/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /courses/,en,directory,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /courses/academic/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -322,7 +322,7 @@ route,language,data_layout,composition_status,responsive_status
 /pt-br/cefr/,pt-BR,,301 redirect to /pt-br/proficiency/; no HTML page is served,Responsive destination: /pt-br/proficiency/
 /pt-br/certificates/,pt-BR,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/complaints/,pt-BR,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/pt-br/consultation/,pt-BR,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/pt-br/consultation/,pt-BR,,301 redirect to /pt-br/contact/; no HTML page is served,Responsive destination: /pt-br/contact/
 /pt-br/contact/,pt-BR,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/courses/,pt-BR,directory,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/courses/academic/,pt-BR,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"

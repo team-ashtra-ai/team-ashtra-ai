@@ -2,7 +2,7 @@
 
 The bilingual form submits verified requests to Supabase for school review. A receipt confirms intake only.
 
-[English requests](https://ash-tra.com/english/contact/) · [Portuguese requests](https://ash-tra.com/portuguese/contact/) · [Application](https://ash-tra.com/apply/) · [Consultation](https://ash-tra.com/consultation/)
+[English requests](https://ash-tra.com/english/contact/) · [Portuguese requests](https://ash-tra.com/portuguese/contact/) · [Application](https://ash-tra.com/apply/) · [Contact the school](https://ash-tra.com/contact/)
 
 ## 1. Check the request
 
