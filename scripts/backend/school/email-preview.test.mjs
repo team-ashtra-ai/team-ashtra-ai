@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {createPreviewServer,renderPreview} from './email-preview.mjs';
+import {createPreviewServer,previewTypes,renderPreview} from './email-preview.mjs';
 import {mailTypes} from './delivery.mjs';
 
 const subjects={
@@ -39,6 +39,27 @@ test('every school message renders in English and Brazilian Portuguese from synt
   }
 });
 
+test('test-only checkout confirmation preview uses the protected sender renderer in both languages',()=>{
+  assert.equal(previewTypes.at(-1),'lesson-confirmation-test');
+  assert.equal(mailTypes.includes('lesson-confirmation-test'),false);
+  const expected=[
+    ['en','[TEST ONLY] Lesson checkout preview | ASH-TRA',/No real lesson was reserved and no payment was collected\./,/This message remains a draft and has not been sent\./],
+    ['pt-BR','[SOMENTE TESTE] Prévia de checkout da aula | ASH-TRA',/Nenhuma aula real foi reservada e nenhum pagamento foi cobrado\./,/Esta mensagem permanece como rascunho e não foi enviada\./]
+  ];
+  for(const [locale,subject,body,draft] of expected){
+    const message=renderPreview('lesson-confirmation-test',locale);
+    assert.equal(message.subject,subject);
+    assert.equal(message.to,'ana@example.invalid');
+    assert.match(message.text,body);
+    assert.match(message.text,draft);
+    assert.match(message.text,/Pacific\/Kiritimati/);
+    assert.match(message.html,/ASH-TRA/);
+    assert.match(message.html,/&lt;Example&gt;/);
+    assert.match(message.html,/Pacific\/Kiritimati/);
+    assert.deepEqual(message.attachments,[]);
+  }
+});
+
 test('preview server is loopback-only, read-only and serves the complete bilingual catalogue',async t=>{
   const server=createPreviewServer();
   server.listen(0,'127.0.0.1');
@@ -49,7 +70,8 @@ test('preview server is loopback-only, read-only and serves the complete bilingu
   const index=await fetch(base+'/');
   assert.equal(index.status,200);
   assert.equal(index.headers.get('content-security-policy')?.includes("default-src 'none'"),true);
-  assert.equal((await index.text()).match(/<iframe\b/g)?.length,mailTypes.length*2);
+  assert.equal((await index.text()).match(/<iframe\b/g)?.length,previewTypes.length*2);
+  assert.match(await (await fetch(base+'/email?type=lesson-confirmation-test&locale=en')).text(),/No real lesson was reserved/);
   assert.equal((await fetch(base+'/email?type=invitation&locale=pt-BR')).status,200);
   assert.equal((await fetch(base+'/email?type=unknown&locale=en')).status,404);
   assert.equal((await fetch(base+'/email?type=receipt&locale=fr')).status,404);

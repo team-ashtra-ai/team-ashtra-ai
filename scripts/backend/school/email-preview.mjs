@@ -2,15 +2,30 @@ import {createServer} from 'node:http';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {mailTypes,renderEmail} from './delivery.mjs';
+import {brandedHtml} from '../../../supabase/functions/send-approved-email/template.mjs';
 
 const locales=['en','pt-BR'];
 const previewNow=Date.UTC(2035,4,14,15,0,0);
 const base='https://example.invalid';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const lessonTestPreviewType='lesson-confirmation-test';
+export const previewTypes=[...mailTypes,lessonTestPreviewType];
+
+function renderLessonTestConfirmation(locale){
+  const student={name:'Ana <Example>',email:'ana@example.invalid'};
+  const subject=locale==='pt-BR'
+    ? '[SOMENTE TESTE] Prévia de checkout da aula | ASH-TRA'
+    : '[TEST ONLY] Lesson checkout preview | ASH-TRA';
+  const text=locale==='pt-BR'
+    ? `Olá, ${student.name}.\n\nMODO DE TESTE: esta é apenas uma prévia. Nenhuma aula real foi reservada e nenhum pagamento foi cobrado.\n\nProfessor(a): Ashlyn (preview)\nPrograma: Preparação para o IELTS\nHorário local: 2035-05-16 02:00 Pacific/Kiritimati\nHorário da escola: 2035-05-15 09:00 America/Sao_Paulo\nDuração: 60 minutos\nValor simulado: USD 25.00\n\nEsta mensagem permanece como rascunho e não foi enviada.\nASH-TRA`
+    : `Hello, ${student.name}.\n\nTEST MODE: this is a preview only. No real lesson was reserved and no payment was collected.\n\nTeacher: Ashlyn (preview)\nProgramme: IELTS preparation\nStudent local time: 2035-05-16 02:00 Pacific/Kiritimati\nSchool time: 2035-05-15 09:00 America/Sao_Paulo\nDuration: 60 minutes\nSimulated amount: USD 25.00\n\nThis message remains a draft and has not been sent.\nASH-TRA`;
+  return {to:student.email,subject,text,html:brandedHtml(subject,text,{school:'english',locale}),attachments:[]};
+}
 
 export function renderPreview(type,locale){
-  if(!mailTypes.includes(type))throw new RangeError('Unknown email template');
   if(!locales.includes(locale))throw new RangeError('Unknown email locale');
+  if(type===lessonTestPreviewType)return renderLessonTestConfirmation(locale);
+  if(!mailTypes.includes(type))throw new RangeError('Unknown email template');
 
   const studentId='student-preview';
   const lessonId='lesson-preview';
@@ -47,7 +62,7 @@ export function renderPreview(type,locale){
 function page(){
   const cards=[];
   for(const locale of locales){
-    for(const type of mailTypes){
+    for(const type of previewTypes){
       const message=renderPreview(type,locale);
       const query=new URLSearchParams({type,locale});
       cards.push(`<article><header><span>${esc(locale)}</span><h2>${esc(message.subject)}</h2><code>${esc(type)}</code></header><iframe sandbox title="${esc(locale+' '+message.subject)}" loading="lazy" src="/email?${query}"></iframe></article>`);
@@ -55,7 +70,7 @@ function page(){
   }
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASH-TRA local email previews</title><style>
     :root{color-scheme:light;--ink:#183a34;--gold:#aa8844;--paper:#f4f0e6}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:clamp(1rem,3vw,3rem)}h1{font:400 clamp(2rem,4vw,3.4rem)/1.1 Georgia,serif;margin:0}p{max-width:62ch}.notice{border-left:3px solid var(--gold);padding:.7rem 1rem;margin:1.5rem 0;background:#fff9}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1rem}article{min-width:0;background:#fff;border:1px solid #d8d0bf;box-shadow:0 8px 26px #183a3412}header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.2rem .8rem;padding:1rem;border-bottom:1px solid #e5dfd2}header span{color:var(--gold);font-size:.82rem;text-transform:uppercase;letter-spacing:.12em}h2{font:500 1.2rem/1.25 Georgia,serif;margin:0}code{grid-column:1/-1;color:#66736e;font-size:.78rem}iframe{display:block;width:100%;height:420px;border:0;background:#faf6ec}@media(max-width:420px){iframe{height:460px}}
-    </style><body><main><h1>Local email preview</h1><p>Every card uses synthetic data and the school pilot’s real message template. This page only renders previews on this computer; it has no mail delivery connection.</p><div class="notice"><strong>Preview fixtures only.</strong> The links and recipient use reserved <code>.invalid</code> addresses and domains.</div><section>${cards.join('')}</section></main></body></html>`;
+    </style><body><main><h1>Local email preview</h1><p>Every card uses synthetic data and the school pilot’s real message template. The test-only checkout confirmation uses the protected sender’s branded HTML renderer. This page only renders previews on this computer; it has no mail delivery connection.</p><div class="notice"><strong>Preview fixtures only.</strong> The links and recipient use reserved <code>.invalid</code> addresses and domains. The checkout confirmation is a test-only draft and cannot be sent from this preview.</div><section>${cards.join('')}</section></main></body></html>`;
 }
 
 const headers={

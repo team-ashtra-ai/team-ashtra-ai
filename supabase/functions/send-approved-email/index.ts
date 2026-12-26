@@ -3,6 +3,7 @@
 // Needs ASHTRA_AUTOMATION_TOKEN, ASHTRA_SUPABASE_SECRET_KEY, RESEND_API_KEY.
 // Must NEVER be invoked directly from a website browser.
 import { canDeliverMessage } from "./policy.mjs";
+import { brandedHtml } from "./template.mjs";
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (req: Request) => Promise<Response>): void };
 
 const PROJECT = "https://girhytnjqizlklfpynkk.supabase.co";
@@ -18,82 +19,6 @@ async function equal(a: string, b: string): Promise<boolean> {
   let mismatch = 0;
   for (let i = 0; i < xBytes.length; i++) mismatch |= xBytes[i] ^ yBytes[i];
   return mismatch === 0;
-}
-
-// Generated from ASH-TRA's project002/communications_brand.json, version 002.3.
-// Content remains the approved plain-text message; no arbitrary HTML, tracking or new actions.
-const BRAND = {
-  "version": "002.3",
-  "name": "ASH-TRA",
-  "site": "https://ash-tra.com",
-  "logo": "https://ash-tra.com/assets/brand/ash-tra-logo.png",
-  "email": "ashtra.hq@gmail.com",
-  "whatsapp": "+55 43 99132-4028",
-  "tagline": {
-    "en": "Education. Culture. Discovery.",
-    "pt-BR": "Educação. Cultura. Descoberta."
-  },
-  "schools": {
-    "parent": {
-      "name": {
-        "en": "ASH-TRA",
-        "pt-BR": "ASH-TRA"
-      },
-      "night": "#17141C",
-      "surface": "#292330",
-      "accent": "#C5A574",
-      "paper": "#F2EDE4",
-      "ink": "#292330",
-      "route": "/"
-    },
-    "english": {
-      "name": {
-        "en": "ASH-TRA English School",
-        "pt-BR": "ASH-TRA Escola de Inglês"
-      },
-      "night": "#111D19",
-      "surface": "#1B3027",
-      "accent": "#BE9266",
-      "paper": "#EFEEE4",
-      "ink": "#1B3027",
-      "route": "/english/"
-    },
-    "portuguese": {
-      "name": {
-        "en": "ASH-TRA Portuguese School",
-        "pt-BR": "ASH-TRA Escola de Português"
-      },
-      "night": "#101D27",
-      "surface": "#193441",
-      "accent": "#D4AE68",
-      "paper": "#F0E8D8",
-      "ink": "#193441",
-      "route": "/portuguese/"
-    }
-  }
-} as const;
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] || char));
-}
-function brandedHtml(subject: string, text: string, metadata: { school?: unknown; locale?: unknown }): string {
-  const first = text.split(/\r?\n/, 1)[0].toLowerCase();
-  const lang = metadata.locale === "pt-BR" || /escola de|português/.test(first) ? "pt-BR" : "en";
-  const school = metadata.school === "english" || metadata.school === "portuguese" || metadata.school === "parent"
-    ? metadata.school : /english school|escola de inglês/.test(first) ? "english"
-    : /portuguese school|escola de português/.test(first) ? "portuguese" : "parent";
-  const b = BRAND.schools[school];
-  const paras = text.split(/\r?\n\s*\r?\n/).map(p =>
-    '<p style="margin:0 0 16px;overflow-wrap:anywhere">' + escapeHtml(p).replace(/\r?\n/g, "<br>") + "</p>").join("");
-  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>' +
-    '<body style="margin:0;background:' + b.paper + ';color:' + b.ink + ';font:16px/1.6 Arial,sans-serif">' +
-    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:' + b.paper + '"><tr><td align="center">' +
-    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#fff;color:' + b.ink + '">' +
-    '<tr><td style="padding:24px 28px;background:' + b.night + ';color:' + b.paper + ';border-bottom:4px solid ' + b.accent + '">' +
-    '<img src="' + BRAND.site + '/assets/brand/email/' + school + '.png" width="48" height="48" alt="" style="vertical-align:middle;object-fit:contain"> ' +
-    '<strong style="font:normal 25px Georgia,serif">' + b.name[lang] + '</strong><p style="margin:12px 0 0;font-size:14px">' + BRAND.tagline[lang] + '</p></td></tr>' +
-    '<tr><td style="padding:28px"><h1 style="font:normal 29px/1.2 Georgia,serif;margin:0 0 24px">' + escapeHtml(subject) + '</h1>' + paras + '</td></tr>' +
-    '<tr><td style="border-top:1px solid ' + b.accent + ';padding:20px 28px;font:13px/1.6 Arial,sans-serif;color:' + b.ink + '">ASH-TRA · Londrina, Paraná, Brasil<br>' +
-    '<a style="color:inherit" href="' + BRAND.site + '">ash-tra.com</a></td></tr></table></td></tr></table></body></html>';
 }
 
 Deno.serve(async (request: Request) => {
