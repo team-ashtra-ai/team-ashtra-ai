@@ -11837,3 +11837,26 @@ html[data-public] main .photo-interlude--collage .photo-interlude__credit { text
   html[data-public] main .photo-interlude--collage .photo-interlude__place { font-size: 0.72rem; }
   html[data-public] main .photo-interlude--collage .photo-interlude__credit { font-size: 0.54rem; }
 }
+
+/* The two ways to start from the bilingual cover. */
+.home-lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem 1.5rem;
+  margin-top: 1.3rem;
+}
+.home-cover-copy .home-lesson-actions > a:first-child {
+  padding: .68rem 1.15rem;
+  background: #efd198;
+  color: #102d2b;
+  text-decoration: none;
+  border-radius: .22rem;
+}
+.home-cover-copy .home-lesson-actions > a:first-child:hover {
+  background: #fff2d9;
+  color: #102d2b;
+}
+.home-cover-copy .home-lesson-actions a:focus-visible {outline: 3px solid white;outline-offset: 4px}
+.lab[data-task="date"] .lesson-hours {grid-column: 1 / -1; font-size: .95rem; line-height: 1.6}
+.lab[data-task="date"] select {min-width: 0; max-width: 100%}
