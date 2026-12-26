@@ -5,7 +5,7 @@ All four additive migrations are applied to the connected ASH-TRA project:
 - `20261226210643_ashtra_school_booking_intake.sql` creates the private scheduling tables, protected hold path and bidirectional calendar guards.
 - `20261226212515_ashtra_public_lesson_availability.sql` seeds Ashlyn's English programme, price and weekly schedule, then adds the public read-only availability function.
 - `20261226221442_ashtra_lesson_checkout_integration.sql` adds test Stripe session and price snapshots, lengthens new holds to 60 minutes, and creates service-role-only checkout, confirmation, expiry and status RPCs.
-- `20261226223435_lesson_test_isolation.sql` marks public lesson requests as test-only, keeps them out of public availability and operational calendar guards, and lets real bookings overlap disposable test reservations.
+- `20261226224219_lesson_test_isolation.sql` marks public lesson requests as test-only, keeps them out of public availability and operational calendar guards, and lets real bookings overlap disposable test reservations.
 
 The local acceptance runner applies all four exact files to a disposable PostgreSQL database with synthetic stand-ins for `public.ashtra_leads`, `public.ashtra_sessions`, and `ashtra_private.calendar`. The connected school schema contains Ashlyn and her four public English programmes. There are no numbered teacher fixtures or Portuguese teacher records. The connected reservation and checkout tables remain empty. No real lead rows were copied or changed.
 
