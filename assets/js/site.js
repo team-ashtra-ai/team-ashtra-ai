@@ -3928,32 +3928,43 @@
       }));
     });
   });
-  const reviews = [
-    { quote: '“Ashlyn has been incredibly helpful with English learning, essay reviews, and so on! She is always optimistic and will cheer you on if you face any difficulties :D”', name: 'Roman' },
-    { quote: '“Ash’s class was super helpful in boosting my IELTS Speaking score to an 8.5. She provided key feedback that made all the difference on test day.”', name: 'Hasan' },
-    { quote: '“…what I love about working with her is the ease with which she adapts to your needs and how thoughtfully she provides feedback.”', name: 'Anna Soboleva' }
-  ];
-  let reviewIndex = 0;
   const review = page.querySelector('[data-home-review]');
   const count = page.querySelector('[data-review-count]');
-  const renderReview = () => {
-    const item = reviews[reviewIndex];
-    const quote = document.createElement('blockquote');
-    quote.textContent = item.quote;
-    const caption = document.createElement('figcaption');
-    caption.append(document.createTextNode(item.name + ' '));
-    const subject = document.createElement('span');
-    subject.textContent = pt ? '· Aulas de inglês' : '· English lessons';
-    caption.append(subject);
-    review.replaceChildren(quote, caption);
-    count.textContent = `${reviewIndex + 1} / ${reviews.length}`;
-  };
-  page.querySelector('[data-review-prev]')?.addEventListener('click', () => {
-    reviewIndex = (reviewIndex + reviews.length - 1) % reviews.length;
-    renderReview();
-  });
-  page.querySelector('[data-review-next]')?.addEventListener('click', () => {
-    reviewIndex = (reviewIndex + 1) % reviews.length;
-    renderReview();
-  });
+  fetch('/assets/data/english-reviews.json')
+    .then((response) => { if (!response.ok) throw new Error('Could not load student reviews'); return response.json(); })
+    .then((reviews) => {
+      if (!Array.isArray(reviews) || !reviews.length) return;
+      let reviewIndex = 0;
+      const renderReview = () => {
+        const item = reviews[reviewIndex];
+        if (!item) return;
+        const quote = document.createElement('blockquote');
+        quote.lang = item.language || 'en';
+        quote.dir = 'auto';
+        quote.textContent = item.text;
+        const caption = document.createElement('figcaption');
+        caption.append(document.createTextNode(item.name + ' '));
+        const stars = document.createElement('span');
+        stars.className = 'field-review-stars';
+        stars.setAttribute('role', 'img');
+        stars.setAttribute('aria-label', pt ? '5 de 5 estrelas' : '5 out of 5 stars');
+        stars.textContent = '★★★★★';
+        caption.append(stars);
+        const subject = document.createElement('span');
+        subject.textContent = pt ? '· Aulas de inglês' : '· English lessons';
+        caption.append(subject);
+        review.replaceChildren(quote, caption);
+        count.textContent = `${reviewIndex + 1} / ${reviews.length}`;
+      };
+      page.querySelector('[data-review-prev]')?.addEventListener('click', () => {
+        reviewIndex = (reviewIndex + reviews.length - 1) % reviews.length;
+        renderReview();
+      });
+      page.querySelector('[data-review-next]')?.addEventListener('click', () => {
+        reviewIndex = (reviewIndex + 1) % reviews.length;
+        renderReview();
+      });
+      renderReview();
+    })
+    .catch((error) => console.error(error));
 })();
