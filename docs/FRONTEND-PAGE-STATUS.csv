@@ -1,5 +1,5 @@
 route,language,data_layout,composition_status,responsive_status
-/,en,editorial-home,"Eight-chapter field atlas rebuilt below the retained Long Room hero; subject areas, source content, links and interactions preserved","Chrome checked at 320, 390, 768 portrait, 1024 landscape, 1440, 1920, 2560 and 3440px; no horizontal overflow; goals, review controls, FAQ disclosures and chapter navigation checked"
+/,en,editorial-home,"Eight chapters with alternating photographs, local link indexes, exam comparison and expanded answers beneath the original Long Room cover","WebKit at 320, 360, 390, 430, 720, 768, 1024, 1280, 1440, 1920, 2560 and 3440px. No horizontal overflow. Verified 211 links in order, six goals, three reviews, seven disclosures and eight chapter targets."
 /403/,en,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /404.html,en,,Cloudflare fallback composition and photo attribution reviewed,"Chrome checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no horizontal overflow"
 /404/,en,,Error route composition reviewed against the Cloudflare fallback,"Chrome checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no horizontal overflow"
@@ -229,7 +229,7 @@ route,language,data_layout,composition_status,responsive_status
 /portuguese/residency/,en,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pricing/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /proficiency/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/pt-br/,pt-BR,editorial-home,"Atlas de campo em oito capítulos reconstruído abaixo do hero Long Room preservado; áreas de estudo, conteúdo, links e interações mantidos","Chrome checked at 320, 390, 768 portrait, 1024 landscape, 1440, 1920, 2560 and 3440px; no horizontal overflow; goals, review controls, FAQ disclosures and chapter navigation checked"
+/pt-br/,pt-BR,editorial-home,"Oito capítulos com fotos alternadas, links por assunto, comparação de exames e respostas abertas após a capa original da Long Room","WebKit at 320, 360, 390, 430, 720, 768, 1024, 1280, 1440, 1920, 2560 and 3440px. No horizontal overflow. Verified 211 links in order, six goals, three reviews, seven disclosures and eight chapter targets."
 /pt-br/403/,pt-BR,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/404/,pt-BR,,Portuguese error route composition and photo attribution reviewed,"Chrome checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no horizontal overflow"
 /pt-br/500/,pt-BR,,error page composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow

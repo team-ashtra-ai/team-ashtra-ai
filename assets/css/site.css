@@ -11506,1141 +11506,234 @@ html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-index-num
   font-variant-numeric: tabular-nums;
 }
 
+/* The chapter grid begins below the original cover and chapter index. */
 html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-publication {
-  width: min(100%, 150rem);
+  --gutter: clamp(2rem, 5vw, 5rem);
+  --space: clamp(2.5rem, 4.7vw, 5rem);
+  --rule: 1px solid var(--atlas-rule);
+  --headline: clamp(2.3rem, 3.95vw, 4.25rem);
+  width: min(100%, 82rem);
   margin-inline: auto;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter {
-  position: relative;
-  padding-block: clamp(3rem, 7.2vw, 8rem);
-  border-bottom: 1px solid var(--atlas-rule);
-  scroll-margin-top: 2rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-folio {
-  display: grid;
-  grid-template-columns: auto minmax(0, auto) minmax(2rem, 1fr);
-  align-items: center;
-  gap: .9rem;
-  margin-bottom: clamp(1.65rem, 3vw, 3.2rem);
-  color: var(--atlas-muted);
-  font: 600 .71rem/1.35 var(--sans);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-folio-number {
-  color: var(--atlas-gold);
-  font-variant-numeric: tabular-nums;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-folio-rule {
-  height: 1px;
-  background: linear-gradient(90deg, var(--atlas-gold), transparent 75%);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter-body {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(1.5rem, 3vw, 3.4rem) clamp(1rem, 2vw, 2.25rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter h2,
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter h3 {
-  color: var(--atlas-ink);
-  font-family: var(--display);
-  font-weight: 400;
-  letter-spacing: -.035em;
-  text-wrap: pretty;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter h2 {
-  margin: .18rem 0 .75rem;
-  font-size: clamp(2.2rem, 4.9vw, 5.3rem);
-  line-height: .98;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter h3 {
-  margin: 0 0 .5rem;
-  font: 500 clamp(1.55rem, 2.7vw, 2.6rem)/1.05 var(--serif);
-  letter-spacing: -.025em;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter p {
-  max-width: 67ch;
-  margin: 0;
   color: var(--atlas-copy);
-  font: 400 clamp(1rem, 1.08vw, 1.18rem)/1.72 var(--sans);
-  text-wrap: pretty;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter p + p {
-  margin-top: .9rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter .field-kicker {
-  margin: 0 0 .72rem;
-  color: var(--atlas-gold);
-  font: 600 .73rem/1.4 var(--sans);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter a:not(.atlas-index a) {
-  color: var(--atlas-ink);
-  text-decoration: none;
-  text-underline-offset: .24em;
-  transition: color .16s ease, border-color .16s ease;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter a:not(.atlas-index a):is(:hover, :focus-visible) {
-  color: var(--atlas-gold);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter :where(.field-links, .field-subjects, .field-student-links, .field-inline-links, .field-categories, .field-reading) a {
-  border-bottom: 1px solid rgb(197 165 116 / 42%);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter :where(img, video) {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  margin: 0;
-  object-fit: cover;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter figure {
-  margin: 0;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter figcaption {
-  margin-top: .55rem;
-  color: var(--atlas-muted);
-  font: 400 .78rem/1.45 var(--sans);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter :where(nav, .field-links, .field-subjects, .field-student-links, .field-inline-links, .field-categories, .field-reading) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .45rem 1.15rem;
-}
-
-/* 01 — A wide opening with a small, precise editorial rail. */
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--01 .atlas-chapter-body {
-  row-gap: clamp(2rem, 4vw, 4.5rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro {
-  grid-column: 1 / 8;
-  grid-row: 1;
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  align-items: start;
-  column-gap: clamp(.6rem, 1.2vw, 1.25rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro-mark {
-  grid-column: 1;
-  grid-row: 1 / span 3;
-  padding-top: .15rem;
-  color: var(--atlas-gold);
-  font-size: .86rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro > .field-kicker,
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro h2,
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro-copy {
-  grid-column: 2;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro h2 {
-  max-width: 12ch;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro-copy {
-  max-width: 61ch;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-inline-links {
-  grid-column: 1 / -1;
-  padding-top: .45rem;
-  gap: .4rem 1.35rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-inline-links a {
-  display: inline-flex;
-  min-height: 2rem;
-  align-items: center;
-  gap: .42rem;
-  color: var(--atlas-muted);
-  font: 500 .9rem/1.4 var(--sans);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-inline-links a img {
-  width: 1.12rem;
-  height: 1.12rem;
-  object-fit: contain;
-  filter: sepia(.25) saturate(.75);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-panorama {
-  grid-column: 8 / -1;
-  grid-row: 1 / span 2;
-  align-self: stretch;
-  margin-top: .3rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-panorama img {
-  height: clamp(18rem, 32vw, 35rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-independent {
-  grid-column: 2 / 11;
-  display: grid;
-  grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr);
-  gap: clamp(1rem, 3vw, 3rem);
-  padding-top: clamp(1rem, 2vw, 2rem);
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-side-note {
-  color: var(--atlas-gold);
-  font: 600 .72rem/1.5 var(--sans);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-independent h2 {
-  max-width: 13ch;
-  font-size: clamp(2.1rem, 4.2vw, 4.3rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-independent .field-sep {
-  display: inline-block;
-  margin-inline: .75rem;
-  color: var(--atlas-gold);
-}
-
-/* 02 — Two photographic school portraits, composed as a spread. */
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-schools {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(2rem, 4.5vw, 5rem) clamp(1rem, 2vw, 2.25rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-schools > .field-section-head {
-  grid-column: 1 / 8;
-  max-width: 58rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school {
-  display: grid;
-  align-items: center;
-  gap: clamp(1.2rem, 2.2vw, 2.4rem);
-  padding-top: clamp(1.3rem, 2.4vw, 2.5rem);
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-english {
-  grid-column: 1 / 7;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-portuguese {
-  grid-column: 7 / -1;
-  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school figure img {
-  aspect-ratio: 1.05;
-  min-height: 15rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-english figure img {
-  aspect-ratio: .86;
-  object-position: center;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-copy h3 {
-  max-width: 14ch;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-copy .field-links {
-  margin-top: 1.15rem;
-  gap: .4rem .95rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-copy .field-links a {
-  color: var(--atlas-muted);
-  font: 500 .91rem/1.4 var(--sans);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-diptych {
-  display: grid;
-  grid-template-columns: 1fr .78fr;
-  align-items: end;
-  gap: .5rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-diptych img:first-child {
-  aspect-ratio: .86;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-diptych img:last-child {
-  aspect-ratio: .72;
-}
-
-/* 03 — The study map uses lists and choices instead of repeated feature cards. */
-html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--03 .atlas-chapter-body {
-  align-items: start;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 1rem clamp(1.5rem, 4vw, 4.5rem);
-  align-items: start;
-  padding: clamp(1.4rem, 3vw, 3.3rem) 0 clamp(1.6rem, 3.4vw, 3.5rem) clamp(1rem, 2.5vw, 2.7rem);
-  border-left: 2px solid var(--atlas-gold);
-  background: linear-gradient(100deg, rgb(197 165 116 / 7%), transparent 74%);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-intro h2 {
-  max-width: 12ch;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-controls {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .55rem;
-  align-self: end;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-controls button {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: .55rem;
-  min-height: 3.2rem;
-  padding: .58rem .65rem;
-  border: 1px solid var(--atlas-rule);
-  border-radius: 0;
-  background: transparent;
-  color: var(--atlas-copy);
-  font: 500 .92rem/1.3 var(--sans);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color .18s ease, background-color .18s ease, color .18s ease;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-controls button img {
-  flex: 0 0 1.1rem;
-  width: 1.1rem;
-  height: 1.1rem;
-  opacity: .8;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-controls button:is(:hover, [aria-pressed="true"]) {
-  border-color: var(--atlas-gold);
-  background: rgb(197 165 116 / 9%);
-  color: var(--atlas-ink);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-result {
-  grid-column: 2;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-result h3 {
-  font-size: clamp(1.45rem, 2.25vw, 2.15rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-result .field-links {
-  margin-top: .85rem;
-  gap: .35rem 1rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-programmes {
-  grid-column: 1 / 8;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(12rem, .83fr);
-  gap: 1.4rem clamp(1rem, 2vw, 2rem);
-  align-items: start;
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-programme-strip {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: .55rem 1.2rem;
-  color: var(--atlas-gold);
-  font: 600 .7rem/1.4 var(--sans);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-programme-copy h2,
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-skills h2 {
-  max-width: 12ch;
-  font-size: clamp(2rem, 3.7vw, 3.8rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-programme-copy > a {
-  display: inline-flex;
-  min-height: 2.7rem;
-  align-items: center;
-  margin-top: .8rem;
-  border-bottom: 1px solid var(--atlas-gold);
-  color: var(--atlas-gold);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-programme-index,
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-skill-index {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-programme-index a,
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-skill-index a {
-  display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .55rem;
-  min-height: 2.85rem;
-  padding-block: .4rem;
-  border-top: 1px solid var(--atlas-rule);
-  color: var(--atlas-copy);
-  font: 500 .92rem/1.35 var(--sans);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-programme-index a img,
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-skill-index a img {
-  width: 1.15rem;
-  height: 1.15rem;
-  object-fit: contain;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-programme-index a span,
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-skill-index a span {
-  color: var(--atlas-gold);
-  font: italic 500 .95rem/1 var(--serif);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-skills {
-  grid-column: 8 / -1;
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-skills header > p:last-child {
-  max-width: 52ch;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-skill-index {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 1rem;
-  margin-top: 1.2rem;
-}
-
-/* 04 — Life contexts are arranged as changing reading widths. */
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-life {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(1.5rem, 3.5vw, 3.7rem) clamp(1rem, 2vw, 2.2rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-life > .field-section-head {
-  grid-column: 1 / 8;
-  padding-bottom: 1rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-academic {
-  grid-column: 1 / 7;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-professional {
-  grid-column: 7 / -1;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-relocation {
-  grid-column: 1 / 6;
-  padding-top: 1rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-travel {
-  grid-column: 6 / -1;
-  padding-top: 1rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-life > :is(article) {
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-academic .field-photo-pair {
-  display: grid;
-  grid-template-columns: 1.1fr .9fr;
-  align-items: end;
-  gap: .45rem;
-  margin-block: 1.3rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-photo-pair img:first-child {
-  aspect-ratio: 1.06;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-photo-pair img:last-child {
-  aspect-ratio: .78;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-professional figure,
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-relocation > img,
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-travel-photos {
-  margin-block: 1.3rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-professional figure img {
-  aspect-ratio: 1.55;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-relocation > img {
-  height: clamp(12rem, 19vw, 22rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-travel-photos {
-  display: grid;
-  grid-template-columns: 1fr .78fr;
-  align-items: end;
-  gap: .45rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-travel-photos img {
-  aspect-ratio: 1.04;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-travel-photos img:last-child {
-  aspect-ratio: .76;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-subjects {
-  margin-top: 1rem;
-  gap: .35rem .95rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-subjects a {
-  color: var(--atlas-muted);
-  font: 500 .88rem/1.4 var(--sans);
-}
-
-/* 05 — Examination pathways use a typographic comparison. */
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exams {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(1.5rem, 3.5vw, 3.8rem) clamp(1rem, 2.2vw, 2.4rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exams-heading {
-  grid-column: 1 / 8;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exam {
-  grid-column: span 6;
-  display: grid;
-  grid-template-columns: minmax(6rem, .7fr) minmax(0, 1.3fr);
-  gap: .6rem 1.1rem;
-  align-items: start;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exam-name {
-  grid-column: 1;
-  grid-row: 1 / span 3;
-  color: var(--atlas-gold);
-  font: italic 500 clamp(1.7rem, 3vw, 3rem)/1 var(--serif);
-  letter-spacing: -.035em;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exam h3 {
-  font-size: clamp(1.35rem, 2vw, 1.9rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exam > div {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exam .field-subjects {
-  grid-column: 2;
-  margin-top: .25rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-assessment {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(7rem, .7fr) minmax(0, 2fr);
-  gap: 1rem 2rem;
-  padding: 1.2rem 0 0;
-  border-top: 1px solid var(--atlas-gold);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-assessment h3 {
-  font-size: clamp(1.35rem, 2vw, 1.85rem);
-}
-
-/* 06 — Founder, teaching approach, student journey and review in one sequence. */
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: clamp(1.4rem, 3vw, 3rem) clamp(1rem, 2vw, 2.3rem);
-  align-items: start;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder-copy {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder > figure {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder > figure img {
-  height: clamp(24rem, 42vw, 43rem);
-  object-position: center 34%;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-interview {
-  margin-top: 1.3rem;
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-interview details {
-  border-bottom: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-interview summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 3.2rem;
-  padding-block: .75rem;
-  color: var(--atlas-ink);
-  font: 500 1rem/1.4 var(--sans);
-  cursor: pointer;
-  list-style: none;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-interview summary::-webkit-details-marker {
-  display: none;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-interview summary::after {
-  content: "+";
-  color: var(--atlas-gold);
-  font: 400 1.4rem/1 var(--sans);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-interview details[open] summary::after {
-  content: "−";
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-interview details > p {
-  padding: 0 0 1rem;
-  color: var(--atlas-muted);
-  font-size: .98rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-inline-links {
-  gap: .35rem 1rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder-quote {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: clamp(1.3rem, 2.8vw, 3rem) 0 0 clamp(1.2rem, 3vw, 3rem);
-  border-top: 1px solid var(--atlas-gold);
-  border-left: 1px solid var(--atlas-gold);
-  color: var(--atlas-ink);
-  font: italic 500 clamp(1.45rem, 2.45vw, 2.55rem)/1.35 var(--serif);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder-quote p {
-  max-width: 45ch;
-  color: var(--atlas-ink);
-  font: inherit;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-private {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 1rem clamp(1.5rem, 4vw, 4rem);
-  padding-block: clamp(1.6rem, 3vw, 3rem);
-  border-block: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-private-title h2 {
-  max-width: 12ch;
-  font-size: clamp(2rem, 3.9vw, 4rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-private figure {
-  margin-top: 1.2rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-private figure img {
-  max-height: 20rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-student-journey {
-  grid-column: 1 / 7;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .7rem;
-  margin: 1.25rem 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: journey;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-steps li {
-  min-height: 5rem;
-  padding-top: .55rem;
-  border-top: 1px solid var(--atlas-gold);
-  color: var(--atlas-ink);
-  font: 500 1rem/1.25 var(--serif);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-steps li::before {
-  counter-increment: journey;
-  content: "0" counter(journey);
-  display: block;
-  margin-bottom: .7rem;
-  color: var(--atlas-gold);
-  font: 600 .66rem/1 var(--sans);
-  letter-spacing: .1em;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-student-links {
-  margin-top: .7rem;
-  gap: .25rem .9rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-student-links a {
-  color: var(--atlas-muted);
-  font-size: .89rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-note {
-  margin-top: .85rem;
-  color: var(--atlas-muted);
-  font-size: .85rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-reviews {
-  grid-column: 7 / -1;
-  padding-left: clamp(1rem, 2.2vw, 2.4rem);
-  border-left: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-review-stage {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(.5rem, 1.2vw, 1.25rem);
-  margin-top: 1.2rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-review-stage figure {
-  margin: 0;
-  padding: clamp(.7rem, 1.4vw, 1.4rem);
-  border-top: 1px solid var(--atlas-gold);
-  border-bottom: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-review-stage blockquote {
-  color: var(--atlas-ink);
-  font: italic 500 clamp(1.23rem, 1.8vw, 1.8rem)/1.4 var(--serif);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-review-stage figcaption {
-  margin-top: .75rem;
-  color: var(--atlas-gold);
-  font: 600 .83rem/1.4 var(--sans);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-review-stage button {
-  display: grid;
-  place-items: center;
-  width: 2.8rem;
-  height: 2.8rem;
-  padding: 0;
-  border: 1px solid var(--atlas-rule);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--atlas-ink);
-  font: 500 1.25rem/1 var(--sans);
-  cursor: pointer;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-review-stage button:is(:hover, :focus-visible) {
-  border-color: var(--atlas-gold);
-  color: var(--atlas-gold);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-review-count {
-  margin: .6rem 0 0;
-  color: var(--atlas-muted);
-  font: 600 .75rem/1.4 var(--sans);
-  letter-spacing: .08em;
-  text-align: center;
-}
-
-/* 07 — Cultural reading pairs image, journal and resources as one field. */
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 1rem clamp(1.5rem, 4vw, 4rem);
-  align-items: start;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-opening {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-opening h2 {
-  max-width: 12ch;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-photo {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-photo img {
-  height: clamp(19rem, 33vw, 37rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-notes {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 2.2rem);
-  margin-top: .4rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-notes article {
-  padding-top: .9rem;
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-notes article h3 {
-  font-size: clamp(1.4rem, 2.1vw, 2rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 1.5rem clamp(1rem, 2vw, 2.3rem);
-  padding-top: clamp(1.5rem, 3vw, 3rem);
-  border-top: 1px solid var(--atlas-gold);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-heading {
-  grid-column: 1 / 5;
-  grid-row: 1;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-heading h2 {
-  font-size: clamp(2rem, 3.8vw, 3.9rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-feature {
-  grid-column: 5 / -1;
-  grid-row: 1 / span 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(12rem, .8fr);
-  gap: clamp(.8rem, 2vw, 2rem);
-  align-items: end;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-feature img {
-  height: clamp(14rem, 22vw, 24rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-feature h3 {
-  font-size: clamp(1.45rem, 2.2vw, 2.15rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-support {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem clamp(1rem, 2vw, 2rem);
-  margin-top: .7rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-support article {
-  padding-top: .75rem;
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-support article h3 {
-  font-size: clamp(1.25rem, 1.8vw, 1.7rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-categories {
-  grid-column: 1 / -1;
-  gap: .4rem 1.2rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-categories a {
-  color: var(--atlas-muted);
-  font: 500 .88rem/1.4 var(--sans);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-resources {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 1rem clamp(1.5rem, 4vw, 4rem);
-  padding-top: clamp(1.3rem, 2.5vw, 2.5rem);
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-resources > nav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 1.4rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-resources > nav a {
-  display: flex;
-  min-height: 3rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  border-top: 1px solid var(--atlas-rule);
-  color: var(--atlas-copy);
-  font: 500 .94rem/1.35 var(--sans);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-resources > nav a::after {
-  content: "↗";
-  color: var(--atlas-gold);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-feed {
-  grid-column: 1 / -1;
-  padding-top: 1rem;
-  border-top: 1px solid var(--atlas-rule);
-}
-
-/* 08 — Questions, the complete subject index and a final invitation. */
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-faq {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: 1rem clamp(1.5rem, 4vw, 4rem);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-faq > div:first-child h2 {
-  max-width: 12ch;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-faq-list details {
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-faq-list details:last-child {
-  border-bottom: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-faq-list summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 3.35rem;
-  padding-block: .75rem;
-  color: var(--atlas-ink);
-  font: 500 1.02rem/1.35 var(--sans);
-  cursor: pointer;
-  list-style: none;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-faq-list summary::-webkit-details-marker {
-  display: none;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-faq-list summary::after {
-  content: "+";
-  flex: none;
-  color: var(--atlas-gold);
-  font: 400 1.4rem/1 var(--sans);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-faq-list details[open] summary::after {
-  content: "−";
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-faq-list details > p {
-  padding: 0 2rem 1rem 0;
-  color: var(--atlas-muted);
-  font-size: .98rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory {
-  grid-column: 1 / -1;
-  padding-top: clamp(1.4rem, 3vw, 3rem);
-  border-top: 1px solid var(--atlas-rule);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory > header {
-  max-width: 54rem;
-  margin-bottom: 1.4rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5rem 1rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid article {
-  padding-top: .8rem;
-  border-top: 1px solid var(--atlas-gold);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid h3 {
-  margin-bottom: .55rem;
-  color: var(--atlas-gold);
-  font: 600 .76rem/1.35 var(--sans);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid p {
-  min-height: 4.7rem;
-  color: var(--atlas-muted);
-  font-size: .88rem;
-  line-height: 1.55;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid nav {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  margin-top: .6rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid nav a {
-  display: flex;
-  min-height: 2.35rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-  border-top: 1px solid rgb(232 223 207 / 13%);
-  color: var(--atlas-copy);
-  font: 400 .88rem/1.35 var(--sans);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid nav a::after {
-  content: "↗";
-  flex: none;
-  color: var(--atlas-gold);
-  font-size: .76rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitation {
-  position: relative;
-  display: grid;
-  grid-column: 1 / -1;
-  min-height: clamp(25rem, 40vw, 42rem);
-  align-items: end;
-  overflow: hidden;
-  isolation: isolate;
-  margin-top: clamp(.2rem, 1vw, 1rem);
-  background: #11131a;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitation > img {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 55%;
-  filter: saturate(.75);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitation::after {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  content: "";
-  background: linear-gradient(90deg, rgb(17 20 25 / 93%), rgb(17 20 25 / 80%) 42%, rgb(17 20 25 / 18%));
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitation > div {
-  width: min(48rem, 65%);
-  margin: clamp(1.2rem, 4vw, 4.5rem);
-  padding: clamp(1.4rem, 3.2vw, 3.5rem);
-  border-left: 1px solid var(--atlas-gold);
-  background: rgb(23 20 28 / 86%);
-  backdrop-filter: blur(8px);
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitation h2 {
-  max-width: 11ch;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitation nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .55rem 1.4rem;
-  margin-top: 1.15rem;
-}
-
-html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitation nav a {
-  display: inline-flex;
-  min-height: 2.8rem;
-  align-items: center;
-  border-bottom: 1px solid var(--atlas-gold);
-  color: var(--atlas-ink);
-  font: 600 .94rem/1.35 var(--sans);
-}
-
-@media (min-width: 180rem) {
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-publication {
-    width: min(100%, 164rem);
+  font: 400 clamp(1.04rem, 1.22vw, 1.2rem)/1.58 var(--sans);
+
+  & :is(section, article, header, aside, figure, blockquote, nav, ol, li, details, summary, p, h2, h3) {
+    position: static;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: left;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    hyphens: manual;
   }
+  & .atlas-chapter {
+    padding-block: var(--space) 1rem;
+    scroll-margin-top: 7rem;
+  }
+  & .atlas-folio {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: calc(var(--space) * .72);
+  }
+  & .atlas-folio-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--atlas-gold), var(--atlas-rule));
+  }
+  & .atlas-folio-number { white-space: nowrap; }
+  & p {
+    font: inherit;
+    color: var(--atlas-copy);
+    text-wrap: pretty;
+  }
+  & p + p { margin-top: .85em; }
+  & :is(.atlas-folio, .field-kicker, .field-founder-quote > span) {
+    color: var(--atlas-gold);
+    font: 600 .78rem/1.5 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: .14em;
+  }
+  & :is(.field-kicker, .field-founder-quote > span) { display: block; margin-bottom: .85rem; }
+  & :is(h2, h3, summary), & .field-exam-name {
+    color: var(--atlas-ink);
+    font: 400 var(--headline)/1.07 var(--display);
+    text-wrap: balance;
+    letter-spacing: -.035em;
+    margin-bottom: 1.1rem;
+  }
+  & :is(h3, summary) { font: 500 clamp(1.58rem, 2.28vw, 2.35rem)/1.09 var(--serif); letter-spacing: -.02em; }
+  & :is(.field-school, .field-life, .field-discovery-result) h3 { font: 400 calc(var(--headline) * .86)/1.1 var(--display); }
+  & .spread {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 2rem var(--gutter);
+  }
+  & :is(.atlas-chapter-body > section + section, .field-life > article, .field-school, .exam-pair,
+        .field-assessment, .conversation, .field-culture-notes, .field-feed) {
+    border-top: var(--rule);
+    margin-top: var(--space);
+    padding-top: var(--space);
+  }
+  & :is(.field-section-head, .field-exams-heading, .field-directory > header) { align-items: center; }
+  & .spread-title > h2:last-child { margin: 0; }
+  & .spread-photo { display: flex; flex-direction: column; align-self: stretch; }
+  & .spread-photo img {
+    display: block;
+    object-fit: cover;
+    width: 100%;
+    height: 0;
+    min-height: clamp(18rem, 26vw, 29rem);
+    flex: 1;
+  }
+  & figcaption { margin-top: .55rem; color: var(--atlas-muted); font: 400 .9rem/1.4 var(--sans); }
+  & .field-panorama img { object-position: 44% center; }
+  & .field-school-english img { object-position: 78% center; }
+  & .field-intro > nav, & .field-student-links, & .field-note,
+  & .field-journal-heading, & .field-feed { grid-column: 1 / -1; }
+  & .field-independent h2 { font-size: calc(var(--headline) * 1.23); max-width: 12ch; }
 
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--02 .field-schools {
-    column-gap: 3rem;
+  /* Local indexes keep each route next to its explanation. */
+  & a { color: var(--atlas-ink); }
+  & p:not(.field-links) a { color: var(--atlas-gold); border-bottom: 1px solid; }
+  & :is(nav, .route-list, .field-links, .field-reading) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 0 1.6rem;
+    align-items: stretch;
+  }
+  & :is(.field-intro > nav, .field-student-links) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  & .field-student-links { margin-block: 2.5rem 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  & :is(.field-subjects, .field-inline-links, .field-links, .route-list, .field-invitation nav) { margin-top: 1.35rem; }
+  & :is(.field-reading, .field-independent .route-list, .field-reviews .route-list, .field-feed .route-list) { grid-template-columns: 1fr; }
+  & :is(nav, .route-list, .field-links, .field-reading, .field-founder-quote, .field-culture-notes article, .field-programme-copy) > a,
+  & .field-site-map {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    border-top: var(--rule);
+    min-height: 2.8rem;
+    padding: .57rem 0;
+    font: 600 1rem/1.35 var(--sans);
+    letter-spacing: normal;
+    text-transform: none;
+    overflow-wrap: anywhere;
+    transition: color .2s, border-color .2s;
+    &::after { content: "↗" / ""; color: var(--atlas-gold); font: 400 1.05rem/1 var(--sans); }
+  }
+  & :is(.field-steps li, .field-culture-notes article, .field-programme-copy, .field-founder-quote) > a { margin-top: .85rem; }
+  & .field-steps li > a { display: inline-flex; align-items: center; min-height: 2.75rem; margin: 0 1rem 0 0; color: var(--atlas-gold); font: 600 1rem/1.35 var(--sans); }
+  & :is(.field-skill-index, .field-programme-index) a span { order: -1; color: var(--atlas-gold); font-size: .82rem; }
+  & :is(.field-skill-index, .field-programme-index) a::after { margin-left: auto; }
+  & :is(a, button) > img { display: none; }
+  & :is(a, button, summary):is(:hover, :focus-visible) { color: var(--atlas-gold); border-color: currentColor; }
+  & :is(a, button, summary):focus-visible { outline: 2px solid var(--atlas-gold); outline-offset: 4px; }
+  & .field-programme-strip { display: flex; gap: .4rem 1.2rem; flex-wrap: wrap; margin-top: 1rem; font: italic 500 1.2rem/1.2 var(--serif); color: var(--atlas-gold); }
+  & .field-discovery-result::before { content: "◆"; display: block; margin-bottom: .85rem; color: var(--atlas-gold); font-size: .78rem; }
+  & .field-discovery-controls { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 1rem; }
+  & button {
+    padding: .35rem 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--atlas-ink);
+    cursor: pointer;
+    min-height: 2.8rem;
+    min-width: 2.8rem;
+    font: 500 1.45rem/1.2 var(--serif);
+  }
+  & button[aria-pressed="true"] { color: var(--atlas-gold); box-shadow: inset 0 -2px; }
+  & .field-exam-name { display: block; }
+  & .field-assessment .route-list, & .field-directory-grid .route-list, & .field-feed .route-list { margin: 0; }
+
+  /* Portraits, interview, admissions and reviews. */
+  & :is(.portrait, .field-private) .spread-photo { align-self: start; }
+  & :is(.portrait, .field-private) img { flex: none; height: auto; min-height: 0; aspect-ratio: 1/1.03; object-position: center 22%; }
+  & blockquote { color: var(--atlas-gold); font: 500 clamp(1.85rem, 2.65vw, 2.8rem)/1.1 var(--serif); }
+  & details { border-top: var(--rule); padding-block: 1rem; }
+  & summary { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin: 0; cursor: pointer; min-height: 2.75rem; }
+  & summary::-webkit-details-marker { display: none; }
+  & summary::after { content: "+"; color: var(--atlas-gold); }
+  & details[open] summary::after { content: "−"; }
+  & details p { margin-top: .7rem; }
+  & .field-steps { list-style: none; }
+  & .field-steps li { position: relative; padding: 1rem 0 .6rem 3rem; border-top: var(--rule); }
+  & .field-steps li > span { position: absolute; left: 0; color: var(--atlas-gold); }
+  & .field-steps h3 { margin-bottom: .4rem; }
+  & .field-review-stage { display: grid; grid-template-columns: auto auto 1fr; gap: 1rem; align-items: center; }
+  & .field-review-stage figure { grid-column: 1/-1; grid-row: 1; }
+  & .field-review-stage button { border: var(--rule); }
+  & .field-review-count { font-size: .95rem; }
+
+  /* Journal, directory and closing invitation. */
+  & .field-journal { row-gap: var(--space); }
+  & .field-journal-feature a { display: block; }
+  & .field-journal-feature img { display: block; width: 100%; height: auto; margin-bottom: 1.4rem; }
+  & .field-journal-feature h3 { font-size: calc(var(--headline) * .8); }
+  & .field-journal-feature a:hover h3 { color: var(--atlas-gold); }
+  & .field-journal-support article + article { margin-top: 1.5rem; padding-top: 1.5rem; border-top: var(--rule); }
+  & :is(.field-reading, .field-categories) h3 { grid-column: 1/-1; }
+  & .field-directory-grid { margin-top: 2.5rem; }
+  & .field-directory-grid article { padding-block: 1.1rem; border-top: var(--rule); align-items: center; }
+  & .field-directory-grid h3 { margin-bottom: .35rem; }
+  & .field-directory-grid .route-list a { border-top: 0; }
+  & .field-directory-grid .route-list a:nth-child(n+3) { border-top: var(--rule); }
+  & .field-site-map { max-width: 22rem; }
+  & .atlas-chapter-body > .field-invitation {
+    position: relative;
+    isolation: isolate;
+    border: 0;
+    padding: clamp(1.5rem, 5vw, 5rem);
+  }
+  & .field-invitation > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+  & .field-invitation > div { background: var(--atlas-paper); width: min(100%, 36rem); padding: clamp(1.5rem, 3vw, 3rem); }
+}
+
+@media (max-width: 64rem) {
+  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-publication {
+    & .field-student-links { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    & :is(.field-directory-grid, .field-school, .field-life, .field-founder, .field-private) :is(nav, .route-list, .field-links) { column-gap: 1rem; }
+  }
+}
+
+@media (max-width: 55rem) {
+  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-publication {
+    max-width: 40rem;
+    & .spread { grid-template-columns: minmax(0,1fr); gap: 1.65rem; }
+    & .spread-photo { grid-row: 1; }
+    & .field-panorama { grid-row: auto; }
+    & .spread-photo img { height: auto; aspect-ratio: 4/3; min-height: 0; flex: none; }
+    & :is(.portrait,.field-private) img { aspect-ratio: 1/1.05; }
+    & .field-intro > nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    & .field-directory-grid article { gap: .6rem; }
+    & .field-exam + .field-exam { padding-top: 2rem; border-top: var(--rule); }
+    & .atlas-chapter-body > .field-invitation { padding: 9rem 1rem 1rem; }
+    & .field-invitation > div { width: 100%; padding: 1.25rem; }
+    & .field-invitation h2 { font-size: clamp(1.9rem, 8vw, 2.8rem); }
+  }
+}
+@media (max-width: 35rem) {
+  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-publication {
+    & :is(nav, .route-list, .field-links, .field-intro > nav, .field-student-links) { grid-template-columns: minmax(0,1fr); }
+    & .field-directory-grid .route-list a + a { border-top: var(--rule); }
+    & .atlas-folio { font-size: .68rem; gap: .6rem; }
+    --space: 1.55rem;
+    & .atlas-chapter { padding-block: 2.25rem 0; }
+    & .spread { gap: 1.2rem; }
+    & .field-directory-grid article { gap: .5rem; padding-block: .8rem; }
+    & .field-directory-grid h3 { margin-bottom: .2rem; }
+    & .field-steps li > a { margin-right: .5rem; }
+    & .atlas-chapter-body > .field-invitation { padding-inline: .6rem; }
+    & .field-invitation > div { padding-inline: 1rem; }
+    & .field-steps li { padding-left: 2rem; }
+    & .field-independent h2 { font-size: var(--headline); }
   }
 }
 
@@ -12656,68 +11749,7 @@ html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitatio
   html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-index li:nth-child(n + 5) a {
     border-top: 1px solid var(--atlas-rule);
   }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-english,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-portuguese {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-portuguese .field-diptych {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-portuguese .field-school-copy {
-    grid-column: 2;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-programmes {
-    grid-column: 1 / 7;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-skills {
-    grid-column: 7 / -1;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-life > .field-section-head,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-academic,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-professional {
-    grid-column: span 6;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-relocation,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-travel {
-    grid-column: span 6;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder {
-    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-student-journey,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-reviews {
-    grid-column: span 6;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-heading {
-    grid-column: 1 / 6;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-feature {
-    grid-column: 6 / -1;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
-
 @media (max-width: 48rem) {
   html[data-public] main.home-atlas[data-layout="editorial-home"] {
     --atlas-edge: 1rem;
@@ -12749,316 +11781,7 @@ html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitatio
     font-size: .8rem;
   }
 
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter {
-    padding-block: 2.8rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter-body,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-schools,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-life,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exams,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter-body > *,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-life > *,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exams > *,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder > *,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal > * {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro {
-    grid-column: 1;
-    grid-template-columns: 1.4rem minmax(0, 1fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-panorama {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro-mark {
-    grid-row: 1 / span 3;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro > .field-kicker,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro h2,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro-copy {
-    grid-column: 2;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-panorama img {
-    height: clamp(13rem, 66vw, 21rem);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-inline-links {
-    grid-column: 1;
-    gap: .35rem .8rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-intro > .field-inline-links {
-    grid-column: 1 / -1;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-independent {
-    grid-column: 1;
-    grid-template-columns: minmax(0, 1fr);
-    gap: .65rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-independent > * {
-    grid-column: 1;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-english,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-portuguese {
-    grid-column: 1;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--02 .field-schools > *,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--02 .field-school-english,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--02 .field-school-portuguese {
-    grid-column: 1;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--02 .field-school-portuguese .field-school-copy {
-    grid-column: 1;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-english > figure,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-portuguese .field-diptych,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-copy {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-english > figure img {
-    aspect-ratio: 1.3;
-    min-height: 0;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-diptych img {
-    aspect-ratio: 1.05;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    padding: 1rem 0 1rem .85rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-result {
-    grid-column: 1;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-controls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .4rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-controls button {
-    min-height: 2.85rem;
-    padding: .45rem;
-    font-size: .84rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-programmes,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-skills,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-life > *,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exam,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-assessment,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-private,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-student-journey,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-reviews,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-opening,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-photo,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-notes,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-heading,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-feature,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-support,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-resources,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-faq {
-    grid-column: 1;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exam {
-    gap: .5rem .7rem;
-    grid-template-columns: minmax(4.5rem, .55fr) minmax(0, 1.45fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exam-name {
-    grid-row: 1 / span 3;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exam > div,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-exam .field-subjects {
-    grid-column: 2;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-assessment {
-    gap: .6rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder > figure img {
-    height: clamp(18rem, 96vw, 30rem);
-    object-position: center 30%;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-founder-quote {
-    padding-left: 1rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-private {
-    gap: 1rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .6rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-reviews {
-    padding: 1rem 0 0;
-    border-top: 1px solid var(--atlas-rule);
-    border-left: 0;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-review-stage {
-    grid-template-columns: 2.4rem minmax(0, 1fr) 2.4rem;
-    gap: .3rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-review-stage button {
-    width: 2.35rem;
-    height: 2.35rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-photo {
-    grid-row: auto;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-photo img {
-    height: clamp(14rem, 72vw, 24rem);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-culture-notes,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-support {
-    gap: .9rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-feature {
-    gap: .8rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-feature img {
-    height: auto;
-    aspect-ratio: 1.2;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-resources > nav {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.2rem .8rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid p {
-    min-height: 0;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitation {
-    min-height: 29rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitation::after {
-    background: linear-gradient(0deg, rgb(17 20 25 / 96%), rgb(17 20 25 / 36%) 100%);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-invitation > div {
-    width: auto;
-    margin: .7rem;
-    padding: 1.15rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--02 .field-schools {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--02 .field-school-english,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--02 .field-school-portuguese {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--06 .field-founder {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--06 .field-founder-copy,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--06 .field-founder > figure,
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--06 .field-founder-quote {
-    grid-column: 1;
-    grid-row: auto;
-  }
 }
-
-@media (max-width: 22.5rem) {
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-folio {
-    grid-template-columns: auto minmax(0, auto) minmax(1rem, 1fr);
-    gap: .55rem;
-    font-size: .63rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-discovery-controls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-journal-feature {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-review-stage {
-    grid-template-columns: 2rem minmax(0, 1fr) 2rem;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 180rem) {
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-folio {
-    margin-bottom: clamp(2rem, 3vw, 3.8rem);
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .atlas-chapter--02 .field-schools > .field-section-head {
-    grid-column: 1 / 7;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-english {
-    grid-column: 1 / 7;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-school-portuguese {
-    grid-column: 7 / -1;
-  }
-
-  html[data-public] main.home-atlas[data-layout="editorial-home"] .field-directory-grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 1.2rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html[data-public] main.home-atlas[data-layout="editorial-home"] *,
   html[data-public] main.home-atlas[data-layout="editorial-home"] *::before,
