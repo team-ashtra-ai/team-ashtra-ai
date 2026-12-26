@@ -1419,7 +1419,9 @@
       programme: programmes[school] + '/' + (data.intent === 'lesson' && data.programme ? data.programme : data.service),
       'meeting-language': data.locale,
       topic: data.intent,
-      'preferred-start': data.window || '',
+      'preferred-start': selectedLesson && data.timezone
+        ? data.window + ' | tz=' + data.timezone
+        : data.window || '',
       message: data.detail || '',
     };
     if (data.intent === 'lesson') {
@@ -1869,6 +1871,7 @@
         teacher: requestedTeacher === 'ashlyn' ? 'Ashlyn' : '',
         teacherId: requestedTeacherId,
         lessonStart: requestedLessonStart,
+        timezone: zone,
         privacy: privacy.checked,
         accurate: accurate.required && accurate.checked,
         window: windowText,

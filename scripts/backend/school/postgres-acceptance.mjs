@@ -120,7 +120,24 @@ try {
         ends_at timestamptz NOT NULL,
         status text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','completed','cancelled')),
         CHECK (ends_at > starts_at)
-      );`
+      );
+      CREATE TABLE public.ashtra_messages (
+        id uuid PRIMARY KEY,
+        lead_id uuid REFERENCES public.ashtra_leads(id) ON DELETE RESTRICT,
+        channel text NOT NULL CHECK (channel IN ('email','whatsapp')),
+        category text NOT NULL CHECK (category IN ('transactional','marketing')),
+        recipient text NOT NULL,
+        template_key text NOT NULL,
+        payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
+        status text NOT NULL CHECK (status IN ('draft','approved','sending','sent','failed','cancelled')),
+        approved_by text,
+        approved_at timestamptz,
+        provider_message_id text,
+        sent_at timestamptz,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        CHECK (status NOT IN ('approved','sending','sent') OR (approved_by IS NOT NULL AND approved_at IS NOT NULL))
+      );
+      ALTER TABLE public.ashtra_messages ENABLE ROW LEVEL SECURITY;`
   ], { env: psqlEnv });
 
   checked('psql', [
@@ -138,6 +155,10 @@ try {
   checked('psql', [
     '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226223435_lesson_test_isolation.sql')
+  ], { env: psqlEnv });
+  checked('psql', [
+    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226225500_ashtra_lesson_confirmation_drafts.sql')
   ], { env: psqlEnv });
   checked('psql', [
     '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
@@ -193,7 +214,7 @@ try {
       AND starts_at = '${raceSlot}'::timestamptz AND status IN ('held', 'confirmed')`);
   if (count !== '1') throw new Error(`Race slot contains ${count} active reservations, expected one`);
 
-  console.log('PostgreSQL 17 acceptance passed: private grants/RLS, public live availability, configurable schedule and exceptions, idempotency, expiry, confirmation, overlap constraints and 20-way race (1 winner).');
+  console.log('PostgreSQL 17 acceptance passed: private grants/RLS, live availability, configurable schedules, checkout idempotency, expiry, isolated test confirmation drafts, overlap constraints and 20-way race (1 winner).');
 } finally {
   if (started) run('docker', ['rm', '-f', container]);
 }

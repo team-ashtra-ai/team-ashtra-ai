@@ -118,6 +118,9 @@ DECLARE
   caught boolean;
   expires integer;
   rls_enabled boolean;
+  confirmation_draft_count integer;
+  confirmation_payload jsonb;
+  confirmation_template text;
   first_hold record;
   retry_hold record;
   checkout_details record;
@@ -127,7 +130,8 @@ DECLARE
   lesson_fields jsonb := pg_catalog.jsonb_build_object(
     'topic', 'lesson', 'privacy-consent', 'Yes', 'meeting-language', 'en',
     'programme', 'synthetic-general', 'full-name', 'Synthetic First Booking',
-    'email', 'first-booking@example.invalid');
+    'email', 'first-booking@example.invalid',
+    'preferred-start', '2026-12-26 15:00 America/Sao_Paulo | tz=America/New_York');
 BEGIN
   SELECT local_today + offset_days INTO next_weekday
     FROM pg_catalog.generate_series(1, 14) AS days(offset_days)
@@ -372,6 +376,26 @@ BEGIN
        'cs_test_syntheticOne', 2500, 'usd') <> 'confirmed' THEN
     RAISE EXCEPTION 'Verified test payment did not confirm idempotently';
   END IF;
+  SELECT count(*) INTO confirmation_draft_count
+    FROM public.ashtra_messages
+   WHERE idempotency_key = 'lesson-confirmation:' || first_hold.reservation_id::text;
+  SELECT payload INTO confirmation_payload
+    FROM public.ashtra_messages
+   WHERE idempotency_key = 'lesson-confirmation:' || first_hold.reservation_id::text;
+  SELECT template_key INTO confirmation_template
+    FROM public.ashtra_messages
+   WHERE idempotency_key = 'lesson-confirmation:' || first_hold.reservation_id::text;
+  IF confirmation_draft_count <> 1
+     OR (SELECT status FROM public.ashtra_messages
+          WHERE idempotency_key = 'lesson-confirmation:' || first_hold.reservation_id::text) <> 'draft'
+     OR confirmation_template <> 'lesson_confirmation'
+     OR confirmation_payload->>'test_only' <> 'true'
+     OR confirmation_payload->>'timezone' <> 'America/New_York'
+     OR confirmation_payload->>'checkout_amount_cents' <> '2500'
+     OR confirmation_payload->>'subject' NOT LIKE '[TEST ONLY]%'
+     OR confirmation_payload->>'text' NOT LIKE '%No real lesson was reserved%' THEN
+    RAISE EXCEPTION 'Verified test payment did not create one safe, local-time draft';
+  END IF;
   SELECT count(*) INTO available_test_count
     FROM public.ashtra_lesson_availability('english', next_full_day, 1) AS slot
    WHERE slot.teacher_id = teacher_one AND slot.starts_at = test_slot_start;
@@ -411,6 +435,10 @@ BEGIN
        'cs_test_syntheticTwo', 2500, 'usd') <> 'expired'
      OR public.ashtra_lesson_checkout_status('cs_test_syntheticTwo') <> 'expired' THEN
     RAISE EXCEPTION 'Late payment confirmed an expired checkout hold';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.ashtra_messages
+              WHERE idempotency_key = 'lesson-confirmation:' || retry_hold.reservation_id::text) THEN
+    RAISE EXCEPTION 'An expired late payment created a lesson confirmation draft';
   END IF;
 
   caught := false;

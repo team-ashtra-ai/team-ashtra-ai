@@ -154,6 +154,7 @@ def main() -> None:
             assert request_payload["fields"]["teacher-id"] == "11111111-1111-4111-8111-111111111111"
             assert request_payload["fields"]["programme-key"] == "ielts-preparation"
             assert request_payload["fields"]["lesson-start"] == starts[0]
+            assert request_payload["fields"]["preferred-start"].endswith(" | tz=Pacific/Kiritimati")
             assert received["checkout"][0]["action"] == "checkout"
             assert received["checkout"][0]["checkout_handle"] == "8b67c972-28da-4b2c-9189-8d0c52bfdf56"
             page.goto(base + "/book/?payment=returned&session_id=cs_test_e2e", wait_until="networkidle")
