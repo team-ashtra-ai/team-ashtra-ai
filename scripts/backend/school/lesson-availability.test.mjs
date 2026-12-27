@@ -42,3 +42,14 @@ test('labels public programmes in English and Brazilian Portuguese', () => {
   assert.equal(programmeLabel('ielts-preparation', 'pt-BR'), 'Preparação para o IELTS');
   assert.deepEqual(getZones('Etc/GMT+3').slice(0, 3), ['Etc/GMT+3', 'America/Sao_Paulo', 'UTC']);
 });
+
+import { selectedSlot } from '../../../assets/js/lesson-availability.mjs';
+test('ambiguous links and stale teacher selections never default to another teacher', () => {
+  const time = '2030-01-07T10:00:00Z';
+  const rows = ['one','two'].map(teacher_id => ({teacher_id,starts_at:time,school:'portuguese'}));
+  assert.equal(selectedSlot(rows,time,'two'),rows[1]);
+  assert.equal(selectedSlot(rows,time,'missing'),undefined);
+  assert.equal(selectedSlot(rows,time),undefined);
+  assert.equal(selectedSlot(rows,'invalid','two'),undefined);
+  assert.equal(selectedSlot(rows.slice(0,1),time),rows[0]);
+});

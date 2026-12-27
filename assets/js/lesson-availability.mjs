@@ -3,6 +3,10 @@ const PUBLISHABLE_KEY = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
 const CHECKOUT_API = API + '/functions/v1/lesson-checkout';
 
 const PROGRAMMES = {
+  'everyday': ['Everyday Portuguese', 'Português cotidiano'],
+  'professional': ['Professional Portuguese', 'Português profissional'],
+  'celpe': ['CELPE-Bras', 'CELPE-Bras'],
+  'study': ['Intensive Portuguese', 'Português intensivo'],
   'ielts-preparation': ['IELTS preparation', 'Preparação para o IELTS'],
   'academic-english': ['Academic English', 'Inglês acadêmico'],
   'professional-english': ['Professional English', 'Inglês profissional'],
@@ -11,7 +15,7 @@ const PROGRAMMES = {
 
 export function programmeLabel(key, locale = 'en') {
   const values = PROGRAMMES[key];
-  if (!values) return key;
+  if (!Object.hasOwn(PROGRAMMES, key)) return key.replaceAll('-', ' ');
   return values[locale === 'pt-BR' ? 1 : 0];
 }
 
@@ -58,7 +62,7 @@ export function lessonRequestUrl(slot, programme, zone, locale = 'en', origin = 
 const labels = locale => locale === 'pt-BR' ? {
   english: 'Inglês', portuguese: 'Português brasileiro', school: 'Idioma', programme: 'Programa',
   zone: 'Seu fuso horário', loading: 'Consultando os horários publicados…', refresh: 'Atualizar horários',
-  teacher: 'Professora', duration: 'Duração', durationValue: '60 minutos', price: 'Primeira aula',
+  teacher: 'Docente', duration: 'Duração', durationValue: '60 minutos', price: 'Primeira aula',
   choose: 'Escolher horário', request: 'Continuar com a solicitação da aula',
   selected: 'Horário selecionado', empty: 'Não há horários abertos neste período. Tente atualizar ou fale com a escola.',
   noTeacher: 'Ainda não há professor de português com horários publicados. Fale com a escola para consultar esse idioma.',
@@ -116,6 +120,15 @@ async function readAvailability(school) {
   const rows = await response.json();
   if (!Array.isArray(rows)) throw new Error('Availability response is invalid');
   return rows;
+}
+
+export function selectedSlot(rows, start, teacherId) {
+  const instant = Date.parse(start);
+  if (!Number.isFinite(instant)) return;
+  const matching = rows.filter(row => Date.parse(row.starts_at) === instant &&
+    (!teacherId || row.teacher_id === teacherId));
+  // Older links have no teacher ID. Never silently assign a different teacher.
+  if (matching.length === 1) return matching[0];
 }
 
 async function init(root) {
@@ -230,6 +243,14 @@ async function init(root) {
   const requestedZone = params.get('zone');
   zone.value = allowedZones.includes(requestedZone) ? requestedZone : detected;
 
+  const teacherLabel = document.createElement('label');
+  const teacherTitle = document.createElement('span');
+  teacherTitle.textContent = copy.teacher;
+  const teacher = document.createElement('select');
+  teacher.dataset.lessonTeacher = '';
+  teacherLabel.append(teacherTitle, teacher);
+  teacherLabel.hidden = true;
+  programme.closest('label').after(teacherLabel);
   const all = new Map();
   let busy = false;
   function selectedProgramme() {
@@ -238,9 +259,10 @@ async function init(root) {
   }
 
   function linkFor(slot) {
-    if (root.dataset.purpose !== 'book') {
-      const url = new URL('/book/', location.origin);
+    if (root.dataset.purpose !== 'book' || !params.has('start')) {
+      const url = new URL(locale === 'pt-BR' ? '/pt-br/book/' : '/book/', location.origin);
       url.searchParams.set('school', slot.school);
+      url.searchParams.set('teacher-id', slot.teacher_id);
       url.searchParams.set('programme', programme.value);
       url.searchParams.set('start', slot.starts_at);
       url.searchParams.set('zone', zone.value);
@@ -253,26 +275,39 @@ async function init(root) {
     results.replaceChildren();
     if (selected) selected.replaceChildren();
     const schoolRows = all.get(school.value) || [];
-    const rows = schoolRows.filter(row => row.programme_key === programme.value);
+    const candidates = schoolRows.filter(row => row.programme_key === programme.value);
+    const teachers = new Map(candidates.map(row => [row.teacher_id, row.teacher_name]));
+    const preferred = params.get('teacher-id');
+    teacher.replaceChildren(...Array.from(teachers, ([id, name]) => new Option(name, id)));
+    teacherLabel.hidden = teachers.size < 2;
+    if (teachers.has(preferred)) teacher.value = preferred;
+    const rows = candidates.filter(row => row.teacher_id === teacher.value);
+    const first = rows[0];
     if (teacherMeta) {
-      teacherMeta.hidden = schoolRows.length === 0;
-      if (schoolRows.length) teacherMeta.textContent = `${copy.teacher} · ${schoolRows[0].teacher_name}`;
+      teacherMeta.hidden = !first;
+      teacherMeta.textContent = first ? copy.teacher + ' · ' + first.teacher_name : '';
     }
     if (priceMeta) {
-      priceMeta.hidden = schoolRows.length === 0;
-      if (schoolRows.length) {
+      priceMeta.hidden = !first;
+      if (first) {
         const amount = new Intl.NumberFormat(locale === 'pt-BR' ? 'pt-BR' : 'en-US', {
-          style: 'currency', currency: schoolRows[0].price_currency,
-        }).format(schoolRows[0].price_cents / 100);
-        priceMeta.textContent = `${copy.price} · ${amount}`;
+          style: 'currency', currency: first.price_currency,
+        }).format(first.price_cents / 100);
+        priceMeta.textContent = copy.price + ' · ' + amount;
       }
     }
     const picked = params.get('start');
     if (picked && root.dataset.purpose === 'book') {
-      const match = rows.find(row => new Date(row.starts_at).toISOString() === new Date(picked).toISOString());
+      const match = (!params.has('programme') || params.get('programme') === programme.value)
+        && selectedSlot(candidates, picked, preferred);
       if (!match) {
         status.textContent = copy.selectionLost;
         status.dataset.state = 'warning';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = locale === 'pt-BR' ? 'Ver outros horários' : 'See other times';
+        retry.onclick = () => changeSelection(false);
+        selected?.append(retry);
       } else if (selected) {
         const time = formatSlot(match, zone.value, locale);
         const card = document.createElement('article');
@@ -289,18 +324,34 @@ async function init(root) {
         const action = document.createElement('a');
         action.className = 'planner';
         action.href = linkFor(match);
-        action.textContent = copy.request;
+        action.textContent = locale === 'pt-BR' ? 'Abrir fluxo de teste' : 'Open test checkout form';
+        const email = document.createElement('a');
+        const subject = locale === 'pt-BR' ? 'Solicitação de aula' : 'Lesson request';
+        const message = (locale === 'pt-BR' ? 'Olá, gostaria de agendar esta aula.' : 'Hello, I’d like to request this lesson.')
+          + '\n\n' + [match.teacher_name, programmeLabel(match.programme_key, locale), time.date,
+            time.time + ' · ' + zone.value, new Date(match.starts_at).toISOString()].join('\n');
+        email.href = 'mailto:ashtra.hq@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message);
+        email.className = 'button';
+        email.textContent = locale === 'pt-BR' ? 'Solicitar aula por e-mail' : 'Request lesson by email';
+        const help = document.createElement('p');
+        help.textContent = locale === 'pt-BR'
+          ? 'Envie a mensagem para ashtra.hq@gmail.com. A escola confirma a disponibilidade e explica como pagar. O horário ainda não está reservado.'
+          : 'Send your request to ashtra.hq@gmail.com. The school will check availability and explain how to pay. This time is still open.';
+        const sandbox = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = locale === 'pt-BR' ? 'Teste técnico de pagamento' : 'Checkout testing';
         const note = document.createElement('p');
         note.className = 'lesson-availability-note';
         note.textContent = copy.payment;
-        card.append(heading, details, price, action, note);
+        sandbox.append(summary, note, action);
+        card.append(heading, details, price, email, help, sandbox);
         selected.append(card);
         status.textContent = copy.selected;
         status.dataset.state = 'success';
       }
       return;
     }
-    if (school.value === 'portuguese') {
+    if (school.value === 'portuguese' && !schoolRows.length) {
       status.textContent = copy.noTeacher;
       status.dataset.state = 'warning';
       return;
@@ -346,14 +397,16 @@ async function init(root) {
   async function load() {
     if (busy) return;
     busy = true;
-    refresh.disabled = true;
+    refresh.disabled = school.disabled = programme.disabled = teacher.disabled = true;
+    if (selected) selected.replaceChildren();
     status.textContent = copy.loading;
     status.dataset.state = 'loading';
     if (teacherMeta) teacherMeta.hidden = true;
     if (priceMeta) priceMeta.hidden = true;
     results.replaceChildren();
     try {
-      all.set(school.value, await readAvailability(school.value));
+      const loaded = await readAvailability(school.value);
+      all.set(school.value, loaded.filter(row => row.school === school.value));
       programme.replaceChildren(new Option(copy.programme, ''));
       const keys = [...new Set((all.get(school.value) || []).map(row => row.programme_key))];
       for (const key of keys) programme.add(new Option(programmeLabel(key, locale), key));
@@ -364,6 +417,8 @@ async function init(root) {
       }
       render();
     } catch {
+      all.delete(school.value);
+      teacherLabel.hidden = true;
       status.textContent = copy.failed;
       status.dataset.state = 'warning';
       results.replaceChildren();
@@ -371,20 +426,33 @@ async function init(root) {
       programme.disabled = true;
     } finally {
       busy = false;
-      refresh.disabled = false;
+      refresh.disabled = school.disabled = teacher.disabled = false;
     }
   }
 
   if (await showPaymentReturn()) return;
 
-  school.addEventListener('change', () => {
-    params.delete('programme');
+  function changeSelection(resetSchool) {
     params.delete('start');
-    history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : ''));
-    load();
+    params.set('school', school.value);
+    params.set('zone', zone.value);
+    if (resetSchool) {
+      params.delete('programme');
+      params.delete('teacher-id');
+    } else {
+      params.set('programme', programme.value);
+      params.set('teacher-id', teacher.value);
+    }
+    history.replaceState(null, '', location.pathname + '?' + params);
+    if (resetSchool) load();
+    else render();
+  }
+  school.addEventListener('change', () => changeSelection(true));
+  programme.addEventListener('change', () => changeSelection(false));
+  teacher.addEventListener('change', () => changeSelection(false));
+  zone.addEventListener('change', () => {
+    if (!busy && all.has(school.value)) render();
   });
-  programme.addEventListener('change', render);
-  zone.addEventListener('change', render);
   refresh.addEventListener('click', load);
   load();
 }

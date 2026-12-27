@@ -12437,3 +12437,8 @@ html[data-school-admin] [hidden] {
     animation-duration: 0.01ms !important;
   }
 }
+
+html[data-public] .lesson-availability [hidden] { display: none; }
+html[data-public] .lesson-selected-card details { margin-top: 1rem; }
+html[data-public] .lesson-selected-card summary { cursor: pointer; font-size: .9rem; }
+html[data-public] .lesson-selected-card p { overflow-wrap: anywhere; }

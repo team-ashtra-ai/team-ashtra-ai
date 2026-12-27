@@ -34,3 +34,5 @@ tmp????????.cjs
 storage/
 portfolio-sites/
 assets/profile-pictures/*.png
+
+.pages-build-*/

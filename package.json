@@ -17,6 +17,11 @@
     "seo:sync": "python3 scripts/seo_sync.py",
     "test:school": "node --test scripts/backend/school/*.test.mjs",
     "school:pilot": "node scripts/backend/school/pilot.mjs",
-    "school:email-preview": "node scripts/backend/school/email-preview.mjs"
+    "school:email-preview": "node scripts/backend/school/email-preview.mjs",
+    "school:check": "node scripts/school-readiness.mjs",
+    "school:hosted": "node scripts/school-readiness.mjs --hosted",
+    "test:pages": "node scripts/pages-build.mjs --self-test",
+    "test:all": "npm test && npm run test:school && npm run test:pages",
+    "build:pages": "npm run test:all && node scripts/pages-build.mjs"
   }
 }

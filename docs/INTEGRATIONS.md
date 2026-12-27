@@ -37,3 +37,11 @@ For optional account linking, issue one private claim after payment through the 
 ## Public RPC permissions
 
 Migration 20261227013436 moves the existing Campus, billing and availability implementations into ashtra_rpc_private. Never expose that schema through the Data API. Only availability accepts anonymous calls. Public wrappers run with invoker privileges, retain the original argument defaults and grant no table access. Change business logic in the private implementations, keeping the public interfaces stable. The private RLS tables with no policies deliberately deny direct browser access.
+
+## Configuration and publishing
+
+Use Node 24. Run `npm run school:check` with an ignored `supabase/functions/.env.local` file or exported variables. Add `-- --mail` for the approved sender. The local check validates presence and basic formats without printing credentials. `npm run school:hosted` uses an authenticated Supabase CLI to report only whether expected custom names exist on ASH-TRA. Neither check proves a valid payment, verification or message delivery. Never place real values in the example or commit a local file.
+
+Turnstile must match the configured production site key and hostnames. Keep the test flag false until sandbox credentials and the signed webhook for lesson-checkout are provisioned. Use synthetic data only. Until then the public card opens an email draft with the selected slot. The student must send it and wait for staff confirmation. It creates no database reservation and no payment.
+
+Run `npm run test:all` in the complete checkout. Use `npm run build:pages` to produce a separate .pages-dist directory from tracked public files. The exporter validates links within the output before replacing its own earlier output. Verify the build and downloads in preview before changing Cloudflare Pages to that build command and output directory. Root publishing remains in use until the hosting setting is changed. Redirects are a fallback only. Keep secrets outside the published directory.
