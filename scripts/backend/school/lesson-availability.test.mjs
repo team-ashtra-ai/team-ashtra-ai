@@ -70,3 +70,52 @@ test('loads free slots from the server side calendar filter', async () => {
   assert.deepEqual((await readAvailability('portuguese', send)).map(r=>r.teacher_id), ['teacher-a']);
   assert.equal(calls, 1);
 });
+
+import { readSchedule, enquiryUrl } from '../../../assets/js/lesson-availability.mjs';
+import { readFileSync } from 'node:fs';
+
+test('a failed calendar check can only return published hours for an enquiry', async () => {
+  const slot = { school: 'english', teacher_id: 'teacher-a', teacher_slug: 'ashlyn',
+    starts_at: '2030-01-07T10:00:00Z', programme_key: 'ielts-preparation' };
+  const seen = [];
+  const result = await readSchedule('english', async (url, init) => {
+    seen.push(url.pathname);
+    if (init.method === 'GET') return new Response(null, {status: 503});
+    assert.match(init.headers.apikey, /^sb_publishable_/);
+    assert.equal(init.headers.Authorization, undefined);
+    assert.equal(JSON.parse(init.body).p_school,'english');
+    return Response.json([slot]);
+  });
+  assert.deepEqual(seen, ['/functions/v1/google-calendar', '/rest/v1/rpc/ashtra_lesson_availability']);
+  assert.deepEqual(result, { slots: [slot], checked: false });
+  const link = new URL(enquiryUrl(slot, slot.programme_key, 'Europe/Dublin', 'pt-BR'), 'https://ash-tra.com');
+  assert.equal(link.pathname, '/pt-br/english/contact/');
+  assert.equal(link.searchParams.get('teacher'), 'ashlyn');
+  assert.equal(link.searchParams.get('zone'), 'Europe/Dublin');
+  assert.equal(link.searchParams.get('hour'), '07:00');
+  assert.equal(link.searchParams.has('lesson-start'), false);
+  assert.equal(link.searchParams.has('teacher-id'), false);
+  await assert.rejects(readSchedule('english', async () => new Response(null,{status:503})), /Schedule unavailable/);
+});
+
+test('a valid empty calendar stays empty, and missing verification never implies checked', async () => {
+  for (const flag of [undefined, false, 'true', true]) {
+    let calls = 0;
+    const result = await readSchedule('english', async () => {
+      calls++;
+      return Response.json({slots: [], calendar_checked: flag});
+    });
+    assert.equal(calls, 1);
+    assert.deepEqual(result, { slots: [], checked: flag === true });
+  }
+});
+
+test('the deployed public and both admin policies permit the exact calendar endpoint', () => {
+  const headers = readFileSync(new URL('../../../_headers',import.meta.url),'utf8');
+  for (const path of ['/*', '/school-admin/*', '/pt-br/school-admin/*']) {
+    const section = headers.split(/\n(?=\/)/).find(s => s.startsWith(path+'\n'));
+    const sources = section.match(/connect-src ([^;]+)/)[1].split(' ');
+    assert.ok(sources.includes('https://girhytnjqizlklfpynkk.supabase.co/functions/v1/google-calendar'), path);
+    assert.ok(!sources.includes('*'));
+  }
+});

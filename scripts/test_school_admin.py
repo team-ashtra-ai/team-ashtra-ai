@@ -99,6 +99,11 @@ def dispatch(route):
     if request.method == "OPTIONS":
         route.fulfill(status=204, headers=cors)
         return
+    if url.path == "/functions/v1/google-calendar":
+        assert url.query == "action=status"
+        assert request.headers.get("authorization") == "Bearer synthetic-admin-token"
+        route.fulfill(json={"connected": False}, headers=cors)
+        return
     if url.path == "/auth/v1/token":
         route.fulfill(json={"access_token": "synthetic-admin-token", "expires_in": 900}, headers=cors)
         return
@@ -166,6 +171,8 @@ def sign_in(page, language="en"):
     )
     assert page.locator("#admin-desk").is_visible(), page.locator("#admin-notice").inner_text()
     assert page.locator("#admin-gate").is_hidden()
+    page.get_by_text("A agenda ainda não está conectada." if language == "pt" else
+                     "Calendar is not connected yet.", exact=True).wait_for()
     assert page.locator("#teacher-list .school-admin-teacher-card").count() >= 1
     if language == "pt":
         assert page.locator("#desk-title").inner_text() == "Professores e disponibilidade"

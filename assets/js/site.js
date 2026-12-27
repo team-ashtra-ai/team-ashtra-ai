@@ -422,6 +422,11 @@
     // Preserve only public form context when switching languages.
     for (const link of head.querySelectorAll('.read-language')) {
       const url = new URL(link.href);
+      // A language change must not send a prospective student to the homepage.
+      const equivalent = document.querySelector('link[rel="alternate"][hreflang="' + link.hreflang + '"]');
+      if (equivalent && new URL(equivalent.href).origin === 'https://ash-tra.com') {
+        url.pathname = new URL(equivalent.href).pathname;
+      }
       const query = new URLSearchParams(location.search);
       for (const key of [
         'intent',
@@ -434,6 +439,11 @@
         'school',
         'q',
         'programme',
+        'zone',
+        'start',
+        'teacher',
+        'teacher-id',
+        'lesson-start',
       ]) {
         if (query.has(key)) url.searchParams.set(key, query.get(key));
       }
@@ -1535,7 +1545,7 @@
       programme: programmes[school] + '/' + (data.intent === 'lesson' && data.programme ? data.programme : data.service),
       'meeting-language': data.locale,
       topic: data.intent,
-      'preferred-start': selectedLesson && data.timezone
+      'preferred-start': data.intent === 'lesson' && data.window && data.timezone
         ? data.window + ' | tz=' + data.timezone
         : data.window || '',
       message: data.detail || '',
@@ -1703,6 +1713,18 @@
       hour.value = params.get('hour') || '';
     }
     const requestedProgramme = params.get('programme') || '';
+    if (intent.value === 'lesson' && !params.has('service') && english) {
+      const area = {
+        'ielts-preparation': '[data-programme="ielts"]',
+        'academic-english': '[value="academic-writing"]',
+        'professional-english': '[value="interview-preparation"]',
+        'english-conversation': '[value="advanced-communication"]',
+      };
+      if (Object.hasOwn(area, requestedProgramme)) {
+        const match = service.querySelector(area[requestedProgramme]);
+        if (match) match.selected = true;
+      }
+    }
     const requestedTeacher = params.get('teacher') || '';
     const requestedTeacherId = params.get('teacher-id') || '';
     const requestedLessonStart = params.get('lesson-start') || '';

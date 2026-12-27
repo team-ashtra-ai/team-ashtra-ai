@@ -1,4 +1,6 @@
 const API = 'https://girhytnjqizlklfpynkk.supabase.co';
+// This is the same public, anon-only browser key used by Campus. Never add a server key.
+const PUBLIC_KEY = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
 const CHECKOUT_API = API + '/functions/v1/lesson-checkout';
 
 const PROGRAMMES = {
@@ -58,6 +60,14 @@ export function lessonRequestUrl(slot, programme, zone, locale = 'en', origin = 
   return url.pathname + url.search;
 }
 
+// A preference is a protected enquiry. Only an explicit checkout uses the timed hold fields.
+export function enquiryUrl(slot, programme, zone, locale) {
+  const url = new URL(lessonRequestUrl(slot, programme, zone, locale), 'https://ash-tra.com');
+  url.searchParams.delete('lesson-start');
+  url.searchParams.delete('teacher-id');
+  return url.pathname + url.search;
+}
+
 const labels = locale => locale === 'pt-BR' ? {
   english: 'Inglês', portuguese: 'Português brasileiro', school: 'Idioma', programme: 'Programa',
   zone: 'Seu fuso horário', loading: 'Consultando os horários publicados…', refresh: 'Atualizar horários',
@@ -65,6 +75,7 @@ const labels = locale => locale === 'pt-BR' ? {
   choose: 'Escolher horário', request: 'Continuar com a solicitação da aula',
   selected: 'Horário selecionado', empty: 'Não há horários abertos neste período. Tente atualizar ou fale com a escola.',
   noTeacher: 'Ainda não há professor de português com horários publicados. Fale com a escola para consultar esse idioma.',
+  preference: 'Estes são os horários de trabalho da professora. Escolha sua preferência e a escola confirmará a disponibilidade por e-mail.',
   failed: 'Não foi possível carregar os horários agora. Atualize a página ou fale com a escola.',
   selectionLost: 'Esse horário já não aparece como disponível. Atualize a lista e escolha outro.',
   note: 'Os horários vêm da agenda atual da professora e aparecem no fuso escolhido. Selecionar um horário não o reserva.',
@@ -84,6 +95,7 @@ const labels = locale => locale === 'pt-BR' ? {
   choose: 'Choose a time', request: 'Continue with the lesson request',
   selected: 'Selected time', empty: 'No open times in this date range. Refresh the list or contact the school.',
   noTeacher: 'No Portuguese teacher has published times yet. Contact the school to ask about this language.',
+  preference: 'These are teaching hours. Choose a preferred time and the school will confirm availability by email.',
   failed: 'Live times could not load. Refresh the page or contact the school.',
   selectionLost: 'That time is no longer listed as available. Refresh the list and choose another.',
   note: 'Times come from the teacher’s current schedule and use the selected time zone. Choosing a time does not hold it.',
@@ -105,22 +117,54 @@ function todayInSaoPaulo() {
   return `${p.year}-${p.month}-${p.day}`;
 }
 
-// A large roster can exceed PostgREST's response cap. Use the server's actual
-// range, including when it is smaller than the configured project default.
-export async function readAvailability(school, send = fetch) {
+// This read-only schedule includes school bookings and holds. It cannot verify
+// external commitments, so it must never enable checkout.
+export async function publishedHours(school, send = fetch) {
+  const rows = [];
+  const from = todayInSaoPaulo();
+  const signal = AbortSignal.timeout(10000);
+  for (let page = 0; page < 24; page++) {
+    const url = new URL(API + '/rest/v1/rpc/ashtra_lesson_availability');
+    url.searchParams.set('offset', String(rows.length));
+    url.searchParams.set('limit', '1000');
+    const response = await send(url, {
+      method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store', signal,
+      headers: { apikey: PUBLIC_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_school: school, p_from: from, p_days: 28 }),
+    });
+    if (!response.ok) throw new Error('Schedule unavailable');
+    const items = await response.json();
+    if (!Array.isArray(items)) throw new Error('Invalid schedule');
+    if (!items.length) return rows;
+    rows.push(...items);
+    if (items.length < 1000) return rows;
+  }
+  throw new Error('Schedule too large');
+}
+
+export async function readSchedule(school, send = fetch) {
+  if (!['english', 'portuguese'].includes(school)) throw new Error('Unknown school');
   const url = new URL(API + '/functions/v1/google-calendar');
   url.searchParams.set('action', 'availability');
   url.searchParams.set('school', school);
   url.searchParams.set('from', todayInSaoPaulo());
   url.searchParams.set('days', '28');
-  const response = await send(url, {
-    method: 'GET', credentials: 'omit', redirect: 'error', cache: 'no-store',
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) throw new Error('Calendar availability request failed');
-  const result = await response.json();
-  if (!Array.isArray(result?.slots)) throw new Error('Invalid calendar availability');
-  return result.slots;
+  try {
+    const response = await send(url, {
+      method: 'GET', credentials: 'omit', redirect: 'error', cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) throw new Error('Calendar unavailable');
+    const result = await response.json();
+    if (!Array.isArray(result?.slots)) throw new Error('Invalid calendar response');
+    return { slots: result.slots, checked: result.calendar_checked === true };
+  } catch {
+    return { slots: await publishedHours(school, send), checked: false };
+  }
+}
+
+export async function readAvailability(school, send = fetch) {
+  return (await readSchedule(school, send)).slots;
 }
 
 export function selectedSlot(rows, start, teacherId) {
@@ -260,7 +304,19 @@ async function init(root) {
   teacherLabel.append(teacherTitle, teacher);
   teacherLabel.hidden = true;
   programme.closest('label').after(teacherLabel);
+  let calendarChecked = false;
   const all = new Map();
+  function syncLanguageLink() {
+    for (const link of document.querySelectorAll('[data-reading-switch]')) {
+      const next = new URL(link.href);
+      next.pathname = (locale === 'pt-BR' ? '' : '/pt-br') + location.pathname.replace(/^\/pt-br\//, '/');
+      next.search = '';
+      for (const key of ['school', 'programme', 'teacher-id', 'zone', 'start']) {
+        if (params.has(key)) next.searchParams.set(key, params.get(key));
+      }
+      link.href = next.href;
+    }
+  }
   let busy = false;
   function selectedProgramme() {
     const key = params.get('programme');
@@ -281,6 +337,7 @@ async function init(root) {
   }
 
   function render() {
+    syncLanguageLink();
     results.replaceChildren();
     if (selected) selected.replaceChildren();
     const schoolRows = all.get(school.value) || [];
@@ -334,18 +391,22 @@ async function init(root) {
         action.className = 'planner';
         action.href = linkFor(match);
         action.textContent = locale === 'pt-BR' ? 'Abrir fluxo de teste' : 'Open test checkout form';
+        const request = document.createElement('a');
+        request.className = 'button';
+        request.href = enquiryUrl(match, programme.value, zone.value, locale);
+        request.textContent = locale === 'pt-BR' ? 'Solicitar este horário' : 'Request this time';
         const email = document.createElement('a');
         const subject = locale === 'pt-BR' ? 'Solicitação de aula' : 'Lesson request';
         const message = (locale === 'pt-BR' ? 'Olá, gostaria de agendar esta aula.' : 'Hello, I’d like to request this lesson.')
           + '\n\n' + [match.teacher_name, programmeLabel(match.programme_key, locale), time.date,
             time.time + ' · ' + zone.value, new Date(match.starts_at).toISOString()].join('\n');
         email.href = 'mailto:ashtra.hq@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message);
-        email.className = 'button';
+        email.className = 'destination';
         email.textContent = locale === 'pt-BR' ? 'Solicitar aula por e-mail' : 'Request lesson by email';
         const help = document.createElement('p');
         help.textContent = locale === 'pt-BR'
-          ? 'Envie a mensagem para ashtra.hq@gmail.com. A escola confirma a disponibilidade e explica como pagar. O horário ainda não está reservado.'
-          : 'Send your request to ashtra.hq@gmail.com. The school will check availability and explain how to pay. This time is still open.';
+          ? 'Use o formulário ou envie um e-mail. A escola verificará o horário e explicará como pagar. Ainda não há reserva.'
+          : 'Use the form or send an email. The school will check the time and explain how to pay. No time has been reserved.';
         const sandbox = document.createElement('details');
         const summary = document.createElement('summary');
         summary.textContent = locale === 'pt-BR' ? 'Teste técnico de pagamento' : 'Checkout testing';
@@ -353,13 +414,13 @@ async function init(root) {
         note.className = 'lesson-availability-note';
         note.textContent = copy.payment;
         sandbox.append(summary, note, action);
-        card.append(heading, details, price, email, help);
-        testCheckoutAvailable().then(enabled => {
+        card.append(heading, details, price, request, help, email);
+        if (calendarChecked) testCheckoutAvailable().then(enabled => {
           if (enabled && card.isConnected) card.append(sandbox);
         });
         selected.append(card);
-        status.textContent = copy.selected;
-        status.dataset.state = 'success';
+        status.textContent = calendarChecked ? copy.selected : copy.preference;
+        status.dataset.state = calendarChecked ? 'success' : 'warning';
       }
       return;
     }
@@ -402,13 +463,15 @@ async function init(root) {
       group.append(heading, list);
       results.append(group);
     }
-    status.textContent = '';
-    delete status.dataset.state;
+    status.textContent = calendarChecked ? '' : copy.preference;
+    if (calendarChecked) delete status.dataset.state;
+    else status.dataset.state = 'warning';
   }
 
   async function load() {
     if (busy) return;
     busy = true;
+    syncLanguageLink();
     refresh.disabled = school.disabled = programme.disabled = teacher.disabled = true;
     if (selected) selected.replaceChildren();
     status.textContent = copy.loading;
@@ -417,8 +480,10 @@ async function init(root) {
     if (priceMeta) priceMeta.hidden = true;
     results.replaceChildren();
     try {
-      const loaded = await readAvailability(school.value);
-      all.set(school.value, loaded.filter(row => row.school === school.value));
+      const loaded = await readSchedule(school.value);
+      calendarChecked = loaded.checked;
+      all.set(school.value, loaded.slots.filter(row =>
+        row.school === school.value && Date.parse(row.starts_at) > Date.now()));
       programme.replaceChildren(new Option(copy.programme, ''));
       const keys = [...new Set((all.get(school.value) || []).map(row => row.programme_key))];
       for (const key of keys) programme.add(new Option(programmeLabel(key, locale), key));

@@ -10,6 +10,7 @@ import subprocess
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
 
 from playwright.sync_api import sync_playwright
 
@@ -46,6 +47,8 @@ def main() -> None:
         start = (datetime.now(timezone.utc) + timedelta(days=4)).replace(
             hour=10, minute=0, second=0, microsecond=0,
         )
+        while start.weekday() > 4:
+            start += timedelta(days=1)
         second = start + timedelta(hours=1)
         starts = [start.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
                   second.isoformat(timespec="milliseconds").replace("+00:00", "Z")]
@@ -95,22 +98,18 @@ def main() -> None:
                 add_public_csp,
             )
 
+            verified = True
+
             def availability(route):
                 request = route.request
-                headers = {
-                    "Access-Control-Allow-Origin": base,
-                    "Access-Control-Allow-Headers": "apikey, content-type",
-                    "Access-Control-Allow-Methods": "POST, OPTIONS",
-                    "Cache-Control": "no-store",
-                }
-                if request.method == "OPTIONS":
-                    route.fulfill(status=204, headers=headers, body="")
-                    return
-                body = json.loads(request.post_data or "{}")
-                output = rows if body.get("p_school") == "english" else []
-                route.fulfill(status=200, headers=headers, json=output)
+                query = parse_qs(urlsplit(request.url).query)
+                assert request.method == "GET" and query["action"] == ["availability"]
+                assert query["days"] == ["28"]
+                headers = {"Access-Control-Allow-Origin": base, "Cache-Control": "no-store"}
+                output = rows if query.get("school") == ["english"] else []
+                route.fulfill(status=200, headers=headers, json={"slots": output, "calendar_checked": verified})
 
-            page.route("**/rest/v1/rpc/ashtra_lesson_availability", availability)
+            page.route("**/functions/v1/google-calendar?*", availability)
             configured = False
             page.route("**/functions/v1/lesson-checkout?availability=1", lambda route:
                 route.fulfill(json={"enabled":configured},headers={"Access-Control-Allow-Origin":base}))
@@ -131,6 +130,13 @@ def main() -> None:
             page.wait_for_load_state("networkidle")
             assert page.locator('[data-lesson-selected] a[href^="mailto:"]').is_visible()
             assert page.locator("[data-lesson-selected] .planner").count()==0
+            booking_url = page.url
+            request_link = page.get_by_role('link', name="Request this time")
+            assert request_link.is_visible()
+            assert 'teacher=ashlyn' in request_link.get_attribute("href")
+            assert 'lesson-start=' not in request_link.get_attribute("href")
+            lang = page.locator('[data-reading-switch]').first.get_attribute('href')
+            assert '/pt-br/book/' in lang and 'zone=Pacific%2FKiritimati' in lang and 'start=' in lang
             configured = True
             page.reload(wait_until="networkidle")
             contact = page.locator("[data-lesson-selected] .planner")
@@ -193,7 +199,33 @@ def main() -> None:
             page.locator('[data-lesson-status][data-state="success"]').wait_for()
             assert page.locator("[data-lesson-status]").inner_text() == "Test payment confirmed. This is not a real lesson booking, and no real money was charged."
 
+            # Even when test checkout is configured, unchecked preferences may only
+            # create an ordinary protected enquiry. No order, hold or payment.
+            verified = False
+            page.goto(booking_url, wait_until="networkidle")
+            assert page.locator('[data-lesson-status]').get_attribute("data-state") == "warning"
+            assert page.locator('[data-lesson-selected] .planner').count() == 0
+            page.get_by_role("link", name="Request this time").click()
+            page.locator('#study-request').wait_for()
+            page.fill('[name="goal"]', "IELTS speaking practice")
+            page.locator("#study-request .form-next").click()
+            assert page.input_value('[name="day"]') == start.strftime('%Y-%m-%d')
+            assert page.input_value('[name="hour"]') == '07:00'
+            page.locator("#study-request .form-next").click()
+            page.fill('[name="full"]', "Synthetic Student")
+            page.fill('[name="email"]', "student@example.invalid")
+            page.locator("label.check").first.click()
+            page.locator('#study-request [type="submit"]').click()
+            page.locator("#confirm-request").click()
+            page.locator(".intake-receipt").wait_for()
+            enquiry = received["intake"][-1]
+            assert enquiry["source"] == "contact" and enquiry["fields"]["topic"] == "lesson"
+            assert "ielts-preparation" in enquiry["fields"]["programme"]
+            assert "Ashlyn" in enquiry["fields"]["message"]
+            assert enquiry["fields"]["preferred-start"].endswith(" | tz=Pacific/Kiritimati")
+            assert [entry["action"] for entry in received["checkout"]] == ["checkout", "status"]
             page.goto(base + "/pt-br/book/", wait_until="networkidle")
+            assert 'preferência' in page.locator('[data-lesson-status]').inner_text()
             page.locator("[data-lesson-results] .lesson-slot").first.wait_for()
             assert "Preparação para o IELTS" in page.locator("[data-lesson-programme]").inner_text()
             assert page.locator("h1").inner_text() == "Agende uma aula particular"
