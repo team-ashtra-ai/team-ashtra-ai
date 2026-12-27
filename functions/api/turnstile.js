@@ -16,18 +16,22 @@ export async function onRequest({ request, env }) {
   try {
     const response = await request.text();
     if (response.length !== bytes || !/^[!-~]+$/.test(response)) return reply(400);
+    // Workers supports manual redirects. Never follow one with the secret.
     const checked = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
-      body: new URLSearchParams({ secret, response }),
+      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(5000),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret, response }),
     });
-    if (!checked.ok) return reply(503);
+    if (checked.status !== 200 && checked.status !== 400) return reply(502);
     const { success, hostname, action, 'error-codes': codes } = await checked.json();
-    if (codes?.some(code => ['invalid-input-secret','missing-input-secret','internal-error'].includes(code)))
-      return reply(503);
-    if (success !== true || action !== 'student_intake' || !['ash-tra.com','www.ash-tra.com'].includes(hostname))
+    if (success === false && Array.isArray(codes) && codes.length &&
+        codes.every(code => ['invalid-input-response', 'timeout-or-duplicate'].includes(code)))
+      return reply(200);
+    if (checked.status !== 200 || success !== true || codes?.length) return reply(503);
+    if (action !== 'student_intake' || !['ash-tra.com','www.ash-tra.com'].includes(hostname))
       return reply(200);
     return reply(200, { success, hostname, action });
-  } catch {
-    return reply(503);
+  } catch (error) {
+    return reply(error?.name === 'TimeoutError' ? 504 : 502);
   }
 }
