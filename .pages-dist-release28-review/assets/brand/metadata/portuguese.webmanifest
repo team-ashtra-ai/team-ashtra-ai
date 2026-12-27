@@ -1,0 +1,29 @@
+{
+  "id": "/portuguese/",
+  "name": "ASH-TRA Portuguese School",
+  "short_name": "ASH-TRA",
+  "lang": "en",
+  "description": "Brazilian Portuguese for everyday life, study and the Celpe-Bras exam.",
+  "start_url": "/portuguese/",
+  "scope": "/portuguese/",
+  "display": "standalone",
+  "background_color": "#101D27",
+  "theme_color": "#101D27",
+  "icons": [
+    {
+      "src": "/assets/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/brand/symbols/portuguese-tab.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
