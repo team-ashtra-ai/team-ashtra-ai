@@ -126,6 +126,7 @@ DECLARE
   checkout_details record;
   checkout_state text;
   available_test_count integer;
+  admin_id constant uuid := '90000000-0000-4000-8000-000000000001';
   second_fields jsonb;
   lesson_fields jsonb := pg_catalog.jsonb_build_object(
     'topic', 'lesson', 'privacy-consent', 'Yes', 'meeting-language', 'en',
@@ -480,8 +481,14 @@ BEGIN
   IF NOT rls_enabled THEN RAISE EXCEPTION 'RLS is not enabled on every table'; END IF;
   IF pg_catalog.has_schema_privilege('anon', 'ashtra_school', 'USAGE')
      OR pg_catalog.has_table_privilege('authenticated', 'ashtra_school.lesson_reservations', 'SELECT')
+     OR pg_catalog.has_table_privilege('anon', 'ashtra_school.school_admins', 'SELECT')
+     OR pg_catalog.has_table_privilege('service_role', 'ashtra_school.school_admins', 'SELECT')
+     OR NOT pg_catalog.has_table_privilege('authenticated', 'ashtra_school.school_admins', 'SELECT')
      OR pg_catalog.has_function_privilege('service_role',
        'ashtra_school.reserve_lesson(uuid,uuid,uuid,text,timestamptz)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('anon', 'public.ashtra_school_is_admin()', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('service_role', 'public.ashtra_school_is_admin()', 'EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('authenticated', 'public.ashtra_school_is_admin()', 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon',
        'public.ashtra_create_lesson_hold(uuid,text,text,text,boolean,jsonb,text,uuid,text,timestamptz)', 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon', 'public.ashtra_lesson_checkout_details(uuid)', 'EXECUTE')
@@ -498,6 +505,31 @@ BEGIN
        'public.ashtra_create_lesson_hold(uuid,text,text,text,boolean,jsonb,text,uuid,text,timestamptz)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Private schema grants were exposed';
   END IF;
+
+  PERFORM pg_catalog.set_config('request.jwt.claim.role', 'authenticated', true);
+  PERFORM pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
+  PERFORM pg_catalog.set_config('request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub', admin_id, 'iat', 1000)::text, true);
+  IF public.ashtra_school_is_admin() THEN
+    RAISE EXCEPTION 'A signed-in account without an operator mapping gained school-admin access';
+  END IF;
+  INSERT INTO auth.users (id, email) VALUES (admin_id, 'synthetic-admin@example.invalid');
+  INSERT INTO ashtra_school.school_admins (user_id, since_epoch) VALUES (admin_id, 1000);
+  IF NOT public.ashtra_school_is_admin() THEN
+    RAISE EXCEPTION 'An explicitly mapped school administrator was denied';
+  END IF;
+  PERFORM pg_catalog.set_config('request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub', admin_id, 'iat', 999)::text, true);
+  IF public.ashtra_school_is_admin() THEN
+    RAISE EXCEPTION 'A session issued before the admin grant was accepted';
+  END IF;
+  UPDATE ashtra_school.school_admins SET enabled = false WHERE user_id = admin_id;
+  PERFORM pg_catalog.set_config('request.jwt.claims',
+    pg_catalog.jsonb_build_object('sub', admin_id, 'iat', 1000)::text, true);
+  IF public.ashtra_school_is_admin() THEN
+    RAISE EXCEPTION 'A disabled school administrator remained authorised';
+  END IF;
+  UPDATE ashtra_school.school_admins SET enabled = true WHERE user_id = admin_id;
   PERFORM pg_catalog.set_config('request.jwt.claim.role', '', true);
 END;
 $acceptance$;

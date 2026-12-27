@@ -82,11 +82,26 @@ try {
       END;
       $roles$;
       CREATE SCHEMA auth;
+      CREATE TABLE auth.users (id uuid PRIMARY KEY, email text);
       CREATE FUNCTION auth.role() RETURNS text
         LANGUAGE sql STABLE
         AS $$ SELECT nullif(pg_catalog.current_setting('request.jwt.claim.role', true), '') $$;
+      CREATE FUNCTION auth.uid() RETURNS uuid
+        LANGUAGE sql STABLE
+        AS $$ SELECT coalesce(
+          nullif(pg_catalog.current_setting('request.jwt.claim.sub', true), ''),
+          nullif(pg_catalog.current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
+        )::uuid $$;
+      CREATE FUNCTION auth.jwt() RETURNS jsonb
+        LANGUAGE sql STABLE
+        AS $$ SELECT coalesce(
+          nullif(pg_catalog.current_setting('request.jwt.claims', true), '')::jsonb,
+          '{}'::jsonb
+        ) $$;
       GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
       GRANT EXECUTE ON FUNCTION auth.role() TO anon, authenticated, service_role;
+      GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
+      GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated, service_role;
       CREATE TABLE public.ashtra_leads (
         id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
         external_submission_id uuid NOT NULL UNIQUE,
@@ -166,8 +181,41 @@ try {
   ], { env: psqlEnv });
   checked('psql', [
     '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227003505_school_admin_access.sql')
+  ], { env: psqlEnv });
+  checked('psql', [
+    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227003822_school_admin_self_check_rls.sql')
+  ], { env: psqlEnv });
+  checked('psql', [
+    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, 'production-model.acceptance.sql')
   ], { env: psqlEnv });
+
+  connection(`
+    SET ROLE authenticated;
+    DO $school_admin_rls$
+    DECLARE admin_id constant uuid := '90000000-0000-4000-8000-000000000001';
+    BEGIN
+      PERFORM pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, false);
+      PERFORM pg_catalog.set_config('request.jwt.claims',
+        pg_catalog.jsonb_build_object('sub', admin_id, 'iat', 1000)::text, false);
+      IF NOT public.ashtra_school_is_admin()
+         OR (SELECT count(*) FROM ashtra_school.school_admins) <> 1 THEN
+        RAISE EXCEPTION 'The mapped admin could not read its own allowlist record';
+      END IF;
+      PERFORM pg_catalog.set_config('request.jwt.claim.sub',
+        '90000000-0000-4000-8000-000000000002', false);
+      PERFORM pg_catalog.set_config('request.jwt.claims',
+        '{"sub":"90000000-0000-4000-8000-000000000002","iat":1000}', false);
+      IF public.ashtra_school_is_admin()
+         OR (SELECT count(*) FROM ashtra_school.school_admins) <> 0 THEN
+        RAISE EXCEPTION 'An unmapped account read another user’s admin grant';
+      END IF;
+    END;
+    $school_admin_rls$;
+    RESET ROLE;
+  `);
 
   const raceSlot = query(`
     SELECT ((local_today + offset_days + time '16:00') AT TIME ZONE 'America/Sao_Paulo')::text
