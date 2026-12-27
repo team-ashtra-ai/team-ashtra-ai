@@ -6,7 +6,7 @@
 
 Use Node.js 22 or 24. Run `npm run dev` and open [the local website](http://127.0.0.1:8081/). No installation, Python environment or page generation is needed. The preview serves local files. Cloudflare applies the production headers and redirects.
 
-Run `npm test` before publishing. Cloudflare Pages deploys the repository root from `main`. Verify [the release](https://ash-tra.com/release.json), both homepages, a school page and the shared navigation after each push. To roll back, revert the release commit and verify the resulting deployment.
+Run `npm test` before publishing. Cloudflare Pages should run `npm run build:pages` on `main` and serve only `.pages-dist`. Verify [the release](https://ash-tra.com/release.json), both homepages, a school page and the shared navigation after each push. To roll back, revert the release commit and verify the resulting deployment.
 
 ## Where to edit
 
@@ -31,4 +31,4 @@ Public pages include the complete shared header and footer in their initial HTML
 
 For a rate change, update both pricing pages’ static fallback text alongside the JSON. The test checks that they agree. For new pages, add the language pair, navigation links, sitemap entries and release count. The optional `npm run seo:build` refreshes discovery files locally.
 
-See [service connections](docs/INTEGRATIONS.md) for the limits of booking, payment and school email. Never commit credentials, student records or private exports.
+See [implementation status](docs/ASH-TRA-IMPLEMENTATION-STATUS.md) for the verified revisions, tests and remaining dependencies. See [service connections](docs/INTEGRATIONS.md) for the limits of booking, payment and school email. Never commit credentials, student records or private exports.

@@ -1,5 +1,9 @@
 // STAGING-ONLY, local acceptance harness. Starts a disposable PostgreSQL 17
-// container on loopback and deletes it on exit. No project credentials are read.
+// container on loopback or a loopback-only local cluster with --native.
+// No project credentials or existing database clusters are used.
+import { createServer } from 'node:net';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +11,7 @@ import path from 'node:path';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const container = `ashtra-school-acceptance-${process.pid}`;
-const password = 'local-only-synthetic-test';
+const password = crypto.randomUUID();
 const psqlEnv = { PATH: process.env.PATH ?? '/usr/bin:/bin', PGPASSWORD: password };
 const run = (command, args, options = {}) => spawnSync(command, args, {
   cwd: root,
@@ -23,14 +27,18 @@ const checked = (command, args, options = {}) => {
 };
 let started = false;
 let port;
+const native = process.argv.includes('--native');
+const host = '127.0.0.1';
+const cluster = native ? mkdtempSync(path.join(tmpdir(), 'ashtra-pg-')) : '';
+const data = path.join(cluster, 'data');
 const connection = sql => checked('psql', [
-  '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+  '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
   '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-c', sql
 ], { env: psqlEnv });
 
 function query(sql) {
   return checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', sql
   ], { env: psqlEnv });
 }
@@ -38,7 +46,7 @@ function query(sql) {
 function concurrentPsql(sql) {
   return new Promise(resolve => {
     const child = spawn('psql', [
-      '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+      '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
       '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', sql
     ], { cwd: root, env: psqlEnv });
     let stdout = '';
@@ -51,20 +59,40 @@ function concurrentPsql(sql) {
 }
 
 try {
-  checked('docker', ['run', '--rm', '-d', '--name', container,
-    '-e', `POSTGRES_PASSWORD=${password}`,
-    '-p', '127.0.0.1::5432', 'postgres:17.12-alpine']);
-  started = true;
-  const binding = checked('docker', ['port', container, '5432/tcp']);
-  const match = binding.match(/^127\.0\.0\.1:(\d+)$/m);
-  if (!match) throw new Error('Could not read loopback port for disposable PostgreSQL');
-  port = Number(match[1]);
+  if (native) {
+    if (!/^postgres \(PostgreSQL\) 17\./.test(checked('postgres', ['--version'])))
+      throw new Error('PostgreSQL 17 is required');
+    const passwordFile = path.join(cluster, 'password');
+    writeFileSync(passwordFile, password + '\n', {mode:0o600});
+    checked('initdb', ['-D', data, '-U', 'postgres', '--locale=C', '--encoding=UTF8',
+      '--auth=scram-sha-256', '--pwfile=' + passwordFile], {env:psqlEnv});
+    rmSync(passwordFile);
+    port = await new Promise((resolve, reject) => {
+      const server = createServer();
+      server.once('error', reject).listen(0, host, () => {
+        const {port} = server.address();
+        server.close(() => resolve(port));
+      });
+    });
+    checked('pg_ctl', ['-D', data, '-l', path.join(cluster, 'server.log'), '-w',
+      '-o', `-p ${port} -h ${host} -c unix_socket_directories='' -c jit=off`, 'start'], {env:psqlEnv});
+    started = true;
+  } else {
+    checked('docker', ['run', '--rm', '-d', '--name', container,
+      '-e', `POSTGRES_PASSWORD=${password}`,
+      '-p', '127.0.0.1::5432', 'postgres:17.12-alpine']);
+    started = true;
+    const binding = checked('docker', ['port', container, '5432/tcp']);
+    const match = binding.match(/^127\.0\.0\.1:(\d+)$/m);
+    if (!match) throw new Error('Could not read loopback port for disposable PostgreSQL');
+    port = Number(match[1]);
+  }
 
   const deadline = Date.now() + 30000;
   let ready = false;
   while (Date.now() < deadline) {
     const probe = run('psql', [
-      '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres', '-X', '-qAt', '-c', 'SELECT 1'
+      '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres', '-X', '-qAt', '-c', 'SELECT 1'
     ], { env: psqlEnv });
     if (probe.status === 0) { ready = true; break; }
     await delay(250);
@@ -72,7 +100,7 @@ try {
   if (!ready) throw new Error('Disposable PostgreSQL did not become ready within 30 seconds');
 
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-c', `
       DO $roles$
       BEGIN
@@ -156,47 +184,47 @@ try {
   ], { env: psqlEnv });
 
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226210643_ashtra_school_booking_intake.sql')
   ], { env: psqlEnv });
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226212515_ashtra_public_lesson_availability.sql')
   ], { env: psqlEnv });
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226221442_ashtra_lesson_checkout_integration.sql')
   ], { env: psqlEnv });
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226224219_lesson_test_isolation.sql')
   ], { env: psqlEnv });
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226230244_ashtra_lesson_confirmation_drafts.sql')
   ], { env: psqlEnv });
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226230843_ashtra_schedule_lesson_hold_expiry.sql')
   ], { env: psqlEnv });
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227003505_school_admin_access.sql')
   ], { env: psqlEnv });
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227003950_school_admin_self_check_rls.sql')
   ], { env: psqlEnv });
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227010106_school_admin_teacher_management.sql')
   ], { env: psqlEnv });
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227010752_school_admin_invoker_rls.sql')
   ], { env: psqlEnv });
   checked('psql', [
-    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, 'production-model.acceptance.sql')
   ], { env: psqlEnv });
 
@@ -260,7 +288,7 @@ try {
     '../../../supabase/migrations/20261227122648_school_room_and_reminders.sql',
     '../../../supabase/migrations/20261227123538_school_materials_and_preferences.sql',
     'desk.acceptance.sql'
-  ]) checked('psql',['-h','127.0.0.1','-p',String(port),'-U','postgres','-d','postgres',
+  ]) checked('psql',['-h',host,'-p',String(port),'-U','postgres','-d','postgres',
         '-X','-q','-v','ON_ERROR_STOP=1','-f',path.join(root,file)],{env:psqlEnv});
 
   const raceSlot = query(`
@@ -314,5 +342,8 @@ try {
 
   console.log('PostgreSQL 17 acceptance passed: private grants/RLS, live availability, configurable schedules, checkout idempotency, expiry, isolated test confirmation drafts, overlap constraints and 20-way race (1 winner).');
 } finally {
-  if (started) run('docker', ['rm', '-f', container]);
+  if (native) {
+    if (started) checked('pg_ctl', ['-D', data, '-m', 'fast', '-w', 'stop'], {env:psqlEnv});
+    rmSync(cluster, {recursive:true, force:true});
+  } else if (started) run('docker', ['rm', '-f', container]);
 }
