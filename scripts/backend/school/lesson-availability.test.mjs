@@ -110,9 +110,9 @@ test('a valid empty calendar stays empty, and missing verification never implies
   }
 });
 
-test('the deployed public and both admin policies permit the exact calendar endpoint', () => {
+test('the public, Campus and both admin policies permit the exact calendar endpoint', () => {
   const headers = readFileSync(new URL('../../../_headers',import.meta.url),'utf8');
-  for (const path of ['/*', '/school-admin/*', '/pt-br/school-admin/*']) {
+  for (const path of ['/*', '/campus/*', '/school-admin/*', '/pt-br/school-admin/*']) {
     const section = headers.split(/\n(?=\/)/).find(s => s.startsWith(path+'\n'));
     const sources = section.match(/connect-src ([^;]+)/)[1].split(' ');
     assert.ok(sources.includes('https://girhytnjqizlklfpynkk.supabase.co/functions/v1/google-calendar'), path);

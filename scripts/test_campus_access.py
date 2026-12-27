@@ -2,13 +2,18 @@
 import os
 import mimetypes
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
+from datetime import datetime, timezone, timedelta
 from playwright.sync_api import sync_playwright
 
 proof = '10000000-0000-4000-8000-000000000001'
 file_id = '20000000-0000-4000-8000-000000000002'
 lesson = '30000000-0000-4000-8000-000000000003'
 calls, errors, shared = [], [], []
+teacher_id = '40000000-0000-4000-8000-000000000004'
+purchase_id = '50000000-0000-4000-8000-000000000005'
+start = (datetime.now(timezone.utc) + timedelta(days=3)).replace(microsecond=0).isoformat()
+used, schedules = [], []
 role = 'learner'
 csp = Path('_headers').read_text().split('/campus/*', 1)[1].split('Content-Security-Policy: ', 1)[1].splitlines()[0]
 cors = {'Access-Control-Allow-Origin': 'https://ash-tra.com',
@@ -29,6 +34,16 @@ def route(r):
         r.fulfill(status=204, headers=cors)
         return
     rpc = url.path.split('/')[-1]
+    if rpc == 'google-calendar':
+        query = parse_qs(url.query)
+        assert r.request.method == 'GET' and query['action'] == ['availability']
+        assert 'authorization' not in r.request.headers
+        school = query['school'][0]
+        schedules.append(school)
+        slots = [dict(teacher_id=teacher_id, starts_at=start, programme_key='ielts-preparation'),
+                 dict(teacher_id='other', starts_at=start, programme_key='academic-english')]
+        r.fulfill(json=dict(slots=slots if school == 'english' else [], calendar_checked=True), headers=cors)
+        return
     if url.path.startswith('/storage/v1/object/'):
         assert rpc == file_id+'.txt' and r.request.headers['authorization'] == 'Bearer '+role
         if r.request.method == 'GET':
@@ -55,8 +70,19 @@ def route(r):
     elif rpc == 'ashtra_school_desk':
         if action == 'claim':
             assert payload['p_input']['id'] == proof and role == 'learner'
+        elif action == 'redeem':
+            request = payload['p_input']
+            assert role == 'learner' and request['id'] == purchase_id
+            assert request['programme'] == 'ielts-preparation' and request['start'] == start
+            assert not used and request['key']
+            used.append(request['key'])
+            data = dict(ok=True)
         else:
-            data = dict(role=role, now='2027-01-19T00:00Z', packages=[], lessons=[
+            # No qualifying lesson for the package teacher on this page.
+            package = dict(purchase=purchase_id, teacherId=teacher_id, teacher='Teacher 2',
+                           name='Student', test=True, quantity=5, balance=1-len(used), reserved=len(used),
+                           total=12500, currency='USD', paid='2027-01-11T11:00Z')
+            data = dict(role=role, now='2027-01-19T00:00Z', packages=[package] if role == 'learner' else [], lessons=[
                 dict(id=lesson, own=role == 'learner', teaching=role == 'staff',
                      teacher='Teacher 1', name='Student', subject='english-conversation',
                      status='confirmed', start='2027-01-18T12:00Z', end='2027-01-18T13:00Z',
@@ -121,6 +147,15 @@ with sync_playwright() as pw:
             p.locator('#school-workspace').get_by_role('button', name='Credits', exact=True).click()
             assert p.locator('#school-workspace a[href="/request-quote/"]').is_visible()
             assert p.locator('#school-workspace a[href="/availability/"]').is_visible()
+            p.get_by_role('button', name='Book with a credit').click()
+            slot = p.locator('#school-workspace select[name=slot]')
+            slot.wait_for()
+            assert sorted(schedules) == ['english', 'portuguese']
+            assert slot.locator('option').count() == 1 and 'IELTS' in slot.inner_text()
+            p.get_by_role('button', name='Use one test credit').click()
+            p.get_by_text('5 purchased · 0 available · 1 reserved', exact=True).wait_for()
+            assert len(used) == 1 and p.get_by_role('button', name='Book with a credit').count() == 0
+            assert p.locator('#school-workspace a[href="/request-quote/"]').is_visible()
         for w in (320,390,768,1024,1440,1920,2560,3440):
             p.set_viewport_size({'width': w, 'height': 930})
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), w

@@ -253,8 +253,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     const open = btn(
       credit ? t('Book with a credit', 'Agendar com crédito') : t('Reschedule', 'Remarcar'),
       async () => {
-        const teacher = data.lessons.find((l) => l.teacherId === item.teacherId);
-        const rows = (await readAvailability(item.school || teacher?.school || null)).filter(
+        const teacher = data.lessons.find((l) => l.teacherId === item.teacherId && l.school);
+        const school = item.school || teacher?.school;
+        // A package can outlive the page containing its qualifying lesson.
+        // Older package responses carry only the teacher ID, not the school.
+        const schedules = school
+          ? [await readAvailability(school)]
+          : await Promise.all(['english', 'portuguese'].map(value => readAvailability(value)));
+        const rows = schedules.flat().filter(
           (r) =>
             r.teacher_id === item.teacherId &&
             (credit || r.programme_key === item.subject) &&
@@ -795,7 +801,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           stack(
             node('h3', item.teacher),
             paragraph(item.name),
-            tag(testLabel),
+            item.test === true ? tag(testLabel) : null,
             paragraph(
               item.quantity +
                 t(' purchased · ', ' compradas · ') +
@@ -805,7 +811,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
                 t(' reserved', ' reservadas'),
             ),
             item.paymentReview ? tag(t('Payment under review', 'Pagamento em análise')) : receipt(item),
-            !hq && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
+            // The current redeem RPC creates sandbox lessons only.
+            !hq && item.test === true && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
           ),
         );
       if (!data.packages.length)

@@ -1,0 +1,122 @@
+// Explicit, read-only probes of the deployed student journey. No credentials,
+// submissions, payments, Google writes, room joins or email deliveries.
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+
+const site = 'https://ash-tra.com';
+const api = 'https://girhytnjqizlklfpynkk.supabase.co';
+const calendar = api + '/functions/v1/google-calendar';
+const checks = [];
+const local = path => readFile(new URL('..' + path, import.meta.url), 'utf8');
+const hash = data => createHash('sha256').update(data).digest('hex');
+const requireCheck = (ok, message) => { if (!ok) throw new Error(message); };
+function check(label, run) { checks.push({label, run}); }
+
+async function probe(url, expected = 200, method = 'GET') {
+  const result = await fetch(url, {
+    credentials: 'omit', redirect: 'error', cache: 'no-store', method,
+    headers: url.startsWith(api + '/') ? { Origin: site } : {},
+    signal: AbortSignal.timeout(25000),
+  });
+  requireCheck(result.status === expected, 'received HTTP ' + result.status + ', expected ' + expected);
+  if (url.startsWith(api + '/')) {
+    requireCheck(result.headers.get('access-control-allow-origin') === site, 'missing production origin');
+  }
+  return result;
+}
+
+check('Pages release', async () => {
+  const source = JSON.parse(await local('/release.json'));
+  const live = await (await probe(site + '/release.json')).json();
+  requireCheck(live.release === source.release, 'published release differs from this checkout');
+  return source.release;
+});
+
+for (const file of ['site.js','lesson-availability.mjs','school-admin.mjs','school-desk.mjs','lesson-room.mjs']) {
+  check(file, async () => {
+    const path = '/assets/js/' + file;
+    const published = hash(await (await probe(site + path)).text());
+    requireCheck(published === hash(await local(path)), 'served asset differs from this checkout');
+    return 'matches source ' + published.slice(0,12);
+  });
+}
+
+const pages = [
+  ['/campus/', 'id="login"', calendar],
+  ['/campus/room/', 'data-lesson-room', api + '/rest/v1/rpc/ashtra_lesson_room'],
+];
+for (const prefix of ['/', '/pt-br/']) {
+  pages.push(
+    [prefix + 'english/ielts/', 'book/?school=english&amp;programme=ielts-preparation', calendar],
+    [prefix + 'book/', 'data-purpose="book"', calendar],
+    [prefix + 'availability/', 'data-lesson-results', calendar],
+    [prefix + 'english/contact/', 'id="study-request"', api + '/functions/v1/intake'],
+    [prefix + 'portuguese/contact/', 'id="study-request"', api + '/functions/v1/intake'],
+    [prefix + 'school-admin/', 'id="calendar-connect"', calendar],
+  );
+}
+for (const [path, marker, endpoint] of pages) {
+  check(path, async () => {
+    const result = await probe(site + path);
+    requireCheck((await result.text()).includes(marker), 'wrong route or missing interface');
+    const policy = result.headers.get('content-security-policy') || '';
+    const connect = policy.match(/\bconnect-src\s+([^;]+)/)?.[1].split(/\s+/) || [];
+    requireCheck(connect.includes(endpoint), 'required connection is missing from browser policy');
+    if (path.startsWith('/campus/')) {
+      const media = result.headers.get('permissions-policy') || '';
+      for (const device of ['camera','microphone','display-capture']) {
+        requireCheck(media.includes(device + '=(self)') && !media.includes(device + '=()'), 'check ' + device);
+      }
+    }
+    return 'page and browser policy';
+  });
+}
+
+for (const school of ['english','portuguese']) {
+  check(school + ' schedule', async () => {
+    const response = await probe(calendar + '?action=availability&days=28&school=' + school);
+    const {slots, calendar_checked: checked} = await response.json();
+    requireCheck(Array.isArray(slots) && typeof checked === 'boolean', 'invalid response format');
+    requireCheck(slots.every(s => s.school === school && s.teacher_id && s.programme_key &&
+      Date.parse(s.ends_at) > Date.parse(s.starts_at)), 'invalid lesson data');
+    const count = new Set(slots.map(s => s.teacher_id + '/' + s.starts_at)).size;
+    if (!count) return 'REVIEW no published times, confirm the enquiry route';
+    return (checked ? 'Google checked ' : 'REVIEW preferences only, Google did not verify ') +
+      count + ' teacher times across ' + slots.length + ' programme options';
+  });
+}
+check('Calendar administration', async () => {
+  await probe(calendar + '?action=status', 403, 'POST');
+  return 'anonymous status request denied';
+});
+check('Turnstile', async () => {
+  await probe(site + '/api/turnstile', 204, 'HEAD');
+  return 'verifier configured, intake delivery untested';
+});
+check('Sandbox checkout', async () => {
+  const response = await probe(api + '/functions/v1/lesson-checkout?availability=1', 200, 'POST');
+  const { enabled } = await response.json();
+  requireCheck(typeof enabled === 'boolean', 'unexpected readiness response');
+  return enabled ? 'server reports test mode ready' : 'REVIEW server reports test mode disabled';
+});
+
+// Keep diagnostics bounded. Never log response bodies, user identifiers or tokens.
+let failed = 0, pending = 0;
+for (let i = 0; i < checks.length; i += 5) {
+  const batch = checks.slice(i, i + 5);
+  const results = await Promise.allSettled(batch.map(c => c.run()));
+  for (const [index, result] of results.entries()) {
+    const name = batch[index].label;
+    if (result.status === 'rejected') {
+      failed++;
+      console.error('FAIL', name, result.reason.message);
+    } else {
+      const review = result.value.startsWith('REVIEW');
+      if (review) pending++;
+      console.log(review ? 'REVIEW' : 'PASS', name, result.value.replace(/^REVIEW /, ''));
+    }
+  }
+}
+console.log(checks.length, 'probes,', failed, 'failures,', pending, 'items for review.');
+console.log('This check cannot certify a sale, email receipt, video lesson or payout.');
+process.exitCode = failed ? 1 : pending ? 2 : 0;
