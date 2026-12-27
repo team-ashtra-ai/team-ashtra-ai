@@ -575,6 +575,62 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     );
     if (!records.length) list.append(paragraph(t('No matching contacts.', 'Nenhum contato encontrado.')));
   }
+  async function teacherHours() {
+    const teachers = await post('/rest/v1/rpc/ashtra_teacher_hours', { p_action: 'list', p_input: {} });
+    const panel = stack(
+      node('h3', t('My weekly hours', 'Meus horários semanais')),
+      paragraph(t('Times use each teacher’s school time zone. Dated exceptions and confirmed lessons still apply.',
+        'Os horários usam o fuso da escola de cada professor. Exceções por data e aulas confirmadas continuam valendo.')),
+    );
+    if (!Array.isArray(teachers) || !teachers.length) {
+      panel.append(paragraph(t('No teacher profile is linked to this account yet.',
+        'Ainda não há um perfil docente vinculado a esta conta.')));
+      content.replaceChildren(panel);
+      return;
+    }
+    const days = [
+      [1, t('Monday', 'Segunda-feira')], [2, t('Tuesday', 'Terça-feira')],
+      [3, t('Wednesday', 'Quarta-feira')], [4, t('Thursday', 'Quinta-feira')],
+      [5, t('Friday', 'Sexta-feira')], [6, t('Saturday', 'Sábado')],
+      [7, t('Sunday', 'Domingo')],
+    ];
+    for (const teacher of teachers) {
+      const section = stack(
+        node('h4', teacher.name),
+        paragraph(t('School time zone: ', 'Fuso horário da escola: ') + teacher.zone),
+      );
+      const weekly = Array.isArray(teacher.weekly) ? teacher.weekly : [];
+      for (const window of weekly) {
+        const day = days.find(([number]) => number === Number(window.weekday))?.[1] || String(window.weekday);
+        section.append(row(
+          paragraph(day + ' · ' + window.opens + '–' + window.closes),
+          btn(t('Remove hours', 'Remover horário'), async () => {
+            await post('/rest/v1/rpc/ashtra_teacher_hours', {
+              p_action: 'remove', p_input: { teacher: teacher.id, id: window.id },
+            });
+            await teacherHours();
+          }, true),
+        ));
+      }
+      section.append(form(
+        [
+          field(t('Weekday', 'Dia da semana'), 'weekday', days.map(([number, label]) => [number, label])),
+          line(t('Opens at', 'Abre às'), 'opens', 'time', '07:00'),
+          line(t('Closes at', 'Fecha às'), 'closes', 'time', '18:00'),
+        ],
+        t('Add weekly hours', 'Adicionar horário semanal'),
+        async (values) => {
+          await post('/rest/v1/rpc/ashtra_teacher_hours', {
+            p_action: 'add',
+            p_input: { teacher: teacher.id, weekday: Number(values.weekday), opens: values.opens, closes: values.closes },
+          });
+          await teacherHours();
+        },
+      ));
+      panel.append(section);
+    }
+    content.replaceChildren(panel);
+  }
   function staff() {
     content.replaceChildren(
       disclosure(
@@ -773,6 +829,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (!available()) return;
     const names = {
       lessons: t('Lessons', 'Aulas'),
+      hours: t('My hours', 'Meus horários'),
       packages: t('Credits', 'Créditos'),
       contacts: t('Contacts', 'Contatos'),
       staff: t('Staff access', 'Equipe'),
@@ -788,7 +845,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     for (const key of hq
       ? Object.keys(names)
       : data.role === 'staff'
-        ? ['lessons']
+        ? ['lessons', 'hours']
         : ['lessons', 'packages']) {
       const b = btn(
         names[key],
@@ -803,6 +860,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     }
     content.replaceChildren();
     if (view === 'contacts') return contacts();
+    if (view === 'hours') return teacherHours();
     if (view === 'staff') return staff();
     if (view === 'operations') return operations();
     if (view === 'insights') return insights();

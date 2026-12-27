@@ -14,6 +14,7 @@ teacher_id = '40000000-0000-4000-8000-000000000004'
 purchase_id = '50000000-0000-4000-8000-000000000005'
 start = (datetime.now(timezone.utc) + timedelta(days=3)).replace(microsecond=0).isoformat()
 used, schedules = [], []
+weekly_hours = [dict(id='90000000-0000-4000-8000-000000000001', weekday=1, opens='07:00', closes='18:00')]
 role = 'learner'
 csp = Path('_headers').read_text().split('/campus/*', 1)[1].split('Content-Security-Policy: ', 1)[1].splitlines()[0]
 cors = {'Access-Control-Allow-Origin': 'https://ash-tra.com',
@@ -102,6 +103,22 @@ def route(r):
             data = shared
         else:
             raise AssertionError(action)
+    elif rpc == 'ashtra_teacher_hours':
+        assert role == 'staff'
+        request = payload['p_input']
+        if action == 'list':
+            data = [dict(id='40000000-0000-4000-8000-000000000004', name='Teacher 1', active=True,
+                         zone='America/Sao_Paulo', weekly=list(weekly_hours))]
+        elif action == 'add':
+            assert request['teacher'] == '40000000-0000-4000-8000-000000000004'
+            assert request['weekday'] == 3 and request['opens'] == '09:00' and request['closes'] == '12:00'
+            weekly_hours.append(dict(id='90000000-0000-4000-8000-000000000002', **request))
+            data = [dict(id=request['teacher'], name='Teacher 1', active=True, zone='America/Sao_Paulo', weekly=list(weekly_hours))]
+        elif action == 'remove':
+            weekly_hours[:] = [item for item in weekly_hours if item['id'] != request['id']]
+            data = [dict(id=request['teacher'], name='Teacher 1', active=True, zone='America/Sao_Paulo', weekly=list(weekly_hours))]
+        else:
+            raise AssertionError(action)
     else:
         assert rpc == 'logout'
     r.fulfill(json=data, headers=cors)
@@ -134,6 +151,15 @@ with sync_playwright() as pw:
             p.locator('input[type=file]').set_input_files(dict(name='terms.txt', mimeType='text/plain', buffer=b'Notes'))
             p.get_by_text('Share with student', exact=True).click()
             p.get_by_text('Withdraw', exact=True).wait_for()
+            p.locator('#school-workspace').get_by_role('button', name='My hours', exact=True).click()
+            p.get_by_text('My weekly hours', exact=True).wait_for()
+            p.locator('#school-workspace select[name=weekday]').select_option('3')
+            p.locator('#school-workspace input[name=opens]').fill('09:00')
+            p.locator('#school-workspace input[name=closes]').fill('12:00')
+            p.locator('#school-workspace').get_by_role('button', name='Add weekly hours', exact=True).click()
+            p.get_by_text('Wednesday · 09:00–12:00', exact=True).wait_for()
+            p.locator('#school-workspace').get_by_role('button', name='Remove hours', exact=True).last.click()
+            p.get_by_text('Wednesday · 09:00–12:00', exact=True).wait_for(state='hidden')
         else:
             assert calls.index(('campus-access', 'activate')) < calls.index(('ashtra_school_desk', 'claim'))
             assert p.locator('input[type=file]').count() == 0
@@ -162,4 +188,4 @@ with sync_playwright() as pw:
         p.click('#logout')
         assert not p.inner_text('#school-workspace')
     assert not errors, errors
-    print('Opt-in/out, verified activation, teacher upload, learner download, prices and eight widths passed')
+    print('Opt-in/out, verified activation, teacher upload and weekly hours, learner download, prices and eight widths passed')

@@ -72,6 +72,17 @@ for (const [path, marker, endpoint] of pages) {
   });
 }
 
+check('Teacher-owned schedule policy', async () => {
+  for (const path of ['/campus/', '/campus/room/']) {
+    const result = await probe(site + path);
+    const policy = result.headers.get('content-security-policy') || '';
+    const connect = policy.match(/\bconnect-src\s+([^;]+)/)?.[1].split(/\s+/) || [];
+    requireCheck(connect.includes(api + '/rest/v1/rpc/ashtra_teacher_hours'),
+      'teacher hours RPC is missing from ' + path);
+  }
+  return 'Campus pages allow the authenticated weekly-hours RPC';
+});
+
 for (const school of ['english','portuguese']) {
   check(school + ' schedule', async () => {
     const response = await probe(calendar + '?action=availability&days=28&school=' + school);
