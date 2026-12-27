@@ -55,16 +55,18 @@ test('ambiguous links and stale teacher selections never default to another teac
 });
 
 import { readAvailability } from '../../../assets/js/lesson-availability.mjs';
-test('loads every teacher after the first page without duplicating a boundary slot', async () => {
-  const calls=[];
-  const page = async (url, init) => {
-    const offset = Number(new URL(url).searchParams.get('offset'));
-    calls.push(offset);
-    assert.equal(JSON.parse(init.body).p_school,'portuguese');
-    const ids = offset ? ['teacher-b','teacher-c'] : ['teacher-a','teacher-b'];
-    return Response.json(ids.map(teacher_id=>({teacher_id,starts_at:'2030-01-07T10:00:00Z',programme_key:'celpe'})),
-      {headers:{'Content-Range':offset?'2-3/4':'0-1/4'}});
+test('loads free slots from the server side calendar filter', async () => {
+  let calls = 0;
+  const send = async (url, init) => {
+    calls++;
+    assert.equal(new URL(url).pathname, '/functions/v1/google-calendar');
+    assert.equal(new URL(url).searchParams.get('action'), 'availability');
+    assert.equal(new URL(url).searchParams.get('school'), 'portuguese');
+    assert.equal(init.method, 'GET');
+    assert.equal(init.credentials, 'omit');
+    assert.equal(init.body, undefined);
+    return Response.json({ slots: [{ teacher_id: 'teacher-a', starts_at: '2030-01-07T10:00:00Z', programme_key: 'celpe' }] });
   };
-  assert.deepEqual((await readAvailability('portuguese', page)).map(r=>r.teacher_id),['teacher-a','teacher-b','teacher-c']);
-  assert.deepEqual(calls,[0,2]);
+  assert.deepEqual((await readAvailability('portuguese', send)).map(r=>r.teacher_id), ['teacher-a']);
+  assert.equal(calls, 1);
 });

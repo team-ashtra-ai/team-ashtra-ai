@@ -1,5 +1,4 @@
 const API = 'https://girhytnjqizlklfpynkk.supabase.co';
-const PUBLISHABLE_KEY = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
 const CHECKOUT_API = API + '/functions/v1/lesson-checkout';
 
 const PROGRAMMES = {
@@ -109,29 +108,19 @@ function todayInSaoPaulo() {
 // A large roster can exceed PostgREST's response cap. Use the server's actual
 // range, including when it is smaller than the configured project default.
 export async function readAvailability(school, send = fetch) {
-  const base = API + '/rest/v1/rpc/ashtra_lesson_availability';
-  const params = JSON.stringify({ p_school: school, p_from: todayInSaoPaulo(), p_days: 28 });
-  const slots = new Map();
-  for (let offset = 0; ; ) {
-    const response = await send(offset ? base + '?offset=' + offset : base, {
-      method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
-      headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-      body: params, signal: AbortSignal.timeout(12000),
-    });
-    if (!response.ok) throw new Error('Availability request failed');
-    const rows = await response.json();
-    if (!Array.isArray(rows)) throw new Error('Invalid availability');
-    if (!rows.length) break;
-    const range = response.headers.get('Content-Range')?.match(/^(\d+)-(\d+)\/(\d+|\*)$/);
-    const before = slots.size;
-    for (const row of rows) slots.set([row.teacher_id, row.programme_key, row.starts_at].join('/'), row);
-    if (!range) break;
-    if (Number(range[1]) !== offset || slots.size === before || slots.size > 50000)
-      throw new Error('Schedule changed while loading');
-    offset += rows.length;
-    if (range[3] !== '*' && offset >= Number(range[3])) break;
-  }
-  return [...slots.values()];
+  const url = new URL(API + '/functions/v1/google-calendar');
+  url.searchParams.set('action', 'availability');
+  url.searchParams.set('school', school);
+  url.searchParams.set('from', todayInSaoPaulo());
+  url.searchParams.set('days', '28');
+  const response = await send(url, {
+    method: 'GET', credentials: 'omit', redirect: 'error', cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error('Calendar availability request failed');
+  const result = await response.json();
+  if (!Array.isArray(result?.slots)) throw new Error('Invalid calendar availability');
+  return result.slots;
 }
 
 export function selectedSlot(rows, start, teacherId) {

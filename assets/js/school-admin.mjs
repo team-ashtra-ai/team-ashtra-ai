@@ -78,6 +78,21 @@ async function refreshTeachers() {
   return teachers;
 }
 
+async function refreshCalendarStatus() {
+  const status = el('calendar-connection-status');
+  const button = el('calendar-connect');
+  if (!status || !button) return;
+  try {
+    const result = await request('/functions/v1/google-calendar?action=status', {}, accessToken);
+    status.textContent = result.connected
+      ? text('Connected to ' + result.connected_email, 'Conectado a ' + result.connected_email)
+      : text('Calendar is not connected yet.', 'A agenda ainda não está conectada.');
+    button.textContent = result.connected ? text('Reconnect calendar', 'Reconectar agenda') : text('Connect calendar', 'Conectar agenda');
+  } catch {
+    status.textContent = text('Calendar connection status is unavailable.', 'O status da conexão com a agenda está indisponível.');
+  }
+}
+
 function formatRate(teacher) {
   try {
     return new Intl.NumberFormat(pt ? 'pt-BR' : 'en-IE', {
@@ -344,6 +359,7 @@ el('admin-login').addEventListener('submit', async (event) => {
     await refreshTeachers();
     el('admin-gate').hidden = true;
     el('admin-desk').hidden = false;
+    await refreshCalendarStatus();
     // A staged deployment may have the previous database revision.
     const active = requestEpoch;
     import('./school-desk.mjs').then(({ attachDesk }) => {
@@ -360,6 +376,35 @@ el('admin-login').addEventListener('submit', async (event) => {
     button.disabled = false;
   }
 });
+
+el('calendar-connect')?.addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const result = await request('/functions/v1/google-calendar?action=connect', {}, accessToken);
+    const target = new URL(result.authorization_url);
+    if (target.origin !== 'https://accounts.google.com') throw new Error('invalid authorisation URL');
+    location.assign(target);
+  } catch {
+    setNotice(text('Calendar authorisation is not configured yet.', 'A autorização do Google Calendar ainda não está configurada.'), true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+const calendarResult = new URLSearchParams(location.search).get('calendar');
+if (calendarResult) {
+  const resultWords = {
+    connected: text('Google Calendar connected.', 'Google Calendar conectado.'),
+    failed: text('Google authorisation was not completed.', 'A autorização do Google não foi concluída.'),
+    expired: text('The authorisation expired. Start again.', 'A autorização expirou. Comece novamente.'),
+    'wrong-account': text('Sign in to Google as team.ashtra.ai@gmail.com.', 'Entre no Google como team.ashtra.ai@gmail.com.'),
+    'missing-refresh': text('Google did not provide offline access. Reconnect and approve access.', 'O Google não forneceu acesso offline. Reconecte e aprove o acesso.'),
+  };
+  const notice = el('admin-notice');
+  if (notice) notice.textContent = resultWords[calendarResult] || text('Calendar connection needs attention.', 'A conexão da agenda precisa de atenção.');
+  history.replaceState(null, '', location.pathname);
+}
 
 el('admin-sign-out').addEventListener('click', () => {
   const saved = accessToken;

@@ -35,8 +35,20 @@ const stripe = key.startsWith("sk_test_")
     })
   : null;
 
+async function syncCalendar(input: { checkout_handle: string }) {
+  const response = await fetch(`${env.SUPABASE_URL}/functions/v1/google-calendar?action=sync`, {
+    method: 'POST', redirect: 'error', headers: {
+      apikey: env.ASHTRA_SUPABASE_SECRET_KEY,
+      Authorization: `Bearer ${env.ASHTRA_SUPABASE_SECRET_KEY}`,
+      'Content-Type': 'application/json',
+    }, body: JSON.stringify(input), signal: AbortSignal.timeout(18000),
+  });
+  if (!response.ok) throw new Error('Calendar event sync failed');
+}
+
 Deno.serve(createLessonCheckoutHandler({
   stripe,
   env,
   cryptoProvider: Stripe.createSubtleCryptoProvider(),
+  syncCalendar,
 }));

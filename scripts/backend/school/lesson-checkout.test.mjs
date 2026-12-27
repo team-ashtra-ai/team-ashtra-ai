@@ -12,7 +12,7 @@ const env = {
   ASHTRA_STRIPE_TEST_SIGNING_SECRET: 'whsec_fixture',
 };
 
-function createHarness({ confirmed = 'confirmed' } = {}) {
+function createHarness({ confirmed = 'confirmed', syncCalendar = async () => {} } = {}) {
   const db = {
     confirmed,
     calls: [],
@@ -92,7 +92,7 @@ function createHarness({ confirmed = 'confirmed' } = {}) {
   };
   return {
     db, stripe, refunded,
-    handler: createLessonCheckoutHandler({ stripe, env, fetchImpl, now: () => now }),
+    handler: createLessonCheckoutHandler({ stripe, env, fetchImpl, now: () => now, syncCalendar }),
     setSession(value) { session = value; },
     getSession() { return session; },
   };
@@ -162,7 +162,8 @@ test('rejects other origins and invalid or expired handles before creating a ses
 });
 
 test('verifies paid test webhooks, confirms once, and refunds a late paid lesson', async () => {
-  const { db, handler, refunded, getSession } = createHarness();
+  const calendarSyncs = [];
+  const { db, handler, refunded, getSession } = createHarness({ syncCalendar: async input => calendarSyncs.push(input) });
   const opened = await post(handler, { action: 'checkout', checkout_handle: handle });
   assert.equal(opened.status, 200);
   const session = getSession();
@@ -190,6 +191,7 @@ test('verifies paid test webhooks, confirms once, and refunds a late paid lesson
   assert.equal(badSignature.status, 400);
   assert.equal((await webhook()).status, 200);
   assert.equal(db.calls.filter(call => call[0] === 'ashtra_confirm_lesson_checkout').length, 1);
+  assert.deepEqual(calendarSyncs, [{ checkout_handle: handle }]);
 
   db.confirmed = 'expired';
   event.id = 'evt_latefixture123';

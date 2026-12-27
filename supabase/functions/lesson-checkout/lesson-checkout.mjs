@@ -27,7 +27,7 @@ function reply(status, body, origin = '') {
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, now = () => Date.now(), cryptoProvider }) {
+export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, now = () => Date.now(), cryptoProvider, syncCalendar = async () => {} }) {
   const endpoint = env?.SUPABASE_URL || '';
   const serviceKey = env?.ASHTRA_SUPABASE_SECRET_KEY || '';
   const testBookingEnabled = env?.ASHTRA_STRIPE_TEST_BOOKING_ENABLED === 'true';
@@ -269,6 +269,7 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     }
     if (result === 'review') return 'review';
     if (result !== 'confirmed') throw new Error('Lesson payment was not confirmed');
+    if (!pack) await syncCalendar({ checkout_handle: handle });
     return 'confirmed';
   }
 

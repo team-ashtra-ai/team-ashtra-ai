@@ -143,6 +143,18 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   }
   async function save(action, input) {
     await rpc(action, input);
+    if ((action === 'move' || action === 'cancel') && input?.id) {
+      try {
+        const sync = await request('/functions/v1/google-calendar?action=sync', { lesson_id: input.id });
+        if (sync.synced !== true) throw new Error('Calendar event was not synced');
+      } catch {
+        const notice = document.getElementById('admin-desk-notice');
+        if (notice) notice.textContent = t(
+          'Lesson saved. Google Calendar sync needs attention; retry the calendar connection before taking another payment.',
+          'Aula salva. A sincronização com o Google Calendar precisa de atenção; reconecte a agenda antes de receber outro pagamento.',
+        );
+      }
+    }
     await refresh();
   }
   const words = {
