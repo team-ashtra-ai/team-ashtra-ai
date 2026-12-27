@@ -1,4 +1,4 @@
-import { serviceKey } from '../_shared/credentials.mjs';
+import { serviceKey, databaseHeaders } from '../_shared/credentials.mjs';
 import {
   buildAuthorizationUrl, exchangeAuthorizationCode, refreshGoogleAccessToken,
   queryFreeBusy, lessonEvent, insertLessonEvent, patchLessonEvent, deleteLessonEvent,
@@ -6,7 +6,16 @@ import {
 
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (request: Request) => Promise<Response>): void };
 
+// Public reads use the same anon role as the browser. The private RPC is service-only.
+function publicKey() {
+  try {
+    const key = JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') || '{}')?.default;
+    if (typeof key === 'string' && key.startsWith('sb_publishable_')) return key;
+  } catch { /* Legacy projects provide SUPABASE_ANON_KEY instead. */ }
+  return Deno.env.get('SUPABASE_ANON_KEY') || '';
+}
 const env = {
+  publicKey: publicKey(),
   url: Deno.env.get('SUPABASE_URL') || '',
   key: serviceKey((name: string) => Deno.env.get(name)),
   clientId: Deno.env.get('GOOGLE_OAUTH_CLIENT_ID') || '',
@@ -27,9 +36,9 @@ function response(body: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(body), { status, headers: { ...jsonHeaders, ...cors(origin) } });
 }
 function redirect(location: string) { return new Response(null, { status: 303, headers: { Location: location, 'Cache-Control': 'no-store' } }); }
-async function rpc(name: string, args: Record<string, unknown>, bearer = env.key) {
+async function rpc(name: string, args: Record<string, unknown>) {
   const result = await fetch(`${env.url}/rest/v1/rpc/${name}`, {
-    method: 'POST', redirect: 'error', headers: { apikey: env.key, Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' },
+    method: 'POST', redirect: 'error', headers: databaseHeaders(env.key),
     body: JSON.stringify(args), signal: AbortSignal.timeout(10000),
   });
   if (!result.ok) throw new Error(`Supabase RPC ${name} failed (${result.status})`);
@@ -39,10 +48,11 @@ async function userFrom(request: Request) {
   const authorization = request.headers.get('authorization') || '';
   if (!/^Bearer\s+\S+$/i.test(authorization)) return null;
   const token = authorization.replace(/^Bearer\s+/i, '');
-  const result = await fetch(`${env.url}/auth/v1/user`, { headers: { apikey: env.key, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+  const result = await fetch(`${env.url}/auth/v1/user`, { headers: { apikey: env.publicKey, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
   if (!result.ok) return null;
   const user = await result.json();
-  const adminResult = await fetch(`${env.url}/rest/v1/rpc/ashtra_school_is_admin`, { method: 'POST', headers: { apikey: env.key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) });
+  if (!user?.id || !user.email_confirmed_at) return null;
+  const adminResult = await fetch(`${env.url}/rest/v1/rpc/ashtra_school_is_admin`, { method: 'POST', headers: { apikey: env.publicKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) });
   return adminResult.ok && (await adminResult.json()) === true ? { id: user.id, token } : null;
 }
 async function connection() { return await rpc('ashtra_google_calendar_private', { p_action: 'connection_get', p_input: {} }); }
@@ -85,13 +95,65 @@ async function syncLesson(input: Record<string, unknown>) {
   return { synced: true, event_id: event.id };
 }
 
+// Google redirects and the public schedule do not carry a Supabase user JWT.
+// All other routes authenticate their caller before reading or mutating private data.
+async function availability(params: URLSearchParams, origin: string | null) {
+  const school = params.get('school') || 'english';
+  const from = params.get('from') || null;
+  const days = Number(params.get('days') || 28);
+  if (!['english', 'portuguese'].includes(school) || !Number.isInteger(days) || days < 1 || days > 31 ||
+      (from && !/^\d{4}-\d{2}-\d{2}$/.test(from))) {
+    return response({ error: 'Invalid schedule request' }, 400, origin);
+  }
+  const rows: Array<{starts_at: string; ends_at: string}> = [];
+  const signal = AbortSignal.timeout(8000);
+  for (let page = 0; page < 24; page++) {
+    const url = new URL(env.url + '/rest/v1/rpc/ashtra_lesson_availability');
+    url.searchParams.set('limit', '1000');
+    url.searchParams.set('offset', String(rows.length));
+    const result = await fetch(url, {
+      method: 'POST', redirect: 'error', headers: databaseHeaders(env.publicKey),
+      body: JSON.stringify({ p_school: school, p_from: from, p_days: days }), signal,
+    });
+    if (!result.ok) return response({ error: 'Schedule unavailable' }, 502, origin);
+    const batch = await result.json();
+    if (!Array.isArray(batch)) throw new Error('Invalid schedule');
+    rows.push(...batch);
+    if (batch.length < 1000) break;
+    if (page === 23) throw new Error('Schedule is too large');
+  }
+  const active = rows.filter(row => Date.parse(row.starts_at) > Date.now() &&
+    Date.parse(row.ends_at) > Date.parse(row.starts_at));
+  if (!active.length) return response({ slots: [], calendar_checked: false }, 200, origin);
+  // Published teaching hours are preferences only if free/busy cannot be verified.
+  // Never return event data, calendar identifiers, error details or OAuth fields.
+  try {
+    const access = await liveAccessToken();
+    const start = active.reduce((min, row) => Math.min(min, Date.parse(row.starts_at)), Infinity);
+    const end = active.reduce((max, row) => Math.max(max, Date.parse(row.ends_at)), -Infinity);
+    const busy = await queryFreeBusy({
+      accessToken: access.token, calendarId: access.calendarId,
+      timeMin: new Date(start).toISOString(), timeMax: new Date(end).toISOString(),
+    });
+    const slots = active.filter(row => !busy.some((interval: { start: string; end: string }) =>
+      Date.parse(row.starts_at) < Date.parse(interval.end) && Date.parse(row.ends_at) > Date.parse(interval.start)));
+    return response({ slots, calendar_checked: true }, 200, origin);
+  } catch {
+    return response({ slots: active, calendar_checked: false }, 200, origin);
+  }
+}
+
 Deno.serve(async (request) => {
   const origin = request.headers.get('origin');
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
   const url = new URL(request.url);
   try {
     if (!env.url || !env.key) return response({ error: 'Calendar service is not configured' }, 503, origin);
-    if (url.pathname.endsWith('/callback')) {
+    const callback = url.pathname.endsWith('/callback');
+    if (!callback && origin && !allowedOrigins.has(origin))
+      return response({ error: 'Origin not allowed' }, 403, origin);
+    if (callback) {
+      if (request.method !== 'GET') return response({ error: 'Method not allowed' }, 405, origin);
       const error = url.searchParams.get('error');
       const code = url.searchParams.get('code');
       const state = url.searchParams.get('state') || '';
@@ -99,7 +161,13 @@ Deno.serve(async (request) => {
       const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(state))), (byte) => byte.toString(16).padStart(2, '0')).join('');
       const consumed = await rpc('ashtra_google_calendar_private', { p_action: 'state_consume', p_input: { state_digest: digest } });
       if (!consumed.user_id) return redirect('https://ash-tra.com/school-admin/?calendar=expired');
+      if (!env.clientId || !env.clientSecret || !env.redirectUri)
+        return redirect('https://ash-tra.com/school-admin/?calendar=failed');
       const token = await exchangeAuthorizationCode({ code, clientId: env.clientId, clientSecret: env.clientSecret, redirectUri: env.redirectUri });
+      const granted = new Set(token.scope.split(/\s+/));
+      if (!granted.has('https://www.googleapis.com/auth/calendar.events') ||
+          !granted.has('https://www.googleapis.com/auth/calendar.events.freebusy'))
+        return redirect('https://ash-tra.com/school-admin/?calendar=missing-scopes');
       const who = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: `Bearer ${token.accessToken}` }, signal: AbortSignal.timeout(8000) });
       const profile = who.ok ? await who.json() : {};
       if (String(profile.email || '').toLowerCase() !== env.ownerEmail.toLowerCase() || profile.email_verified !== true) return redirect('https://ash-tra.com/school-admin/?calendar=wrong-account');
@@ -113,23 +181,10 @@ Deno.serve(async (request) => {
       } });
       return redirect('https://ash-tra.com/school-admin/?calendar=connected');
     }
-    const action = url.searchParams.get('action') || (request.method === 'POST' ? (await request.clone().json().catch(() => ({}))).action : 'status');
-    if (action === 'availability') {
-      const school = url.searchParams.get('school') || 'english';
-      const from = url.searchParams.get('from') || '';
-      const days = Number(url.searchParams.get('days') || 28);
-      const rowsResult = await fetch(`${env.url}/rest/v1/rpc/ashtra_lesson_availability`, { method: 'POST', headers: { apikey: env.key, Authorization: `Bearer ${env.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_school: school, p_from: from || null, p_days: days }), signal: AbortSignal.timeout(10000) });
-      if (!rowsResult.ok) return response({ error: 'Availability is unavailable' }, 502, origin);
-      const rows = await rowsResult.json();
-      const active = rows.filter((row: any) => Date.parse(row.ends_at) > Date.now());
-      if (!active.length) return response({ slots: [] }, 200, origin);
-      const access = await liveAccessToken();
-      const busy = await queryFreeBusy({ accessToken: access.token, calendarId: access.calendarId,
-        timeMin: active.reduce((min: number, row: any) => Math.min(min, Date.parse(row.starts_at)), Infinity),
-        timeMax: active.reduce((max: number, row: any) => Math.max(max, Date.parse(row.ends_at)), 0) });
-      const slots = active.filter((row: any) => !busy.some((interval) => Date.parse(row.starts_at) < Date.parse(interval.end) && Date.parse(row.ends_at) > Date.parse(interval.start)));
-      return response({ slots }, 200, origin);
-    }
+    const action = url.searchParams.get('action') || 'status';
+    if (action === 'availability' && request.method === 'GET')
+      return await availability(url.searchParams, origin);
+    if (request.method !== 'POST') return response({ error: 'Method not allowed' }, 405, origin);
     if (action === 'connect') {
       const user = await userFrom(request);
       if (!user) return response({ error: 'Administrator access required' }, 403, origin);
@@ -145,15 +200,18 @@ Deno.serve(async (request) => {
       return response(await rpc('ashtra_google_calendar_private', { p_action: 'status', p_input: {} }), 200, origin);
     }
     if (action === 'sync') {
-      const user = await userFrom(request);
-      const payload = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
       const internal = request.headers.get('authorization') === `Bearer ${env.key}`;
-      if (!user && !internal) return response({ error: 'Administrator access required' }, 403, origin);
+      if (!internal && !(await userFrom(request))) return response({ error: 'Administrator access required' }, 403, origin);
+      const payload = await request.json().catch(() => ({}));
+      if (!payload?.lesson_id && !payload?.checkout_handle)
+        return response({ error: 'Missing lesson reference' }, 400, origin);
       return response(await syncLesson({ lesson_id: payload.lesson_id, checkout_handle: payload.checkout_handle }), 200, origin);
     }
     return response({ error: 'Unsupported calendar action' }, 400, origin);
-  } catch (error) {
-    console.error('Google Calendar operation failed', error instanceof Error ? error.message : 'unknown');
+  } catch {
+    // OAuth errors and request URLs can contain sensitive data.
+    console.error('Google Calendar operation failed');
+    if (url.pathname.endsWith('/callback')) return redirect('https://ash-tra.com/school-admin/?calendar=failed');
     return response({ error: 'Calendar operation failed' }, 502, origin);
   }
 });

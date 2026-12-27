@@ -104,7 +104,7 @@ export async function queryFreeBusy({ accessToken, calendarId, timeMin, timeMax,
       timeZone: 'America/Sao_Paulo', items: [{ id: required(calendarId, 'calendarId') }] },
   });
   const calendar = result?.calendars?.[calendarId];
-  if (!Array.isArray(calendar?.busy)) throw new Error('Google Calendar free/busy response is incomplete');
+  if (calendar?.errors?.length || !Array.isArray(calendar?.busy)) throw new Error('Google Calendar free/busy response is incomplete');
   return calendar.busy.map((item) => {
     const from = Date.parse(item.start), to = Date.parse(item.end);
     if (!Number.isFinite(from) || !Number.isFinite(to) || from >= to)

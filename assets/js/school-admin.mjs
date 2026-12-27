@@ -399,6 +399,7 @@ if (calendarResult) {
     failed: text('Google authorisation was not completed.', 'A autorização do Google não foi concluída.'),
     expired: text('The authorisation expired. Start again.', 'A autorização expirou. Comece novamente.'),
     'wrong-account': text('Sign in to Google as team.ashtra.ai@gmail.com.', 'Entre no Google como team.ashtra.ai@gmail.com.'),
+    'missing-scopes': text('Google Calendar needs event and availability access. Reconnect to review permissions.', 'O Google Calendar precisa de acesso aos eventos e à disponibilidade. Reconecte a agenda para rever as permissões.'),
     'missing-refresh': text('Google did not provide offline access. Reconnect and approve access.', 'O Google não forneceu acesso offline. Reconecte e aprove o acesso.'),
   };
   const notice = el('admin-notice');

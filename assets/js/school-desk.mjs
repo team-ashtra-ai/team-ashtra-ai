@@ -143,9 +143,11 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   }
   async function save(action, input) {
     await rpc(action, input);
-    if ((action === 'move' || action === 'cancel') && input?.id) {
+    // Only HQ can request a live sync. A test edit must never reach the real calendar.
+    if (hq && (action === 'move' || action === 'cancel') && input?.id &&
+        data?.lessons?.some(item => item.id === input.id && item.test === false)) {
       try {
-        const sync = await request('/functions/v1/google-calendar?action=sync', { lesson_id: input.id });
+        const sync = await post('/functions/v1/google-calendar?action=sync', { lesson_id: input.id });
         if (sync.synced !== true) throw new Error('Calendar event was not synced');
       } catch {
         const notice = document.getElementById('admin-desk-notice');
