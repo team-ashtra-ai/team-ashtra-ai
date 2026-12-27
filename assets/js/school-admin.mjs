@@ -1,3 +1,4 @@
+import * as account from './account.mjs';
 const API = 'https://girhytnjqizlklfpynkk.supabase.co';
 const PUBLISHABLE_KEY = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
 const TIME_ZONE = 'America/Sao_Paulo';
@@ -338,13 +339,17 @@ function zonedLocalToIso(value) {
   return new Date(guess).toISOString();
 }
 
-el('admin-login').addEventListener('submit', async (event) => {
+account.mount();
+el('admin-login').addEventListener('submit', event => {
   event.preventDefault();
+  signIn();
+});
+async function signIn(restored) {
   const button = el('admin-sign-in');
   button.disabled = true;
   setNotice(text('Signing in…', 'Entrando…'));
   try {
-    const session = await request('/auth/v1/token?grant_type=password', {
+    const session = restored || await request('/auth/v1/token?grant_type=password', {
       email: el('admin-email').value.trim(),
       password: el('admin-password').value,
     }, '');
@@ -357,6 +362,8 @@ el('admin-login').addEventListener('submit', async (event) => {
     const allowed = await request('/rest/v1/rpc/ashtra_school_is_admin', {}, accessToken);
     if (allowed !== true) throw new Error('not authorised');
     await refreshTeachers();
+    if (!restored) await account.persist(session);
+    el('admin-login').reset();
     el('admin-gate').hidden = true;
     el('admin-desk').hidden = false;
     await refreshCalendarStatus();
@@ -375,7 +382,7 @@ el('admin-login').addEventListener('submit', async (event) => {
   } finally {
     button.disabled = false;
   }
-});
+}
 
 el('calendar-connect')?.addEventListener('click', async (event) => {
   const button = event.currentTarget;
@@ -409,6 +416,7 @@ if (calendarResult) {
 
 el('admin-sign-out').addEventListener('click', () => {
   const saved = accessToken;
+  account.forget();
   clearSession();
   setNotice(text('You have signed out.', 'Você saiu da conta.'));
   if (saved) request('/auth/v1/logout?scope=local', {}, saved).catch(() => {});
@@ -505,4 +513,7 @@ window.addEventListener('pagehide', () => {
   accessToken = '';
 });
 
+el('admin-sign-in').disabled = true;
+const restored = await account.resume();
+if (restored) await signIn(restored);
 el('admin-sign-in').disabled = false;

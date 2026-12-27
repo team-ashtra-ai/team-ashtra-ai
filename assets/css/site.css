@@ -12499,3 +12499,29 @@ dialog.sd-room::backdrop {background:#0a1721de}
 .sd-room canvas {background:white;border:1px solid #987e5c;touch-action:none;width:100%;cursor:crosshair}
 .sd-room .sd-stage:has(section[hidden]) {grid-template-columns:1fr}
 @media(max-width:52rem){.sd-room .sd-stage{grid-template-columns:minmax(0,1fr)}}
+
+/* Shared private account controls */
+#account-tools:not([hidden]) { display:grid; gap:.35rem; margin-block:1rem; }
+#account-tools button {
+  justify-self:start; padding:.45rem 0; min-height:44px; border:0; background:none;
+  color:#e1c495; text-decoration:underline; text-underline-offset:.22em;
+  font:inherit; text-align:left; white-space:normal; cursor:pointer;
+}
+#account-tools .account-check, .account-setup label.account-check {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; font-size:1rem;
+}
+#account-tools .account-check input, .account-setup label.account-check input {
+  display:inline-block; width:1.25rem; height:1.25rem; min-height:0; margin:0; accent-color:#c5a574;
+}
+:is(#gate,#admin-gate) .account-secret input { padding-right:3.1rem; }
+:is(#gate,#admin-gate) .account-field { position:relative; display:grid; min-width:0; }
+:is(#gate,#admin-gate) .account-field label { margin:0; }
+:is(#gate,#admin-gate) button.account-eye {
+  position:absolute; bottom:1px; right:1px; display:grid; place-items:center;
+  padding:0; margin:0; width:44px; height:44px; min-height:0; border:0;
+  background:transparent; color:inherit; cursor:pointer;
+}
+:is(#gate,#admin-gate) button.account-eye[aria-pressed=true] { color:#e1c495; }
+:is(#gate,#admin-gate) button:focus-visible { outline:2px solid #e1c495; outline-offset:2px; }
+:is(#gate,#admin-gate) [hidden] { display:none !important; }
+.account-setup button[type=submit] { background:#c5a574; color:#18121b; min-height:44px; cursor:pointer; }

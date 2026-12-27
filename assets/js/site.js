@@ -112,7 +112,7 @@
       note.textContent = valid ? (value ? copy.valid : '') : messageFor(field);
     };
     const setup = (form) => {
-      if (seen.has(form) || form.id === 'study-request') return;
+      if (seen.has(form) || form.matches('#login, .account-setup, #study-request')) return;
       seen.add(form);
       form.addEventListener('focusin', (event) => {
         if (event.target.matches?.('input, select, textarea') && !event.target.disabled && event.target.type !== 'hidden')
@@ -309,7 +309,7 @@
   }
   if (campus && isPublic) shellReady.then((markup) => installCampusNavigation(markup) && initNavigation());
   else if (isPublic) initNavigation();
-  if (campus) runCampus();
+  if (campus) runCampus(await import('/assets/js/account.mjs'));
   if (!isPublic) return;
 
   // One shared signature marks editorial sections and individual reading cards.
@@ -2177,7 +2177,7 @@
   })();
 
   /* Campus. Keep authentication, staff work and billing inside this function. */
-  function runCampus() {
+  function runCampus(account) {
     'use strict';
     const api = config.api;
     const key = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
@@ -2474,8 +2474,11 @@
       label.append(registration, text);
       el('enter').before(label);
     }
-    el('login').onsubmit = async (e) => {
+    el('login').onsubmit = e => {
       e.preventDefault();
+      signIn();
+    };
+    async function signIn(restored) {
       el('enter').disabled = true;
       say(t('Signing in…', 'Entrando…'));
       try {
@@ -2486,18 +2489,19 @@
           registration.checked = false;
           registration.onchange();
         }
-        const session = await post('/auth/v1/token?grant_type=password', {
+        const session = restored || await post('/auth/v1/token?grant_type=password', {
           email: el('email').value.trim(),
           password: el('password').value,
         });
         keepSession(session);
-        el('login').reset();
         if (claim) {
           await post('/rest/v1/rpc/ashtra_school_desk', {p_action:'claim', p_input:{id:claim}});
           claim = '';
           registration?.parentElement.remove();
         }
         await refresh();
+        if (!restored) await account.persist(session);
+        el('login').reset();
         loadSchoolDesk();
         el('gate').hidden = true;
         el('logout').hidden = el('desk').hidden = false;
@@ -2511,8 +2515,9 @@
       } finally {
         el('enter').disabled = false;
       }
-    };
+    }
     el('logout').onclick = () => {
+      account.forget();
       const saved = token;
       clear();
       post('/auth/v1/logout?scope=local', {}, saved).catch(() => {});
@@ -3127,7 +3132,12 @@
       }
     };
     translate();
-    el('enter').disabled = false;
+    account.mount();
+    if (claim) el('enter').disabled = false;
+    else account.resume().then(session => {
+      if (session) signIn(session);
+      else el('enter').disabled = false;
+    });
 
     // Build the signed-in directory from the same route groups as the public shell.
     // Portal links switch views in place so the in-memory session is retained.

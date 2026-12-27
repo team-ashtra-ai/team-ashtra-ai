@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/turnstile"],
+  "include": ["/api/turnstile", "/api/session"],
   "exclude": []
 }

@@ -165,7 +165,7 @@ def dispatch(route):
 def sign_in(page, language="en"):
     page.locator("#admin-email").fill("school-admin@example.invalid")
     page.locator("#admin-password").fill("synthetic-password")
-    page.locator("#admin-login").get_by_role("button").click()
+    page.locator("#admin-sign-in").click()
     page.wait_for_function(
         "() => !document.querySelector('#admin-desk').hidden || !document.querySelector('#admin-sign-in').disabled"
     )
@@ -264,7 +264,7 @@ def run():
         sign_in_denied = False
         page.locator("#admin-email").fill("school-admin@example.invalid")
         page.locator("#admin-password").fill("synthetic-password")
-        page.locator("#admin-login").get_by_role("button").click()
+        page.locator("#admin-sign-in").click()
         page.get_by_text("Não foi possível entrar ou esta conta ainda não foi autorizada para administrar a escola.").wait_for()
         assert page.locator("#admin-desk").is_hidden()
         sign_in_denied = True
