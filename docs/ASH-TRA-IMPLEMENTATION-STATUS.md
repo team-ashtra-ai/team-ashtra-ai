@@ -52,3 +52,11 @@ Each row gives the dependency, completion criterion, current implementation and 
 ## Continuation
 
 Current work is FORM-01 and MAIL-01. Verify Turnstile on an approved submission, then configure PAY-01 in the isolated sandbox only. If the public build fails, keep the last good Pages deployment and correct the build before retrying. Roll back a frontend change with a normal revert and verify release.json. Database or Edge changes need their own verification and recovery procedure.
+
+## 27 December, verification service
+
+Release 14 is commit 1f1f77f. Cloudflare reported production success. Both release files, JS modules, downloads and sampled assets matched. Source files were absent from the filtered build. The application never receives live card data.
+
+Release 15 adds functions/api/turnstile.js, _routes.json, supabase/functions/_shared/turnstile.mjs and scripts/backend/school/turnstile.test.mjs. It updates the Pages build, release marker, intake, campus-access and lesson-checkout entrypoints. Production Pages holds the matching widget secret in an encrypted binding. Only the verification token crosses the server boundary. Intake accepts a matching action and origin after verification. A missing binding, redirect or non-JSON response fails closed. Direct verification remains available to installations with a local Edge secret. The only public form destination remains intake. The build passed 42 Node checks and the three changed Edge entrypoints passed Deno checks. Next verify the Pages route, update the functions and check an invalid submission without making a lead.
+
+MAIL-01 provider evidence is one explicitly approved test delivered to the school inbox. The approved sender ran locally with an isolated approval queue and the authenticated Resend transport. A duplicate was refused. Resend returned delivered. This does not prove hosted delivery. Server configuration diagnostics for v15 found Resend and database keys present but ASHTRA_AUTOMATION_TOKEN and ASHTRA_RESEND_FROM absent. Sender used in the isolated test was ASH-TRA <school@ash-tra.com>. The approved reply-to inbox is unchanged. No other mail was sent.

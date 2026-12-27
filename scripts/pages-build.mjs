@@ -4,7 +4,7 @@ import {copyFileSync,existsSync,lstatSync,mkdirSync,mkdtempSync,renameSync,rmSyn
 import {dirname,join} from 'node:path';
 import assert from 'node:assert/strict';
 
-const root = new Set(['index.html','404.html','_redirects','_headers','release.json','robots.txt',
+const root = new Set(['index.html','404.html','_redirects','_headers','_routes.json','release.json','robots.txt',
   'sitemap.xml','site.webmanifest','llms.txt','BingSiteAuth.xml','favicon.ico','blog/feed.xml','pt-br/blog/feed.xml']);
 // These nine downloads are constructed by Brand Studio at runtime. Keep archives
 // and contact cards restricted to their reviewed paths.
@@ -15,13 +15,13 @@ const downloads = ['parent', 'english', 'portuguese'].flatMap(school => [
 export function publishable(path) {
   if(downloads.includes(path)) return true;
   if(root.has(path)) return true;
-  if(!/^[a-z0-9_]/i.test(path) || /(^|\/)\.|\\|(^|\/)(scripts|supabase|docs|storage|screenshots|node_modules|tests)(\/|$)/i.test(path))return false;
+  if(!/^[a-z0-9_]/i.test(path) || /(^|\/)\.|\\|(^|\/)(functions|scripts|supabase|docs|storage|screenshots|node_modules|tests)(\/|$)/i.test(path))return false;
   if(/^(assets|media|downloads)\//.test(path))
     return /\.(css|m?js|json|html|png|webp|avif|jpe?g|gif|svg|ico|woff2?|ttf|otf|pdf|mp4|webm|mp3|ogg|vtt|txt|webmanifest)$/i.test(path);
   return /^([a-z0-9-]+\/)+index\.html$/i.test(path);
 }
 if(process.argv.includes('--self-test')){
-  for(const name of ['.env','assets/.env','scripts/private.js','supabase/functions/a/index.html','docs/index.html','node_modules/a/index.html','assets/test.sql','assets/test.zip','assets/private.vcf','assets/brand/downloads/backup.zip','assets/../private.js','storage/index.html','package.json'])assert(!publishable(name),name);
+  for(const name of ['.env','assets/.env','functions/api/turnstile.js','functions/api/index.html','scripts/private.js','supabase/functions/a/index.html','docs/index.html','node_modules/a/index.html','assets/test.sql','assets/test.zip','assets/private.vcf','assets/brand/downloads/backup.zip','assets/../private.js','storage/index.html','package.json'])assert(!publishable(name),name);
   for(const name of [...downloads,'index.html','pt-br/book/index.html','assets/js/site.js','assets/js/school-admin.mjs','media/world/photo.avif','_headers'])assert(publishable(name),name);
   console.log('Public output policy checks passed.');
 } else {

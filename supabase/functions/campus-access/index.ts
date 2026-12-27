@@ -1,3 +1,4 @@
+import { verificationConfigured } from '../_shared/turnstile.mjs';
 // Account activation is separate from the private classroom invitation. No
 // user address, proof, password, account ID or provider response is logged.
 import { serviceKey, databaseHeaders } from '../_shared/credentials.mjs';
@@ -52,7 +53,7 @@ Deno.serve(async (request: Request) => {
       );
       if (!admin.ok || (await admin.json()) !== true) return reply(403);
       return reply(200, {
-        turnstile: Boolean(read('TURNSTILE_SECRET_KEY')),
+        turnstile: await verificationConfigured(host, read('TURNSTILE_SECRET_KEY')),
         testCheckout: read('ASHTRA_STRIPE_TEST_BOOKING_ENABLED') === 'true',
         testKey: Boolean(read('ASHTRA_STRIPE_TEST_KEY')?.startsWith('sk_test_')),
         webhook: Boolean(read('ASHTRA_STRIPE_TEST_SIGNING_SECRET')?.startsWith('whsec_')),

@@ -1,8 +1,9 @@
+import { verifyChallenge } from "../_shared/turnstile.mjs";
 import { serviceKey, databaseHeaders } from "../_shared/credentials.mjs";
 import { buildLessonHoldRequest } from "./lesson-booking.mjs";
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (request: Request) => Promise<Response>): void };
 // ASH-TRA public intake with Turnstile-gated lesson holds.
-// Requires a server database credential and TURNSTILE_SECRET_KEY in Edge secrets.
+// Requires a server database credential and Turnstile in production Pages or Edge secrets.
 // Public lesson intake is test-only, default-off, and creates an isolated test reservation.
 // It requires ASHTRA_STRIPE_TEST_BOOKING_ENABLED=true and both Stripe test secrets.
 // Deploy only to Supabase project girhytnjqizlklfpynkk, verify_jwt=false.
@@ -101,9 +102,9 @@ Deno.serve(async (request: Request) => {
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
   const key = serviceKey((name: string) => Deno.env.get(name));
   const endpoint = Deno.env.get("SUPABASE_URL");
-  if (!turnstileSecret || !key || !endpoint) {
+  if (!key || !endpoint) {
     // Operator logs only. Never include credentials, tokens or applicant data.
-    console.warn("Intake unavailable", { missingTurnstile: !turnstileSecret, missingDatabase: !key || !endpoint });
+    console.warn("Intake unavailable", { missingDatabase: !key || !endpoint });
     return reply(503, { error: "Service not configured" }, origin);
   }
   if (source === "lesson" &&
@@ -114,16 +115,9 @@ Deno.serve(async (request: Request) => {
        !(Deno.env.get("ASHTRA_STRIPE_TEST_SIGNING_SECRET") || "").startsWith("whsec_")))
     return reply(503, { error: "Lesson checkout is not configured" }, origin);
   try {
-    const checked = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      redirect: "error",
-      body: new URLSearchParams({ secret: turnstileSecret, response: token }),
-      signal: AbortSignal.timeout(7000),
-    });
-    if (!checked.ok) return reply(503, { error: "Verification unavailable" }, origin);
-    const proof = await checked.json() as { success?: boolean; hostname?: string; action?: string };
-    if (proof.success !== true || proof.action !== "student_intake" || proof.hostname !== new URL(origin).hostname)
-      return reply(403, { error: "Verification failed" }, origin);
+    const verdict = await verifyChallenge(endpoint, turnstileSecret, token, origin);
+    if (verdict === 503) return reply(503, { error: "Verification unavailable" }, origin);
+    if (verdict !== 200) return reply(403, { error: "Verification failed" }, origin);
     if (source === "lesson") {
       if (!lessonRequest) return reply(400, { error: "Valid teacher and lesson time required" }, origin);
       const held = await fetch(new URL("/rest/v1/rpc/ashtra_create_lesson_hold", endpoint), {
