@@ -189,7 +189,11 @@ try {
   ], { env: psqlEnv });
   checked('psql', [
     '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227004600_school_admin_teacher_management.sql')
+    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227010106_school_admin_teacher_management.sql')
+  ], { env: psqlEnv });
+  checked('psql', [
+    '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227010752_school_admin_invoker_rls.sql')
   ], { env: psqlEnv });
   checked('psql', [
     '-h', '127.0.0.1', '-p', String(port), '-U', 'postgres', '-d', 'postgres',
@@ -209,6 +213,7 @@ try {
       IF NOT public.ashtra_school_is_admin()
          OR pg_catalog.jsonb_array_length(
               public.ashtra_school_admin('list', '{}'::jsonb)->'teachers') < 1
+         OR (SELECT count(*) FROM ashtra_school.teachers) < 1
          OR (SELECT count(*) FROM ashtra_school.school_admins) <> 1 THEN
         RAISE EXCEPTION 'The mapped admin could not read its own grant or teacher configuration';
       END IF;
@@ -217,7 +222,8 @@ try {
       PERFORM pg_catalog.set_config('request.jwt.claims',
         '{"sub":"90000000-0000-4000-8000-000000000002","iat":1000}', false);
       IF public.ashtra_school_is_admin()
-         OR (SELECT count(*) FROM ashtra_school.school_admins) <> 0 THEN
+         OR (SELECT count(*) FROM ashtra_school.school_admins) <> 0
+         OR (SELECT count(*) FROM ashtra_school.teachers) <> 0 THEN
         RAISE EXCEPTION 'An unmapped account read another user’s admin grant';
       END IF;
       BEGIN

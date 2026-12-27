@@ -1,0 +1,260 @@
+"""Synthetic browser checks for the bilingual, allowlist-gated school admin."""
+from copy import deepcopy
+from fnmatch import fnmatch
+from pathlib import Path
+from urllib.parse import urlsplit
+import mimetypes
+import os
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+WIDTHS = [320, 390, 768, 1024, 1440, 1920, 2560, 3440]
+TEACHER_ID = "40000000-0000-4000-8000-000000000001"
+EXCEPTION_ID = "50000000-0000-4000-8000-000000000001"
+NEW_TEACHER_ID = "40000000-0000-4000-8000-000000000002"
+
+teacher = {
+    "id": TEACHER_ID,
+    "school": "english",
+    "slug": "synthetic-teacher",
+    "display_name": "Synthetic Teacher",
+    "active": True,
+    "rate_currency": "USD",
+    "rate_cents": 2500,
+    "programmes": ["english-conversation"],
+    "weekly": [
+        {"weekday": day, "opens": "07:00", "closes": "18:00"}
+        for day in range(1, 6)
+    ],
+    "exceptions": [],
+}
+teachers = [deepcopy(teacher)]
+calls = []
+deny_admin = False
+
+
+def copy_data(value):
+    return deepcopy(value)
+
+
+def check_no_overflow(page, width):
+    metrics = page.evaluate("""() => ({
+      viewport: window.innerWidth,
+      root: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth
+    })""")
+    assert metrics["root"] <= metrics["viewport"] + 1, f"root overflow at {width}px: {metrics}"
+    assert metrics["body"] <= metrics["viewport"] + 1, f"body overflow at {width}px: {metrics}"
+
+
+def fulfil_local(route, url):
+    path = url.path.lstrip("/") or "index.html"
+    source = ROOT / path
+    if source.is_dir():
+        source /= "index.html"
+    if not source.is_file():
+        route.fulfill(status=404, body="Not found")
+        return
+    headers = {"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"}
+    if source.name == "index.html":
+        pattern = None
+        policy = None
+        for line in (ROOT / "_headers").read_text(encoding="utf-8").splitlines():
+            if line.startswith("/"):
+                pattern = line.strip()
+                continue
+            if not pattern or not fnmatch(url.path, pattern):
+                continue
+            directive = line.strip()
+            if directive == "! Content-Security-Policy":
+                policy = None
+            elif directive.startswith("Content-Security-Policy:"):
+                policy = directive.split(":", 1)[1].strip()
+        if policy:
+            headers["Content-Security-Policy"] = policy
+    route.fulfill(
+        path=source,
+        content_type=mimetypes.guess_type(str(source))[0] or "application/octet-stream",
+        headers=headers,
+    )
+
+
+def dispatch(route):
+    global teachers
+    request = route.request
+    url = urlsplit(request.url)
+    if url.hostname == "ash-tra.com":
+        fulfil_local(route, url)
+        return
+    assert url.hostname == "girhytnjqizlklfpynkk.supabase.co", request.url
+    cors = {
+        "Access-Control-Allow-Origin": "https://ash-tra.com",
+        "Access-Control-Allow-Headers": "apikey,authorization,content-type",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Max-Age": "600",
+    }
+    if request.method == "OPTIONS":
+        route.fulfill(status=204, headers=cors)
+        return
+    if url.path == "/auth/v1/token":
+        route.fulfill(json={"access_token": "synthetic-admin-token", "expires_in": 900}, headers=cors)
+        return
+    if url.path == "/auth/v1/logout":
+        route.fulfill(status=204, headers=cors)
+        return
+    if url.path == "/rest/v1/rpc/ashtra_school_is_admin":
+        route.fulfill(json=not deny_admin, headers=cors)
+        return
+    if url.path == "/rest/v1/rpc/ashtra_school_admin":
+        payload = request.post_data_json
+        action = payload["p_action"]
+        data = payload["p_input"]
+        calls.append((action, copy_data(data)))
+        if action == "list":
+            route.fulfill(json={"teachers": copy_data(teachers)}, headers=cors)
+            return
+        if action == "save_teacher":
+            saved = copy_data(data)
+            saved["exceptions"] = []
+            if saved.get("id"):
+                saved["id"] = TEACHER_ID
+                for index, item in enumerate(teachers):
+                    if item["id"] == TEACHER_ID:
+                        teachers[index] = saved
+                        break
+            else:
+                saved["id"] = NEW_TEACHER_ID
+                teachers.append(saved)
+            route.fulfill(json={"id": saved["id"], "saved": True}, headers=cors)
+            return
+        if action == "add_exception":
+            exception = {"id": EXCEPTION_ID, **copy_data(data)}
+            for item in teachers:
+                if item["id"] == data["teacher_id"]:
+                    item["exceptions"].append(exception)
+            route.fulfill(json={"id": EXCEPTION_ID, "saved": True}, headers=cors)
+            return
+        if action == "delete_exception":
+            for item in teachers:
+                item["exceptions"] = [x for x in item["exceptions"] if x["id"] != data["id"]]
+            route.fulfill(json={"id": data["id"], "deleted": True}, headers=cors)
+            return
+    raise AssertionError(f"Unexpected request: {request.method} {request.url}")
+
+
+def sign_in(page, language="en"):
+    page.locator("#admin-email").fill("school-admin@example.invalid")
+    page.locator("#admin-password").fill("synthetic-password")
+    page.locator("#admin-login").get_by_role("button").click()
+    page.wait_for_function(
+        "() => !document.querySelector('#admin-desk').hidden || !document.querySelector('#admin-sign-in').disabled"
+    )
+    assert page.locator("#admin-desk").is_visible(), page.locator("#admin-notice").inner_text()
+    assert page.locator("#admin-gate").is_hidden()
+    assert page.locator("#teacher-list .school-admin-teacher-card").count() >= 1
+    if language == "pt":
+        assert page.locator("#desk-title").inner_text() == "Professores e disponibilidade"
+
+
+def run():
+    global deny_admin
+    chrome = os.environ.get("CHROMIUM_BIN") or shutil.which("google-chrome") or shutil.which("chromium")
+    if not chrome:
+        raise RuntimeError("Set CHROMIUM_BIN to an installed Chromium or Chrome executable")
+    errors = []
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=chrome, headless=True, args=["--no-sandbox"])
+        context = browser.new_context(viewport={"width": 1280, "height": 960})
+        context.route("**/*", dispatch)
+        page = context.new_page()
+        page.set_default_timeout(5000)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("console", lambda message: errors.append("console: " + message.text) if message.type == "error" else None)
+        page.on(
+            "requestfailed",
+            lambda request: errors.append("request: " + request.url)
+            if "/auth/v1/logout" not in request.url else None,
+        )
+        page.goto("https://ash-tra.com/school-admin/", wait_until="networkidle")
+        assert page.locator("#admin-gate").is_visible()
+        for width in WIDTHS:
+            page.set_viewport_size({"width": width, "height": 960})
+            check_no_overflow(page, width)
+        try:
+            sign_in(page)
+        except AssertionError as error:
+            raise AssertionError(f"{error}; browser errors: {errors}") from error
+        for width in WIDTHS:
+            page.set_viewport_size({"width": width, "height": 1000})
+            check_no_overflow(page, width)
+
+        page.get_by_role("button", name="Edit teacher").click()
+        page.wait_for_timeout(100)
+        assert page.locator("#teacher-editor").is_visible(), f"editor did not open: {errors}"
+        for width in WIDTHS:
+            page.set_viewport_size({"width": width, "height": 1100})
+            check_no_overflow(page, width)
+        page.locator("#teacher-rate").fill("2700")
+        page.locator("#teacher-programmes").fill("english-conversation, ielts-preparation")
+        page.locator('.school-admin-day[data-weekday="2"] .school-admin-day-add').click()
+        page.locator("#teacher-form").get_by_role("button", name="Save changes").click()
+        page.get_by_text("Teacher settings saved.").wait_for()
+        saved = [data for action, data in calls if action == "save_teacher" and data.get("id")]
+        assert saved and saved[-1]["rate_cents"] == 2700
+        assert len([window for window in saved[-1]["weekly"] if window["weekday"] == 2]) == 2
+
+        page.locator("#exception-kind").select_option("unavailable")
+        page.locator("#exception-start").fill("2099-01-08T10:00")
+        page.locator("#exception-end").fill("2099-01-08T11:00")
+        page.locator("#exception-reason").fill("Synthetic browser test")
+        page.locator("#exception-form").get_by_role("button", name="Add date change").click()
+        page.get_by_text("Date change saved.").wait_for()
+        added = [data for action, data in calls if action == "add_exception"]
+        assert added and added[-1]["starts_at"].startswith("2099-01-08T13:00:00")
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.locator(".school-admin-exception-row button").click()
+        page.get_by_text("Date change removed.").wait_for()
+        assert any(action == "delete_exception" for action, _ in calls)
+
+        page.get_by_role("button", name="Add teacher").click()
+        page.locator("#teacher-name").fill("Synthetic Second Teacher")
+        assert page.locator("#teacher-slug").input_value() == "synthetic-second-teacher"
+        page.locator("#teacher-programmes").fill("english-conversation")
+        page.locator("#teacher-form").get_by_role("button", name="Save teacher").click()
+        page.get_by_text("Teacher settings saved.").wait_for()
+        created = [data for action, data in calls if action == "save_teacher" and not data.get("id")]
+        assert created and created[-1]["active"] is False
+        assert page.locator("#teacher-list .school-admin-teacher-card").count() == 2
+        assert page.evaluate("localStorage.length") == 0
+
+        page.get_by_role("button", name="Sign out").click()
+        assert page.locator("#admin-gate").is_visible()
+        assert page.locator("#admin-desk").is_hidden()
+
+        deny_admin = True
+        page.goto("https://ash-tra.com/pt-br/school-admin/", wait_until="networkidle")
+        sign_in_denied = False
+        page.locator("#admin-email").fill("school-admin@example.invalid")
+        page.locator("#admin-password").fill("synthetic-password")
+        page.locator("#admin-login").get_by_role("button").click()
+        page.get_by_text("Não foi possível entrar ou esta conta ainda não foi autorizada para administrar a escola.").wait_for()
+        assert page.locator("#admin-desk").is_hidden()
+        sign_in_denied = True
+        assert sign_in_denied
+
+        deny_admin = False
+        page.goto("https://ash-tra.com/pt-br/school-admin/", wait_until="networkidle")
+        sign_in(page, "pt")
+        for width in WIDTHS:
+            page.set_viewport_size({"width": width, "height": 1000})
+            check_no_overflow(page, width)
+        assert not errors, errors
+        browser.close()
+    print("School admin EN/PT, allowlist denial, teacher edits, exception management and eight viewport widths passed")
+
+
+if __name__ == "__main__":
+    run()

@@ -104,6 +104,10 @@
     brandStudio();
     return;
   }
+  if (root.hasAttribute('data-school-admin')) {
+    await import('/assets/js/school-admin.mjs');
+    return;
+  }
   if (!campus && !isPublic) return;
 
   // Load only trusted local fragments. On failure the HTML still has direct links,

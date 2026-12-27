@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -68,6 +69,31 @@ def main() -> None:
                 args=["--no-sandbox"],
             )
             page = browser.new_page(viewport={"width": 1440, "height": 1000})
+            browser_errors = []
+            page.on("pageerror", lambda error: browser_errors.append(str(error)))
+            page.on(
+                "console",
+                lambda message: browser_errors.append("console: " + message.text)
+                if message.type == "error" else None,
+            )
+
+            header_text = (ROOT / "_headers").read_text(encoding="utf-8")
+            public_policy = re.search(
+                r"(?m)^\s+Content-Security-Policy:\s*(.+)$", header_text,
+            )
+            assert public_policy, "Default public CSP is missing"
+            public_csp = public_policy.group(1).strip()
+
+            def add_public_csp(route):
+                response = route.fetch()
+                headers = response.headers
+                headers["content-security-policy"] = public_csp
+                route.fulfill(response=response, headers=headers)
+
+            page.route(
+                re.compile(re.escape(base) + r"/(?:pt-br/)?(?:availability|book|(?:english|portuguese)/contact)/"),
+                add_public_csp,
+            )
 
             def availability(route):
                 request = route.request
@@ -85,8 +111,6 @@ def main() -> None:
                 route.fulfill(status=200, headers=headers, json=output)
 
             page.route("**/rest/v1/rpc/ashtra_lesson_availability", availability)
-            errors = []
-            page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(base + "/availability/", wait_until="networkidle")
             page.locator("[data-lesson-results] .lesson-slot").first.wait_for()
             assert page.locator("[data-lesson-results] .lesson-slot").count() == 2
@@ -182,7 +206,7 @@ def main() -> None:
                     assert dimensions["main"] <= dimensions["mainClient"] + 1, f"{path} main overflows at {width}px: {dimensions}"
                     if path == "/pt-br/availability/" and width == 320:
                         page.screenshot(path="/tmp/ashtra-availability-320.png", full_page=True)
-            assert not errors, "Browser errors: " + "; ".join(errors)
+            assert not browser_errors, "Browser errors: " + "; ".join(browser_errors)
             browser.close()
         print("Lesson availability browser smoke passed: timezone changes, selected lesson, no Portuguese fixtures, bilingual routes and 8 viewport widths.")
     finally:

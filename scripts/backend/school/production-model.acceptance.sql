@@ -487,6 +487,9 @@ BEGIN
      OR pg_catalog.has_table_privilege('anon', 'ashtra_school.school_admins', 'SELECT')
      OR pg_catalog.has_table_privilege('service_role', 'ashtra_school.school_admins', 'SELECT')
      OR NOT pg_catalog.has_table_privilege('authenticated', 'ashtra_school.school_admins', 'SELECT')
+     OR pg_catalog.has_table_privilege('anon', 'ashtra_school.teachers', 'SELECT')
+     OR pg_catalog.has_table_privilege('service_role', 'ashtra_school.teachers', 'SELECT')
+     OR NOT pg_catalog.has_table_privilege('authenticated', 'ashtra_school.teachers', 'SELECT')
      OR pg_catalog.has_function_privilege('service_role',
        'ashtra_school.reserve_lesson(uuid,uuid,uuid,text,timestamptz)', 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon', 'public.ashtra_school_is_admin()', 'EXECUTE')
@@ -510,6 +513,15 @@ BEGIN
      OR NOT pg_catalog.has_function_privilege('service_role',
        'public.ashtra_create_lesson_hold(uuid,text,text,text,boolean,jsonb,text,uuid,text,timestamptz)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Private schema grants were exposed';
+  END IF;
+  IF coalesce((SELECT prosecdef FROM pg_catalog.pg_proc
+                WHERE oid = 'public.ashtra_school_admin(text,jsonb)'::regprocedure), true)
+     OR (SELECT count(*) FROM pg_catalog.pg_policies
+          WHERE schemaname = 'ashtra_school'
+            AND policyname IN (
+              'school_admin_manage_teachers', 'school_admin_manage_programmes',
+              'school_admin_manage_weekly_availability', 'school_admin_manage_exceptions')) <> 4 THEN
+    RAISE EXCEPTION 'School administration did not retain invoker rights and admin-only RLS policies';
   END IF;
 
   PERFORM pg_catalog.set_config('request.jwt.claim.role', 'authenticated', true);
