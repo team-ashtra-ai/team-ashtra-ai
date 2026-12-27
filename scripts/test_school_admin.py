@@ -15,6 +15,7 @@ WIDTHS = [320, 390, 768, 1024, 1440, 1920, 2560, 3440]
 TEACHER_ID = "40000000-0000-4000-8000-000000000001"
 EXCEPTION_ID = "50000000-0000-4000-8000-000000000001"
 NEW_TEACHER_ID = "40000000-0000-4000-8000-000000000002"
+INVITE_MESSAGE_ID = "60000000-0000-4000-8000-000000000001"
 
 teacher = {
     "id": TEACHER_ID,
@@ -111,7 +112,25 @@ def dispatch(route):
         route.fulfill(status=204, headers=cors)
         return
     if url.path == "/rest/v1/rpc/ashtra_school_desk":
-        route.fulfill(json={"role":"admin","lessons":[],"packages":[],"teachers":[]},headers=cors)
+        route.fulfill(json={"role":"admin","lessons":[],"packages":[],"teachers":[
+            {"id": TEACHER_ID, "name": "Synthetic Teacher", "assigned": False}
+        ]},headers=cors)
+        return
+    if url.path == "/rest/v1/rpc/ashtra_invite_teacher":
+        assert request.headers.get("authorization") == "Bearer synthetic-admin-token"
+        assert request.post_data_json == {
+            "p_teacher_id": TEACHER_ID,
+            "p_email": "ashlyn@example.invalid",
+            "p_locale": "en",
+        }
+        calls.append(("teacher_invite", copy_data(request.post_data_json)))
+        route.fulfill(json={"message_id": INVITE_MESSAGE_ID, "expires_at": "2099-01-08T12:00:00Z"}, headers=cors)
+        return
+    if url.path == "/functions/v1/send-approved-email":
+        assert request.headers.get("authorization") == "Bearer synthetic-admin-token"
+        assert request.post_data_json == {"message_id": INVITE_MESSAGE_ID, "action": "send"}
+        calls.append(("invite_delivery", copy_data(request.post_data_json)))
+        route.fulfill(json={"ok": True, "message_id": INVITE_MESSAGE_ID, "status": "sent"}, headers=cors)
         return
     if url.path == "/rest/v1/rpc/ashtra_school_metrics":
         data = ({"eligible":3} if request.post_data_json["p_action"] == "audience" else
@@ -206,6 +225,13 @@ def run():
             sign_in(page)
         except AssertionError as error:
             raise AssertionError(f"{error}; browser errors: {errors}") from error
+        page.get_by_role("button", name="Staff access").click()
+        page.get_by_text("Synthetic Teacher · Unlinked", exact=True).click()
+        page.get_by_label("Teacher email").fill("ashlyn@example.invalid")
+        with page.expect_response("**/functions/v1/send-approved-email"):
+            page.get_by_role("button", name="Send private invitation").click()
+        assert any(action == "teacher_invite" for action, _ in calls), calls
+        assert any(action == "invite_delivery" for action, _ in calls), calls
         page.get_by_text("Reports", exact=True).click()
         page.get_by_text("Count recipients", exact=True).click()
         page.get_by_text("3 eligible addresses", exact=True).wait_for()

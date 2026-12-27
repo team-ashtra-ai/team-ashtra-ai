@@ -188,6 +188,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     assign: t('Assignment changed', 'Vínculo alterado'),
     follow: t('Contact updated', 'Contato atualizado'),
     staff: t('Staff access', 'Acesso da equipe'),
+    teacher_invite: t('Teacher invitation prepared', 'Convite para professor preparado'),
     answer: t('Homework submitted', 'Tarefa entregue'),
     claim: t('Booking linked', 'Agendamento vinculado'),
     redeem: t('Credit used', 'Crédito usado'),
@@ -595,6 +596,24 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       content.append(
         disclosure(
           teacher.name + ' · ' + (teacher.assigned ? t('Linked', 'Vinculado') : t('Unlinked', 'Sem vínculo')),
+          !teacher.assigned
+            ? form(
+                [line(t('Teacher email', 'E-mail do professor'), 'email', 'email')],
+                t('Send private invitation', 'Enviar convite privado'),
+                async (v) => {
+                  const invitation = await post('/rest/v1/rpc/ashtra_invite_teacher', {
+                    p_teacher_id: teacher.id,
+                    p_email: v.email.trim(),
+                    p_locale: pt ? 'pt-BR' : 'en',
+                  });
+                  await post('/functions/v1/send-approved-email', {
+                    message_id: invitation.message_id,
+                    action: 'send',
+                  });
+                  await refresh();
+                },
+              )
+            : null,
           form(
             [line(t('Staff account ID', 'ID da conta da equipe'), 'account')],
             t('Link account', 'Vincular conta'),

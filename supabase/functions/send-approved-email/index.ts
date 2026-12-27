@@ -9,9 +9,16 @@ declare const Deno: { env: { get(name: string): string | undefined }; serve(hand
 
 const PROJECT = "https://girhytnjqizlklfpynkk.supabase.co";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-function output(code: number, body: object): Response {
+const allowedOrigins = new Set(["https://ash-tra.com", "https://www.ash-tra.com"]);
+function output(code: number, body: object, origin: string | null = null): Response {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json", "Cache-Control": "no-store",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin",
+  };
+  if (origin && allowedOrigins.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return new Response(JSON.stringify(body), { status: code,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+    headers });
 }
 async function equal(a: string, b: string): Promise<boolean> {
   const encode = new TextEncoder();
@@ -23,7 +30,17 @@ async function equal(a: string, b: string): Promise<boolean> {
 }
 
 Deno.serve(async (request: Request) => {
-  if (request.method !== "POST") return output(405, { error: "Method not allowed" });
+  const origin = request.headers.get("Origin");
+  if (request.method === "OPTIONS") {
+    if (!origin || !allowedOrigins.has(origin)) return output(403, { error: "Origin not allowed" });
+    return new Response(null, { status: 204, headers: {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+      "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin",
+    } });
+  }
+  if (origin && !allowedOrigins.has(origin)) return output(403, { error: "Origin not allowed" });
+  if (request.method !== "POST") return output(405, { error: "Method not allowed" }, origin);
   const token = Deno.env.get("ASHTRA_AUTOMATION_TOKEN");
   const key = serviceKey((name: string) => Deno.env.get(name));
   const resend = Deno.env.get("RESEND_API_KEY");
@@ -31,30 +48,55 @@ Deno.serve(async (request: Request) => {
   const replyTo = Deno.env.get("ASHTRA_REPLY_TO") || "ashtra.hq@gmail.com";
   const schoolInbox = Deno.env.get("ASHTRA_NOTIFICATION_TO") || "ashtra.hq@gmail.com";
   if (![replyTo, schoolInbox].every(value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)))
-    return output(503, { error: "School inbox is not configured correctly" });
-  if (!token || token.length < 32 || !key || !resend || !sender) {
+    return output(503, { error: "School inbox is not configured correctly" }, origin);
+  if (!key || !resend || !sender) {
     console.warn("Sender unavailable", { missingAutomation: !token || token.length < 32,
       missingDatabase: !key, missingResend: !resend, missingSender: !sender });
-    return output(503, { error: "Email delivery not configured" });
+    return output(503, { error: "Email delivery not configured" }, origin);
   }
   const incoming = (request.headers.get("Authorization") || "").replace(/^Bearer /i, "");
-  if (!await equal(incoming, token)) return output(401, { error: "Not authorized" });
+  let authorized = Boolean(token && token.length >= 32 && await equal(incoming, token));
+  if (!authorized && incoming) {
+    const publicKey = (() => {
+      try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}").default || Deno.env.get("SUPABASE_ANON_KEY") || ""; }
+      catch { return Deno.env.get("SUPABASE_ANON_KEY") || ""; }
+    })();
+    if (publicKey) {
+      try {
+        const identity = await fetch(PROJECT + "/auth/v1/user", {
+          headers: { apikey: publicKey, Authorization: "Bearer " + incoming },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (identity.ok) {
+          const user = await identity.json() as { id?: string; email_confirmed_at?: string };
+          if (user.id && user.email_confirmed_at) {
+            const admin = await fetch(PROJECT + "/rest/v1/rpc/ashtra_school_is_admin", {
+              method: "POST", headers: { apikey: publicKey, Authorization: "Bearer " + incoming, "Content-Type": "application/json" },
+              body: "{}", signal: AbortSignal.timeout(8000),
+            });
+            authorized = admin.ok && await admin.json() === true;
+          }
+        }
+      } catch { authorized = false; }
+    }
+  }
+  if (!authorized) return output(401, { error: "Not authorized" }, origin);
   if (!request.headers.get("Content-Type")?.startsWith("application/json"))
-    return output(415, { error: "JSON required" });
+    return output(415, { error: "JSON required" }, origin);
   let payload: { message_id?: unknown; action?: unknown };
   try { payload = await request.json(); }
-  catch { return output(400, { error: "Invalid JSON" }); }
+  catch { return output(400, { error: "Invalid JSON" }, origin); }
   const id = payload?.message_id;
-  if (typeof id !== "string" || !uuid.test(id)) return output(400, { error: "Invalid message ID" });
+  if (typeof id !== "string" || !uuid.test(id)) return output(400, { error: "Invalid message ID" }, origin);
   if (payload.action !== undefined && payload.action !== "send" && payload.action !== "delivery")
-    return output(400, { error: "Invalid action" });
+    return output(400, { error: "Invalid action" }, origin);
   const headers = databaseHeaders(key);
   try {
     const url = PROJECT + "/rest/v1/ashtra_messages?id=eq." + encodeURIComponent(id);
     const listed = await fetch(url + "&select=id,recipient,channel,category,template_key,payload,status,approved_by,approved_at,provider_message_id", {
       headers, signal: AbortSignal.timeout(8000)
     });
-    if (!listed.ok) return output(503, { error: "Queue unavailable" });
+    if (!listed.ok) return output(503, { error: "Queue unavailable" }, origin);
     const rows = await listed.json() as Array<{
       id: string; recipient: string; channel: string; category: string;
       template_key: string; payload: { subject?: unknown; text?: unknown; school?: unknown; locale?: unknown; test_only?: unknown };
@@ -66,25 +108,25 @@ Deno.serve(async (request: Request) => {
     if (payload.action === "delivery") {
       const providerId = msg?.provider_message_id;
       if (msg?.status !== "sent" || !providerId || !uuid.test(providerId))
-        return output(409, { error: "No accepted delivery to check" });
+        return output(409, { error: "No accepted delivery to check" }, origin);
       const receipt = await fetch("https://api.resend.com/emails/" + providerId, {
         headers: { Authorization: "Bearer " + resend }, redirect: "error", signal: AbortSignal.timeout(8000)
       });
-      if (!receipt.ok) return output(503, { error: "Delivery check unavailable" });
+      if (!receipt.ok) return output(503, { error: "Delivery check unavailable" }, origin);
       const event = await receipt.json() as { id?: string; last_event?: string };
       if (event.id !== providerId || !/^[a-z_]{2,32}$/.test(event.last_event || ""))
-        return output(503, { error: "Provider event unavailable" });
-      return output(200, { ok: true, message_id: id, event: event.last_event });
+        return output(503, { error: "Provider event unavailable" }, origin);
+      return output(200, { ok: true, message_id: id, event: event.last_event }, origin);
     }
     if (msg?.provider_message_id || !canDeliverMessage(msg))
-      return output(409, { error: "Message has not been approved for transactional delivery" });
+      return output(409, { error: "Message has not been approved for transactional delivery" }, origin);
     const subject = msg.payload?.subject, text = msg.payload?.text;
     if (typeof subject !== "string" || !subject.trim() || subject.length > 250 ||
         typeof text !== "string" || !text.trim() || text.length > 12000 ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(msg.recipient))
-      return output(422, { error: "Invalid approved message contents" });
+      return output(422, { error: "Invalid approved message contents" }, origin);
 
-    if (/\r|\n/.test(subject)) return output(422, { error: "Invalid subject" });
+    if (/\r|\n/.test(subject)) return output(422, { error: "Invalid subject" }, origin);
     const attachment = msg.template_key === "lesson_confirmation" ? calendarAttachment(msg.payload) : null;
     const privateLink = /#(?:join|claim|confirm|unsubscribe)=/i.test(text)
       || ["lesson_confirmation", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
@@ -94,9 +136,9 @@ Deno.serve(async (request: Request) => {
       method: "PATCH", headers: { ...headers, Prefer: "return=representation" },
       body: JSON.stringify({ status: "sending" }), signal: AbortSignal.timeout(8000)
     });
-    if (!claimed.ok) return output(503, { error: "Unable to claim message" });
+    if (!claimed.ok) return output(503, { error: "Unable to claim message" }, origin);
     const claimedRows = await claimed.json() as Array<{ id: string }>;
-    if (claimedRows.length !== 1) return output(409, { error: "Message already claimed" });
+    if (claimedRows.length !== 1) return output(409, { error: "Message already claimed" }, origin);
 
     // Resend's idempotency key avoids duplicates on replay/retry of this same ID.
     const delivered = await fetch("https://api.resend.com/emails", {
@@ -121,11 +163,11 @@ Deno.serve(async (request: Request) => {
         body: JSON.stringify({ status: "failed" }),
         signal: AbortSignal.timeout(8000)
       });
-      return output(503, { error: "Email provider did not confirm delivery" });
+      return output(503, { error: "Email provider did not confirm delivery" }, origin);
     }
     const provider = await delivered.json() as { id?: string };
     if (!provider.id || !uuid.test(provider.id))
-      return output(503, { error: "Delivery uncertain. Review the provider before retrying." });
+      return output(503, { error: "Delivery uncertain. Review the provider before retrying." }, origin);
     const recorded = await fetch(url + "&status=eq.sending&select=id", {
       method: "PATCH", headers: { ...headers, Prefer: "return=representation" },
       body: JSON.stringify({
@@ -135,10 +177,10 @@ Deno.serve(async (request: Request) => {
     });
     const written = recorded.ok ? await recorded.json() as Array<{id: string}> : [];
     if (written.length !== 1 || written[0]?.id !== id)
-      return output(503, { error: "Provider accepted message, ledger update needs review" });
-    return output(200, { ok: true, message_id: id, status: "sent" });
+      return output(503, { error: "Provider accepted message, ledger update needs review" }, origin);
+    return output(200, { ok: true, message_id: id, status: "sent" }, origin);
   } catch {
     // Never print recipient, secrets, approved message content or provider errors.
-    return output(503, { error: "Delivery uncertain; inspect ledger manually before retry" });
+    return output(503, { error: "Delivery uncertain; inspect ledger manually before retry" }, origin);
   }
 });
