@@ -306,7 +306,23 @@ async function init(root) {
   programme.closest('label').after(teacherLabel);
   let calendarChecked = false;
   const all = new Map();
+  const prefix = locale === 'pt-BR' ? '/pt-br/' : '/';
+  const scheduleLinks = [...document.querySelectorAll(
+    'a[href="' + prefix + 'book/"], a[href="' + prefix + 'availability/"]',
+  )].filter(link => !link.hasAttribute('hreflang') && !link.hasAttribute('data-reading-switch'));
   function syncLanguageLink() {
+    // Switching between the two schedules must not reset the course or zone.
+    // Never propagate a checkout session or an old selected time.
+    for (const link of scheduleLinks) {
+      const next = new URL(link.href);
+      next.search = '';
+      next.searchParams.set('school', school.value);
+      next.searchParams.set('zone', zone.value);
+      for (const key of ['programme', 'teacher-id']) {
+        if (params.get(key)) next.searchParams.set(key, params.get(key));
+      }
+      link.href = next.pathname + next.search;
+    }
     for (const link of document.querySelectorAll('[data-reading-switch]')) {
       const next = new URL(link.href);
       next.pathname = (locale === 'pt-BR' ? '' : '/pt-br') + location.pathname.replace(/^\/pt-br\//, '/');
@@ -321,6 +337,19 @@ async function init(root) {
   function selectedProgramme() {
     const key = params.get('programme');
     if (key && [...programme.options].some(option => option.value === key)) programme.value = key;
+  }
+
+  function offerEnquiry() {
+    const link = document.createElement('a');
+    const next = new URL(prefix + school.value + '/contact/', location.origin);
+    next.searchParams.set('intent', 'contact');
+    next.searchParams.set('zone', zone.value);
+    const subject = params.get('programme');
+    if (subject && Object.hasOwn(PROGRAMMES, subject)) next.searchParams.set('programme', subject);
+    link.className = 'destination';
+    link.href = next.pathname + next.search;
+    link.textContent = copy.contact;
+    results.append(link);
   }
 
   function linkFor(slot) {
@@ -415,7 +444,7 @@ async function init(root) {
         note.textContent = copy.payment;
         sandbox.append(summary, note, action);
         card.append(heading, details, price, request, help, email);
-        if (calendarChecked) testCheckoutAvailable().then(enabled => {
+        if (calendarChecked && params.get('checkout') === 'test') testCheckoutAvailable().then(enabled => {
           if (enabled && card.isConnected) card.append(sandbox);
         });
         selected.append(card);
@@ -427,11 +456,13 @@ async function init(root) {
     if (school.value === 'portuguese' && !schoolRows.length) {
       status.textContent = copy.noTeacher;
       status.dataset.state = 'warning';
+      offerEnquiry();
       return;
     }
     if (!rows.length) {
       status.textContent = copy.empty;
       status.dataset.state = 'empty';
+      offerEnquiry();
       return;
     }
     const groups = new Map();
@@ -490,7 +521,8 @@ async function init(root) {
       programme.disabled = keys.length === 0;
       if (keys.length) {
         selectedProgramme();
-        if (!programme.value || !keys.includes(programme.value)) programme.value = keys[0];
+        // A linked programme without times must never become an unrelated course.
+        if (!params.get('programme')) programme.value = keys[0];
       }
       render();
     } catch {
@@ -501,6 +533,7 @@ async function init(root) {
       results.replaceChildren();
       programme.replaceChildren(new Option(copy.programme, ''));
       programme.disabled = true;
+      offerEnquiry();
     } finally {
       busy = false;
       refresh.disabled = school.disabled = teacher.disabled = false;

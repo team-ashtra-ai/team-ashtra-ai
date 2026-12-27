@@ -89,3 +89,13 @@ Register the exact OAuth web client redirect https://girhytnjqizlklfpynkk.supaba
 Tests before release 20 included the Pages build, 55 Node checks, Deno type checking of the calendar entrypoint, bilingual scheduling, HQ, Campus, access and synthetic two-peer room checks. Verify the deployed Edge source and Pages release separately. In case of regression restore the previous Edge version and its original JWT setting, then revert the frontend with a new commit. The fallback in release 19 can display request-only times independently.
 
 Outstanding acceptance includes actual Google consent and conflict checks, staff identity mapping, hosted form and sender delivery, live payment and package support beyond the test ledger, calendar retries, cross-network teaching, follow-up, renewal and bank reconciliation. No test key or simulated record establishes live operation.
+
+## Production verification and course navigation, release 21
+
+After owner approval, google-calendar v3 was deployed from 093be17 with verify_jwt=false for that function alone. The deployed files matched the repository. Live GET availability returned 800 English programme/time rows representing 200 distinct starts over 28 days, no Portuguese times and calendar_checked=false. Anonymous POST status, connect and sync each returned 403. Google owner consent and actual calendar writes remain unverified. Release 20 and all three changed JavaScript files matched the live site.
+
+The English and pt-BR IELTS pages now lead to IELTS times. School navigation keeps the course in both languages. When there are no corresponding times, offer the correct school enquiry instead of choosing another course. Retain the chosen zone on the way to booking. Existing students can go from packages to Campus, and from the learner Credits view to the quote form or timetable. Requests for a quote do not buy lessons.
+
+Public lesson cards no longer advertise test checkout. To exercise a controlled sandbox flow, append &checkout=test to the selected lesson URL in a test session. This only changes visibility. A verified calendar, server readiness and the existing test-only server controls are still required. On 27 December, the hosted checkout readiness result was false. The Turnstile verifier HEAD returned 204. This does not prove that a submission succeeded. Live Stripe had neither a webhook endpoint nor an event destination. The provider account enabled charges and payouts, but no payout or customer payment was confirmed.
+
+For rollback revert just this navigation release in a new main commit and check both booking languages. Keep the separately deployed calendar function unless the issue is there.

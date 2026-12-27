@@ -810,6 +810,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         );
       if (!data.packages.length)
         content.append(paragraph(t('No prepaid lessons yet.', 'Ainda não há aulas pré-pagas.')));
+      if (!hq && data.role === 'learner') {
+        const prefix = pt ? '/pt-br/' : '/';
+        const quote = node('a', t('Request a package quote', 'Pedir orçamento de um pacote'));
+        quote.href = prefix + 'request-quote/';
+        const schedule = node('a', t('Check lesson times', 'Consultar horários das aulas'));
+        schedule.href = prefix + 'availability/';
+        content.append(row(quote, schedule));
+      }
       return;
     }
     const zoneField = field(

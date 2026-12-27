@@ -118,6 +118,9 @@ with sync_playwright() as pw:
             p.get_by_text('Test lesson packages', exact=True).click()
             for amount in ('125.00', '240.00', '360.00', '480.00'):
                 assert amount in p.inner_text('#school-workspace')
+            p.locator('#school-workspace').get_by_role('button', name='Credits', exact=True).click()
+            assert p.locator('#school-workspace a[href="/request-quote/"]').is_visible()
+            assert p.locator('#school-workspace a[href="/availability/"]').is_visible()
         for w in (320,390,768,1024,1440,1920,2560,3440):
             p.set_viewport_size({'width': w, 'height': 930})
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), w

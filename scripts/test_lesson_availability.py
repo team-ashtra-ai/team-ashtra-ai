@@ -113,6 +113,28 @@ def main() -> None:
             configured = False
             page.route("**/functions/v1/lesson-checkout?availability=1", lambda route:
                 route.fulfill(json={"enabled":configured},headers={"Access-Control-Allow-Origin":base}))
+            for prefix in ('/', '/pt-br/'):
+                page.goto(base + prefix + "english/ielts/", wait_until="networkidle")
+                assert page.locator('.at-head a[href*="book/?school=english&programme=ielts-preparation"]').count() >= 1
+                page.locator('main .actions .invitation').first.click()
+                page.locator(".lesson-slot").first.wait_for()
+                assert page.locator("[data-lesson-programme]").input_value() == "ielts-preparation"
+                page.locator("[data-lesson-zone]").select_option("Pacific/Kiritimati")
+                page.locator('main .finish a.destination').first.click()
+                page.locator(".lesson-slot").first.wait_for()
+                assert urlsplit(page.url).path == prefix + 'availability/'
+                assert page.locator("[data-lesson-zone]").input_value() == "Pacific/Kiritimati"
+                assert page.locator("[data-lesson-programme]").input_value() == "ielts-preparation"
+                page.goto(base + prefix + 'portuguese/celpe-bras/', wait_until="networkidle")
+                destination = page.locator('.at-head a[href*="book/?school=portuguese&programme=celpe"]').first
+                page.goto(base + destination.get_attribute('href'), wait_until="networkidle")
+                assert page.locator('.lesson-slot').count() == 0
+                ask = page.locator('[data-lesson-results] a.destination')
+                assert ask.is_visible() and prefix + "portuguese/contact/" in ask.get_attribute("href")
+                assert 'programme=celpe' in ask.get_attribute('href')
+            page.goto(base + '/book/?school=english&programme=unlisted', wait_until="networkidle")
+            assert page.locator('.lesson-slot').count() == 0
+            assert page.locator('[data-lesson-results] a.destination').is_visible()
             page.goto(base + "/availability/", wait_until="networkidle")
             page.locator("[data-lesson-results] .lesson-slot").first.wait_for()
             assert page.locator("[data-lesson-results] .lesson-slot").count() == 2
@@ -139,6 +161,8 @@ def main() -> None:
             assert '/pt-br/book/' in lang and 'zone=Pacific%2FKiritimati' in lang and 'start=' in lang
             configured = True
             page.reload(wait_until="networkidle")
+            assert page.locator('[data-lesson-selected] .planner').count() == 0
+            page.goto(booking_url + '&checkout=test', wait_until="networkidle")
             contact = page.locator("[data-lesson-selected] .planner")
             assert "intent=lesson" in contact.get_attribute("href")
             assert "teacher=ashlyn" in contact.get_attribute("href")
@@ -202,7 +226,7 @@ def main() -> None:
             # Even when test checkout is configured, unchecked preferences may only
             # create an ordinary protected enquiry. No order, hold or payment.
             verified = False
-            page.goto(booking_url, wait_until="networkidle")
+            page.goto(booking_url + '&checkout=test', wait_until="networkidle")
             assert page.locator('[data-lesson-status]').get_attribute("data-state") == "warning"
             assert page.locator('[data-lesson-selected] .planner').count() == 0
             page.get_by_role("link", name="Request this time").click()
@@ -230,9 +254,16 @@ def main() -> None:
             assert "Preparação para o IELTS" in page.locator("[data-lesson-programme]").inner_text()
             assert page.locator("h1").inner_text() == "Agende uma aula particular"
 
-            for path in ("/availability/", "/book/", "/pt-br/availability/", "/pt-br/book/"):
+            for path in ("/availability/", "/book/", "/pt-br/availability/", "/pt-br/book/",
+                         "/english/ielts/", "/pt-br/english/ielts/", "/packages/", "/pt-br/packages/",
+                         "/book/?school=portuguese", "/pt-br/book/?school=portuguese"):
                 page.goto(base + path, wait_until="networkidle")
-                page.locator("[data-lesson-results] .lesson-slot").first.wait_for()
+                if 'school=portuguese' in path:
+                    page.locator("[data-lesson-results] a.destination").wait_for()
+                elif 'packages/' in path:
+                    assert '/campus/' in page.locator('main .actions .destination').first.get_attribute('href')
+                elif 'ielts/' not in path:
+                    page.locator("[data-lesson-results] .lesson-slot").first.wait_for()
                 for width in WIDTHS:
                     page.set_viewport_size({"width": width, "height": 1000})
                     page.wait_for_timeout(50)

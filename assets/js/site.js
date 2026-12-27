@@ -405,6 +405,31 @@
   function initNavigation() {
     const head = document.querySelector('.at-head');
     if (!head) return;
+    // The course determines the school. The reading language is independent.
+    const [school, course] = location.pathname.replace(/^\/(?:pt-br\/)?/, '').split('/');
+    if (school === 'english' || school === 'portuguese') {
+      const subjects = school === 'english'
+        ? {
+            ielts: 'ielts-preparation',
+            academic: 'academic-english',
+            'academic-writing': 'academic-english',
+            'personal-statements': 'academic-english',
+            'university-applications': 'academic-english',
+            conversation: 'english-conversation',
+            'professional-interviews': 'professional-english',
+          }
+        : { 'celpe-bras': 'celpe', everyday: 'everyday', professional: 'professional' };
+      const prefix = portuguese ? '/pt-br/' : '/';
+      for (const link of document.querySelectorAll(
+        'a[href="' + prefix + 'book/"], a[href="' + prefix + 'availability/"]',
+      )) {
+        if (link.hasAttribute('hreflang') || link.hasAttribute('data-reading-switch')) continue;
+        const url = new URL(link.href);
+        url.searchParams.set('school', school);
+        if (Object.hasOwn(subjects, course)) url.searchParams.set('programme', subjects[course]);
+        link.href = url.pathname + url.search;
+      }
+    }
     // Native fragment navigation cannot always reveal nested closed details.
     function revealSection() {
       const target = document.getElementById(location.hash.slice(1));
