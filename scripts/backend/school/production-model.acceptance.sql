@@ -127,6 +127,9 @@ DECLARE
   checkout_state text;
   available_test_count integer;
   admin_id constant uuid := '90000000-0000-4000-8000-000000000001';
+  managed_teacher_id uuid;
+  managed_exception_id uuid;
+  admin_result jsonb;
   second_fields jsonb;
   lesson_fields jsonb := pg_catalog.jsonb_build_object(
     'topic', 'lesson', 'privacy-consent', 'Yes', 'meeting-language', 'en',
@@ -489,6 +492,9 @@ BEGIN
      OR pg_catalog.has_function_privilege('anon', 'public.ashtra_school_is_admin()', 'EXECUTE')
      OR pg_catalog.has_function_privilege('service_role', 'public.ashtra_school_is_admin()', 'EXECUTE')
      OR NOT pg_catalog.has_function_privilege('authenticated', 'public.ashtra_school_is_admin()', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('anon', 'public.ashtra_school_admin(text,jsonb)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('service_role', 'public.ashtra_school_admin(text,jsonb)', 'EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('authenticated', 'public.ashtra_school_admin(text,jsonb)', 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon',
        'public.ashtra_create_lesson_hold(uuid,text,text,text,boolean,jsonb,text,uuid,text,timestamptz)', 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon', 'public.ashtra_lesson_checkout_details(uuid)', 'EXECUTE')
@@ -530,6 +536,74 @@ BEGIN
     RAISE EXCEPTION 'A disabled school administrator remained authorised';
   END IF;
   UPDATE ashtra_school.school_admins SET enabled = true WHERE user_id = admin_id;
+  admin_result := public.ashtra_school_admin('list', '{}'::jsonb);
+  IF pg_catalog.jsonb_array_length(admin_result->'teachers') <> 3 THEN
+    RAISE EXCEPTION 'The allowlisted school administrator could not load current teacher configuration';
+  END IF;
+  admin_result := public.ashtra_school_admin('save_teacher', pg_catalog.jsonb_build_object(
+    'school', 'portuguese',
+    'slug', 'synthetic-admin-managed',
+    'display_name', 'Synthetic Managed Teacher',
+    'active', false,
+    'rate_currency', 'USD',
+    'rate_cents', 2800,
+    'programmes', pg_catalog.jsonb_build_array('synthetic-portuguese'),
+    'weekly', pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
+      'weekday', 1, 'opens', '08:00', 'closes', '12:00'))
+  ));
+  managed_teacher_id := (admin_result->>'id')::uuid;
+  IF NOT EXISTS (
+    SELECT 1 FROM ashtra_school.teachers
+     WHERE id = managed_teacher_id
+       AND slug = 'synthetic-admin-managed'
+       AND NOT active
+       AND rate_cents = 2800
+  ) OR NOT EXISTS (
+    SELECT 1 FROM ashtra_school.teacher_programmes
+     WHERE teacher_id = managed_teacher_id AND programme_key = 'synthetic-portuguese'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM ashtra_school.teacher_weekly_availability
+     WHERE teacher_id = managed_teacher_id AND weekday = 1
+       AND opens_at = time '08:00' AND closes_at = time '12:00'
+  ) THEN
+    RAISE EXCEPTION 'The school-admin RPC did not save the teacher, rate, programme and weekly hours atomically';
+  END IF;
+  admin_result := public.ashtra_school_admin('add_exception', pg_catalog.jsonb_build_object(
+    'teacher_id', managed_teacher_id,
+    'kind', 'unavailable',
+    'starts_at', pg_catalog.date_trunc('hour', pg_catalog.clock_timestamp() + interval '2 days'),
+    'ends_at', pg_catalog.date_trunc('hour', pg_catalog.clock_timestamp() + interval '2 days') + interval '1 hour',
+    'reason', 'Synthetic test block'
+  ));
+  managed_exception_id := (admin_result->>'id')::uuid;
+  admin_result := public.ashtra_school_admin('list', '{}'::jsonb);
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.jsonb_array_elements(admin_result->'teachers') AS item(value)
+     WHERE value->>'id' = managed_teacher_id::text
+       AND pg_catalog.jsonb_array_length(value->'exceptions') = 1
+  ) THEN
+    RAISE EXCEPTION 'The school-admin RPC did not return the saved availability exception';
+  END IF;
+  PERFORM public.ashtra_school_admin('delete_exception',
+    pg_catalog.jsonb_build_object('id', managed_exception_id));
+  caught := false;
+  BEGIN
+    PERFORM public.ashtra_school_admin('save_teacher', pg_catalog.jsonb_build_object(
+      'id', managed_teacher_id,
+      'school', 'portuguese',
+      'slug', 'synthetic-admin-managed',
+      'display_name', 'Synthetic Managed Teacher',
+      'active', false,
+      'rate_currency', 'USD',
+      'rate_cents', 2800,
+      'programmes', pg_catalog.jsonb_build_array('synthetic-portuguese'),
+      'weekly', pg_catalog.jsonb_build_array(
+        pg_catalog.jsonb_build_object('weekday', 1, 'opens', '08:00', 'closes', '11:00'),
+        pg_catalog.jsonb_build_object('weekday', 1, 'opens', '10:00', 'closes', '12:00'))
+    ));
+  EXCEPTION WHEN SQLSTATE '22023' THEN caught := true;
+  END;
+  IF NOT caught THEN RAISE EXCEPTION 'Overlapping weekly hours were accepted by school administration'; END IF;
   PERFORM pg_catalog.set_config('request.jwt.claim.role', '', true);
 END;
 $acceptance$;
