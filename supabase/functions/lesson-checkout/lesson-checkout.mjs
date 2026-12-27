@@ -1,3 +1,4 @@
+import { databaseHeaders } from '../_shared/credentials.mjs';
 const ORIGINS = new Set(['https://ash-tra.com', 'https://www.ash-tra.com']);
 const HANDLE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SESSION = /^cs_test_[A-Za-z0-9]+$/;
@@ -37,7 +38,7 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     const response = await fetchImpl(new URL(`/rest/v1/rpc/${name}`, endpoint), {
       method: 'POST',
       redirect: 'error',
-      headers: { apikey: serviceKey, 'Content-Type': 'application/json' },
+      headers: databaseHeaders(serviceKey),
       body: JSON.stringify(params),
       signal: AbortSignal.timeout(10_000),
     });

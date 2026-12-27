@@ -1,7 +1,8 @@
+import { serviceKey, databaseHeaders } from "../_shared/credentials.mjs";
 import { buildLessonHoldRequest } from "./lesson-booking.mjs";
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (request: Request) => Promise<Response>): void };
 // ASH-TRA public intake with Turnstile-gated lesson holds.
-// Requires ASHTRA_SUPABASE_SECRET_KEY and TURNSTILE_SECRET_KEY in Edge secrets.
+// Requires a server database credential and TURNSTILE_SECRET_KEY in Edge secrets.
 // Public lesson intake is test-only, default-off, and creates an isolated test reservation.
 // It requires ASHTRA_STRIPE_TEST_BOOKING_ENABLED=true and both Stripe test secrets.
 // Deploy only to Supabase project girhytnjqizlklfpynkk, verify_jwt=false.
@@ -98,7 +99,7 @@ Deno.serve(async (request: Request) => {
   if (typeof token !== "string" || token.length < 10 || token.length > 2048)
     return reply(400, { error: "Verification required" }, origin);
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
-  const key = Deno.env.get("ASHTRA_SUPABASE_SECRET_KEY");
+  const key = serviceKey((name: string) => Deno.env.get(name));
   const endpoint = Deno.env.get("SUPABASE_URL");
   if (!turnstileSecret || !key || !endpoint)
     return reply(503, { error: "Service not configured" }, origin);
@@ -112,6 +113,7 @@ Deno.serve(async (request: Request) => {
   try {
     const checked = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
+      redirect: "error",
       body: new URLSearchParams({ secret: turnstileSecret, response: token }),
       signal: AbortSignal.timeout(7000),
     });
@@ -122,9 +124,9 @@ Deno.serve(async (request: Request) => {
     if (source === "lesson") {
       if (!lessonRequest) return reply(400, { error: "Valid teacher and lesson time required" }, origin);
       const held = await fetch(new URL("/rest/v1/rpc/ashtra_create_lesson_hold", endpoint), {
-        method: "POST",
+        method: "POST", redirect: "error",
         headers: {
-          apikey: key,
+          ...databaseHeaders(key),
           "Content-Type": "application/json", Prefer: "return=representation",
         },
         body: JSON.stringify(lessonRequest.params),
@@ -148,8 +150,8 @@ Deno.serve(async (request: Request) => {
     }
     // Secret key remains server-side. Never include it in website JavaScript.
     const stored = await fetch(new URL("/rest/v1/ashtra_leads?on_conflict=external_submission_id", endpoint), {
-      method: "POST",
-      headers: { apikey: key, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" },
+      method: "POST", redirect: "error",
+      headers: { ...databaseHeaders(key), Prefer: "resolution=ignore-duplicates,return=minimal" },
       body: JSON.stringify({
         external_submission_id: submissionId, source,
         full_name: name || null, email,

@@ -1,3 +1,4 @@
+import { serviceKey } from "../_shared/credentials.mjs";
 import Stripe from "npm:stripe@23.4.0";
 import { createLessonCheckoutHandler } from "./lesson-checkout.mjs";
 
@@ -8,7 +9,7 @@ declare const Deno: {
 
 const env = {
   SUPABASE_URL: Deno.env.get("SUPABASE_URL"),
-  ASHTRA_SUPABASE_SECRET_KEY: Deno.env.get("ASHTRA_SUPABASE_SECRET_KEY"),
+  ASHTRA_SUPABASE_SECRET_KEY: serviceKey((name: string) => Deno.env.get(name)),
   ASHTRA_STRIPE_TEST_BOOKING_ENABLED: Deno.env.get("ASHTRA_STRIPE_TEST_BOOKING_ENABLED"),
   ASHTRA_STRIPE_TEST_KEY: Deno.env.get("ASHTRA_STRIPE_TEST_KEY"),
   ASHTRA_STRIPE_TEST_SIGNING_SECRET: Deno.env.get("ASHTRA_STRIPE_TEST_SIGNING_SECRET"),
