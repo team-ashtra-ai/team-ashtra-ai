@@ -16,12 +16,12 @@ test('Edge database credentials support both generations of Supabase keys', () =
 
 test('actual TypeScript intake entrypoint keeps provider gates and verifies hostname before database writes', async t => {
   const env = {SUPABASE_URL:'https://example.supabase.co', SUPABASE_SECRET_KEYS:'{"default":"sb_secret_fixture"}'};
-  let handle, hostname='elsewhere.invalid', writes=0;
+  let handle, hostname='elsewhere.invalid', action='student_intake', success=true, writes=0;
   const previous = globalThis.fetch;
   t.after(()=>{globalThis.fetch=previous;delete globalThis.Deno});
   globalThis.Deno={env:{get:name=>env[name]},serve:fn=>{handle=fn}};
   globalThis.fetch=async(url,opts)=>{
-    if(String(url).includes('challenges.cloudflare.com')) return Response.json({success:true,hostname});
+    if(String(url).includes('challenges.cloudflare.com')) return Response.json({success,hostname,action});
     assert.equal(new URL(url).hostname,'example.supabase.co');
     assert.equal(opts.headers.apikey,'sb_secret_fixture');
     assert.equal(opts.redirect,'error');
@@ -39,7 +39,15 @@ test('actual TypeScript intake entrypoint keeps provider gates and verifies host
   assert.equal((await request('contact')).status,503);
   env.TURNSTILE_SECRET_KEY='fixture';
   assert.equal((await request('contact')).status,403);
+  hostname='www.ash-tra.com';
+  assert.equal((await request('contact')).status,403);
   hostname='ash-tra.com';
+  action='other_action';
+  assert.equal((await request('contact')).status,403);
+  action='student_intake';
+  success=false; // Siteverify rejects expired or consumed tokens.
+  assert.equal((await request('contact')).status,403);
+  success=true;
   assert.equal((await request('lesson')).status,503);
   env.ASHTRA_STRIPE_TEST_BOOKING_ENABLED='true';
   env.ASHTRA_STRIPE_TEST_KEY='sk_live_fixture';

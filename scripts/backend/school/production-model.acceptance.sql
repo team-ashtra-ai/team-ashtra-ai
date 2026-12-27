@@ -464,8 +464,11 @@ BEGIN
   IF NOT caught THEN RAISE EXCEPTION 'Legacy calendar overlapped an active lesson hold'; END IF;
 
   starts_at := (next_full_day + time '15:00') AT TIME ZONE 'America/Sao_Paulo';
-  INSERT INTO public.ashtra_sessions (starts_at, ends_at, status)
-  VALUES (starts_at, starts_at + interval '1 hour', 'planned');
+  WITH fixture AS (
+    INSERT INTO public.ashtra_courses(title) VALUES ('Synthetic course') RETURNING id
+  )
+  INSERT INTO public.ashtra_sessions (course_id,session_number,starts_at,ends_at,status)
+  VALUES ((select id from fixture),1,starts_at,starts_at + interval '1 hour','planned');
   caught := false;
   BEGIN
     PERFORM ashtra_school.reserve_lesson(

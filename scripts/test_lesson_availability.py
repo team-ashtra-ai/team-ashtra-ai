@@ -111,6 +111,9 @@ def main() -> None:
                 route.fulfill(status=200, headers=headers, json=output)
 
             page.route("**/rest/v1/rpc/ashtra_lesson_availability", availability)
+            configured = False
+            page.route("**/functions/v1/lesson-checkout?availability=1", lambda route:
+                route.fulfill(json={"enabled":configured},headers={"Access-Control-Allow-Origin":base}))
             page.goto(base + "/availability/", wait_until="networkidle")
             page.locator("[data-lesson-results] .lesson-slot").first.wait_for()
             assert page.locator("[data-lesson-results] .lesson-slot").count() == 2
@@ -125,6 +128,11 @@ def main() -> None:
             page.locator("[data-lesson-results] .lesson-slot").first.click()
             assert page.url.startswith(base + "/book/?school=english")
             page.locator("[data-lesson-selected] .lesson-selected-card").wait_for()
+            page.wait_for_load_state("networkidle")
+            assert page.locator('[data-lesson-selected] a[href^="mailto:"]').is_visible()
+            assert page.locator("[data-lesson-selected] .planner").count()==0
+            configured = True
+            page.reload(wait_until="networkidle")
             contact = page.locator("[data-lesson-selected] .planner")
             assert "intent=lesson" in contact.get_attribute("href")
             assert "teacher=ashlyn" in contact.get_attribute("href")

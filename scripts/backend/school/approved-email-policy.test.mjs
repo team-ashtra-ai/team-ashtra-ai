@@ -46,6 +46,7 @@ test('captured school mail claims an approved row once and never copies private 
   t.after(()=>{globalThis.fetch=prev;delete globalThis.Deno});
   const env={ASHTRA_AUTOMATION_TOKEN:'x'.repeat(36),SUPABASE_SERVICE_ROLE_KEY:'eyJfixture',RESEND_API_KEY:'fixture',ASHTRA_RESEND_FROM:'mail@example.invalid'};
   let handle,claimed=false;
+  const providerId=crypto.randomUUID();
   const id=crypto.randomUUID();
   const msg={...approved,id,recipient:'student@example.invalid',payload:{...approved.payload,kind:'invitation',revision:1,
     text:'Join\nhttps://ash-tra.com/campus/room/#join='+crypto.randomUUID(),
@@ -54,22 +55,30 @@ test('captured school mail claims an approved row once and never copies private 
   globalThis.Deno={env:{get:key=>env[key]},serve:fn=>handle=fn};
   globalThis.fetch=async (url,opts)=>{
     if(new URL(url).hostname==='api.resend.com'){
+      if (url.endsWith('/'+providerId)) {
+        assert.equal(opts.method,undefined);
+        return Response.json({id:providerId,last_event:'delivered'});
+      }
       sent.push(JSON.parse(opts.body));
-      return Response.json({id:'test-provider-id'});
+      return Response.json({id:providerId});
     }
     if(!opts.method)return Response.json([msg]);
     if(url.includes('status=eq.approved')){
       if(claimed)return Response.json([]);
       claimed=true;return Response.json([{id}]);
     }
-    return Response.json({});
+    assert.ok(url.includes('status=eq.sending'));
+    Object.assign(msg,JSON.parse(opts.body));
+    return Response.json([{id}]);
   };
   await import('../../../supabase/functions/send-approved-email/index.ts');
-  const invoke=()=>handle(new Request('https://example.invalid/',{method:'POST',
+  const invoke=action=>handle(new Request('https://example.invalid/',{method:'POST',
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.ASHTRA_AUTOMATION_TOKEN},
-    body:JSON.stringify({message_id:id})}));
+    body:JSON.stringify({message_id:id,action})}));
   assert.equal((await invoke()).status,200);
   assert.equal((await invoke()).status,409);
+  assert.equal((await (await invoke('delivery')).json()).event,'delivered');
+  assert.equal((await invoke('unknown')).status,400);
   assert.equal(sent.length,1);
   assert.equal(sent[0].bcc,undefined);
   assert.deepEqual(sent[0].to,['student@example.invalid']);

@@ -158,6 +158,14 @@ async function init(root) {
   if (!school || !programme || !zone || !status || !results || !refresh) return;
 
   const params = new URLSearchParams(location.search);
+  let ready;
+  function testCheckoutAvailable() {
+    ready ??= fetch(CHECKOUT_API + '?availability=1', {
+      method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    }).then(async r => r.ok && (await r.json()).enabled === true).catch(() => false);
+    return ready;
+  }
   async function checkoutCall(body) {
     const response = await fetch(CHECKOUT_API, {
       method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
@@ -202,7 +210,7 @@ async function init(root) {
         button.addEventListener('click', async () => {
           button.disabled = true;
           try {
-            const result = await checkoutCall({ action: 'checkout', checkout_handle: checkoutHandle });
+            const result = await checkoutCall({ action: 'checkout', checkout_handle: checkoutHandle, language: locale });
             if (new URL(result.url).origin !== 'https://checkout.stripe.com') throw new Error('Invalid Checkout URL');
             window.location.assign(result.url);
           } catch {
@@ -356,7 +364,10 @@ async function init(root) {
         note.className = 'lesson-availability-note';
         note.textContent = copy.payment;
         sandbox.append(summary, note, action);
-        card.append(heading, details, price, email, help, sandbox);
+        card.append(heading, details, price, email, help);
+        testCheckoutAvailable().then(enabled => {
+          if (enabled && card.isConnected) card.append(sandbox);
+        });
         selected.append(card);
         status.textContent = copy.selected;
         status.dataset.state = 'success';

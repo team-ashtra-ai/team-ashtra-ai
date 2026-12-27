@@ -60,7 +60,8 @@ def route(r):
                 dict(id=lesson, own=role == 'learner', teaching=role == 'staff',
                      teacher='Teacher 1', name='Student', subject='english-conversation',
                      status='confirmed', start='2027-01-18T12:00Z', end='2027-01-18T13:00Z',
-                     test=True, packRate=2500 if role == 'learner' else None, amount=2500, currency='USD',
+                     test=True, packPrices=[dict(quantity=n,total=total) for n,total in
+                         [(5,12500),(10,24000),(15,36000),(20,48000)]] if role == 'learner' else None, amount=2500, currency='USD',
                      paid='2027-01-11T11:00Z')])
     elif rpc == 'ashtra_material':
         entry = dict(file=file_id+'.txt', id=file_id, title='Vocabulary', published='2027-01-19T12:00Z')

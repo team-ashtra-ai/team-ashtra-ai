@@ -70,6 +70,7 @@ function createHarness({ confirmed = 'confirmed' } = {}) {
     const functionName = new URL(url).pathname.split('/').at(-1);
     const params = JSON.parse(options.body);
     db.calls.push([functionName, params]);
+    if (functionName === 'ashtra_checkout_exception') return Response.json('recorded');
     if (functionName === 'ashtra_pack_checkout') {
       if (params.p_action === 'details') return Response.json({ quantity: 10, total: 24000,
         expires: now / 1000 + 3600, email: 'test@example.invalid' });
@@ -168,7 +169,7 @@ test('verifies paid test webhooks, confirms once, and refunds a late paid lesson
   session.status = 'complete';
   session.payment_status = 'paid';
   session.payment_intent = {
-    id: 'pi_test_fixture123', status: 'succeeded', amount_received: 2500, currency: 'usd',
+    id: 'pi_test_fixture123', livemode: false, status: 'succeeded', amount_received: 2500, currency: 'usd',
     metadata: { ashtra_lesson_handle: handle },
     latest_charge: {
       paid: true, livemode: false, currency: 'usd', amount_captured: 2500, amount_refunded: 0,
@@ -217,7 +218,7 @@ test('pack checkout ignores client prices and settles through the dedicated veri
   const events = () => db.calls.filter(([name, data]) => name === 'ashtra_pack_checkout' && data.p_action === 'settle');
   assert.equal(events().length, 0);
   s.status = 'complete'; s.payment_status = 'paid';
-  s.payment_intent = { id: 'pi_pack', currency: 'usd', status: 'succeeded', amount_received: 24000,
+  s.payment_intent = { id: 'pi_pack', livemode: false, currency: 'usd', status: 'succeeded', amount_received: 24000,
     metadata: { ...s.metadata }, latest_charge: { amount_captured: 24000, paid: true, amount_refunded: 0, currency: 'usd', livemode: false } };
   const notify = () => handler(new Request('https://example.invalid', { method: 'POST',
     headers: { 'stripe-signature': 'signature-fixture' },
@@ -229,4 +230,67 @@ test('pack checkout ignores client prices and settles through the dedicated veri
   assert.equal((await notify()).status, 200);
   assert.equal(events().length, 1);
   assert.equal(events()[0][1].p_amount, 24000);
+});
+
+test('a bound open session can resume inside the creation cutoff, with a localised return', async () => {
+  const {handler,db,getSession}=createHarness();
+  const open=()=>post(handler,{action:'checkout',language:'pt-BR',checkout_handle:handle});
+  assert.equal((await open()).status,200);
+  assert.match(getSession().cancel_url,/pt-br\/book\/\?payment=cancelled/);
+  db.details.hold_expires_at=new Date(now+60_000).toISOString();
+  assert.equal((await open()).status,200);
+  db.details.stripe_session_id=null;
+  assert.equal((await open()).status,409);
+  db.details.hold_expires_at=new Date(now-1).toISOString();
+  assert.equal((await open()).status,409);
+});
+
+test('signed refund and dispute notices require a matching charge and Checkout session',async()=>{
+  const {handler,stripe,db,getSession}=createHarness();
+  await post(handler,{action:'checkout',checkout_handle:handle});
+  const session=getSession();
+  Object.assign(session,{payment_intent:'pi_abc',status:'complete',payment_status:'paid'});
+  const charge={id:'ch_abc',payment_intent:'pi_abc',paid:true,amount_captured:2500,amount_refunded:500,
+    metadata:session.metadata,currency:'usd',livemode:false};
+  stripe.charges={retrieve:async()=>charge};
+  stripe.checkout.sessions.list=async()=>({data:[session]});
+  const notify=(type,object)=>handler(new Request('https://example.invalid/',{
+    method:'POST',headers:{'stripe-signature':'signature-fixture'},
+    body:JSON.stringify({id:'evt_refund',livemode:false,type,data:{object}})}));
+  const refund=()=>notify('charge.refunded',{id:charge.id});
+  charge.livemode=true;
+  assert.equal((await refund()).status,503);
+  charge.livemode=false;
+  session.payment_intent='pi_other';
+  assert.equal((await refund()).status,503);
+  session.payment_intent='pi_abc';
+  assert.equal((await refund()).status,200);
+  charge.amount_refunded=2500;
+  assert.equal((await refund()).status,200);
+  charge.disputed=true;
+  assert.equal((await notify('charge.dispute.created',{charge:charge.id})).status,200);
+  assert.deepEqual(db.calls.filter(([name])=>name==='ashtra_checkout_exception').map(([,v])=>v.p_kind),
+    ['partial_refund','refunded','disputed']);
+  assert.ok(!db.calls.some(([name])=>name==='ashtra_confirm_lesson_checkout'));
+});
+
+test('asynchronous failure releases only a verified unpaid test session',async()=>{
+  const {handler,getSession,db}=createHarness();
+  await post(handler,{action:'checkout',checkout_handle:handle});
+  const session=getSession();
+  Object.assign(session,{status:'complete',payment_status:'unpaid'});
+  const result=await handler(new Request('https://example.invalid/',{method:'POST',
+    headers:{'stripe-signature':'signature-fixture'},
+    body:JSON.stringify({id:'evt_fail',livemode:false,type:'checkout.session.async_payment_failed',data:{object:session}})}));
+  assert.deepEqual(await result.json(),{result:'failed'});
+  assert.deepEqual(db.calls.slice(-2).map(([name])=>name),['ashtra_checkout_exception','ashtra_expire_lesson_checkout']);
+});
+
+test('readiness gate exposes a single boolean and makes no provider requests',async()=>{
+  for(const flag of ['true','false']) {
+    const handler=createLessonCheckoutHandler({stripe:{},env:{...env,INTAKE_VERIFICATION_SET:flag}});
+    const r=await handler(new Request('https://project.supabase.co/functions/v1/lesson-checkout?availability=1',
+      {method:'POST',headers:{Origin:'https://ash-tra.com'}}));
+    assert.deepEqual(await r.json(),{enabled:flag==='true'});
+  }
 });

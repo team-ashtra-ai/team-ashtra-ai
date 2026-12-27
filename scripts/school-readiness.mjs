@@ -8,7 +8,9 @@ const hosted = process.argv.includes('--hosted');
 const file = 'supabase/functions/.env.local';
 const keys = new Set();
 if (hosted) {
-  const result = spawnSync('supabase', ['secrets','list','--project-ref',project,'--output','json'],
+  const help = spawnSync('supabase', ['secrets','list','--help'], {encoding:'utf8',timeout:10000});
+  const target = help.stdout?.includes('--remote') ? '--remote='+project : '--project-ref='+project;
+  const result = spawnSync('supabase', ['secrets','list',target,'--output','json'],
     {encoding:'utf8',timeout:30000});
   if (result.status !== 0) {
     console.error('Unable to list hosted names. Check the Supabase CLI installation and login.');
@@ -40,7 +42,6 @@ check('ASHTRA_STRIPE_TEST_SIGNING_SECRET',/^whsec_\S+$/);
 if(!hosted) console.log(env.ASHTRA_STRIPE_TEST_BOOKING_ENABLED==='true' ? 'Test booking flag on' : 'Test booking flag off');
 if(process.argv.includes('--mail')){
   check('ASHTRA_AUTOMATION_TOKEN',/^.{32,}$/);
-  check('ASHTRA_SUPABASE_SECRET_KEY',/^(sb_secret_|eyJ)/);
   check('RESEND_API_KEY',/^re_\S+$/);
   check('ASHTRA_RESEND_FROM',/@/);
 }

@@ -1,6 +1,6 @@
 // Operator-only, explicitly approved transactional email sender.
 // No auto-send: invoked manually through authorized HQ/n8n with scoped secret.
-// Needs ASHTRA_AUTOMATION_TOKEN, ASHTRA_SUPABASE_SECRET_KEY, RESEND_API_KEY.
+// Needs ASHTRA_AUTOMATION_TOKEN, a hosted database credential and Resend settings.
 // Must NEVER be invoked directly from a website browser.
 import { canDeliverMessage } from "./policy.mjs";
 import { serviceKey, databaseHeaders } from "../_shared/credentials.mjs";
@@ -32,31 +32,51 @@ Deno.serve(async (request: Request) => {
   const schoolInbox = Deno.env.get("ASHTRA_NOTIFICATION_TO") || "ashtra.hq@gmail.com";
   if (![replyTo, schoolInbox].every(value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)))
     return output(503, { error: "School inbox is not configured correctly" });
-  if (!token || token.length < 32 || !key || !resend || !sender)
+  if (!token || token.length < 32 || !key || !resend || !sender) {
+    console.warn("Sender unavailable", { missingAutomation: !token || token.length < 32,
+      missingDatabase: !key, missingResend: !resend, missingSender: !sender });
     return output(503, { error: "Email delivery not configured" });
+  }
   const incoming = (request.headers.get("Authorization") || "").replace(/^Bearer /i, "");
   if (!await equal(incoming, token)) return output(401, { error: "Not authorized" });
   if (!request.headers.get("Content-Type")?.startsWith("application/json"))
     return output(415, { error: "JSON required" });
-  let payload: { message_id?: unknown };
+  let payload: { message_id?: unknown; action?: unknown };
   try { payload = await request.json(); }
   catch { return output(400, { error: "Invalid JSON" }); }
   const id = payload?.message_id;
   if (typeof id !== "string" || !uuid.test(id)) return output(400, { error: "Invalid message ID" });
+  if (payload.action !== undefined && payload.action !== "send" && payload.action !== "delivery")
+    return output(400, { error: "Invalid action" });
   const headers = databaseHeaders(key);
   try {
     const url = PROJECT + "/rest/v1/ashtra_messages?id=eq." + encodeURIComponent(id);
-    const listed = await fetch(url + "&select=id,recipient,channel,category,template_key,payload,status,approved_by,approved_at", {
+    const listed = await fetch(url + "&select=id,recipient,channel,category,template_key,payload,status,approved_by,approved_at,provider_message_id", {
       headers, signal: AbortSignal.timeout(8000)
     });
     if (!listed.ok) return output(503, { error: "Queue unavailable" });
     const rows = await listed.json() as Array<{
       id: string; recipient: string; channel: string; category: string;
       template_key: string; payload: { subject?: unknown; text?: unknown; school?: unknown; locale?: unknown; test_only?: unknown };
-      status: string; approved_by: string | null; approved_at: string | null;
+      status: string; provider_message_id?: string; approved_by: string | null; approved_at: string | null;
     }>;
     const msg = rows[0];
-    if (!canDeliverMessage(msg))
+    // Operator readback never re-enters the send path. A provider ID proves
+    // acceptance only. Return the last recorded event without exposing mail.
+    if (payload.action === "delivery") {
+      const providerId = msg?.provider_message_id;
+      if (msg?.status !== "sent" || !providerId || !uuid.test(providerId))
+        return output(409, { error: "No accepted delivery to check" });
+      const receipt = await fetch("https://api.resend.com/emails/" + providerId, {
+        headers: { Authorization: "Bearer " + resend }, redirect: "error", signal: AbortSignal.timeout(8000)
+      });
+      if (!receipt.ok) return output(503, { error: "Delivery check unavailable" });
+      const event = await receipt.json() as { id?: string; last_event?: string };
+      if (event.id !== providerId || !/^[a-z_]{2,32}$/.test(event.last_event || ""))
+        return output(503, { error: "Provider event unavailable" });
+      return output(200, { ok: true, message_id: id, event: event.last_event });
+    }
+    if (msg?.provider_message_id || !canDeliverMessage(msg))
       return output(409, { error: "Message has not been approved for transactional delivery" });
     const subject = msg.payload?.subject, text = msg.payload?.text;
     if (typeof subject !== "string" || !subject.trim() || subject.length > 250 ||
@@ -70,7 +90,7 @@ Deno.serve(async (request: Request) => {
       || ["lesson_confirmation", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
 
     // Atomic compare-and-set ensures two workers cannot claim the same approved record.
-    const claimed = await fetch(url + "&status=eq.approved&select=id", {
+    const claimed = await fetch(url + "&status=eq.approved&provider_message_id=is.null&select=id", {
       method: "PATCH", headers: { ...headers, Prefer: "return=representation" },
       body: JSON.stringify({ status: "sending" }), signal: AbortSignal.timeout(8000)
     });
@@ -80,7 +100,7 @@ Deno.serve(async (request: Request) => {
 
     // Resend's idempotency key avoids duplicates on replay/retry of this same ID.
     const delivered = await fetch("https://api.resend.com/emails", {
-      method: "POST",
+      method: "POST", redirect: "error",
       headers: {
         "Authorization": "Bearer " + resend,
         "Content-Type": "application/json",
@@ -104,14 +124,18 @@ Deno.serve(async (request: Request) => {
       return output(503, { error: "Email provider did not confirm delivery" });
     }
     const provider = await delivered.json() as { id?: string };
-    const recorded = await fetch(url + "&status=eq.sending", {
-      method: "PATCH", headers,
+    if (!provider.id || !uuid.test(provider.id))
+      return output(503, { error: "Delivery uncertain. Review the provider before retrying." });
+    const recorded = await fetch(url + "&status=eq.sending&select=id", {
+      method: "PATCH", headers: { ...headers, Prefer: "return=representation" },
       body: JSON.stringify({
-        status: "sent", provider_message_id: provider.id || null,
+        status: "sent", provider_message_id: provider.id,
         sent_at: new Date().toISOString()
       }), signal: AbortSignal.timeout(8000)
     });
-    if (!recorded.ok) return output(503, { error: "Provider accepted message, ledger update needs review" });
+    const written = recorded.ok ? await recorded.json() as Array<{id: string}> : [];
+    if (written.length !== 1 || written[0]?.id !== id)
+      return output(503, { error: "Provider accepted message, ledger update needs review" });
     return output(200, { ok: true, message_id: id, status: "sent" });
   } catch {
     // Never print recipient, secrets, approved message content or provider errors.

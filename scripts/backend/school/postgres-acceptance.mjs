@@ -2,7 +2,7 @@
 // container on loopback or a loopback-only local cluster with --native.
 // No project credentials or existing database clusters are used.
 import { createServer } from 'node:net';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -130,103 +130,32 @@ try {
       GRANT EXECUTE ON FUNCTION auth.role() TO anon, authenticated, service_role;
       GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
       GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated, service_role;
-      CREATE TABLE public.ashtra_leads (
-        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-        external_submission_id uuid NOT NULL UNIQUE,
-        source text NOT NULL CHECK (source IN ('contact','consultation','application','interest','whatsapp')),
-        full_name text CHECK (full_name IS NULL OR char_length(full_name) BETWEEN 2 AND 200),
-        email text NOT NULL CHECK (char_length(email) BETWEEN 3 AND 254),
-        whatsapp text,
-        consent_privacy boolean NOT NULL DEFAULT false CHECK (consent_privacy),
-        consent_marketing boolean NOT NULL DEFAULT false,
-        privacy_notice_version text NOT NULL DEFAULT '2026-11-22',
-        status text NOT NULL DEFAULT 'new',
-        data jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(data) = 'object'),
-        source_url text,
-        created_at timestamptz NOT NULL DEFAULT now(),
-        updated_at timestamptz NOT NULL DEFAULT now()
-      );
-      CREATE SCHEMA ashtra_private;
-      CREATE TABLE ashtra_private.calendar (
-        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-        lead_id uuid REFERENCES public.ashtra_leads(id),
-        kind text NOT NULL CHECK (kind IN ('lesson','consultation','block')),
-        starts_at timestamptz NOT NULL,
-        ends_at timestamptz NOT NULL,
-        staff text NOT NULL,
-        cancelled_at timestamptz,
-        CHECK (ends_at > starts_at)
-      );
-      CREATE TABLE public.ashtra_sessions (
-        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-        starts_at timestamptz NOT NULL,
-        ends_at timestamptz NOT NULL,
-        status text NOT NULL DEFAULT 'planned' CHECK (status IN ('planned','completed','cancelled')),
-        CHECK (ends_at > starts_at)
-      );
-      CREATE TABLE public.ashtra_messages (
-        id uuid PRIMARY KEY,
-        lead_id uuid REFERENCES public.ashtra_leads(id) ON DELETE RESTRICT,
-        channel text NOT NULL CHECK (channel IN ('email','whatsapp')),
-        category text NOT NULL CHECK (category IN ('transactional','marketing')),
-        recipient text NOT NULL,
-        template_key text NOT NULL,
-        payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
-        status text NOT NULL CHECK (status IN ('draft','approved','sending','sent','failed','cancelled')),
-        approved_by text,
-        approved_at timestamptz,
-        provider_message_id text,
-        sent_at timestamptz,
-        created_at timestamptz NOT NULL DEFAULT now(),
-        CHECK (status NOT IN ('approved','sending','sent') OR (approved_by IS NOT NULL AND approved_at IS NOT NULL))
-      );
-      ALTER TABLE public.ashtra_messages ENABLE ROW LEVEL SECURITY;`
+      CREATE SCHEMA extensions;
+      CREATE EXTENSION pgcrypto WITH SCHEMA extensions;
+      CREATE EXTENSION "uuid-ossp" WITH SCHEMA extensions;
+      -- Supabase provides this event trigger helper. Only its ACL is used here.
+      CREATE FUNCTION public.rls_auto_enable() RETURNS event_trigger LANGUAGE plpgsql AS $$ BEGIN END $$;
+      ALTER TABLE auth.users ADD COLUMN email_confirmed_at timestamptz;
+      CREATE SCHEMA storage;
+      CREATE TABLE storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+      CREATE TABLE storage.objects(bucket_id text,name text,primary key(bucket_id,name));
+      ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+      GRANT USAGE ON SCHEMA storage TO authenticated;
+      GRANT SELECT,INSERT ON storage.objects TO authenticated;`
   ], { env: psqlEnv });
 
-  checked('psql', [
+  const migrate = path.resolve(root, '../../../supabase/migrations');
+  const files = readdirSync(migrate).filter(f => /^\d{14}_\w+\.sql$/.test(f)).sort();
+  const apply = filename => checked('psql', [
     '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226210643_ashtra_school_booking_intake.sql')
+    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', filename
   ], { env: psqlEnv });
-  checked('psql', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226212515_ashtra_public_lesson_availability.sql')
-  ], { env: psqlEnv });
-  checked('psql', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226221442_ashtra_lesson_checkout_integration.sql')
-  ], { env: psqlEnv });
-  checked('psql', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226224219_lesson_test_isolation.sql')
-  ], { env: psqlEnv });
-  checked('psql', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226230244_ashtra_lesson_confirmation_drafts.sql')
-  ], { env: psqlEnv });
-  checked('psql', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261226230843_ashtra_schedule_lesson_hold_expiry.sql')
-  ], { env: psqlEnv });
-  checked('psql', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227003505_school_admin_access.sql')
-  ], { env: psqlEnv });
-  checked('psql', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227003950_school_admin_self_check_rls.sql')
-  ], { env: psqlEnv });
-  checked('psql', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227010106_school_admin_teacher_management.sql')
-  ], { env: psqlEnv });
-  checked('psql', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, '../../../supabase/migrations/20261227010752_school_admin_invoker_rls.sql')
-  ], { env: psqlEnv });
-  checked('psql', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
-    '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, 'production-model.acceptance.sql')
-  ], { env: psqlEnv });
+  // Verify the historical public RPC grants before the subsequent move into
+  // ashtra_rpc_private, then exercise the current schema with the same data.
+  const split = files.indexOf('20261227013436_school_private_rpc_boundaries.sql');
+  if (split < 1) throw new Error('Missing RPC migration checkpoint');
+  for (const file of files.slice(0, split)) apply(path.join(migrate, file));
+  apply(path.join(root, 'production-model.acceptance.sql'));
 
   connection(`
     SET ROLE authenticated;
@@ -267,29 +196,9 @@ try {
     RESET ROLE;
   `);
 
-  // Existing Campus identities stand in for the separately installed private schema.
-  connection(`
-    alter table auth.users add column email_confirmed_at timestamptz;
-    create schema storage;
-    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
-    create table storage.objects(bucket_id text,name text,primary key(bucket_id,name));
-    alter table storage.objects enable row level security;
-    grant usage on schema storage to authenticated;
-    grant select,insert on storage.objects to authenticated;
-    create table ashtra_private.members(uid uuid primary key, role text not null,
-      learner uuid unique, enabled boolean not null default true,
-      since_epoch bigint not null default extract(epoch from now())::bigint);
-    create function public.ashtra_billing(uuid,text,uuid,integer,uuid) returns jsonb language sql as $$ select '{}'::jsonb $$;
-    create function public.ashtra_campus(text,uuid,jsonb,uuid) returns jsonb language sql as $$ select '{}'::jsonb $$;
-  `);
-  for(const file of [
-    '../../../supabase/migrations/20261227013436_school_private_rpc_boundaries.sql',
-    '../../../supabase/migrations/20261227121643_school_desk_operations.sql',
-    '../../../supabase/migrations/20261227122648_school_room_and_reminders.sql',
-    '../../../supabase/migrations/20261227123538_school_materials_and_preferences.sql',
-    'desk.acceptance.sql'
-  ]) checked('psql',['-h',host,'-p',String(port),'-U','postgres','-d','postgres',
-        '-X','-q','-v','ON_ERROR_STOP=1','-f',path.join(root,file)],{env:psqlEnv});
+  for (const file of files.slice(split)) apply(path.join(migrate, file));
+  apply(path.join(root, 'desk.acceptance.sql'));
+  console.log('Replayed ' + files.length + ' migrations, including the original calendar, Campus and billing schemas.');
 
   const raceSlot = query(`
     SELECT ((local_today + offset_days + time '16:00') AT TIME ZONE 'America/Sao_Paulo')::text

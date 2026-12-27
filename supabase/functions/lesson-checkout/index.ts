@@ -8,6 +8,7 @@ declare const Deno: {
 };
 
 const env = {
+  INTAKE_VERIFICATION_SET: Deno.env.get("TURNSTILE_SECRET_KEY") ? "true" : "false",
   SUPABASE_URL: Deno.env.get("SUPABASE_URL"),
   ASHTRA_SUPABASE_SECRET_KEY: serviceKey((name: string) => Deno.env.get(name)),
   ASHTRA_STRIPE_TEST_BOOKING_ENABLED: Deno.env.get("ASHTRA_STRIPE_TEST_BOOKING_ENABLED"),
@@ -15,6 +16,15 @@ const env = {
   ASHTRA_STRIPE_TEST_SIGNING_SECRET: Deno.env.get("ASHTRA_STRIPE_TEST_SIGNING_SECRET"),
 };
 const key = env.ASHTRA_STRIPE_TEST_KEY || "";
+if (env.ASHTRA_STRIPE_TEST_BOOKING_ENABLED !== "true" || !key.startsWith("sk_test_") ||
+    !env.ASHTRA_STRIPE_TEST_SIGNING_SECRET?.startsWith("whsec_") || !env.ASHTRA_SUPABASE_SECRET_KEY) {
+  console.warn("Checkout unavailable", {
+    disabled: env.ASHTRA_STRIPE_TEST_BOOKING_ENABLED !== "true",
+    missingTestKey: !key.startsWith("sk_test_"),
+    missingSigningKey: !env.ASHTRA_STRIPE_TEST_SIGNING_SECRET?.startsWith("whsec_"),
+    missingDatabase: !env.ASHTRA_SUPABASE_SECRET_KEY,
+  });
+}
 const stripe = key.startsWith("sk_test_")
   ? new Stripe(key, {
       httpClient: Stripe.createFetchHttpClient(),

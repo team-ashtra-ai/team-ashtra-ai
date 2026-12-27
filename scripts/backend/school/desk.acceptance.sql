@@ -54,21 +54,27 @@ set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
 do $$
 declare data jsonb:=public.ashtra_school_desk('overview'); n int; quote jsonb;
 begin
+ if data#>>'{lessons,0,packPrices,1,total}' is distinct from '24000' then raise exception 'Server quotes missing'; end if;
  if data::text like '%secret observation%' or data::text not like '%visible correction%' or data::text like '%request_id%' then
   raise exception 'Wrong projection'; end if;
  perform public.ashtra_school_desk('answer','{"id":"50000000-0011-4000-8000-000000000011","answer":"My paragraph"}');
  foreach n in array array[5,10,15,20] loop
   quote:=public.ashtra_school_desk('order',jsonb_build_object('id','50000000-0011-4000-8000-000000000011','key',gen_random_uuid(),'quantity',n));
   if (quote->>'total')::integer<>n*(case when n=5 then 2500 else 2400 end) then raise exception 'Wrong quote'; end if;
+  if n=5 then perform set_config('desk.expired_pack',quote->>'order',true); end if;
   if n=10 then perform set_config('desk.test_pack',quote->>'order',true); end if;
  end loop;
 end $$;
 reset role;
+update ashtra_school.package_orders set created=now()-interval '61 minutes',session_id='cs_test_late'
+ where id=current_setting('desk.expired_pack')::uuid;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
 do $$
 declare o uuid:=current_setting('desk.test_pack')::uuid;
 begin
+ if public.ashtra_pack_checkout('settle',current_setting('desk.expired_pack')::uuid,'cs_test_late',12500,'evt_late')
+    is distinct from '"expired"'::jsonb then raise exception 'Late package settlement'; end if;
  perform public.ashtra_pack_checkout('details',o);
  perform public.ashtra_pack_checkout('bind',o,'cs_test_deskPack',24000);
  perform public.ashtra_pack_checkout('settle',o,'cs_test_deskPack',24000,'evt_first');
@@ -92,6 +98,41 @@ begin
  perform public.ashtra_school_desk('move',jsonb_build_object('id',lesson,'start',slots[2],'revision',1));
  perform public.ashtra_school_desk('cancel',jsonb_build_object('id',lesson,'reason','Synthetic change','revision',2));
  if (public.ashtra_school_desk('overview')#>>'{packages,0,balance}')::int is distinct from 10 then raise exception 'Restoration failed'; end if;
+end $$;
+reset role;
+do $$ begin
+ if exists(select from ashtra_school.credit_events where purchase=current_setting('desk.expired_pack')::uuid)
+  then raise exception 'Expired order granted credit'; end if;
+ if has_function_privilege('authenticated','public.ashtra_checkout_exception(text,text,text,integer,integer)','execute')
+  then raise exception 'Public exception processing'; end if;
+end $$;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $$ begin
+ if public.ashtra_checkout_exception('evt_dispute','cs_test_deskPack','disputed',24000,0)<>'recorded'
+ or public.ashtra_checkout_exception('evt_dispute','cs_test_deskPack','disputed',24000,0)<>'duplicate'
+ then raise exception 'Duplicate dispute'; end if;
+ perform public.ashtra_checkout_exception('evt_refund','cs_test_deskLesson','refunded',2500,2500);
+end $$;
+reset role;
+set local role authenticated;
+set local request.jwt.claim.role='authenticated';
+do $$ begin
+ if public.ashtra_school_desk('overview')#>>'{packages,0,paymentReview}' is distinct from 'true'
+  then raise exception 'Dispute not visible'; end if;
+ begin
+  perform public.ashtra_school_desk('redeem',jsonb_build_object('id',current_setting('desk.test_pack'),'key',gen_random_uuid()));
+  raise exception 'Disputed credits usable';
+ exception when raise_exception then if sqlerrm<>'Payment under review' then raise; end if; end;
+ begin
+  perform public.ashtra_school_desk('order',jsonb_build_object('id','50000000-0011-4000-8000-000000000011','key',gen_random_uuid(),'quantity',10));
+  raise exception 'Refunded assessment unlocked a new order';
+ exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
+do $$ begin
+ if jsonb_array_length(public.ashtra_school_metrics('summary','{}')->'paymentExceptions')<>2
+  then raise exception 'Admin reconciliation'; end if;
 end $$;
 reset role;
 delete from ashtra_school.teacher_accounts where account='90000000-0000-4000-8000-000000000013';
@@ -238,5 +279,20 @@ do $$ begin
  perform public.ashtra_school_metrics('summary','{}');
  if not public.ashtra_preference('unsubscribe',current_setting('desk.withdraw')::uuid) then raise exception 'Failed opt-out';end if;
  if (public.ashtra_school_metrics('audience','{"segment":"ielts"}')->>'eligible')::int<>0 then raise exception 'Still eligible';end if;
+end $$;
+rollback;
+
+-- Technical payment requests must not generate sendable enquiry receipts.
+begin;
+do $$
+declare request uuid; payload jsonb:='{"meeting-language":"pt-BR","privacy-consent":"Yes","programme":"english_with_ashlyn/general","topic":"lesson","teacher-id":"test"}';
+begin
+ insert into public.ashtra_leads(external_submission_id,source,email,consent_privacy,data)
+ values(gen_random_uuid(),'contact','synthetic@example.invalid',true,payload) returning id into request;
+ if exists(select from public.ashtra_messages where lead_id=request) then raise exception 'Test receipt in live queue'; end if;
+ insert into public.ashtra_leads(external_submission_id,source,email,consent_privacy,consent_marketing,data)
+ values(gen_random_uuid(),'contact','example@example.invalid',true,true,payload-'teacher-id'||'{"topic":"contact"}'::jsonb) returning id into request;
+ if (select count(*) from public.ashtra_messages where lead_id=request and status='draft'
+    and template_key='lead_received' and ashtra_messages.payload->>'locale'='pt-BR')<>2 then raise exception 'Missing contact drafts';end if;
 end $$;
 rollback;

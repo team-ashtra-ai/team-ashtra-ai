@@ -110,7 +110,7 @@ def dispatch(route):
         return
     if url.path == "/rest/v1/rpc/ashtra_school_metrics":
         data = ({"eligible":3} if request.post_data_json["p_action"] == "audience" else
-                {"delivery":[],"subscriptions":{"confirmed":3},"schedules":[],"lateJobs":0,"unspent":10})
+                {"paymentExceptions":[{"recorded":"2026-12-24T12:00:00Z","event_id":"evt_example","kind":"partial_refund","amount":2500,"refunded":400}],"delivery":[],"subscriptions":{"confirmed":3},"schedules":[],"lateJobs":0,"unspent":10})
         route.fulfill(json=data, headers=cors)
         return
     if url.path == "/functions/v1/campus-access":
@@ -202,6 +202,7 @@ def run():
         page.get_by_text("Reports", exact=True).click()
         page.get_by_text("Count recipients", exact=True).click()
         page.get_by_text("3 eligible addresses", exact=True).wait_for()
+        page.get_by_text("Partial refund", exact=True).wait_for()
         page.get_by_text("Check provider settings", exact=True).click()
         page.get_by_text("Set", exact=True).wait_for()
         for width in WIDTHS:

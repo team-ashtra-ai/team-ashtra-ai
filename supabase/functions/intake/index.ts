@@ -101,8 +101,11 @@ Deno.serve(async (request: Request) => {
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
   const key = serviceKey((name: string) => Deno.env.get(name));
   const endpoint = Deno.env.get("SUPABASE_URL");
-  if (!turnstileSecret || !key || !endpoint)
+  if (!turnstileSecret || !key || !endpoint) {
+    // Operator logs only. Never include credentials, tokens or applicant data.
+    console.warn("Intake unavailable", { missingTurnstile: !turnstileSecret, missingDatabase: !key || !endpoint });
     return reply(503, { error: "Service not configured" }, origin);
+  }
   if (source === "lesson" &&
       Deno.env.get("ASHTRA_STRIPE_TEST_BOOKING_ENABLED") !== "true")
     return reply(503, { error: "Lesson test booking is disabled" }, origin);
@@ -118,8 +121,8 @@ Deno.serve(async (request: Request) => {
       signal: AbortSignal.timeout(7000),
     });
     if (!checked.ok) return reply(503, { error: "Verification unavailable" }, origin);
-    const proof = await checked.json() as { success?: boolean; hostname?: string };
-    if (!proof.success || !["ash-tra.com", "www.ash-tra.com"].includes(proof.hostname || ""))
+    const proof = await checked.json() as { success?: boolean; hostname?: string; action?: string };
+    if (proof.success !== true || proof.action !== "student_intake" || proof.hostname !== new URL(origin).hostname)
       return reply(403, { error: "Verification failed" }, origin);
     if (source === "lesson") {
       if (!lessonRequest) return reply(400, { error: "Valid teacher and lesson time required" }, origin);

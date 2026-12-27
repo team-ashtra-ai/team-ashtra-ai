@@ -60,7 +60,7 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     );
   }
 
-  async function checkout(handle, origin) {
+  async function checkout(handle, origin, language) {
     if (!HANDLE.test(handle || '')) return reply(400, { ok: false }, origin);
     const rows = await rpc('ashtra_lesson_checkout_details', { p_checkout_handle: handle });
     const details = Array.isArray(rows) ? rows[0] : null;
@@ -72,20 +72,22 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
       return reply(409, { ok: false }, origin);
 
     const expiryMs = Date.parse(details.hold_expires_at);
-    if (expiryMs - now() < MIN_SESSION_LIFETIME)
+    if (expiryMs <= now() || (!details.stripe_session_id && expiryMs - now() < MIN_SESSION_LIFETIME))
       return reply(409, { ok: false, status: 'expired' }, origin);
 
     const amount = details.price_cents;
+    const returnPath = language === 'pt-BR' ? '/pt-br/book/' : '/book/';
     const sessionOptions = {
       mode: 'payment',
+      adaptive_pricing: { enabled: false },
       payment_method_types: ['card'],
       client_reference_id: handle,
       customer_email: details.student_email,
       metadata: { ashtra_lesson_handle: handle },
       payment_intent_data: { metadata: { ashtra_lesson_handle: handle } },
       expires_at: Math.floor(expiryMs / 1000),
-      success_url: `${origin}/book/?payment=returned&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/book/?payment=cancelled`,
+      success_url: `${origin}${returnPath}?payment=returned&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}${returnPath}?payment=cancelled`,
       line_items: [{
         quantity: 1,
         price_data: {
@@ -124,13 +126,14 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     if (!HANDLE.test(order || '')) return reply(400, { ok: false }, origin);
     const purchase = await rpc('ashtra_pack_checkout', { p_action: 'details', p_order: order });
     if (![5, 10, 15, 20].includes(purchase.quantity) || !Number.isSafeInteger(purchase.total) ||
-        purchase.total < 50 || purchase.expires * 1000 - now() < MIN_SESSION_LIFETIME)
+        purchase.total < 50 || !Number.isSafeInteger(purchase.expires) || purchase.expires * 1000 <= now() ||
+        (!purchase.session && purchase.expires * 1000 - now() < MIN_SESSION_LIFETIME))
       return reply(409, { ok: false }, origin);
     const metadata = { ashtra_lesson_handle: order, ashtra_product: 'pack' };
     const back = origin + '/campus/?' + (language === 'pt-BR' ? 'lang=pt&' : '');
     const session = purchase.session ? await stripe.checkout.sessions.retrieve(purchase.session)
       : await stripe.checkout.sessions.create({
-        mode: 'payment', payment_method_types: ['card'], client_reference_id: order,
+        mode: 'payment', adaptive_pricing: { enabled: false }, payment_method_types: ['card'], client_reference_id: order,
         customer_email: purchase.email, metadata, payment_intent_data: { metadata },
         expires_at: purchase.expires, success_url: back + 'pack=returned', cancel_url: back + 'pack=cancelled',
         line_items: [{ quantity: 1, price_data: {
@@ -143,7 +146,10 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
       return reply(409, { ok: false }, origin);
     const bound = await rpc('ashtra_pack_checkout', { p_action: 'bind', p_order: order,
       p_session: session.id, p_amount: purchase.total });
-    if (bound !== 'bound') return reply(409, { ok: false }, origin);
+    if (bound !== 'bound') {
+      try { await stripe.checkout.sessions.expire(session.id); } catch { /* already closed */ }
+      return reply(409, { ok: false }, origin);
+    }
     return reply(200, { ok: true, url: session.url }, origin);
   }
 
@@ -155,9 +161,44 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     return reply(200, { ok: true, status: value }, origin);
   }
 
+  async function exception(event, session, kind, refunded = 0) {
+    const result = await rpc('ashtra_checkout_exception', {
+      p_event: event.id, p_session: session.id, p_kind: kind,
+      p_amount: session.amount_total, p_refunded: refunded,
+    });
+    if (!['recorded', 'duplicate'].includes(result)) throw new Error('Exception not reconciled');
+    return result;
+  }
+
+  // Charge and dispute events have no Checkout Session ID. Retrieve the
+  // charge and link it to the matching test session before recording anything.
+  async function reviewCharge(event) {
+    const object = event.data?.object;
+    const dispute = event.type === 'charge.dispute.created';
+    const id = dispute ? object?.charge : object?.id;
+    if (!/^ch_[A-Za-z0-9]+$/.test(id)) return 'ignored';
+    const charge = await stripe.charges.retrieve(id);
+    const handle = charge?.metadata?.ashtra_lesson_handle;
+    if (!HANDLE.test(handle || '')) return 'ignored';
+    if (charge.id !== id || charge.livemode !== false || !charge.paid || charge.currency !== 'usd' ||
+        !Number.isSafeInteger(charge.amount_captured) || !Number.isSafeInteger(charge.amount_refunded) ||
+        charge.amount_refunded < 0 || charge.amount_refunded > charge.amount_captured ||
+        !/^pi_[A-Za-z0-9]+$/.test(charge.payment_intent)) throw new Error('Unverified charge');
+    const { data } = await stripe.checkout.sessions.list({ payment_intent: charge.payment_intent, limit: 2 });
+    const session = data?.[0];
+    if (data?.length !== 1 || !validSession(session, handle, charge.amount_captured, 'complete') ||
+        session.payment_intent !== charge.payment_intent) throw new Error('Unverified session');
+    if (dispute && charge.disputed !== true) return 'ignored';
+    if (!dispute && !charge.amount_refunded) throw new Error('Refund pending');
+    const kind = dispute ? 'disputed' : charge.amount_refunded === charge.amount_captured ? 'refunded' : 'partial_refund';
+    return exception(event, session, kind, charge.amount_refunded);
+  }
+
   async function receive(event) {
     if (!event || event.livemode !== false || !EVENT.test(event.id || '')) return 'ignored';
+    if (event.type === 'charge.refunded' || event.type === 'charge.dispute.created') return reviewCharge(event);
     const supported = new Set([
+      'checkout.session.async_payment_failed',
       'checkout.session.completed',
       'checkout.session.expired',
       'checkout.session.async_payment_succeeded',
@@ -183,6 +224,13 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
       });
       return expired;
     }
+    if (event.type === 'checkout.session.async_payment_failed' && session.payment_status === 'unpaid') {
+      await exception(event, session, 'failed');
+      if (!pack) await rpc('ashtra_expire_lesson_checkout', {
+        p_checkout_handle: handle, p_stripe_session_id: session.id,
+      });
+      return 'failed';
+    }
     if (session.status !== 'complete' || session.payment_status !== 'paid') return 'waiting';
 
     let intent = session.payment_intent;
@@ -191,7 +239,7 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     const charge = typeof intent?.latest_charge === 'object' ? intent.latest_charge : null;
     if (!intent || intent.status !== 'succeeded' || intent.amount_received !== session.amount_total ||
         intent.currency !== 'usd' || intent.metadata?.ashtra_lesson_handle !== handle ||
-        intent.livemode === true || !charge || charge.disputed || charge.livemode !== false || !charge.paid || charge.currency !== 'usd' ||
+        intent.livemode !== false || !charge || charge.disputed || charge.livemode !== false || !charge.paid || charge.currency !== 'usd' ||
         charge.amount_captured !== session.amount_total)
       throw new Error('Stripe payment verification failed');
 
@@ -219,6 +267,7 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
         throw new Error('Late payment refund verification failed');
       return refund.status === 'succeeded' ? 'expired_refunded' : 'refund_pending';
     }
+    if (result === 'review') return 'review';
     if (result !== 'confirmed') throw new Error('Lesson payment was not confirmed');
     return 'confirmed';
   }
@@ -254,6 +303,9 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
         'Vary': 'Origin',
       } });
     if (request.method !== 'POST') return reply(405, { ok: false }, origin);
+    // Public UI gets one readiness bit. No key presence or provider details.
+    if (new URL(request.url).searchParams.get('availability') === '1')
+      return reply(200, { enabled: configured && env.INTAKE_VERIFICATION_SET === 'true' }, origin);
     if (!configured) return reply(503, { configured: false }, origin);
     if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json'))
       return reply(415, { ok: false }, origin);
@@ -269,7 +321,7 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     try {
       if (body.action === 'status') return await status(body.session_id, origin);
       if (body.action === 'package') return await packageCheckout(body.order, origin, body.language);
-      if (body.action === 'checkout') return await checkout(body.checkout_handle, origin);
+      if (body.action === 'checkout') return await checkout(body.checkout_handle, origin, body.language);
       return reply(400, { ok: false }, origin);
     } catch {
       return reply(503, { ok: false }, origin);

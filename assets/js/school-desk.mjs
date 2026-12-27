@@ -292,8 +292,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   }
   function offers(l) {
     const actions = stack(paragraph(testLabel));
-    for (const quantity of [5, 10, 15, 20]) {
-      const total = quantity * (l.packRate - (quantity >= 10 ? 100 : 0));
+    // The server returns only eligible packages, using the same quote as checkout.
+    for (const { quantity, total } of l.packPrices) {
       const key = uuid();
       actions.append(
         btn(quantity + t(' lessons · ', ' aulas · ') + money(total), async () => {
@@ -400,7 +400,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       paragraph(l.own ? l.teacher : l.name + ' · ' + l.teacher),
     );
     if (l.status === 'held' || l.status === 'expired') return box;
-    if (l.amount && l.paid) box.append(row(node('strong', money(l.amount, l.currency)), receipt(l)));
+    if (l.paymentReview) box.append(tag(t('Payment under review', 'Pagamento em análise')));
+    if (l.amount && l.paid && !l.paymentReview) box.append(row(node('strong', money(l.amount, l.currency)), receipt(l)));
     if (l.pack) box.append(paragraph(t('Paid with a lesson credit', 'Pago com crédito de aula')));
     box.append(calendar(l));
     if (l.status === 'cancelled') return box;
@@ -498,10 +499,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       else if (l.answer) box.append(paragraph(l.answer));
     }
     if (
-      l.packRate &&
+      l.packPrices?.length &&
       !data.lessons
         .slice(0, data.lessons.indexOf(l))
-        .some((x) => x.student === l.student && x.teacherId === l.teacherId && x.packRate)
+        .some((x) => x.student === l.student && x.teacherId === l.teacherId && x.packPrices?.length)
     )
       box.append(offers(l));
     return box;
@@ -664,6 +665,19 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         },
       ),
       results,
+      node('h3', t('Test payment exceptions', 'Ocorrências de pagamentos de teste')),
+      ...(metrics.paymentExceptions?.length
+        ? metrics.paymentExceptions.map((item) => row(
+            tag(({
+              refunded: t('Refunded', 'Reembolsado'),
+              partial_refund: t('Partial refund', 'Reembolso parcial'),
+              disputed: t('Disputed', 'Contestado'),
+              failed: t('Payment failed', 'Falha no pagamento'),
+            })[item.kind] || item.kind),
+            paragraph(date(item.recorded) + ' · ' + item.event_id),
+            node('strong', money(item.amount) + t(' · refunded ', ' · reembolso ') + money(item.refunded)),
+          ))
+        : [paragraph(t('No exceptions recorded.', 'Nenhuma ocorrência registrada.'))]),
       node('h3', t('Delivery review', 'Revisão de envios')),
       ...metrics.delivery.map((item) =>
         row(
@@ -772,12 +786,12 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
               item.quantity +
                 t(' purchased · ', ' compradas · ') +
                 item.balance +
-                t(' available · ', ' disponíveis · ') +
+                (item.paymentReview ? t(' on hold · ', ' bloqueadas · ') : t(' available · ', ' disponíveis · ')) +
                 item.reserved +
                 t(' reserved', ' reservadas'),
             ),
-            receipt(item),
-            !hq && item.balance > 0 ? pickTime(item, true) : null,
+            item.paymentReview ? tag(t('Payment under review', 'Pagamento em análise')) : receipt(item),
+            !hq && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
           ),
         );
       if (!data.packages.length)

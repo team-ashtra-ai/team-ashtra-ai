@@ -1530,7 +1530,7 @@
         credentials: 'omit',
         redirect: 'error',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'checkout', checkout_handle: accepted.checkout_handle }),
+        body: JSON.stringify({ action: 'checkout', checkout_handle: accepted.checkout_handle, language: data.locale }),
         signal: AbortSignal.timeout(20000),
       });
       if (!checkout.ok) throw Error('Lesson checkout unavailable');
