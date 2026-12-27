@@ -1,0 +1,153 @@
+-- Disposable database only. After production-model.acceptance.sql.
+-- Synthetic identities have no connection to the hosted Auth service.
+begin;
+insert into auth.users(id,email,email_confirmed_at) values
+ ('90000000-0000-4000-8000-000000000011','student-11@example.invalid',now()),
+ ('90000000-0000-4000-8000-000000000012','student-12@example.invalid',now()),
+ ('90000000-0000-4000-8000-000000000013','staff@example.invalid',now());
+insert into ashtra_private.members(uid,role,learner,since_epoch) values
+ ('90000000-0000-4000-8000-000000000011','learner','20000000-0000-4000-8000-000000000011',1),
+ ('90000000-0000-4000-8000-000000000012','learner','20000000-0000-4000-8000-000000000012',1),
+ ('90000000-0000-4000-8000-000000000013','staff',null,1);
+insert into ashtra_school.lesson_reservations
+ (request_id,lesson_id,student_id,teacher_id,programme_key,starts_at,ends_at,status,confirmed_at,payment_event_id,
+  test_only,stripe_session_id,checkout_amount_cents,checkout_currency)
+ values(gen_random_uuid(),'50000000-0011-4000-8000-000000000011','20000000-0000-4000-8000-000000000011',
+ '10000000-0000-4000-8000-000000000001','synthetic-general',now()-interval '25 hours',now()-interval '24 hours',
+ 'confirmed',now()-interval '2 days','evt_syntheticFirst',true,'cs_test_deskLesson',2500,'usd');
+do $$
+begin
+ if has_function_privilege('anon','public.ashtra_school_desk(text,jsonb)','execute')
+   or has_function_privilege('authenticated','public.ashtra_pack_checkout(text,uuid,text,integer,text)','execute')
+   or has_table_privilege('authenticated','ashtra_school.lesson_reports','select') then
+   raise exception 'Invalid grants';
+ end if;
+end $$;
+set local role authenticated;
+set local request.jwt.claims='{"iat":2000000000}';
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
+select public.ashtra_school_desk('assign','{"id":"10000000-0000-4000-8000-000000000001","account":"90000000-0000-4000-8000-000000000013"}');
+select public.ashtra_school_desk('follow','{"id":"20000000-0000-4000-8000-000000000011","stage":"contacted","memo":"Desk test"}');
+do $$ begin
+ if not (public.ashtra_school_desk('contacts','{"query":"student-11@","stage":"contacted"}')::text like '%Desk test%')
+   or public.ashtra_school_desk('overview')->>'role'<>'admin' then raise exception 'Admin failed'; end if;
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
+do $$ begin
+ begin
+  perform public.ashtra_school_desk('order','{"id":"50000000-0011-4000-8000-000000000011","quantity":10}');
+  raise exception 'Premature sale';
+ exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';
+select public.ashtra_school_desk('report','{"id":"50000000-0011-4000-8000-000000000011","outcome":"completed","assessment":"secret observation","decision":"continue"}');
+select public.ashtra_school_desk('publish','{"id":"50000000-0011-4000-8000-000000000011","feedback":"visible correction","homework":"Submit a paragraph"}');
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000012';
+do $$ begin
+ if public.ashtra_school_desk('overview')::text like '%visible correction%' then raise exception 'Wrong student'; end if;
+ begin
+   perform public.ashtra_school_desk('answer','{"id":"50000000-0011-4000-8000-000000000011","answer":"Not mine"}');
+   raise exception 'Unauthorised homework';
+ exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
+do $$
+declare data jsonb:=public.ashtra_school_desk('overview'); n int; quote jsonb;
+begin
+ if data::text like '%secret observation%' or data::text not like '%visible correction%' or data::text like '%request_id%' then
+  raise exception 'Wrong projection'; end if;
+ perform public.ashtra_school_desk('answer','{"id":"50000000-0011-4000-8000-000000000011","answer":"My paragraph"}');
+ foreach n in array array[5,10,15,20] loop
+  quote:=public.ashtra_school_desk('order',jsonb_build_object('id','50000000-0011-4000-8000-000000000011','key',gen_random_uuid(),'quantity',n));
+  if (quote->>'total')::integer<>n*(case when n=5 then 2500 else 2400 end) then raise exception 'Wrong quote'; end if;
+  if n=10 then perform set_config('desk.test_pack',quote->>'order',true); end if;
+ end loop;
+end $$;
+reset role;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $$
+declare o uuid:=current_setting('desk.test_pack')::uuid;
+begin
+ perform public.ashtra_pack_checkout('details',o);
+ perform public.ashtra_pack_checkout('bind',o,'cs_test_deskPack',24000);
+ perform public.ashtra_pack_checkout('settle',o,'cs_test_deskPack',24000,'evt_first');
+ perform public.ashtra_pack_checkout('settle',o,'cs_test_deskPack',24000,'evt_replay');
+end $$;
+reset role;
+set local role authenticated;
+set local request.jwt.claim.role='authenticated';
+do $$
+declare
+ o uuid:=current_setting('desk.test_pack')::uuid; k uuid:=gen_random_uuid(); slots timestamptz[]; lesson uuid; receipt jsonb;
+begin
+ select array_agg(s.starts_at order by starts_at) into slots from public.ashtra_lesson_availability('english',current_date+15,7) s
+  where s.teacher_id='10000000-0000-4000-8000-000000000001' and s.programme_key='synthetic-general';
+ for i in 1..2 loop
+  perform public.ashtra_school_desk('redeem',jsonb_build_object('id',o,'key',k,'programme','synthetic-general','start',slots[1]));
+ end loop;
+ receipt:=public.ashtra_school_desk('overview');
+ if (receipt#>>'{packages,0,balance}')::int is distinct from 9 then raise exception 'Credit mismatch'; end if;
+ select (x->>'id')::uuid into strict lesson from jsonb_array_elements(receipt->'lessons') x where x->>'pack'='true';
+ perform public.ashtra_school_desk('move',jsonb_build_object('id',lesson,'start',slots[2],'revision',1));
+ perform public.ashtra_school_desk('cancel',jsonb_build_object('id',lesson,'reason','Synthetic change','revision',2));
+ if (public.ashtra_school_desk('overview')#>>'{packages,0,balance}')::int is distinct from 10 then raise exception 'Restoration failed'; end if;
+end $$;
+reset role;
+delete from ashtra_school.teacher_accounts where account='90000000-0000-4000-8000-000000000013';
+set local role authenticated;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';
+do $$ begin
+ if public.ashtra_school_desk('overview')::text like '%secret observation%' then raise exception 'Offboarding failed'; end if;
+end $$;
+rollback;
+
+-- Exercise real signal storage and queue dispatch with synthetic browser peers.
+begin;
+insert into auth.users(id,email) values ('90000000-0000-4000-8000-000000000013','staff@example.invalid');
+insert into ashtra_private.members(uid,role,since_epoch) values ('90000000-0000-4000-8000-000000000013','staff',1);
+insert into ashtra_school.teacher_accounts(teacher_id,account)
+ values ('10000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000013');
+insert into ashtra_school.lesson_reservations
+ (request_id,lesson_id,student_id,teacher_id,programme_key,starts_at,ends_at,status,confirmed_at,payment_event_id,test_only)
+ values(gen_random_uuid(),'50000000-0011-4000-8000-000000000014','20000000-0000-4000-8000-000000000011',
+ '10000000-0000-4000-8000-000000000001','synthetic-general',now()+interval '2 minutes',now()+interval '62 minutes',
+ 'confirmed',now(),'evt_room_test',true);
+select set_config('desk.room',(select invitation::text from ashtra_school.invitations where lesson='50000000-0011-4000-8000-000000000014'),true);
+do $$
+begin
+ perform ashtra_school.prepare_notices();
+ perform ashtra_school.prepare_notices();
+ if (select count(*) from public.ashtra_messages where payload->>'school_lesson'='50000000-0011-4000-8000-000000000014'
+   and payload->>'join_url' like '%'||current_setting('desk.room') and status='draft' and payload->>'test_only'='true')<>1
+ then raise exception 'Not exactly one invitation draft'; end if;
+end $$;
+set local role anon;
+do $$
+declare g jsonb:=jsonb_build_object('guest',current_setting('desk.room'),'peer',gen_random_uuid(),'action','start');
+begin
+ if (public.ashtra_lesson_room(g)->>'teacher')::boolean is distinct from false then raise exception 'Guest role'; end if;
+ begin
+   perform public.ashtra_lesson_room(g||jsonb_build_object('peer',gen_random_uuid()));
+   raise exception 'Unexpected second guest';
+ exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set local role authenticated;
+set local request.jwt.claims='{"iat":2000000000}';
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';
+do $$
+declare t jsonb:=jsonb_build_object('lesson','50000000-0011-4000-8000-000000000014','peer',gen_random_uuid(),'action','start');
+begin
+ if public.ashtra_lesson_room(t)->>'remote' is null then raise exception 'Teacher could not see peer'; end if;
+ perform public.ashtra_lesson_room(t||'{"action":"end"}'::jsonb);
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+ begin
+  perform public.ashtra_lesson_room(jsonb_build_object('guest',current_setting('desk.room'),'peer',gen_random_uuid(),'action','start'));
+  raise exception 'Expired session reopened';
+ exception when insufficient_privilege then null; end;
+end $$;
+rollback;

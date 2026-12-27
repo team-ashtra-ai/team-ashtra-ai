@@ -32,6 +32,7 @@ function clearSession() {
   el('admin-gate').hidden = false;
   el('admin-desk').hidden = true;
   el('teacher-editor').hidden = true;
+  el('school-workspace').replaceChildren();
   el('admin-login').reset();
   el('teacher-list').replaceChildren();
 }
@@ -343,6 +344,11 @@ el('admin-login').addEventListener('submit', async (event) => {
     await refreshTeachers();
     el('admin-gate').hidden = true;
     el('admin-desk').hidden = false;
+    // A staged deployment may have the previous database revision.
+    const active = requestEpoch;
+    import('./school-desk.mjs').then(({ attachDesk }) => {
+      if (active === requestEpoch) return attachDesk(el('school-workspace'),request,pt,true);
+    }).catch(() => {});
     setNotice('', true);
   } catch {
     clearSession();

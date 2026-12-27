@@ -118,6 +118,35 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     return reply(200, { ok: true, url: session.url, session_id: session.id }, origin);
   }
 
+  // Order handles are issued only to an eligible signed-in learner. The
+  // database returns the frozen quote. No amount or email comes from the UI.
+  async function packageCheckout(order, origin, language) {
+    if (!HANDLE.test(order || '')) return reply(400, { ok: false }, origin);
+    const purchase = await rpc('ashtra_pack_checkout', { p_action: 'details', p_order: order });
+    if (![5, 10, 15, 20].includes(purchase.quantity) || !Number.isSafeInteger(purchase.total) ||
+        purchase.total < 50 || purchase.expires * 1000 - now() < MIN_SESSION_LIFETIME)
+      return reply(409, { ok: false }, origin);
+    const metadata = { ashtra_lesson_handle: order, ashtra_product: 'pack' };
+    const back = origin + '/campus/?' + (language === 'pt-BR' ? 'lang=pt&' : '');
+    const session = purchase.session ? await stripe.checkout.sessions.retrieve(purchase.session)
+      : await stripe.checkout.sessions.create({
+        mode: 'payment', payment_method_types: ['card'], client_reference_id: order,
+        customer_email: purchase.email, metadata, payment_intent_data: { metadata },
+        expires_at: purchase.expires, success_url: back + 'pack=returned', cancel_url: back + 'pack=cancelled',
+        line_items: [{ quantity: 1, price_data: {
+          currency: 'usd', unit_amount: purchase.total,
+          product_data: { name: 'ASH-TRA · ' + purchase.quantity + (language === 'pt-BR' ? ' aulas' : ' lessons') },
+        } }],
+      }, { idempotencyKey: 'ashtra-pack/' + order });
+    if (!validSession(session, order, purchase.total, 'open') || session.metadata.ashtra_product !== 'pack' ||
+        !session.url || new URL(session.url).origin !== 'https://checkout.stripe.com')
+      return reply(409, { ok: false }, origin);
+    const bound = await rpc('ashtra_pack_checkout', { p_action: 'bind', p_order: order,
+      p_session: session.id, p_amount: purchase.total });
+    if (bound !== 'bound') return reply(409, { ok: false }, origin);
+    return reply(200, { ok: true, url: session.url }, origin);
+  }
+
   async function status(sessionId, origin) {
     if (!SESSION.test(sessionId || '')) return reply(400, { ok: false }, origin);
     const value = await rpc('ashtra_lesson_checkout_status', { p_stripe_session_id: sessionId });
@@ -146,7 +175,9 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     if (session.id !== sessionId || !Number.isSafeInteger(session.amount_total) ||
         !validSession(session, handle, session.amount_total, session.status))
       throw new Error('Stripe session verification failed');
+    const pack = session.metadata.ashtra_product === 'pack';
     if (session.status === 'expired' && session.payment_status !== 'paid') {
+      if (pack) return 'expired';
       const expired = await rpc('ashtra_expire_lesson_checkout', {
         p_checkout_handle: handle, p_stripe_session_id: session.id,
       });
@@ -167,7 +198,10 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     // Never fulfil a previously refunded capture on a replay.
     if (charge.amount_refunded > 0) return 'already_refunded';
     if (charge.amount_refunded !== 0) throw new Error('Missing refund status');
-    const result = await rpc('ashtra_confirm_lesson_checkout', {
+    if (pack !== (intent.metadata.ashtra_product === 'pack')) throw new Error('Product mismatch');
+    const result = pack ? await rpc('ashtra_pack_checkout', {
+      p_action: 'settle', p_order: handle, p_event: event.id, p_session: session.id, p_amount: session.amount_total,
+    }) : await rpc('ashtra_confirm_lesson_checkout', {
       p_checkout_handle: handle,
       p_event_id: event.id,
       p_stripe_session_id: session.id,
@@ -234,6 +268,7 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, { ok: false }, origin);
     try {
       if (body.action === 'status') return await status(body.session_id, origin);
+      if (body.action === 'package') return await packageCheckout(body.order, origin, body.language);
       if (body.action === 'checkout') return await checkout(body.checkout_handle, origin);
       return reply(400, { ok: false }, origin);
     } catch {

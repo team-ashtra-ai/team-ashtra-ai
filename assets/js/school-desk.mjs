@@ -1,0 +1,629 @@
+// UI for authenticated school operations. No token or learner data in local storage.
+// The existing sign-in handlers provide a session-bound request function.
+import { programmeLabel, readAvailability, getZones } from './lesson-availability.mjs';
+
+const node = (tag, value, cls) => {
+  const n = document.createElement(tag);
+  if (value != null) n.textContent = value;
+  if (cls) n.className = cls;
+  return n;
+};
+const add = (n, ...children) => {
+  n.append(...children.filter(Boolean));
+  return n;
+};
+const stack = (...children) => add(node('div', null, 'sd-stack'), ...children);
+const row = (...children) => add(node('div', null, 'sd-row'), ...children);
+const paragraph = (value) => node('p', value);
+function disclosure(title, ...children) {
+  return add(node('details', null, 'sd-disclosure'), node('summary', title), ...children);
+}
+function field(title, name, choices = null, value = '', required = true) {
+  const input = node(choices ? 'select' : 'textarea');
+  if (choices) for (const [id, label] of choices) input.add(new Option(label, id));
+  else {
+    input.rows = 3;
+    input.maxLength = 4000;
+  }
+  input.name = name;
+  input.required = required;
+  input.value = value;
+  if (choices && input.selectedIndex < 0) input.selectedIndex = 0;
+  return add(node('label'), node('span', title), input);
+}
+function line(title, name, type = 'text', value = '') {
+  const input = node('input');
+  Object.assign(input, { type, name, value, required: true, maxLength: 254 });
+  return add(node('label'), node('span', title), input);
+}
+const uuid = () => crypto.randomUUID();
+const stamp = (date) => new Date(date).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+export function lessonCalendar(lesson, now = Date.now()) {
+  const cancel = lesson.status === 'cancelled';
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//ASH-TRA//School//EN',
+    'METHOD:' + (cancel ? 'CANCEL' : 'PUBLISH'),
+    'BEGIN:VEVENT',
+    'UID:' + lesson.id + '@ash-tra.com',
+    'SEQUENCE:' + lesson.revision,
+    'DTSTAMP:' + stamp(now),
+    'DTSTART:' + stamp(lesson.start),
+    'DTEND:' + stamp(lesson.end),
+    'SUMMARY:ASH-TRA',
+    'STATUS:' + (cancel ? 'CANCELLED' : 'CONFIRMED'),
+    'END:VEVENT',
+    'END:VCALENDAR',
+    '',
+  ].join('\r\n');
+}
+
+export async function attachDesk(host, post, pt, hq = false) {
+  const t = (en, br) => (pt ? br : en);
+  const root = disclosure(
+    hq
+      ? t('ASH-TRA HQ · School operations', 'ASH-TRA HQ · Gestão da escola')
+      : t('Lessons, feedback and credits', 'Aulas, feedback e créditos'),
+  );
+  root.className = 'sd-workspace';
+  // Keep existing Campus and teacher controls fully usable on the older schema.
+  root.hidden = true;
+  host.replaceChildren(root);
+  const title = node('h2'),
+    tabs = row(),
+    content = stack(),
+    status = node('p', null, 'sd-status');
+  status.setAttribute('role', 'status');
+  const locale = pt ? 'pt-BR' : 'en-GB';
+  let zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+  const date = (value) =>
+    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: zone }).format(
+      new Date(value),
+    );
+  const money = (amount, currency = 'USD') =>
+    new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount / 100);
+  const rpc = (action, input = {}) =>
+    post('/rest/v1/rpc/ashtra_school_desk', { p_action: action, p_input: input });
+  let data,
+    page = 0,
+    busy = false,
+    view = 'lessons',
+    run = 0;
+  const available = () => host.contains(root);
+  async function task(fn) {
+    if (busy || !available()) return;
+    busy = true;
+    status.textContent = t('Please wait…', 'Aguarde…');
+    root.setAttribute('aria-busy', 'true');
+    try {
+      await fn();
+      if (available()) status.textContent = '';
+    } catch {
+      if (available())
+        status.textContent = t(
+          'We couldn’t complete that action. Refresh to check the current record, or contact the school.',
+          'Não foi possível concluir. Atualize para conferir o registro ou fale com a escola.',
+        );
+    } finally {
+      busy = false;
+      root.removeAttribute('aria-busy');
+    }
+  }
+  function btn(text, fn, secondary = false) {
+    const b = node('button', text, secondary ? 'sd-secondary' : 'sd-primary');
+    b.type = 'button';
+    b.onclick = () =>
+      task(async () => {
+        b.disabled = true;
+        try {
+          await fn();
+        } finally {
+          b.disabled = false;
+        }
+      });
+    return b;
+  }
+  function form(fields, label, handler) {
+    const send = node('button', label, 'sd-primary');
+    send.type = 'submit';
+    const f = add(node('form', null, 'sd-stack'), ...fields, send);
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      task(async () => {
+        send.disabled = true;
+        try {
+          await handler(Object.fromEntries(new FormData(f)));
+        } finally {
+          send.disabled = false;
+        }
+      });
+    };
+    return f;
+  }
+  async function save(action, input) {
+    await rpc(action, input);
+    await refresh();
+  }
+  const words = {
+    confirmed: t('Confirmed', 'Confirmada'),
+    held: t('On hold', 'Em espera'),
+    expired: t('Expired', 'Expirada'),
+    cancelled: t('Cancelled', 'Cancelada'),
+    completed: t('Completed', 'Concluída'),
+    absent: t('Absent', 'Ausente'),
+    incomplete: t('Incomplete', 'Incompleta'),
+    technical: t('Technical issue', 'Problema técnico'),
+    new: t('New', 'Novo'),
+    contacted: t('Contacted', 'Respondido'),
+    waiting: t('Awaiting reply', 'Aguardando resposta'),
+    resolved: t('Resolved', 'Resolvido'),
+    scheduled: t('Scheduled', 'Agendada'),
+    draft: t('Draft', 'Rascunho'),
+    sending: t('Sending', 'Enviando'),
+    sent: t('Sent', 'Enviada'),
+    failed: t('Failed', 'Falhou'),
+    approved: t('Approved', 'Aprovada'),
+    report: t('Assessment saved', 'Avaliação salva'),
+    publish: t('Feedback published', 'Feedback publicado'),
+    assign: t('Assignment changed', 'Vínculo alterado'),
+    follow: t('Contact updated', 'Contato atualizado'),
+    staff: t('Staff access', 'Acesso da equipe'),
+    answer: t('Homework submitted', 'Tarefa entregue'),
+    claim: t('Booking linked', 'Agendamento vinculado'),
+    redeem: t('Credit used', 'Crédito usado'),
+    move: t('Lesson moved', 'Aula remarcada'),
+    cancel: t('Lesson cancelled', 'Aula cancelada'),
+  };
+  const choices = (keys) => keys.map((k) => [k, words[k] || k]);
+  const testLabel = t('Test only · No real charge', 'Teste · Sem cobrança real');
+  const tag = (s) => node('span', s, 'sd-tag');
+  function printReceipt(item) {
+    const panel = stack(
+      node('h2', 'ASH-TRA'),
+      item.test ? tag(testLabel) : null,
+      node('h3', t('Payment receipt', 'Comprovante de pagamento')),
+      paragraph(item.name),
+      paragraph(item.teacher),
+      paragraph(date(item.paid) + ' · ' + zone),
+      paragraph(item.purchase || item.id),
+      paragraph(
+        (item.quantity || 1) + ' × ' + money((item.total || item.amount) / (item.quantity || 1), item.currency),
+      ),
+      node('strong', money(item.total || item.amount, item.currency)),
+      paragraph(t('Payment acknowledgement only.', 'Este comprovante não é uma nota fiscal.')),
+    );
+    panel.classList.add('sd-receipt');
+    document.body.append(panel);
+    document.body.classList.add('sd-printing');
+    try {
+      window.print();
+    } finally {
+      document.body.classList.remove('sd-printing');
+      panel.remove();
+    }
+  }
+  const receipt = (item) =>
+    btn(
+      t('Print or save PDF receipt', 'Imprimir ou salvar comprovante em PDF'),
+      () => printReceipt(item),
+      true,
+    );
+  function calendar(l) {
+    const link = node('a', t('Apple / Outlook (.ics)', 'Apple / Outlook (.ics)'));
+    link.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lessonCalendar(l));
+    link.download = 'ASH-TRA.ics';
+    if (l.status === 'cancelled') return link;
+    const google = node('a', 'Google Calendar');
+    google.href =
+      'https://calendar.google.com/calendar/render?' +
+      new URLSearchParams({ action: 'TEMPLATE', text: 'ASH-TRA', dates: stamp(l.start) + '/' + stamp(l.end) });
+    google.target = '_blank';
+    google.rel = 'noopener noreferrer';
+    return row(link, google);
+  }
+  function pickTime(item, credit = false) {
+    const area = stack(),
+      key = uuid();
+    const open = btn(
+      credit ? t('Book with a credit', 'Agendar com crédito') : t('Reschedule', 'Remarcar'),
+      async () => {
+        const teacher = data.lessons.find((l) => l.teacherId === item.teacherId);
+        const rows = (await readAvailability(item.school || teacher?.school || null)).filter(
+          (r) =>
+            r.teacher_id === item.teacherId &&
+            (credit || r.programme_key === item.subject) &&
+            Date.parse(r.starts_at) !== Date.parse(item.start) &&
+            !data.lessons.some(
+              (l) =>
+                l.status === 'confirmed' &&
+                Date.parse(l.start) === Date.parse(r.starts_at) &&
+                (l.teacherId === item.teacherId || l.student === item.student),
+            ),
+        );
+        if (!rows.length) {
+          area.replaceChildren(
+            paragraph(t('No other times available.', 'Não há outros horários disponíveis.')),
+          );
+          return;
+        }
+        area.replaceChildren(
+          form(
+            [
+              field(
+                t('Choose an opening', 'Escolha um horário'),
+                'slot',
+                rows.map((r, i) => [
+                  String(i),
+                  date(r.starts_at) + ' · ' + programmeLabel(r.programme_key, locale),
+                ]),
+              ),
+            ],
+            credit
+              ? t('Use one test credit', 'Usar um crédito de teste')
+              : t('Confirm new time', 'Confirmar novo horário'),
+            ({ slot }) => {
+              const s = rows[Number(slot)];
+              return save(credit ? 'redeem' : 'move', {
+                key,
+                id: item.purchase || item.id,
+                revision: item.revision,
+                start: s.starts_at,
+                programme: s.programme_key,
+              });
+            },
+          ),
+        );
+      },
+      true,
+    );
+    return stack(open, area);
+  }
+  function offers(l) {
+    const actions = stack(paragraph(testLabel));
+    for (const quantity of [5, 10, 15, 20]) {
+      const total = quantity * (l.packRate - (quantity >= 10 ? 100 : 0));
+      const key = uuid();
+      actions.append(
+        btn(quantity + t(' lessons · ', ' aulas · ') + money(total), async () => {
+          const order = await rpc('order', { id: l.id, quantity, key });
+          if (order.total !== total) throw Error('Price changed');
+          const checkout = await post(
+            '/functions/v1/lesson-checkout',
+            { action: 'package', order: order.order, language: locale },
+            '',
+          );
+          const url = new URL(checkout.url);
+          if (url.origin !== 'https://checkout.stripe.com') throw Error('Unexpected checkout');
+          if (available()) location.assign(url.href);
+        }),
+      );
+    }
+    return disclosure(t('Test lesson packages', 'Testar pacotes de aulas'), actions);
+  }
+  function lesson(l) {
+    const box = add(
+      node('article', null, 'sd-card'),
+      row(tag(words[l.outcome || l.status]), l.test ? tag(testLabel) : null),
+      node('h3', programmeLabel(l.subject, locale)),
+      paragraph(date(l.start) + ' · ' + zone),
+      paragraph(l.own ? l.teacher : l.name + ' · ' + l.teacher),
+    );
+    if (l.status === 'held' || l.status === 'expired') return box;
+    if (l.amount && l.paid) box.append(row(node('strong', money(l.amount, l.currency)), receipt(l)));
+    if (l.pack) box.append(paragraph(t('Paid with a lesson credit', 'Pago com crédito de aula')));
+    box.append(calendar(l));
+    if (l.status === 'cancelled') return box;
+    if (l.open && (l.teaching || l.own))
+      box.append(
+        btn(t('Enter classroom', 'Entrar na sala'), async () => {
+          const { startClass } = await import('./lesson-room.mjs');
+          await startClass({ host: box, post, lesson: l.id, pt, teacher: l.teaching });
+        }),
+      );
+    if ((l.own || hq) && l.test && Date.parse(l.start) > Date.parse(data.now) + (hq ? 0 : 86400000)) {
+      box.append(
+        pickTime(l),
+        disclosure(
+          t('Cancel this test lesson', 'Cancelar esta aula de teste'),
+          form(
+            [line(t('Reason', 'Motivo'), 'reason')],
+            t('Confirm cancellation', 'Confirmar cancelamento'),
+            (v) => save('cancel', { id: l.id, revision: l.revision, ...v }),
+          ),
+        ),
+      );
+    }
+    if (l.teaching && Date.parse(l.end) <= Date.parse(data.now)) {
+      box.append(
+        disclosure(
+          t('Private assessment', 'Avaliação privada'),
+          paragraph(
+            t(
+              'Only the assigned teacher sees these notes.',
+              'Somente o docente responsável vê estas anotações.',
+            ),
+          ),
+          form(
+            [
+              field(
+                t('Attendance', 'Presença'),
+                'outcome',
+                choices(['completed', 'absent', 'incomplete', 'technical']),
+                l.outcome,
+              ),
+              field(
+                t('Recommendation', 'Recomendação'),
+                'decision',
+                [
+                  ['review', t('School review', 'Revisão pela escola')],
+                  ['continue', t('Continue · enable packages', 'Continuar · liberar pacotes')],
+                  ['alternative', t('Alternative programme', 'Outro programa')],
+                ],
+                l.decision,
+              ),
+              field(
+                t(
+                  'Goals, strengths, needs and frequency',
+                  'Objetivos, pontos fortes, necessidades e frequência',
+                ),
+                'assessment',
+                null,
+                l.assessment || '',
+              ),
+            ],
+            t('Save privately', 'Salvar em particular'),
+            (v) =>
+              save('report', { ...v, id: l.id, decision: v.outcome === 'completed' ? v.decision : 'review' }),
+          ),
+        ),
+      );
+      if (l.outcome === 'completed')
+        box.append(
+          disclosure(
+            t('Share feedback with student', 'Compartilhar feedback com o aluno'),
+            form(
+              [
+                field(t('Student feedback', 'Feedback para o aluno'), 'feedback', null, l.feedback),
+                field(t('Homework, optional', 'Tarefa opcional'), 'homework', null, l.homework, false),
+              ],
+              t('Publish to Campus', 'Publicar no Campus'),
+              (v) => save('publish', { ...v, id: l.id }),
+            ),
+          ),
+        );
+    }
+    if (l.published && l.feedback) box.append(node('strong', 'Feedback'), paragraph(l.feedback));
+    if (l.homework) {
+      box.append(node('strong', t('Homework', 'Tarefa')), paragraph(l.homework));
+      if (l.own)
+        box.append(
+          form(
+            [field(t('Your answer', 'Sua resposta'), 'answer', null, l.answer)],
+            t('Submit work', 'Enviar tarefa'),
+            (v) => save('answer', { ...v, id: l.id }),
+          ),
+        );
+      else if (l.answer) box.append(paragraph(l.answer));
+    }
+    if (
+      l.packRate &&
+      !data.lessons
+        .slice(0, data.lessons.indexOf(l))
+        .some((x) => x.student === l.student && x.teacherId === l.teacherId && x.packRate)
+    )
+      box.append(offers(l));
+    return box;
+  }
+  function pager(current, more, load) {
+    return row(
+      current ? btn(t('Previous', 'Anterior'), () => load(current - 1), true) : null,
+      more ? btn(t('Next', 'Próxima'), () => load(current + 1), true) : null,
+    );
+  }
+  const stages = choices(['new', 'contacted', 'waiting', 'resolved']);
+  async function contacts(page = 0, query = '', stage = '') {
+    const records = await rpc('contacts', { page, query, stage });
+    const search = line(t('Name or email', 'Nome ou e-mail'), 'query', 'search', query);
+    search.querySelector('input').required = false;
+    const filter = form(
+      [search, field(t('Stage', 'Etapa'), 'stage', [['', t('All', 'Todas')], ...stages], stage, false)],
+      t('Search', 'Buscar'),
+      (v) => contacts(0, v.query, v.stage),
+    );
+    const list = stack();
+    for (const c of records) {
+      const mail = node('a', c.email);
+      mail.href = 'mailto:' + encodeURIComponent(c.email);
+      list.append(
+        disclosure(
+          (c.name || c.email) + ' · ' + words[c.stage],
+          paragraph(date(c.created) + ' · ' + (c.programme || c.source)),
+          mail,
+          paragraph(c.message || ''),
+          form(
+            [
+              field(t('Follow-up', 'Acompanhamento'), 'stage', stages, c.stage),
+              field(t('Staff note', 'Nota da equipe'), 'memo', null, c.memo, false),
+            ],
+            t('Save', 'Salvar'),
+            async (v) => {
+              await rpc('follow', { ...v, id: c.id });
+              await contacts(page, query, stage);
+            },
+          ),
+        ),
+      );
+    }
+    content.replaceChildren(
+      filter,
+      list,
+      pager(page, records.length === 30, (n) => contacts(n, query, stage)),
+    );
+    if (!records.length) list.append(paragraph(t('No matching contacts.', 'Nenhum contato encontrado.')));
+  }
+  function staff() {
+    content.replaceChildren(
+      disclosure(
+        t('Enable a verified staff account', 'Ativar uma conta verificada da equipe'),
+        paragraph(
+          t(
+            'Check the Auth user ID and verified email before granting access.',
+            'Confira o ID e o e-mail verificado antes de liberar o acesso.',
+          ),
+        ),
+        form(
+          [line('Supabase Auth ID', 'id'), line('Email', 'email', 'email')],
+          t('Enable staff access', 'Ativar acesso da equipe'),
+          (v) => save('staff', v),
+        ),
+      ),
+    );
+    for (const teacher of data.teachers)
+      content.append(
+        disclosure(
+          teacher.name + ' · ' + (teacher.assigned ? t('Linked', 'Vinculado') : t('Unlinked', 'Sem vínculo')),
+          form(
+            [line(t('Staff account ID', 'ID da conta da equipe'), 'account')],
+            t('Link account', 'Vincular conta'),
+            (v) => save('assign', { ...v, id: teacher.id }),
+          ),
+          teacher.assigned
+            ? btn(t('Remove link', 'Desvincular'), () => save('assign', { id: teacher.id }), true)
+            : null,
+        ),
+      );
+  }
+  function operations() {
+    content.replaceChildren(
+      node('h3', t('School records', 'Registros da escola')),
+      paragraph(
+        data.leads +
+          t(' contacts · ', ' contatos · ') +
+          data.unassigned +
+          t(' active teachers without a login', ' docentes ativos sem vínculo'),
+      ),
+    );
+    for (const [label, counts] of [
+      [t('Scheduled work', 'Tarefas agendadas'), data.jobs],
+      [t('Correspondence', 'Correspondências'), data.messages],
+    ]) {
+      content.append(
+        node('h3', label),
+        row(...Object.entries(counts).map(([key, count]) => tag((words[key] || key) + ' · ' + count))),
+      );
+      if (!Object.keys(counts).length)
+        content.append(paragraph(t('No records yet.', 'Ainda não há registros.')));
+    }
+    content.append(node('h3', t('Recent staff and account activity', 'Atividade recente')));
+    for (const event of data.audit)
+      content.append(
+        paragraph(
+          date(event.occurred) +
+            ' · ' +
+            (words[event.action] || event.action) +
+            ' · ' +
+            event.subject.slice(0, 8),
+        ),
+      );
+  }
+  async function draw() {
+    if (!available()) return;
+    const names = {
+      lessons: t('Lessons', 'Aulas'),
+      packages: t('Credits', 'Créditos'),
+      contacts: t('Contacts', 'Contatos'),
+      staff: t('Staff access', 'Equipe'),
+      operations: t('Operations', 'Operações'),
+    };
+    title.textContent = hq
+      ? 'ASH-TRA HQ'
+      : data.role === 'staff'
+        ? t('Teaching diary', 'Agenda docente')
+        : t('My lessons', 'Minhas aulas');
+    tabs.replaceChildren();
+    for (const key of hq ? Object.keys(names) : data.role === 'staff' ? ['lessons'] : ['lessons', 'packages']) {
+      const b = btn(
+        names[key],
+        () => {
+          view = key;
+          return draw();
+        },
+        view !== key,
+      );
+      b.setAttribute('aria-pressed', String(view === key));
+      tabs.append(b);
+    }
+    content.replaceChildren();
+    if (view === 'contacts') return contacts();
+    if (view === 'staff') return staff();
+    if (view === 'operations') return operations();
+    if (view === 'packages') {
+      for (const item of data.money || [])
+        content.append(
+          row(
+            tag(item.test ? testLabel : t('Recorded payments', 'Pagamentos registrados')),
+            node('strong', money(item.cents, item.unit)),
+            paragraph(String(item.payments) + t(' payments', ' pagamentos')),
+          ),
+        );
+      for (const item of data.packages)
+        content.append(
+          stack(
+            node('h3', item.teacher),
+            paragraph(item.name),
+            tag(testLabel),
+            paragraph(
+              item.quantity +
+                t(' purchased · ', ' compradas · ') +
+                item.balance +
+                t(' available · ', ' disponíveis · ') +
+                item.reserved +
+                t(' reserved', ' reservadas'),
+            ),
+            receipt(item),
+            !hq && item.balance > 0 ? pickTime(item, true) : null,
+          ),
+        );
+      if (!data.packages.length)
+        content.append(paragraph(t('No prepaid lessons yet.', 'Ainda não há aulas pré-pagas.')));
+      return;
+    }
+    const zoneField = field(
+      t('Time zone', 'Fuso horário'),
+      'zone',
+      getZones(zone).map((z) => [z, z]),
+      zone,
+    );
+    zoneField.querySelector('select').onchange = (e) => {
+      zone = e.target.value;
+      draw();
+    };
+    const grid = node('div', null, 'sd-grid');
+    for (const item of data.lessons) grid.append(lesson(item));
+    if (!data.lessons.length)
+      grid.append(paragraph(t('No lessons on this page.', 'Não há aulas nesta página.')));
+    content.append(
+      zoneField,
+      grid,
+      pager(page, data.lessons.length === 80, (n) => {
+        page = n;
+        return refresh();
+      }),
+    );
+  }
+  async function refresh() {
+    const id = ++run;
+    const next = await rpc('overview', { page });
+    if (!available() || id !== run) return;
+    if (!next?.lessons || !next?.packages) throw Error('Invalid response');
+    data = next;
+    await draw();
+  }
+  add(root, row(title, btn(t('Refresh', 'Atualizar'), refresh, true)), tabs, status, content);
+  await refresh();
+  if (available()) {
+    root.hidden = false;
+    root.open = true;
+  }
+}

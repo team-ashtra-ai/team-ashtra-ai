@@ -239,6 +239,23 @@ try {
     RESET ROLE;
   `);
 
+  // Existing Campus identities stand in for the separately installed private schema.
+  connection(`
+    alter table auth.users add column email_confirmed_at timestamptz;
+    create table ashtra_private.members(uid uuid primary key, role text not null,
+      learner uuid unique, enabled boolean not null default true,
+      since_epoch bigint not null default extract(epoch from now())::bigint);
+    create function public.ashtra_billing(uuid,text,uuid,integer,uuid) returns jsonb language sql as $$ select '{}'::jsonb $$;
+    create function public.ashtra_campus(text,uuid,jsonb,uuid) returns jsonb language sql as $$ select '{}'::jsonb $$;
+  `);
+  for(const file of [
+    '../../../supabase/migrations/20261227013436_school_private_rpc_boundaries.sql',
+    '../../../supabase/migrations/20261227121643_school_desk_operations.sql',
+    '../../../supabase/migrations/20261227122648_school_room_and_reminders.sql',
+    'desk.acceptance.sql'
+  ]) checked('psql',['-h','127.0.0.1','-p',String(port),'-U','postgres','-d','postgres',
+        '-X','-q','-v','ON_ERROR_STOP=1','-f',path.join(root,file)],{env:psqlEnv});
+
   const raceSlot = query(`
     SELECT ((local_today + offset_days + time '16:00') AT TIME ZONE 'America/Sao_Paulo')::text
       FROM (SELECT (pg_catalog.clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date AS local_today) today
@@ -263,7 +280,7 @@ try {
             '${request}', '${student}', '10000000-0000-4000-8000-000000000001',
             'synthetic-general', '${raceSlot}'::timestamptz);
           outcome := 'booked';
-        EXCEPTION WHEN exclusion_violation THEN
+        EXCEPTION WHEN exclusion_violation OR unique_violation THEN
           outcome := 'excluded';
         END;
         INSERT INTO pg_temp.race_outcome (result) VALUES (outcome);

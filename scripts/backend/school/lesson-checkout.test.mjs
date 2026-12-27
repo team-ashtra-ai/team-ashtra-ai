@@ -70,6 +70,11 @@ function createHarness({ confirmed = 'confirmed' } = {}) {
     const functionName = new URL(url).pathname.split('/').at(-1);
     const params = JSON.parse(options.body);
     db.calls.push([functionName, params]);
+    if (functionName === 'ashtra_pack_checkout') {
+      if (params.p_action === 'details') return Response.json({ quantity: 10, total: 24000,
+        expires: now / 1000 + 3600, email: 'test@example.invalid' });
+      return Response.json(params.p_action === 'bind' ? 'bound' : 'confirmed');
+    }
     if (functionName === 'ashtra_lesson_checkout_details')
       return Response.json(params.p_checkout_handle === handle ? [db.details] : []);
     if (functionName === 'ashtra_bind_lesson_checkout') {
@@ -199,4 +204,29 @@ test('verifies paid test webhooks, confirms once, and refunds a late paid lesson
   assert.equal((await (await webhook()).json()).result, 'already_refunded');
   assert.equal(refunded.length, 2);
   assert.equal(refunded[0].requestOptions.idempotencyKey, 'ashtra-late-lesson-refund/cs_test_fixture123');
+});
+
+test('pack checkout ignores client prices and settles through the dedicated verified callback only', async () => {
+  const { handler, db, getSession } = createHarness();
+  const opened = await post(handler, { action: 'package', order: handle, total: 50, language: 'pt-BR' });
+  assert.equal(opened.status, 200);
+  const s = getSession();
+  assert.equal(s.amount_total, 24000);
+  assert.equal(s.metadata.ashtra_product, 'pack');
+  assert.match(s.success_url, /campus.*lang=pt/);
+  const events = () => db.calls.filter(([name, data]) => name === 'ashtra_pack_checkout' && data.p_action === 'settle');
+  assert.equal(events().length, 0);
+  s.status = 'complete'; s.payment_status = 'paid';
+  s.payment_intent = { id: 'pi_pack', currency: 'usd', status: 'succeeded', amount_received: 24000,
+    metadata: { ...s.metadata }, latest_charge: { amount_captured: 24000, paid: true, amount_refunded: 0, currency: 'usd', livemode: false } };
+  const notify = () => handler(new Request('https://example.invalid', { method: 'POST',
+    headers: { 'stripe-signature': 'signature-fixture' },
+    body: JSON.stringify({ id: 'evt_pack1', livemode: false, type: 'checkout.session.completed', data: { object: s } }) }));
+  s.payment_intent.latest_charge.disputed = true;
+  assert.equal((await notify()).status, 503);
+  assert.equal(events().length, 0);
+  s.payment_intent.latest_charge.disputed = false;
+  assert.equal((await notify()).status, 200);
+  assert.equal(events().length, 1);
+  assert.equal(events()[0][1].p_amount, 24000);
 });

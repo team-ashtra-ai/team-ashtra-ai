@@ -48,6 +48,9 @@ with sync_playwright() as playwright:
         executable_path=os.environ.get('CHROMIUM_BIN'),
         args=[
             '--no-sandbox',
+            # Two synthetic peers share one isolated loopback network.
+            '--allow-loopback-in-peer-connection',
+            '--disable-features=WebRtcHideLocalIpsWithMdns',
             '--use-fake-device-for-media-stream',
             '--use-fake-ui-for-media-stream',
             '--enable-usermedia-screen-capturing',

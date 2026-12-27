@@ -104,6 +104,13 @@
     brandStudio();
     return;
   }
+  if (root.hasAttribute('data-lesson-room')) {
+    const guest = new URLSearchParams(location.hash.slice(1)).get('join');
+    history.replaceState(null, '', location.pathname + location.search);
+    const { guestRoom } = await import('/assets/js/lesson-room.mjs');
+    guestRoom(config.api, guest);
+    return;
+  }
   if (root.hasAttribute('data-school-admin')) {
     await import('/assets/js/school-admin.mjs');
     return;
@@ -2145,7 +2152,7 @@
       clearTimeout(timer);
       token = caseId = tab = '';
       record = roster = null;
-      for (const id of ['people', 'tabs', 'view']) el(id).replaceChildren();
+      for (const id of ['people', 'tabs', 'view', 'school-workspace']) el(id)?.replaceChildren();
       el('desk').hidden = el('logout').hidden = true;
       const mast = el('campus-identity');
       if (mast) mast.remove();
@@ -2171,8 +2178,8 @@
       });
       if (active !== epoch) throw Error('expired');
       if (!res.ok) {
-        if ([401, 403].includes(res.status) && token) clear();
-        throw Error('failed');
+        if ((res.status === 401 || (res.status === 403 && !path.endsWith('/ashtra_lesson_room'))) && token) clear();
+        throw Object.assign(Error('failed'), { status: res.status });
       }
       const result = res.status === 204 ? null : await res.json();
       if (active !== epoch) throw Error('expired');
@@ -2234,6 +2241,36 @@
       people();
       await openCase(caseId);
     }
+    function loadSchoolDesk() {
+      const active = epoch, language = pt;
+      const host = el('school-workspace');
+      if (!host || !token) return;
+      host.replaceChildren();
+      import('/assets/js/school-desk.mjs').then(({ attachDesk }) => {
+        if (active === epoch && language === pt) return attachDesk(host, post, pt);
+      }).catch(() => {});
+    }
+    // Stay signed in through a lesson. Refresh only in memory while a live room
+    // is open. Idle desks retain the standard 30-minute session limit.
+    function keepSession(session) {
+      token = session.access_token;
+      const active = epoch;
+      timer = setTimeout(async () => {
+        if (active !== epoch) return;
+        if (session.refresh_token && document.querySelector('dialog.sd-room[data-active][open]')) {
+          try {
+            const next = await post('/auth/v1/token?grant_type=refresh_token', {
+              refresh_token: session.refresh_token,
+            }, '');
+            if (active === epoch && next.access_token) return keepSession(next);
+          } catch { /* close the desk on expiry */ }
+        }
+        if (active === epoch) { clear(); failure(); }
+      }, Math.max(1, Math.min(1800, (session.expires_in || 1800) - 60)) * 1000);
+    }
+    // Remove the private one-use claim from history before doing any work.
+    let claim = new URLSearchParams(location.hash.slice(1)).get('claim');
+    if (claim) history.replaceState(null, '', location.pathname + location.search);
     el('login').onsubmit = async (e) => {
       e.preventDefault();
       el('enter').disabled = true;
@@ -2243,16 +2280,14 @@
           email: el('email').value.trim(),
           password: el('password').value,
         });
-        token = session.access_token;
+        keepSession(session);
         el('login').reset();
-        timer = setTimeout(
-          () => {
-            clear();
-            failure();
-          },
-          Math.min(1800, session.expires_in || 1800) * 1000,
-        );
+        if (claim) {
+          await post('/rest/v1/rpc/ashtra_school_desk', {p_action:'claim', p_input:{id:claim}});
+          claim = '';
+        }
         await refresh();
+        loadSchoolDesk();
         el('gate').hidden = true;
         el('logout').hidden = el('desk').hidden = false;
       } catch {
@@ -2275,6 +2310,7 @@
       else url.searchParams.delete('lang');
       history.replaceState(null, '', url);
       translate();
+      loadSchoolDesk();
       if (record) {
         people();
         render();

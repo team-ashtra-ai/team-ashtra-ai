@@ -14,7 +14,7 @@ with sync_playwright() as w:
   if u.hostname=='ash-tra.com':
    src=Path(u.path.strip('/'))
    if src.is_dir():src=src/'index.html'
-   csp=Path('_headers').read_text().split('Content-Security-Policy: ')[-1].splitlines()[0]
+   csp=Path('_headers').read_text().split('/campus/*',1)[1].split('Content-Security-Policy: ',1)[1].splitlines()[0]
    r.fulfill(path=src,content_type=mimetypes.guess_type(str(src))[0],headers={'Content-Security-Policy':csp})
    return
   assert u.hostname=='girhytnjqizlklfpynkk.supabase.co'
@@ -25,6 +25,7 @@ with sync_playwright() as w:
   elif u.path=='/functions/v1/ashtra-stripe-test':
    assert role=='learner' and r.request.post_data_json=={'lead':'one','trial':'test'}
    d={'url':'https://checkout.stripe.com.example.invalid/blocked'}
+  elif u.path=='/rest/v1/rpc/ashtra_school_desk':d={'role':role,'lessons':[],'packages':[]}
   elif u.path=='/rest/v1/rpc/ashtra_billing':
    j=r.request.post_data_json
    action=j['p_action']

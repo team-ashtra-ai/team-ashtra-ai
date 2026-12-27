@@ -105,6 +105,9 @@ def dispatch(route):
     if url.path == "/auth/v1/logout":
         route.fulfill(status=204, headers=cors)
         return
+    if url.path == "/rest/v1/rpc/ashtra_school_desk":
+        route.fulfill(json={"role":"admin","lessons":[],"packages":[],"teachers":[]},headers=cors)
+        return
     if url.path == "/rest/v1/rpc/ashtra_school_is_admin":
         route.fulfill(json=not deny_admin, headers=cors)
         return
