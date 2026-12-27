@@ -33,7 +33,7 @@ Updated 27 December 2026. This is the persistent work register for the 23-stage 
 - Release 26 is active in Cloudflare Pages from commit `d5b7be34`. The latest read-only production probe passed 27 checks with zero technical failures and reviews for Google owner consent, absent published Portuguese times and disabled test checkout. Anonymous learner-profile read was denied.
 - Safe secret-shape checks found the dedicated school Stripe test key and signing-secret configuration unusable for checkout. The public gate remains disabled. Do not infer test or live mode from a generic Stripe credential.
 - No valid Turnstile submission, hosted email delivery, calendar event, real student booking, live payment, payout or separate-network classroom session has been claimed from this work.
-- Release 27 adds assigned-teacher access to the learner's private education profile, scoped to a confirmed lesson. The migration was dry-run and applied once; PostgreSQL 17 synthetic isolation and Campus/account browser checks passed. Release 27 deployment is pending. A signed-in learner save/read and live teacher view remain unverified.
+- Release 27 is active from commit `0180a347`. It adds assigned-teacher access to the learner's private education profile, scoped to a confirmed lesson. The migration was dry-run and applied once; PostgreSQL 17 synthetic isolation and Campus/account browser checks passed. The 28-check production probe had zero technical failures and three service reviews. A signed-in learner save/read and live teacher view remain unverified.
 
 ## Next independent execution order
 
