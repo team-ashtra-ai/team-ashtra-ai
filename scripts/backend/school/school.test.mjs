@@ -134,7 +134,7 @@ test('private assessment gates package and credits, notes stay private',async()=
   assert.doesNotMatch(JSON.stringify(await api.campus(sid)),/PRIVATE/);
   assert.equal((await api.campus(await api.enrol(details))).documents.length,0);
   assert.equal((await api.offer(sid,'english1')).prices.length,1);
-  assert.deepEqual((await api.offer(sid,'ashlyn')).prices.map(p=>p.total),[2500,12500,24000,36000,48000]);
+  assert.deepEqual((await api.offer(sid,'ashlyn')).prices.map(p=>p.total),[2500,12500,25000,37500,50000]);
   await pay(await order(pack));
   const lesson=await order({key:'redeem',start:start+48*hour,credit:true});
   assert.equal((await api.offer(sid,'ashlyn')).available,9);

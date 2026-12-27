@@ -72,7 +72,7 @@ function createHarness({ confirmed = 'confirmed', syncCalendar = async () => {} 
     db.calls.push([functionName, params]);
     if (functionName === 'ashtra_checkout_exception') return Response.json('recorded');
     if (functionName === 'ashtra_pack_checkout') {
-      if (params.p_action === 'details') return Response.json({ quantity: 10, total: 24000,
+      if (params.p_action === 'details') return Response.json({ quantity: 10, total: 25000,
         expires: now / 1000 + 3600, email: 'test@example.invalid' });
       return Response.json(params.p_action === 'bind' ? 'bound' : 'confirmed');
     }
@@ -214,14 +214,14 @@ test('pack checkout ignores client prices and settles through the dedicated veri
   const opened = await post(handler, { action: 'package', order: handle, total: 50, language: 'pt-BR' });
   assert.equal(opened.status, 200);
   const s = getSession();
-  assert.equal(s.amount_total, 24000);
+  assert.equal(s.amount_total, 25000);
   assert.equal(s.metadata.ashtra_product, 'pack');
   assert.match(s.success_url, /campus.*lang=pt/);
   const events = () => db.calls.filter(([name, data]) => name === 'ashtra_pack_checkout' && data.p_action === 'settle');
   assert.equal(events().length, 0);
   s.status = 'complete'; s.payment_status = 'paid';
-  s.payment_intent = { id: 'pi_pack', livemode: false, currency: 'usd', status: 'succeeded', amount_received: 24000,
-    metadata: { ...s.metadata }, latest_charge: { amount_captured: 24000, paid: true, amount_refunded: 0, currency: 'usd', livemode: false } };
+  s.payment_intent = { id: 'pi_pack', livemode: false, currency: 'usd', status: 'succeeded', amount_received: 25000,
+    metadata: { ...s.metadata }, latest_charge: { amount_captured: 25000, paid: true, amount_refunded: 0, currency: 'usd', livemode: false } };
   const notify = () => handler(new Request('https://example.invalid', { method: 'POST',
     headers: { 'stripe-signature': 'signature-fixture' },
     body: JSON.stringify({ id: 'evt_pack1', livemode: false, type: 'checkout.session.completed', data: { object: s } }) }));
@@ -231,7 +231,7 @@ test('pack checkout ignores client prices and settles through the dedicated veri
   s.payment_intent.latest_charge.disputed = false;
   assert.equal((await notify()).status, 200);
   assert.equal(events().length, 1);
-  assert.equal(events()[0][1].p_amount, 24000);
+  assert.equal(events()[0][1].p_amount, 25000);
 });
 
 test('a bound open session can resume inside the creation cutoff, with a localised return', async () => {

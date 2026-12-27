@@ -129,7 +129,7 @@ Deno.serve(async (request: Request) => {
     if (/\r|\n/.test(subject)) return output(422, { error: "Invalid subject" }, origin);
     const attachment = msg.template_key === "lesson_confirmation" ? calendarAttachment(msg.payload) : null;
     const privateLink = /#(?:join|claim|confirm|unsubscribe)=/i.test(text)
-      || ["lesson_confirmation", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
+      || ["lesson_confirmation", "package_renewal", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
 
     // Atomic compare-and-set ensures two workers cannot claim the same approved record.
     const claimed = await fetch(url + "&status=eq.approved&provider_message_id=is.null&select=id", {

@@ -20,6 +20,6 @@ export function slots(t,now,occupied,from=now,days=14) {
 }
 export function quote(rate,count){
   if(!Number.isSafeInteger(rate)||rate<101||rate>1000000||![1,5,10,15,20].includes(count)) throw Error('Invalid quote');
-  const unit=rate-(count>=10?100:0);
+  const unit=rate;
   return {currency:'usd',count,unit,total:unit*count};
 }

@@ -11,6 +11,8 @@ const approved = {
 test('lesson confirmation requires named approval and a non-test record', () => {
   assert.equal(canDeliverMessage(approved), true);
   assert.equal(canDeliverMessage({ ...approved, payload: { ...approved.payload, test_only: true } }), false);
+  assert.equal(canDeliverMessage({ ...approved, template_key: 'package_renewal', payload: { test_only: false } }), true);
+  assert.equal(canDeliverMessage({ ...approved, template_key: 'package_renewal', payload: { test_only: true } }), false);
   assert.equal(canDeliverMessage({ ...approved, status: 'draft' }), false);
   assert.equal(canDeliverMessage({ ...approved, approved_by: '   ' }), false);
   assert.equal(canDeliverMessage({ ...approved, category: 'marketing' }), false);

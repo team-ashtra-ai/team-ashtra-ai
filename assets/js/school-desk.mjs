@@ -940,6 +940,12 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             node('h3', item.teacher),
             paragraph(item.name),
             item.test === true ? tag(testLabel) : null,
+            item.balance <= 2
+              ? paragraph(t(
+                'Your package has two or fewer lesson credits remaining. Review your upcoming lessons and request a renewal quote when you are ready.',
+                'Seu pacote tem dois créditos de aula ou menos. Confira as próximas aulas e peça um orçamento de renovação quando quiser.',
+              ))
+              : null,
             paragraph(
               item.quantity +
                 t(' purchased · ', ' compradas · ') +

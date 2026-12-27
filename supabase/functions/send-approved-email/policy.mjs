@@ -5,6 +5,7 @@ const templates = new Set([
   'course_notice',
   'document_ready',
   'lesson_confirmation',
+  'package_renewal',
   'confirm_subscription',
 ]);
 

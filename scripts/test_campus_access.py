@@ -90,7 +90,7 @@ def route(r):
                      teacher='Teacher 1', name='Student', subject='english-conversation',
                      status='confirmed', start='2027-01-18T12:00Z', end='2027-01-18T13:00Z',
                      test=True, packPrices=[dict(quantity=n,total=total) for n,total in
-                         [(5,12500),(10,24000),(15,36000),(20,48000)]] if role == 'learner' else None, amount=2500, currency='USD',
+                         [(5,12500),(10,25000),(15,37500),(20,50000)]] if role == 'learner' else None, amount=2500, currency='USD',
                      paid='2027-01-11T11:00Z')])
     elif rpc == 'ashtra_material':
         entry = dict(file=file_id+'.txt', id=file_id, title='Vocabulary', published='2027-01-19T12:00Z')
@@ -197,9 +197,10 @@ with sync_playwright() as pw:
                 p.get_by_text('Vocabulary · TXT', exact=True).click()
             assert saved.value.path().read_bytes() == b'Notes'
             p.get_by_text('Test lesson packages', exact=True).click()
-            for amount in ('125.00', '240.00', '360.00', '480.00'):
+            for amount in ('125.00', '250.00', '375.00', '500.00'):
                 assert amount in p.inner_text('#school-workspace')
             p.locator('#school-workspace').get_by_role('button', name='Credits', exact=True).click()
+            p.get_by_text('Your package has two or fewer lesson credits remaining.', exact=False).wait_for()
             assert p.locator('#school-workspace a[href="/request-quote/"]').is_visible()
             assert p.locator('#school-workspace a[href="/availability/"]').is_visible()
             p.get_by_role('button', name='Book with a credit').click()
