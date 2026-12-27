@@ -210,7 +210,8 @@ def make_sitemap(pages: dict[str, dict[str, str]]) -> bytes:
 
 def make_robots(path: Path, sitemap_url: str) -> bytes:
     text = path.read_text(encoding="utf-8") if path.exists() else "User-agent: *\nAllow: /\n"
-    lines = [line.rstrip() for line in text.splitlines() if not line.strip().lower().startswith("sitemap:")]
+    lines = [line.rstrip() for line in text.splitlines()
+             if line.strip() and not line.strip().lower().startswith("sitemap:")]
     lines.extend(["", f"Sitemap: {sitemap_url}"])
     result = "\n".join(lines).strip() + "\n"
     if not any(line.strip().lower() == "user-agent: *" for line in lines):
