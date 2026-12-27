@@ -4,11 +4,13 @@ begin;
 insert into auth.users(id,email,email_confirmed_at) values
  ('90000000-0000-4000-8000-000000000011','student-11@example.invalid',now()),
  ('90000000-0000-4000-8000-000000000012','student-12@example.invalid',now()),
- ('90000000-0000-4000-8000-000000000013','staff@example.invalid',now());
+ ('90000000-0000-4000-8000-000000000013','staff@example.invalid',now()),
+ ('90000000-0000-4000-8000-000000000014','unmapped@example.invalid',now());
 insert into ashtra_private.members(uid,role,learner,since_epoch) values
  ('90000000-0000-4000-8000-000000000011','learner','20000000-0000-4000-8000-000000000011',1),
  ('90000000-0000-4000-8000-000000000012','learner','20000000-0000-4000-8000-000000000012',1),
- ('90000000-0000-4000-8000-000000000013','staff',null,1);
+ ('90000000-0000-4000-8000-000000000013','staff',null,1),
+ ('90000000-0000-4000-8000-000000000014','staff',null,1);
 insert into ashtra_school.lesson_reservations
  (request_id,lesson_id,student_id,teacher_id,programme_key,starts_at,ends_at,status,confirmed_at,payment_event_id,
   test_only,stripe_session_id,checkout_amount_cents,checkout_currency)
@@ -45,6 +47,18 @@ do $$ begin
  begin
   perform public.ashtra_school_desk('order','{"id":"50000000-0011-4000-8000-000000000011","quantity":10}');
   raise exception 'Premature sale';
+ exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';
+do $$ begin
+ if public.ashtra_campus_profile('read','{"lesson":"50000000-0011-4000-8000-000000000011"}')->>'goals'<>'Prepare for study'
+ then raise exception 'Assigned teacher could not read learner profile'; end if;
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000014';
+do $$ begin
+ begin
+  perform public.ashtra_campus_profile('read','{"lesson":"50000000-0011-4000-8000-000000000011"}');
+  raise exception 'Unassigned staff read learner profile';
  exception when insufficient_privilege then null; end;
 end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';

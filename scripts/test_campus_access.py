@@ -15,7 +15,8 @@ purchase_id = '50000000-0000-4000-8000-000000000005'
 start = (datetime.now(timezone.utc) + timedelta(days=3)).replace(microsecond=0).isoformat()
 used, schedules = [], []
 weekly_hours = [dict(id='90000000-0000-4000-8000-000000000001', weekday=1, opens='07:00', closes='18:00')]
-profile = {}
+profile = dict(goals='Prepare for conversation', level='intermediate', exam='IELTS',
+               exam_goal='Academic IELTS', language='en', timezone='America/Sao_Paulo')
 role = 'learner'
 csp = Path('_headers').read_text().split('/campus/*', 1)[1].split('Content-Security-Policy: ', 1)[1].splitlines()[0]
 cors = {'Access-Control-Allow-Origin': 'https://ash-tra.com',
@@ -121,10 +122,14 @@ def route(r):
         else:
             raise AssertionError(action)
     elif rpc == 'ashtra_campus_profile':
-        assert role == 'learner'
         if action == 'read':
+            if 'lesson' in payload['p_input']:
+                assert role == 'staff' and payload['p_input']['lesson'] == lesson
+            else:
+                assert role == 'learner'
             data = dict(profile)
         elif action == 'save':
+            assert role == 'learner'
             profile.update(payload['p_input'])
             data = dict(profile)
         else:
@@ -155,6 +160,10 @@ with sync_playwright() as pw:
             p.check('#login [type=checkbox]')
             assert proof not in p.url
         p.click('#enter')
+        if role == 'staff':
+            p.get_by_text('Student learning profile', exact=True).click()
+            p.get_by_role('button', name='View profile').click()
+            p.get_by_text('Goals: Prepare for conversation', exact=True).wait_for()
         p.get_by_text('Lesson materials', exact=True).click()
         if role == 'staff':
             p.fill('#school-workspace [name=title]', 'Vocabulary')
@@ -174,7 +183,8 @@ with sync_playwright() as pw:
             assert calls.index(('campus-access', 'activate')) < calls.index(('ashtra_school_desk', 'claim'))
             assert p.locator('input[type=file]').count() == 0
             profile_panel = p.locator('#school-workspace details.sd-disclosure').filter(has_text='Learning profile')
-            assert profile_panel.evaluate('(el) => el.open')
+            if not profile_panel.evaluate('(el) => el.open'):
+                profile_panel.locator('summary').click()
             p.fill('#school-workspace textarea[name=goals]', 'Prepare for study')
             p.select_option('#school-workspace select[name=level]', 'intermediate')
             p.select_option('#school-workspace select[name=exam]', 'IELTS')

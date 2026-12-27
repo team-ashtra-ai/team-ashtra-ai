@@ -30,14 +30,14 @@ Updated 27 December 2026. This is the persistent work register for the 23-stage 
 
 ## Current external gates
 
-- Latest read-only production probing reported 26 checks, zero technical failures and reviews for Google owner consent, absent published Portuguese times and disabled test checkout.
+- Release 26 is active in Cloudflare Pages from commit `d5b7be34`. The latest read-only production probe passed 27 checks with zero technical failures and reviews for Google owner consent, absent published Portuguese times and disabled test checkout. Anonymous learner-profile read was denied.
 - Safe secret-shape checks found the dedicated school Stripe test key and signing-secret configuration unusable for checkout. The public gate remains disabled. Do not infer test or live mode from a generic Stripe credential.
 - No valid Turnstile submission, hosted email delivery, calendar event, real student booking, live payment, payout or separate-network classroom session has been claimed from this work.
-- The latest completed code slice added learner onboarding and private profile editing. Its migration was applied after a dry run and PostgreSQL 17 synthetic acceptance. Website release and production browser verification are still pending until commit and deploy.
+- Release 27 adds assigned-teacher access to the learner's private education profile, scoped to a confirmed lesson. The migration was dry-run and applied once; PostgreSQL 17 synthetic isolation and Campus/account browser checks passed. Release 27 deployment is pending. A signed-in learner save/read and live teacher view remain unverified.
 
 ## Next independent execution order
 
-1. Finish release 26 build/browser checks, deploy the site, and verify both bilingual Campus routes and the live profile RPC flow.
+1. Verify profile save/read with an authorised learner account and teacher visibility without exposing another learner’s record.
 2. Continue account, lesson, class, materials, teacher and administration acceptance using authorised or synthetic accounts; record each outcome here.
 3. Continue the live operational work that does not need provider credentials. Keep email, calendar and checkout claims pending until their own hosted integration succeeds.
 4. Resume sandbox Checkout only after dedicated test-mode key and signing secret configuration passes the server's mode checks. Keep the live sales gate off pending founder-controlled financial authorisation and approved service terms.

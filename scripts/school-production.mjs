@@ -33,7 +33,7 @@ check('Pages release', async () => {
   return source.release;
 });
 
-for (const file of ['site.js','lesson-availability.mjs','school-admin.mjs','school-desk.mjs','lesson-room.mjs']) {
+for (const file of ['site.js','account.mjs','lesson-availability.mjs','school-admin.mjs','school-desk.mjs','lesson-room.mjs']) {
   check(file, async () => {
     const path = '/assets/js/' + file;
     const published = hash(await (await probe(site + path)).text());

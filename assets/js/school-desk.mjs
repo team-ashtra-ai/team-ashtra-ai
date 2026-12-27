@@ -426,6 +426,27 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (l.pack) box.append(paragraph(t('Paid with a lesson credit', 'Pago com crédito de aula')));
     box.append(calendar(l));
     if (l.status === 'cancelled') return box;
+    if (l.teaching) {
+      const result = stack();
+      box.append(disclosure(
+        t('Student learning profile', 'Perfil de aprendizagem do aluno'),
+        btn(t('View profile', 'Ver perfil'), async () => {
+          const profile = await post('/rest/v1/rpc/ashtra_campus_profile', {
+            p_action: 'read', p_input: { lesson: l.id },
+          });
+          result.replaceChildren(
+            paragraph(t('Goals: ', 'Objetivos: ') + (profile.goals || t('Not provided yet.', 'Ainda não informado.'))),
+            paragraph(t('Current level: ', 'Nível atual: ') + (profile.level || t('Not provided yet.', 'Ainda não informado.'))),
+            profile.exam && profile.exam !== 'none'
+              ? paragraph(t('Exam goal: ', 'Objetivo de exame: ') + profile.exam + (profile.exam_goal ? ' · ' + profile.exam_goal : ''))
+              : null,
+            paragraph(t('Preferred language: ', 'Idioma de preferência: ') + (profile.language || 'en')),
+            paragraph(t('Time zone: ', 'Fuso horário: ') + (profile.timezone || t('Not provided yet.', 'Ainda não informado.'))),
+          );
+        }, true),
+        result,
+      ));
+    }
     if (fileRequest && (l.teaching || l.own)) box.append(materials(l));
     if (l.open && (l.teaching || l.own))
       box.append(
