@@ -72,6 +72,10 @@ for (const [path, markup] of pages) {
     if (indexed.has(path)) {
       assert.ok(markup.includes('rel="canonical" href="' + origin + path + '"'), path);
       assert.ok(!markup.includes('content="noindex'), path);
+      assert.match(markup.slice(0, markup.indexOf('</head>')), /<title>[^<]{8,}<\/title>/, path + ' needs a descriptive title');
+      assert.match(markup.slice(0, markup.indexOf('</head>')), /<meta name="description" content="[^\"]{40,}"/, path + ' needs a useful description');
+      assert.match(markup, /<html\b[^>]*\blang="(?:en|pt-BR)"/, path + ' needs a supported document language');
+      assert.ok(markup.includes('property="og:url" content="' + origin + path + '"'), path + ' social URL must match canonical');
     }
     if (/^\/(pt-br\/)?pricing\/$/.test(path))
       assert.ok(markup.includes('data-hourly-rate="">US$' + price.hourlyRate + '<'), path);
