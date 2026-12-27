@@ -98,7 +98,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     root.setAttribute('aria-busy', 'true');
     try {
       await fn();
-      if (available()) status.textContent = '';
+      if (available() && status.textContent === t('Please wait…', 'Aguarde…')) status.textContent = '';
     } catch {
       if (available())
         status.textContent = t(
@@ -528,6 +528,46 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       box.append(offers(l));
     return box;
   }
+  async function learnerProfile() {
+    const profile = await post('/rest/v1/rpc/ashtra_campus_profile', {
+      p_action: 'read', p_input: {},
+    });
+    const examChoices = [
+      ['none', t('No exam goal', 'Sem objetivo de exame')],
+      ['IELTS', 'IELTS'], ['CELPE-Bras', 'CELPE-Bras'],
+      ['other', t('Another exam', 'Outro exame')],
+    ];
+    const levelChoices = [
+      ['unsure', t('Not sure yet', 'Ainda não sei')],
+      ['beginner', t('Beginner', 'Iniciante')],
+      ['elementary', t('Elementary', 'Básico')],
+      ['intermediate', t('Intermediate', 'Intermediário')],
+      ['advanced', t('Advanced', 'Avançado')],
+    ];
+    const goals = field(t('Learning goals', 'Objetivos de aprendizagem'), 'goals', null, profile.goals || '');
+    goals.querySelector('textarea').minLength = 5;
+    goals.querySelector('textarea').maxLength = 1000;
+    const level = field(t('Current level', 'Nível atual'), 'level', levelChoices, profile.level || 'unsure');
+    const exam = field(t('Exam goal', 'Objetivo de exame'), 'exam', examChoices, profile.exam || 'none');
+    const examGoal = line(t('Exam or learning requirement', 'Exame ou necessidade de aprendizagem'), 'exam_goal', 'text', profile.exam_goal || '');
+    examGoal.querySelector('input').required = false;
+    examGoal.querySelector('input').maxLength = 160;
+    const timezone = field(t('Time zone', 'Fuso horário'), 'timezone', getZones(profile.timezone || zone).map((z) => [z, z]), profile.timezone || zone);
+    const section = disclosure(t('Learning profile', 'Perfil de aprendizagem'), paragraph(
+      t('This helps your assigned teachers prepare. You can update it any time.',
+        'Isso ajuda seus professores a se prepararem. Você pode atualizar quando quiser.'),
+    ), form([goals, level, exam, examGoal, timezone], t('Save learning profile', 'Salvar perfil de aprendizagem'), async (v) => {
+      await post('/rest/v1/rpc/ashtra_campus_profile', {
+        p_action: 'save', p_input: {
+          goals: v.goals.trim(), level: v.level, exam: v.exam, exam_goal: v.exam_goal.trim(),
+          language: pt ? 'pt-BR' : 'en', timezone: v.timezone,
+        },
+      });
+      status.textContent = t('Learning profile saved.', 'Perfil de aprendizagem salvo.');
+    }));
+    if (!profile.goals) section.open = true;
+    return section;
+  }
   function pager(current, more, load) {
     return row(
       current ? btn(t('Previous', 'Anterior'), () => load(current - 1), true) : null,
@@ -918,6 +958,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     for (const item of data.lessons) grid.append(lesson(item));
     if (!data.lessons.length)
       grid.append(paragraph(t('No lessons on this page.', 'Não há aulas nesta página.')));
+    if (!hq && data.role === 'learner') content.append(await learnerProfile());
     content.append(
       zoneField,
       grid,

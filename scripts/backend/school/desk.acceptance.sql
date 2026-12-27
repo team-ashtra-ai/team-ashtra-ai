@@ -34,6 +34,14 @@ do $$ begin
 end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
 do $$ begin
+ if public.ashtra_campus_profile('read','{}')<>'{}'::jsonb then raise exception 'New learner profile should be empty'; end if;
+ perform public.ashtra_campus_profile('save','{"goals":"Prepare for study","level":"intermediate","exam":"IELTS","exam_goal":"Academic IELTS next year","language":"en","timezone":"America/Sao_Paulo"}');
+ if public.ashtra_campus_profile('read','{}')->>'exam_goal'<>'Academic IELTS next year'
+   or public.ashtra_campus_profile('read','{}')->>'goals'<>'Prepare for study' then raise exception 'Learner profile was not saved'; end if;
+ begin
+  perform public.ashtra_campus_profile('save','{"goals":"x","level":"admin","exam":"none","exam_goal":"","language":"en","timezone":"UTC"}');
+  raise exception 'Invalid profile accepted';
+ exception when invalid_parameter_value then null; end;
  begin
   perform public.ashtra_school_desk('order','{"id":"50000000-0011-4000-8000-000000000011","quantity":10}');
   raise exception 'Premature sale';
@@ -44,6 +52,7 @@ select public.ashtra_school_desk('report','{"id":"50000000-0011-4000-8000-000000
 select public.ashtra_school_desk('publish','{"id":"50000000-0011-4000-8000-000000000011","feedback":"visible correction","homework":"Submit a paragraph"}');
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000012';
 do $$ begin
+ if public.ashtra_campus_profile('read','{}')<>'{}'::jsonb then raise exception 'Another learner saw a private learning profile'; end if;
  if public.ashtra_school_desk('overview')::text like '%visible correction%' then raise exception 'Wrong student'; end if;
  begin
    perform public.ashtra_school_desk('answer','{"id":"50000000-0011-4000-8000-000000000011","answer":"Not mine"}');

@@ -45,6 +45,9 @@ def intercept(route):
         elif url.path.endswith('ashtra_join_campus'):
             assert data['p_consent'] and 'role' not in data
             result = 'learner'
+        elif url.path.endswith('ashtra_campus_profile'):
+            assert data['p_action']=='save' and data['p_input']['goals']=='Prepare for study'
+            assert data['p_input']['exam']=='IELTS' and data['p_input']['level']=='intermediate'
         else:
             assert url.path == '/auth/v1/logout'
     route.fulfill(json=result,headers=cors)
@@ -74,11 +77,16 @@ with sync_playwright() as w:
         assert 'code=' not in page.url
         if registering:
             page.fill('[name=fullName]','New Student')
+            page.fill('[name=goals]','Prepare for study')
+            page.select_option('[name=level]','intermediate')
+            page.select_option('[name=exam]','IELTS')
+            page.fill('[name=examGoal]','Academic IELTS next year')
             page.check('.account-setup input[type=checkbox]')
         page.fill('input[autocomplete=new-password]','only-synthetic-password')
         page.click('.account-setup button[type=submit]')
         page.wait_for_selector('#account-tools')
         assert ('/rest/v1/rpc/ashtra_join_campus' in calls)==registering
+        assert ('/rest/v1/rpc/ashtra_campus_profile' in calls)==registering
         assert calls[-1]=='/auth/v1/logout'
         assert 'only-synthetic-password' not in page.evaluate('JSON.stringify(localStorage)')
         page.goto(origin+target+'?error=access_denied#error_code=otp_expired')

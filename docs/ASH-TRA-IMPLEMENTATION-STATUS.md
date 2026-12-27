@@ -2,6 +2,8 @@
 
 Updated 27 December 2026. Use this file for operational handover. The Project 002 roadmap is historical. The static HTML files, deployed migrations and provider checks take precedence over older setup notes. Keep identifiers for individual learners and all credentials out of this public repository.
 
+The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
+
 ## Release record
 
 - Starting main and Cloudflare production both at 04e6f76, release ashtra-static-20261227-12. The Pages API reported success and the apex release file matched. No Actions runs or open issues were returned. The previous PR is closed. No additional platform roadmap was present.
@@ -123,3 +125,10 @@ Revert this stage by reverting its commit on main and verifying the previous Pag
 - The synthetic browser journey now adds and removes teacher hours, checks existing teaching materials and learner package actions, and covers the required eight widths. Node 24 Pages build and all 59 school checks passed; Campus access and school administration browser suites passed.
 - Commit `3f2ab283` is on `main` and Cloudflare Pages production reports deployment `244543ad-f2bc-4d32-a835-788ecf19b26d` active from that commit. `npm run school:production` matched the live release marker, five served JavaScript modules, all checked bilingual routes, calendar and Turnstile policies, and both Campus teacher-hours policies. It returned 26 probes, 0 failures, and 3 review items.
 - Reviews are unchanged service prerequisites: English calendar times are preferences and Google owner consent remains unverified; Portuguese has no published teacher times; hosted Stripe sandbox checkout is still intentionally disabled. The clean production check did not establish valid Turnstile intake, actual email delivery, a student booking, a payment, classroom connectivity or a payout. No student invitation or email was sent.
+
+## Release 26 continuation
+
+- Campus registration now collects language, time zone, learning goals, current level and exam needs. Learners can edit that profile in Campus; the service-role-free RPC writes only to the authenticated learner’s private lead record and denies other roles.
+- Migration `20261227213000_campus_learning_profile.sql` was the only pending migration in the remote dry run and was applied once. PostgreSQL 17 synthetic acceptance verifies save/read, input validation and cross-learner privacy. The application does not need Auth or Storage service access for this update.
+- Browser account setup and Campus acceptance passed in English and Portuguese with eight widths. The Pages site, 59 school checks, account PKCE/recovery, existing Campus classroom/material/package journeys and teacher hours passed. `npm run school:production` now also checks the new Campus CSP allowlist and anonymous profile denial.
+- Release `ashtra-static-20261227-26` is prepared for deployment. Until Pages deploys and the read-only production probes pass, the profile UI must not be called live. Stripe test configuration still fails the expected dedicated `sk_test_` and `whsec_` shape checks; public test checkout remains disabled. Google owner consent, Portuguese roster, hosted email delivery and live sales remain open.

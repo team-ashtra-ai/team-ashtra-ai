@@ -15,6 +15,7 @@ purchase_id = '50000000-0000-4000-8000-000000000005'
 start = (datetime.now(timezone.utc) + timedelta(days=3)).replace(microsecond=0).isoformat()
 used, schedules = [], []
 weekly_hours = [dict(id='90000000-0000-4000-8000-000000000001', weekday=1, opens='07:00', closes='18:00')]
+profile = {}
 role = 'learner'
 csp = Path('_headers').read_text().split('/campus/*', 1)[1].split('Content-Security-Policy: ', 1)[1].splitlines()[0]
 cors = {'Access-Control-Allow-Origin': 'https://ash-tra.com',
@@ -119,6 +120,15 @@ def route(r):
             data = [dict(id=request['teacher'], name='Teacher 1', active=True, zone='America/Sao_Paulo', weekly=list(weekly_hours))]
         else:
             raise AssertionError(action)
+    elif rpc == 'ashtra_campus_profile':
+        assert role == 'learner'
+        if action == 'read':
+            data = dict(profile)
+        elif action == 'save':
+            profile.update(payload['p_input'])
+            data = dict(profile)
+        else:
+            raise AssertionError(action)
     else:
         assert rpc == 'logout'
     r.fulfill(json=data, headers=cors)
@@ -163,6 +173,15 @@ with sync_playwright() as pw:
         else:
             assert calls.index(('campus-access', 'activate')) < calls.index(('ashtra_school_desk', 'claim'))
             assert p.locator('input[type=file]').count() == 0
+            profile_panel = p.locator('#school-workspace details.sd-disclosure').filter(has_text='Learning profile')
+            assert profile_panel.evaluate('(el) => el.open')
+            p.fill('#school-workspace textarea[name=goals]', 'Prepare for study')
+            p.select_option('#school-workspace select[name=level]', 'intermediate')
+            p.select_option('#school-workspace select[name=exam]', 'IELTS')
+            p.fill('#school-workspace input[name=exam_goal]', 'Academic IELTS next year')
+            p.get_by_role('button', name='Save learning profile').click()
+            p.locator('#school-workspace .sd-status').get_by_text('Learning profile saved.', exact=True).wait_for()
+            assert profile['exam_goal'] == 'Academic IELTS next year'
             p.get_by_text('Show files', exact=True).click()
             with p.expect_download() as saved:
                 p.get_by_text('Vocabulary · TXT', exact=True).click()
@@ -188,4 +207,4 @@ with sync_playwright() as pw:
         p.click('#logout')
         assert not p.inner_text('#school-workspace')
     assert not errors, errors
-    print('Opt-in/out, verified activation, teacher upload and weekly hours, learner download, prices and eight widths passed')
+    print('Opt-in/out, verified activation, private learner profile, teacher upload and weekly hours, learner download, prices and eight widths passed')

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 
 const site = 'https://ash-tra.com';
 const api = 'https://girhytnjqizlklfpynkk.supabase.co';
+const publishableKey = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
 const calendar = api + '/functions/v1/google-calendar';
 const checks = [];
 const local = path => readFile(new URL('..' + path, import.meta.url), 'utf8');
@@ -79,8 +80,22 @@ check('Teacher-owned schedule policy', async () => {
     const connect = policy.match(/\bconnect-src\s+([^;]+)/)?.[1].split(/\s+/) || [];
     requireCheck(connect.includes(api + '/rest/v1/rpc/ashtra_teacher_hours'),
       'teacher hours RPC is missing from ' + path);
+    requireCheck(connect.includes(api + '/rest/v1/rpc/ashtra_campus_profile'),
+      'learner profile RPC is missing from ' + path);
   }
-  return 'Campus pages allow the authenticated weekly-hours RPC';
+  return 'Campus pages allow authenticated weekly-hours and learner-profile RPCs';
+});
+
+check('Learner profile access policy', async () => {
+  const response = await fetch(api + '/rest/v1/rpc/ashtra_campus_profile', {
+    method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
+    headers: { Origin: site, apikey: publishableKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_action: 'read', p_input: {} }),
+    signal: AbortSignal.timeout(12000),
+  });
+  requireCheck([401,403].includes(response.status), 'anonymous profile read was not denied');
+  requireCheck(response.headers.get('access-control-allow-origin') === site, 'missing production origin');
+  return 'anonymous profile read denied';
 });
 
 for (const school of ['english','portuguese']) {

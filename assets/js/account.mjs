@@ -113,6 +113,11 @@ async function finish() {
   setup.className='account-setup school-admin-form';
   setup.innerHTML='<label>Email<input name="username" autocomplete="username" readonly></label>'+
     (state.register ? '<label>'+t('Full name','Nome completo')+'<input required name="fullName" autocomplete="name" minlength="2" maxlength="100"></label>'+
+    '<label>'+t('What would you like to learn?','O que você gostaria de aprender?')+'<textarea required name="goals" minlength="5" maxlength="1000" rows="4"></textarea></label>'+
+    '<label>'+t('Current level','Nível atual')+'<select required name="level">'+
+      '<option value="unsure">'+t('Not sure yet','Ainda não sei')+'</option><option value="beginner">'+t('Beginner','Iniciante')+'</option><option value="elementary">'+t('Elementary','Básico')+'</option><option value="intermediate">'+t('Intermediate','Intermediário')+'</option><option value="advanced">'+t('Advanced','Avançado')+'</option></select></label>'+
+    '<label>'+t('Exam goal','Objetivo de exame')+'<select required name="exam"><option value="none">'+t('No exam goal','Sem objetivo de exame')+'</option><option value="IELTS">IELTS</option><option value="CELPE-Bras">CELPE-Bras</option><option value="other">'+t('Another exam','Outro exame')+'</option></select></label>'+
+    '<label>'+t('Exam or learning requirement (optional)','Exame ou necessidade de aprendizagem (opcional)')+'<input name="examGoal" maxlength="160"></label>'+
     '<label class="account-check"><input type="checkbox" required> '+t('I agree to the','Concordo com a')+' <a target="_blank" rel="noopener" href="'+t('/legal/privacy/','/pt-br/legal/privacy/')+'">'+t('privacy policy','política de privacidade')+'</a></label>' : '')+
     '<label>'+t('New password (12 or more characters)','Nova senha (mínimo de 12 caracteres)')+'<input name="password" autocomplete="new-password" type="password" required minlength="12"></label>'+
     '<button type="submit">'+t('Save password','Salvar senha')+'</button>';
@@ -140,6 +145,14 @@ async function finish() {
       if (state.register) await auth('/rest/v1/rpc/ashtra_join_campus',{
         p_name:setup.elements.fullName.value.trim(),p_language:document.documentElement.lang,
         p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,p_consent:true,
+      },result.access_token);
+      if (state.register) await auth('/rest/v1/rpc/ashtra_campus_profile',{
+        p_action:'save',p_input:{
+          goals:setup.elements.goals.value.trim(),level:setup.elements.level.value,
+          exam:setup.elements.exam.value,exam_goal:setup.elements.examGoal.value.trim(),
+          language:document.documentElement.lang,
+          timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+        },
       },result.access_token);
       await forget();
       await auth('/auth/v1/logout',{},result.access_token).catch(()=>{});
