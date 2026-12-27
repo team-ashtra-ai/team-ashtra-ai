@@ -213,7 +213,7 @@
           <h1>Cookie and browser preferences</h1>
         </div>
         <div class="lead">
-          <p>This page provides the preference that the site currently supports. It does not present or record consent for analytics, advertising or other optional cookie categories.</p>
+          <p>Choose whether optional Microsoft Clarity analytics may load on public pages. Analytics stays off unless you opt in, and you can change your choice here at any time.</p>
           <div class="actions"></div>
         </div>
       </div>
@@ -229,7 +229,10 @@
           </section>
           <section>
             <h2>Optional technologies</h2>
-            <p>The public site currently has no analytics or advertising preference to manage. Cloudflare Turnstile is used when a protected form is opened, to help limit automated submissions. This page is not a consent-management platform and does not block or release third-party services based on a consent choice.</p>
+            <p>Microsoft Clarity helps the school understand how visitors use public pages through analytics, heatmaps and session recordings. If enabled, it may use cookies or browser storage and process interaction and device information. Microsoft handles this information under its <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener">Privacy Statement</a>. Clarity is not loaded unless you opt in below. Cloudflare Turnstile is loaded separately when a protected form is opened to help limit automated submissions.</p>
+            <label><input type="checkbox" data-clarity-consent> Allow optional Microsoft Clarity analytics</label>
+            <button type="button" data-save-clarity>Save analytics preference</button>
+            <p role="status" aria-live="polite" data-clarity-status></p>
           </section>
           <section>
             <h2>If you need help</h2>

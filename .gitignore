@@ -39,3 +39,5 @@ assets/profile-pictures/*.png
 
 # Local Supabase CLI cache
 supabase/.temp/
+
+.secrets/

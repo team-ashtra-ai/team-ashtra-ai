@@ -9,6 +9,64 @@
   const campus = root.hasAttribute('data-campus');
   const isPublic = root.hasAttribute('data-public');
   const portuguese = root.lang === 'pt-BR';
+  const clarityConsentKey = 'ashtra.clarity.consent';
+  const clarityToggle = document.querySelector('[data-clarity-consent]');
+  const clarityStatus = document.querySelector('[data-clarity-status]');
+  let clarityEnabled = false;
+  function loadClarity() {
+    if (typeof window.clarity === 'function' || document.querySelector('script[data-clarity]')) return;
+    window.clarity = window.clarity || function (...args) {
+      (window.clarity.q = window.clarity.q || []).push(args);
+    };
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.clarity.ms/tag/zznotgh3to';
+    script.dataset.clarity = '';
+    script.addEventListener('error', () => {
+      console.error('Microsoft Clarity failed to load.');
+      if (clarityStatus) clarityStatus.textContent = portuguese
+        ? 'Não foi possível carregar o Microsoft Clarity.'
+        : 'Microsoft Clarity could not be loaded.';
+    });
+    document.head.append(script);
+  }
+  if (isPublic && !campus) {
+    try {
+      clarityEnabled = localStorage.getItem(clarityConsentKey) === 'yes';
+    } catch (error) {
+      console.error('Could not read the Microsoft Clarity preference.', error);
+      if (clarityStatus) clarityStatus.textContent = portuguese
+        ? 'O navegador não permitiu ler esta preferência. A análise permanece desativada.'
+        : 'Your browser did not allow this preference to be read. Analytics remains disabled.';
+    }
+    if (clarityToggle) clarityToggle.checked = clarityEnabled;
+    if (clarityEnabled) loadClarity();
+    document.querySelector('[data-save-clarity]')?.addEventListener('click', () => {
+      const next = clarityToggle?.checked === true;
+      const wasEnabled = clarityEnabled;
+      try {
+        localStorage.setItem(clarityConsentKey, next ? 'yes' : 'no');
+      } catch (error) {
+        console.error('Could not save the Microsoft Clarity preference.', error);
+        if (clarityStatus) clarityStatus.textContent = portuguese
+          ? 'Não foi possível salvar sua preferência. A análise permanece desativada.'
+          : 'Your preference could not be saved. Analytics remains disabled.';
+        return;
+      }
+      clarityEnabled = next;
+      if (next) {
+        if (clarityStatus) clarityStatus.textContent = portuguese
+          ? 'Preferência salva. O Microsoft Clarity está ativado.'
+          : 'Preference saved. Microsoft Clarity is enabled.';
+        loadClarity();
+      } else {
+        if (clarityStatus) clarityStatus.textContent = portuguese
+          ? 'Preferência salva. O Microsoft Clarity está desativado.'
+          : 'Preference saved. Microsoft Clarity is disabled.';
+        if (wasEnabled) location.reload();
+      }
+    });
+  }
   // Shared, progressive validation for standalone and dynamically rendered forms.
   // The multi-step public intake has richer step-specific feedback below.
   if (campus || isPublic) {
