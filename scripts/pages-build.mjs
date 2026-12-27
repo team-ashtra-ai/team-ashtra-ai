@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {copyFileSync,existsSync,lstatSync,mkdirSync,mkdtempSync,renameSync,rmSync,writeFileSync,readFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import assert from 'node:assert/strict';
+import {publishSocialMetadata} from './pages-social.mjs';
 
 const root = new Set(['index.html','404.html','_redirects','_headers','_routes.json','release.json','robots.txt',
   'sitemap.xml','site.webmanifest','llms.txt','BingSiteAuth.xml','favicon.ico','blog/feed.xml','pt-br/blog/feed.xml']);
@@ -27,7 +28,7 @@ if(process.argv.includes('--self-test')){
 } else {
   const paths=execFileSync('git',['ls-files','-z'],{encoding:'utf8',maxBuffer:32000000}).split('\0').filter(publishable);
   for(const p of [...downloads,'index.html','pt-br/index.html','book/index.html','campus/index.html','_headers','_redirects','assets/js/site.js','release.json'])assert(paths.includes(p),p);
-  const out='.pages-dist', marker=join(out,'.ashtra-output');
+  const out=process.env.PAGES_DIST || '.pages-dist', marker=join(out,'.ashtra-output');
   if(existsSync(out)){
     assert(lstatSync(out).isDirectory() && existsSync(marker) && readFileSync(marker,'utf8')==='generated','Refusing to replace unmanaged directory');
   }
@@ -42,6 +43,7 @@ if(process.argv.includes('--self-test')){
       mkdirSync(dirname(join(stage,p)),{recursive:true});
       copyFileSync(p,join(stage,p));
     }
+    publishSocialMetadata(stage,paths);
     // Run the actual site validator against the exported files alone.
     execFileSync(process.execPath,[join(process.cwd(),'scripts/check.mjs')],{cwd:stage,stdio:'inherit'});
     writeFileSync(join(stage,'.ashtra-output'),'generated');

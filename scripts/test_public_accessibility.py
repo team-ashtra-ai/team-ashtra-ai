@@ -1,0 +1,77 @@
+"""Offline school layout checks. Set AXE_JS to a trusted axe-core 4.11.1 axe.min.js for WCAG checks."""
+import mimetypes
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+WIDTHS = (320, 390, 768, 1024, 1440, 1920, 2560, 3440)
+SCHOOLS = ('english/', 'portuguese/')
+CHANGED = (*SCHOOLS, 'report/', 'blog/why-study-live-londrina-brazil/',
+           'blog/discover-parana-beyond-usual-itinerary/', 'blog/parana-coffee-culture-language/')
+BILINGUAL = ('', *CHANGED, 'contact/', 'book/', 'availability/', 'pricing/', 'school-admin/')
+PAGES = [prefix + route for prefix in ('', 'pt-br/') for route in BILINGUAL] + ['campus/', 'campus/room/']
+
+
+def local_only(route):
+    target = urlsplit(route.request.url)
+    if target.hostname != 'ash-tra.com':
+        return route.abort()
+    path = (ROOT / target.path.strip('/')).resolve()
+    if path.is_dir():
+        path = path / 'index.html'
+    if not path.is_relative_to(ROOT) or not path.is_file():
+        return route.abort()
+    route.fulfill(path=path, content_type=mimetypes.guess_type(str(path))[0])
+
+
+def main():
+    axe = os.environ.get('AXE_JS')
+    pages = layouts = manual = 0
+    failures = []
+    with sync_playwright() as runner:
+        browser = runner.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN'))
+        page = browser.new_page(reduced_motion='reduce', service_workers='block')
+        page.route('**/*', local_only)
+        for width in WIDTHS:
+            page.set_viewport_size({'width': width, 'height': 860})
+            for route in PAGES:
+                school = route.removeprefix('pt-br/') in SCHOOLS
+                if route.removeprefix('pt-br/') not in CHANGED and width not in (390, 1440):
+                    continue
+                response = page.goto('https://ash-tra.com/' + route)
+                assert response.ok and page.locator('main').count(), (width, route)
+                page.evaluate('document.fonts.ready')
+                layouts += 1
+                if page.evaluate('document.documentElement.scrollWidth > innerWidth'):
+                    failures.append((route, width, 'horizontal overflow'))
+                if school:
+                    links = page.locator('.place-film figcaption a')
+                    assert links.count() >= 2
+                    if not links.evaluate_all("""links => links.every(a =>
+                        parseFloat(getComputedStyle(a).borderBottomWidth) >= 1)"""):
+                        failures.append((route, width, 'credit link underline'))
+                if not axe or width not in (390, 1440):
+                    continue
+                page.add_script_tag(path=axe)
+                result = page.evaluate("""async () => {
+                    const {violations, incomplete} = await axe.run(document, {
+                      runOnly: {type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
+                    });
+                    return {manual:incomplete.length,
+                      issues:violations.map(v => [v.id,v.nodes.map(node => node.target)])};
+                }""")
+                pages += 1
+                manual += result['manual']
+                failures.extend((route, width, issue) for issue in result['issues'])
+        browser.close()
+    print(f'{layouts} layouts, {pages} axe scans, {manual} incomplete rule results for manual review')
+    if not axe:
+        print('AXE_JS unset. Only layout and school credit styling checked.')
+    assert not failures, failures
+
+
+if __name__ == '__main__':
+    main()
