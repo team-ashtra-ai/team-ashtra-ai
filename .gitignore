@@ -36,3 +36,6 @@ portfolio-sites/
 assets/profile-pictures/*.png
 
 .pages-build-*/
+
+# Local Supabase CLI cache
+supabase/.temp/

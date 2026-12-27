@@ -10,6 +10,10 @@ const PROGRAMMES = {
   'academic-english': 'Academic English',
   'professional-english': 'Professional English',
   'english-conversation': 'English conversation',
+  everyday: 'Everyday Portuguese',
+  professional: 'Professional Portuguese',
+  study: 'Intensive Portuguese',
+  celpe: 'Celpe-Bras preparation',
 };
 
 function reply(status, body, origin = '') {
@@ -88,7 +92,7 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
           currency: 'usd',
           unit_amount: amount,
           product_data: {
-            name: `ASH-TRA · English lesson · ${PROGRAMMES[details.programme_key] || 'Private English'}`,
+            name: `ASH-TRA · Private lesson · ${Object.hasOwn(PROGRAMMES, details.programme_key) ? PROGRAMMES[details.programme_key] : '60 minutes'}`,
           },
         },
       }],
@@ -139,15 +143,16 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     const session = await stripe.checkout.sessions.retrieve(sessionId, {
       expand: ['payment_intent.latest_charge'],
     });
-    if (!validSession(session, handle, session.amount_total, session.status))
+    if (session.id !== sessionId || !Number.isSafeInteger(session.amount_total) ||
+        !validSession(session, handle, session.amount_total, session.status))
       throw new Error('Stripe session verification failed');
-    if (event.type === 'checkout.session.expired' || session.status === 'expired') {
+    if (session.status === 'expired' && session.payment_status !== 'paid') {
       const expired = await rpc('ashtra_expire_lesson_checkout', {
         p_checkout_handle: handle, p_stripe_session_id: session.id,
       });
       return expired;
     }
-    if (session.payment_status !== 'paid') return 'waiting';
+    if (session.status !== 'complete' || session.payment_status !== 'paid') return 'waiting';
 
     let intent = session.payment_intent;
     if (typeof intent === 'string')
@@ -155,10 +160,13 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     const charge = typeof intent?.latest_charge === 'object' ? intent.latest_charge : null;
     if (!intent || intent.status !== 'succeeded' || intent.amount_received !== session.amount_total ||
         intent.currency !== 'usd' || intent.metadata?.ashtra_lesson_handle !== handle ||
-        !charge || charge.livemode !== false || !charge.paid || charge.currency !== 'usd' ||
-        charge.amount_captured !== session.amount_total || charge.amount_refunded !== 0)
+        intent.livemode === true || !charge || charge.disputed || charge.livemode !== false || !charge.paid || charge.currency !== 'usd' ||
+        charge.amount_captured !== session.amount_total)
       throw new Error('Stripe payment verification failed');
 
+    // Never fulfil a previously refunded capture on a replay.
+    if (charge.amount_refunded > 0) return 'already_refunded';
+    if (charge.amount_refunded !== 0) throw new Error('Missing refund status');
     const result = await rpc('ashtra_confirm_lesson_checkout', {
       p_checkout_handle: handle,
       p_event_id: event.id,
@@ -172,10 +180,10 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
         amount: session.amount_total,
         reason: 'requested_by_customer',
         metadata: { ashtra_lesson_late_payment: session.id },
-      }, { idempotencyKey: `ashtra-late-lesson-refund/${event.id}` });
+      }, { idempotencyKey: `ashtra-late-lesson-refund/${session.id}` });
       if (refund.livemode !== false || refund.amount !== session.amount_total || refund.status === 'failed')
         throw new Error('Late payment refund verification failed');
-      return 'expired_refunded';
+      return refund.status === 'succeeded' ? 'expired_refunded' : 'refund_pending';
     }
     if (result !== 'confirmed') throw new Error('Lesson payment was not confirmed');
     return 'confirmed';

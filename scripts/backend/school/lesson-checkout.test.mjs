@@ -192,5 +192,11 @@ test('verifies paid test webhooks, confirms once, and refunds a late paid lesson
   assert.deepEqual(await late.json(), { result: 'expired_refunded' });
   assert.equal(refunded.length, 1);
   assert.equal(refunded[0].options.amount, 2500);
-  assert.equal(refunded[0].requestOptions.idempotencyKey, 'ashtra-late-lesson-refund/evt_latefixture123');
+  event.id = 'evt_secondnotification';
+  await webhook();
+  assert.equal(refunded[0].requestOptions.idempotencyKey, refunded[1].requestOptions.idempotencyKey);
+  session.payment_intent.latest_charge.amount_refunded = 2500;
+  assert.equal((await (await webhook()).json()).result, 'already_refunded');
+  assert.equal(refunded.length, 2);
+  assert.equal(refunded[0].requestOptions.idempotencyKey, 'ashtra-late-lesson-refund/cs_test_fixture123');
 });

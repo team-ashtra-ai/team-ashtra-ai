@@ -53,3 +53,18 @@ test('ambiguous links and stale teacher selections never default to another teac
   assert.equal(selectedSlot(rows,'invalid','two'),undefined);
   assert.equal(selectedSlot(rows.slice(0,1),time),rows[0]);
 });
+
+import { readAvailability } from '../../../assets/js/lesson-availability.mjs';
+test('loads every teacher after the first page without duplicating a boundary slot', async () => {
+  const calls=[];
+  const page = async (url, init) => {
+    const offset = Number(new URL(url).searchParams.get('offset'));
+    calls.push(offset);
+    assert.equal(JSON.parse(init.body).p_school,'portuguese');
+    const ids = offset ? ['teacher-b','teacher-c'] : ['teacher-a','teacher-b'];
+    return Response.json(ids.map(teacher_id=>({teacher_id,starts_at:'2030-01-07T10:00:00Z',programme_key:'celpe'})),
+      {headers:{'Content-Range':offset?'2-3/4':'0-1/4'}});
+  };
+  assert.deepEqual((await readAvailability('portuguese', page)).map(r=>r.teacher_id),['teacher-a','teacher-b','teacher-c']);
+  assert.deepEqual(calls,[0,2]);
+});

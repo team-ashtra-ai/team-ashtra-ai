@@ -106,20 +106,32 @@ function todayInSaoPaulo() {
   return `${p.year}-${p.month}-${p.day}`;
 }
 
-async function readAvailability(school) {
-  const response = await fetch(`${API}/rest/v1/rpc/ashtra_lesson_availability`, {
-    method: 'POST',
-    credentials: 'omit',
-    redirect: 'error',
-    cache: 'no-store',
-    headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_school: school, p_from: todayInSaoPaulo(), p_days: 28 }),
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!response.ok) throw new Error('Availability request failed');
-  const rows = await response.json();
-  if (!Array.isArray(rows)) throw new Error('Availability response is invalid');
-  return rows;
+// A large roster can exceed PostgREST's response cap. Use the server's actual
+// range, including when it is smaller than the configured project default.
+export async function readAvailability(school, send = fetch) {
+  const base = API + '/rest/v1/rpc/ashtra_lesson_availability';
+  const params = JSON.stringify({ p_school: school, p_from: todayInSaoPaulo(), p_days: 28 });
+  const slots = new Map();
+  for (let offset = 0; ; ) {
+    const response = await send(offset ? base + '?offset=' + offset : base, {
+      method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
+      headers: { apikey: PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+      body: params, signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) throw new Error('Availability request failed');
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('Invalid availability');
+    if (!rows.length) break;
+    const range = response.headers.get('Content-Range')?.match(/^(\d+)-(\d+)\/(\d+|\*)$/);
+    const before = slots.size;
+    for (const row of rows) slots.set([row.teacher_id, row.programme_key, row.starts_at].join('/'), row);
+    if (!range) break;
+    if (Number(range[1]) !== offset || slots.size === before || slots.size > 50000)
+      throw new Error('Schedule changed while loading');
+    offset += rows.length;
+    if (range[3] !== '*' && offset >= Number(range[3])) break;
+  }
+  return [...slots.values()];
 }
 
 export function selectedSlot(rows, start, teacherId) {
@@ -451,6 +463,8 @@ async function init(root) {
   programme.addEventListener('change', () => changeSelection(false));
   teacher.addEventListener('change', () => changeSelection(false));
   zone.addEventListener('change', () => {
+    params.set('zone', zone.value);
+    history.replaceState(null, '', location.pathname + '?' + params);
     if (!busy && all.has(school.value)) render();
   });
   refresh.addEventListener('click', load);
