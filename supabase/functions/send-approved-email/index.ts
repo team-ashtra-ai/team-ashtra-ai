@@ -3,7 +3,8 @@
 // Needs ASHTRA_AUTOMATION_TOKEN, ASHTRA_SUPABASE_SECRET_KEY, RESEND_API_KEY.
 // Must NEVER be invoked directly from a website browser.
 import { canDeliverMessage } from "./policy.mjs";
-import { brandedHtml } from "./template.mjs";
+import { serviceKey, databaseHeaders } from "../_shared/credentials.mjs";
+import { brandedHtml, calendarAttachment } from "./template.mjs";
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (req: Request) => Promise<Response>): void };
 
 const PROJECT = "https://girhytnjqizlklfpynkk.supabase.co";
@@ -24,7 +25,7 @@ async function equal(a: string, b: string): Promise<boolean> {
 Deno.serve(async (request: Request) => {
   if (request.method !== "POST") return output(405, { error: "Method not allowed" });
   const token = Deno.env.get("ASHTRA_AUTOMATION_TOKEN");
-  const key = Deno.env.get("ASHTRA_SUPABASE_SECRET_KEY");
+  const key = serviceKey((name: string) => Deno.env.get(name));
   const resend = Deno.env.get("RESEND_API_KEY");
   const sender = Deno.env.get("ASHTRA_RESEND_FROM");
   const replyTo = Deno.env.get("ASHTRA_REPLY_TO") || "ashtra.hq@gmail.com";
@@ -42,7 +43,7 @@ Deno.serve(async (request: Request) => {
   catch { return output(400, { error: "Invalid JSON" }); }
   const id = payload?.message_id;
   if (typeof id !== "string" || !uuid.test(id)) return output(400, { error: "Invalid message ID" });
-  const headers = { "apikey": key, "Content-Type": "application/json" };
+  const headers = databaseHeaders(key);
   try {
     const url = PROJECT + "/rest/v1/ashtra_messages?id=eq." + encodeURIComponent(id);
     const listed = await fetch(url + "&select=id,recipient,channel,category,template_key,payload,status,approved_by,approved_at", {
@@ -63,6 +64,11 @@ Deno.serve(async (request: Request) => {
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(msg.recipient))
       return output(422, { error: "Invalid approved message contents" });
 
+    if (/\r|\n/.test(subject)) return output(422, { error: "Invalid subject" });
+    const attachment = msg.template_key === "lesson_confirmation" ? calendarAttachment(msg.payload) : null;
+    const privateLink = /#(?:join|claim|confirm|unsubscribe)=/i.test(text)
+      || ["lesson_confirmation", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
+
     // Atomic compare-and-set ensures two workers cannot claim the same approved record.
     const claimed = await fetch(url + "&status=eq.approved&select=id", {
       method: "PATCH", headers: { ...headers, Prefer: "return=representation" },
@@ -82,7 +88,8 @@ Deno.serve(async (request: Request) => {
       },
       body: JSON.stringify({
         from: sender, to: [msg.recipient], reply_to: replyTo,
-        ...(msg.recipient.toLowerCase() !== schoolInbox.toLowerCase() ? { bcc: [schoolInbox] } : {}),
+        ...(attachment ? { attachments: [attachment] } : {}),
+        ...(!privateLink && msg.recipient.toLowerCase() !== schoolInbox.toLowerCase() ? { bcc: [schoolInbox] } : {}),
         subject, text, html: brandedHtml(subject, text, msg.payload)
       }),
       signal: AbortSignal.timeout(12000)

@@ -546,9 +546,9 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     join.disabled = true;
     const seq = ++generation;
     clearTimeout(pollId);
+    resetPeer();
     if (peer) await request('leave').catch(() => {});
     if (generation !== seq) return;
-    resetPeer();
     peer = crypto.randomUUID();
     failures = 0;
     say(t('Checking invitation…', 'Verificando convite…'));

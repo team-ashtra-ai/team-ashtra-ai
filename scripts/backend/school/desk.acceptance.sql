@@ -151,3 +151,92 @@ do $$ begin
  exception when insufficient_privilege then null; end;
 end $$;
 rollback;
+
+-- Activation, scoped storage with RLS and independent newsletter preferences.
+begin;
+insert into auth.users(id,email,email_confirmed_at) values
+ ('90000000-0000-4000-8000-000000000011','student-11@example.invalid',now()),
+ ('90000000-0000-4000-8000-000000000012','student-12@example.invalid',now()),
+ ('90000000-0000-4000-8000-000000000013','staff@example.invalid',now());
+insert into ashtra_private.members(uid,role,learner,since_epoch) values
+ ('90000000-0000-4000-8000-000000000012','learner','20000000-0000-4000-8000-000000000012',1),
+ ('90000000-0000-4000-8000-000000000013','staff',null,1);
+insert into ashtra_school.teacher_accounts(teacher_id,account)
+ values ('10000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000013');
+insert into ashtra_school.lesson_reservations
+ (request_id,lesson_id,student_id,teacher_id,programme_key,starts_at,ends_at,status,confirmed_at,payment_event_id,test_only)
+ values(gen_random_uuid(),'50000000-0011-4000-8000-000000000014','20000000-0000-4000-8000-000000000011',
+ '10000000-0000-4000-8000-000000000001','synthetic-general',now()+interval '2 minutes',now()+interval '62 minutes',
+ 'confirmed',now(),'evt_material_test',true);
+select set_config('desk.lesson','50000000-0011-4000-8000-000000000014',true);
+select set_config('desk.claim',(select claim::text from ashtra_school.invitations where lesson=current_setting('desk.lesson')::uuid),true);
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $$ begin
+ if not public.ashtra_invitation_valid(current_setting('desk.claim')::uuid,'student-11@example.invalid')
+   or public.ashtra_invitation_valid(current_setting('desk.claim')::uuid,'student-12@example.invalid') then
+  raise exception 'Invitation check failed'; end if;
+end $$;
+reset role;
+set local request.jwt.claim.role='authenticated';
+set local role authenticated;
+set local request.jwt.claims='{"iat":2000000000}';
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
+select public.ashtra_school_desk('claim',jsonb_build_object('id',current_setting('desk.claim')));
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';
+select set_config('desk.file',public.ashtra_material('prepare',jsonb_build_object('lesson',current_setting('desk.lesson'),
+   'title','Essay corrections','ext','txt'))::text,true);
+insert into storage.objects values('school-materials',current_setting('desk.file')::jsonb->>'file');
+do $$ begin
+ if exists(select from storage.objects) then raise exception 'Premature publication'; end if;
+end $$;
+select public.ashtra_material('publish',current_setting('desk.file')::jsonb||jsonb_build_object('lesson',current_setting('desk.lesson')));
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000012';
+do $$ begin
+ if exists(select from storage.objects) then raise exception 'Unexpected read'; end if;
+ begin
+  insert into storage.objects values('school-materials','wrong.txt');
+  raise exception 'Unexpected upload';
+ exception when insufficient_privilege then null; end;
+ begin
+   perform public.ashtra_school_metrics('summary','{}');
+   raise exception 'Unexpected metrics';
+ exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
+do $$ begin
+ if (select count(*) from storage.objects)<>1
+  or jsonb_array_length(public.ashtra_material('list',jsonb_build_object('lesson',current_setting('desk.lesson'))))<>1
+  then raise exception 'Missing material'; end if;
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';
+select public.ashtra_material('withdraw',current_setting('desk.file')::jsonb||jsonb_build_object('lesson',current_setting('desk.lesson')));
+do $$ begin
+ if exists(select from storage.objects) then raise exception 'Withdrawal failed'; end if;
+end $$;
+reset role;
+insert into public.ashtra_leads(external_submission_id,source,email,consent_privacy,consent_marketing,data) values
+ (gen_random_uuid(),'interest','news@example.invalid',true,true,'{"interest":"ielts"}'),
+ (gen_random_uuid(),'contact','contact@example.invalid',true,false,'{}'),
+ (gen_random_uuid(),'contact','lesson@example.invalid',true,true,'{"topic":"lesson"}');
+select set_config('desk.confirm',(select confirmation::text from ashtra_school.subscriptions where email='news@example.invalid'),true);
+select set_config('desk.withdraw',(select unsubscribe::text from ashtra_school.subscriptions where email='news@example.invalid'),true);
+do $$ begin
+ if (select count(*) from ashtra_school.subscriptions where email in ('news@example.invalid','contact@example.invalid','lesson@example.invalid'))<>1 then
+   raise exception 'Wrong consent';end if;
+end $$;
+set local role anon;
+do $$ begin
+ if not public.ashtra_preference('confirm',current_setting('desk.confirm')::uuid) then raise exception 'Confirmation failed';end if;
+ if public.ashtra_preference('confirm',current_setting('desk.confirm')::uuid) then raise exception 'Confirmation replay';end if;
+end $$;
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
+do $$ begin
+ if (public.ashtra_school_metrics('audience','{"segment":"ielts"}')->>'eligible')::int<>1 then raise exception 'Missing segment';end if;
+ perform public.ashtra_school_metrics('summary','{}');
+ if not public.ashtra_preference('unsubscribe',current_setting('desk.withdraw')::uuid) then raise exception 'Failed opt-out';end if;
+ if (public.ashtra_school_metrics('audience','{"segment":"ielts"}')->>'eligible')::int<>0 then raise exception 'Still eligible';end if;
+end $$;
+rollback;

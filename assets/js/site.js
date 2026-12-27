@@ -104,6 +104,53 @@
     brandStudio();
     return;
   }
+  if (campus || root.hasAttribute('data-lesson-room') || root.hasAttribute('data-preferences')) {
+    // A second invitation opened in the same tab can be a fragment-only navigation.
+    addEventListener('hashchange', () => {
+      if (/^#(?:claim|join|confirm|unsubscribe)=/.test(location.hash)) location.reload();
+    });
+  }
+  if (root.hasAttribute('data-preferences')) {
+    const hash = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, '', location.pathname + location.search);
+    const action = hash.has('confirm') ? 'confirm' : 'unsubscribe';
+    const proof = hash.get(action);
+    const pt = new URLSearchParams(location.search).get('lang') === 'pt';
+    const t = (a, b) => pt ? b : a;
+    root.lang = pt ? 'pt-BR' : 'en';
+    const status = document.querySelector('#guest p'), submit = document.querySelector('#guest button');
+    document.querySelector('#guest h1').textContent = t('School news', 'Novidades da escola');
+    status.textContent = t('Open the link in your email.', 'Abra o link do seu e-mail.');
+    if (!proof || !/^[a-f0-9-]{36}$/i.test(proof)) return;
+    status.textContent = t('This only changes school news. Your lesson emails will continue.',
+      'Esta alteração vale apenas para as novidades. Os e-mails das aulas continuam.');
+    submit.textContent = action === 'confirm' ? t('Confirm subscription', 'Confirmar inscrição')
+      : t('Unsubscribe', 'Cancelar inscrição');
+    submit.hidden = false;
+    // A mail scanner opening a URL must never change a preference.
+    submit.onclick = async () => {
+      submit.disabled = true;
+      try {
+        const response = await fetch(config.api + '/rest/v1/rpc/ashtra_preference', {
+          method: 'POST', redirect: 'error', cache: 'no-store', credentials: 'omit',
+          signal: AbortSignal.timeout(12000),
+          headers: {apikey:'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9','Content-Type':'application/json'},
+          body: JSON.stringify({p_action: action, p_token: proof}),
+        });
+        if (!response.ok) throw Error('Unavailable');
+        const updated = await response.json();
+        status.textContent = updated !== true
+          ? t('This link is expired or has already been used.', 'O link expirou ou já foi usado.')
+          : action === 'confirm' ? t('Your subscription is confirmed.', 'Sua inscrição foi confirmada.')
+          : t('You have unsubscribed from school news.', 'Você cancelou o recebimento de novidades.');
+        submit.hidden = true;
+      } catch {
+        submit.disabled = false;
+        status.textContent = t('We couldn’t save your choice. Please try again.', 'Não foi possível salvar. Tente novamente.');
+      }
+    };
+    return;
+  }
   if (root.hasAttribute('data-lesson-room')) {
     const guest = new URLSearchParams(location.hash.slice(1)).get('join');
     history.replaceState(null, '', location.pathname + location.search);
@@ -1461,6 +1508,7 @@
       fields['programme-key'] = data.programme;
       fields['lesson-start'] = data.lessonStart;
     }
+    if (data.marketing === true && source !== 'lesson') fields['consent-marketing'] = 'Yes';
     if (school === 'portuguese') fields['school-documents'] = data.documents;
     if (source === 'application') fields['accurate-information'] = 'Yes';
     if (fields.goals.length < 3 || fields['full-name'].length < 2) return 400;
@@ -1542,6 +1590,18 @@
       send = by('confirm-request'),
       edit = by('edit-request');
     const { intent, service, units, goal, full, email, privacy, accurate, day, hour, alternative } = fields;
+    const newsLabel = document.createElement('label');
+    newsLabel.className = 'check';
+    const news = document.createElement('input');
+    news.type = 'checkbox';
+    news.name = 'school-news';
+    const newsText = document.createElement('span');
+    newsText.textContent = text(
+      'I’d like occasional school news and offers by email. I can unsubscribe at any time. (Optional)',
+      'Quero receber novidades e ofertas da escola por e-mail. Posso cancelar a qualquer momento. (Opcional)',
+    );
+    newsLabel.append(news, newsText);
+    accurate.parentElement.after(newsLabel);
     // Keep the browser's validation constraints, while exposing the result beside
     // each field as soon as the visitor has interacted with it.
     function fieldFeedback(control) {
@@ -1683,6 +1743,7 @@
       }
       accurate.parentElement.hidden = accurate.disabled = intent.value !== 'application';
       accurate.required = !accurate.disabled;
+      newsLabel.hidden = news.disabled = intent.value === 'lesson';
       full.setCustomValidity(
         full.value && full.value.trim().length < 2 ? text('Enter your name.', 'Informe seu nome.') : '',
       );
@@ -1884,6 +1945,7 @@
         lessonStart: requestedLessonStart,
         timezone: zone,
         privacy: privacy.checked,
+        marketing: !news.disabled && news.checked,
         accurate: accurate.required && accurate.checked,
         window: windowText,
         detail,
@@ -1913,6 +1975,7 @@
         data.goal,
         privacy.parentElement.querySelector('span').firstChild.textContent,
         data.accurate ? accurate.parentElement.textContent : '',
+        data.marketing ? newsText.textContent : '',
       ]
         .filter(Boolean)
         .join('\n');
@@ -1975,6 +2038,10 @@
         result.textContent = request?.intent === 'lesson' && request?.teacherId && request?.lessonStart
           ? lessonFailure
           : failure;
+        const emailLink = document.createElement('a');
+        emailLink.textContent = text('Email the school', 'Escrever para a escola');
+        emailLink.href = 'mailto:' + config.email + '?subject=' + encodeURIComponent(school);
+        result.append(' ', emailLink);
       } finally {
         review.removeAttribute('aria-busy');
       }
@@ -2241,13 +2308,28 @@
       people();
       await openCase(caseId);
     }
+    async function materialFile(name, file) {
+      if (!token || !/^[0-9a-f-]{36}\.(pdf|jpg|png|txt)$/.test(name)) throw Error('Invalid file');
+      const active = epoch;
+      const route = '/storage/v1/object/' + (file ? '' : 'authenticated/') + 'school-materials/' + name;
+      const res = await fetch(api + route, {
+        headers: {apikey:key, Authorization: 'Bearer ' + token, ...(file ? {'Content-Type':file.type} : {})},
+        method: file ? 'POST' : 'GET', body: file, cache:'no-store', redirect:'error', credentials:'omit',
+        signal: AbortSignal.timeout(45000),
+      });
+      if (!res.ok || active !== epoch) throw Error('Unavailable');
+      if (file) return;
+      const data = await res.blob();
+      if (active !== epoch) throw Error('Expired');
+      return new Blob([data], {type:'application/octet-stream'});
+    }
     function loadSchoolDesk() {
       const active = epoch, language = pt;
       const host = el('school-workspace');
       if (!host || !token) return;
       host.replaceChildren();
       import('/assets/js/school-desk.mjs').then(({ attachDesk }) => {
-        if (active === epoch && language === pt) return attachDesk(host, post, pt);
+        if (active === epoch && language === pt) return attachDesk(host, post, pt, false, materialFile);
       }).catch(() => {});
     }
     // Stay signed in through a lesson. Refresh only in memory while a live room
@@ -2271,11 +2353,34 @@
     // Remove the private one-use claim from history before doing any work.
     let claim = new URLSearchParams(location.hash.slice(1)).get('claim');
     if (claim) history.replaceState(null, '', location.pathname + location.search);
+    if (claim && !/^[0-9a-f-]{36}$/i.test(claim)) claim = '';
+    let registration;
+    if (claim) {
+      const label = document.createElement('label'), text = document.createElement('span');
+      registration = document.createElement('input');
+      registration.type = 'checkbox';
+      text.textContent = t('Create a new account with my booking email. Use at least 12 characters for the password.',
+        'Criar uma conta com o e-mail da reserva. Use pelo menos 12 caracteres na senha.');
+      registration.onchange = () => {
+        el('password').autocomplete = registration.checked ? 'new-password' : 'current-password';
+        el('password').minLength = registration.checked ? 12 : 0;
+        el('enter').textContent = registration.checked ? t('Create account', 'Criar conta') : t('Sign in', 'Entrar');
+      };
+      label.append(registration, text);
+      el('enter').before(label);
+    }
     el('login').onsubmit = async (e) => {
       e.preventDefault();
       el('enter').disabled = true;
       say(t('Signing in…', 'Entrando…'));
       try {
+        if (claim && registration?.checked) {
+          await post('/functions/v1/campus-access', {
+            action:'activate',claim,email:el('email').value.trim(),password:el('password').value,
+          }, '');
+          registration.checked = false;
+          registration.onchange();
+        }
         const session = await post('/auth/v1/token?grant_type=password', {
           email: el('email').value.trim(),
           password: el('password').value,
@@ -2285,6 +2390,7 @@
         if (claim) {
           await post('/rest/v1/rpc/ashtra_school_desk', {p_action:'claim', p_input:{id:claim}});
           claim = '';
+          registration?.parentElement.remove();
         }
         await refresh();
         loadSchoolDesk();
@@ -2292,7 +2398,11 @@
         el('logout').hidden = el('desk').hidden = false;
       } catch {
         clear();
-        failure();
+        if (claim) {
+          registration?.onchange();
+          say(t('Use your booking email and latest link. If you have an account, leave the box unchecked and sign in.',
+            'Use o e-mail da reserva e o link mais recente. Se já tem conta, entre sem marcar a opção.'));
+        } else failure();
       } finally {
         el('enter').disabled = false;
       }

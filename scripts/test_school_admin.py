@@ -108,6 +108,15 @@ def dispatch(route):
     if url.path == "/rest/v1/rpc/ashtra_school_desk":
         route.fulfill(json={"role":"admin","lessons":[],"packages":[],"teachers":[]},headers=cors)
         return
+    if url.path == "/rest/v1/rpc/ashtra_school_metrics":
+        data = ({"eligible":3} if request.post_data_json["p_action"] == "audience" else
+                {"delivery":[],"subscriptions":{"confirmed":3},"schedules":[],"lateJobs":0,"unspent":10})
+        route.fulfill(json=data, headers=cors)
+        return
+    if url.path == "/functions/v1/campus-access":
+        assert request.post_data_json["action"] == "health"
+        route.fulfill(json={"testKey":False,"sender":True}, headers=cors)
+        return
     if url.path == "/rest/v1/rpc/ashtra_school_is_admin":
         route.fulfill(json=not deny_admin, headers=cors)
         return
@@ -190,6 +199,11 @@ def run():
             sign_in(page)
         except AssertionError as error:
             raise AssertionError(f"{error}; browser errors: {errors}") from error
+        page.get_by_text("Reports", exact=True).click()
+        page.get_by_text("Count recipients", exact=True).click()
+        page.get_by_text("3 eligible addresses", exact=True).wait_for()
+        page.get_by_text("Check provider settings", exact=True).click()
+        page.get_by_text("Set", exact=True).wait_for()
         for width in WIDTHS:
             page.set_viewport_size({"width": width, "height": 1000})
             check_no_overflow(page, width)

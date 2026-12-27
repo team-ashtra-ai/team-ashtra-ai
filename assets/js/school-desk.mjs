@@ -59,7 +59,7 @@ export function lessonCalendar(lesson, now = Date.now()) {
   ].join('\r\n');
 }
 
-export async function attachDesk(host, post, pt, hq = false) {
+export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   const t = (en, br) => (pt ? br : en);
   const root = disclosure(
     hq
@@ -146,6 +146,11 @@ export async function attachDesk(host, post, pt, hq = false) {
     await refresh();
   }
   const words = {
+    booked: t('Booked', 'Agendadas'),
+    overdue: t('Reports due', 'Avaliações pendentes'),
+    pending: t('Awaiting confirmation', 'Confirmação pendente'),
+    withdrawn: t('Unsubscribed', 'Inscrições canceladas'),
+    suppressed: t('Blocked', 'Bloqueados'),
     confirmed: t('Confirmed', 'Confirmada'),
     held: t('On hold', 'Em espera'),
     expired: t('Expired', 'Expirada'),
@@ -188,7 +193,9 @@ export async function attachDesk(host, post, pt, hq = false) {
       paragraph(date(item.paid) + ' · ' + zone),
       paragraph(item.purchase || item.id),
       paragraph(
-        (item.quantity || 1) + ' × ' + money((item.total || item.amount) / (item.quantity || 1), item.currency),
+        (item.quantity || 1) +
+          ' × ' +
+          money((item.total || item.amount) / (item.quantity || 1), item.currency),
       ),
       node('strong', money(item.total || item.amount, item.currency)),
       paragraph(t('Payment acknowledgement only.', 'Este comprovante não é uma nota fiscal.')),
@@ -217,7 +224,11 @@ export async function attachDesk(host, post, pt, hq = false) {
     const google = node('a', 'Google Calendar');
     google.href =
       'https://calendar.google.com/calendar/render?' +
-      new URLSearchParams({ action: 'TEMPLATE', text: 'ASH-TRA', dates: stamp(l.start) + '/' + stamp(l.end) });
+      new URLSearchParams({
+        action: 'TEMPLATE',
+        text: 'ASH-TRA',
+        dates: stamp(l.start) + '/' + stamp(l.end),
+      });
     google.target = '_blank';
     google.rel = 'noopener noreferrer';
     return row(link, google);
@@ -301,6 +312,85 @@ export async function attachDesk(host, post, pt, hq = false) {
     }
     return disclosure(t('Test lesson packages', 'Testar pacotes de aulas'), actions);
   }
+  function materials(lesson) {
+    const files = stack();
+    const call = (action, extra = {}) =>
+      post('/rest/v1/rpc/ashtra_material', {
+        p_action: action,
+        p_input: { lesson: lesson.id, ...extra },
+      });
+    const load = async () => {
+      const entries = await call('list');
+      files.replaceChildren();
+      if (!entries.length) files.append(paragraph(t('No materials yet.', 'Ainda não há materiais.')));
+      for (const item of entries) {
+        files.append(
+          row(
+            btn(item.title + ' · ' + item.file.split('.').pop().toUpperCase(), async () => {
+              const file = await fileRequest(item.file);
+              if (!available()) return;
+              const link = node('a');
+              link.href = URL.createObjectURL(file);
+              link.download = 'ash-tra-' + item.file;
+              link.click();
+              setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+            }),
+            paragraph(date(item.published)),
+            lesson.teaching
+              ? btn(
+                  t('Withdraw', 'Remover acesso'),
+                  async () => {
+                    await call('withdraw', { id: item.id });
+                    await load();
+                  },
+                  true,
+                )
+              : null,
+          ),
+        );
+      }
+    };
+    const section = disclosure(
+      t('Lesson materials', 'Materiais da aula'),
+      btn(t('Show files', 'Mostrar arquivos'), load, true),
+      files,
+    );
+    if (lesson.teaching) {
+      const mime = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg', 'text/plain': 'txt' };
+      const upload = node('input');
+      Object.assign(upload, {
+        type: 'file',
+        name: 'file',
+        accept: Object.keys(mime).join(','),
+        required: true,
+      });
+      const title = line(t('Title', 'Título'), 'title');
+      title.querySelector('input').maxLength = 140;
+      const share = form(
+        [
+          title,
+          add(
+            node('label'),
+            node('span', t('PDF, JPEG, PNG or text · Up to 8 MB', 'PDF, JPEG, PNG ou texto · Até 8 MB')),
+            upload,
+          ),
+        ],
+        t('Share with student', 'Compartilhar com aluno'),
+        async ({ title, file }) => {
+          if (!Object.hasOwn(mime, file.type) || file.size < 1 || file.size > 8388608)
+            throw Error('File size or type');
+          const item = await call('prepare', { title, ext: mime[file.type] });
+          if (!available()) return;
+          await fileRequest(item.file, file);
+          await call('publish', { id: item.id });
+          share.reset();
+          await load();
+        },
+      );
+      section.append(share);
+    }
+    return section;
+  }
   function lesson(l) {
     const box = add(
       node('article', null, 'sd-card'),
@@ -314,6 +404,7 @@ export async function attachDesk(host, post, pt, hq = false) {
     if (l.pack) box.append(paragraph(t('Paid with a lesson credit', 'Pago com crédito de aula')));
     box.append(calendar(l));
     if (l.status === 'cancelled') return box;
+    if (fileRequest && (l.teaching || l.own)) box.append(materials(l));
     if (l.open && (l.teaching || l.own))
       box.append(
         btn(t('Enter classroom', 'Entrar na sala'), async () => {
@@ -494,6 +585,104 @@ export async function attachDesk(host, post, pt, hq = false) {
         ),
       );
   }
+  async function insights() {
+    const query = (action, input = {}) =>
+      post('/rest/v1/rpc/ashtra_school_metrics', { p_action: action, p_input: input });
+    const metrics = await query('summary');
+    if (!available()) return;
+    const segments = [
+      ['all', t('All confirmed', 'Todas as confirmações')],
+      ['english', t('English', 'Inglês')],
+      ['portuguese', t('Portuguese', 'Português')],
+      ['ielts', 'IELTS'],
+      ['celpe', 'Celpe-Bras'],
+    ];
+    const results = node('p');
+    results.setAttribute('role', 'status');
+    const health = stack();
+    const diagnostics = btn(t('Check provider settings', 'Conferir configurações'), async () => {
+      const config = await post('/functions/v1/campus-access', { action: 'health' });
+      const services = {
+        turnstile: 'Turnstile',
+        testCheckout: t('Test checkout enabled', 'Checkout de teste ativado'),
+        testKey: t('Stripe test key', 'Chave de teste Stripe'),
+        webhook: 'Stripe webhook',
+        emailKey: 'Resend',
+        sender: t('Email sender', 'Remetente'),
+        automation: t('Automation token', 'Token de automação'),
+      };
+      health.replaceChildren(
+        ...Object.entries(services).map(([name, label]) =>
+          row(
+            node('strong', label),
+            tag(
+              config[name] === true
+                ? t('Set', 'Configurado')
+                : t('Missing or disabled', 'Ausente ou desativado'),
+            ),
+          ),
+        ),
+      );
+    });
+    const schedule = stack();
+    for (const s of metrics.schedules) {
+      schedule.append(
+        stack(
+          node('strong', s.teacher + ' · ' + s.school),
+          s.test ? tag(testLabel) : null,
+          row(
+            ...['held', 'booked', 'completed', 'absent', 'overdue', 'cancelled'].map((k) =>
+              tag(words[k] + ' · ' + s[k]),
+            ),
+          ),
+        ),
+      );
+    }
+    if (!metrics.schedules.length)
+      schedule.append(paragraph(t('No lessons in this period.', 'Nenhuma aula neste período.')));
+    content.replaceChildren(
+      node('h3', t('30 days before and after today', '30 dias antes e depois de hoje')),
+      schedule,
+      row(
+        tag(metrics.lateJobs + t(' late reminders', ' lembretes atrasados')),
+        tag(metrics.unspent + t(' unused test credits', ' créditos de teste disponíveis')),
+      ),
+      node('h3', t('School news', 'Novidades da escola')),
+      row(...Object.entries(metrics.subscriptions).map(([k, v]) => tag((words[k] || k) + ' · ' + v))),
+      paragraph(
+        t(
+          'Preview only. Includes confirmed subscriptions and excludes withdrawals and blocked addresses.',
+          'Somente prévia. Inclui inscrições confirmadas e exclui cancelamentos e endereços bloqueados.',
+        ),
+      ),
+      form(
+        [field(t('Audience', 'Público'), 'segment', segments)],
+        t('Count recipients', 'Contar destinatários'),
+        async (input) => {
+          const count = await query('audience', input);
+          results.textContent = count.eligible + t(' eligible addresses', ' endereços elegíveis');
+        },
+      ),
+      results,
+      node('h3', t('Delivery review', 'Revisão de envios')),
+      ...metrics.delivery.map((item) =>
+        row(
+          tag(words[item.status] || item.status),
+          paragraph(date(item.created_at) + ' · ' + item.template_key + ' · ' + item.id.slice(0, 8)),
+          item.test ? tag(testLabel) : null,
+        ),
+      ),
+      node('h3', t('Connections', 'Conexões')),
+      paragraph(
+        t(
+          'Checks whether settings are present. Run a test to verify the connection.',
+          'Confira os dados configurados. Faça um teste para verificar a conexão.',
+        ),
+      ),
+      diagnostics,
+      health,
+    );
+  }
   function operations() {
     content.replaceChildren(
       node('h3', t('School records', 'Registros da escola')),
@@ -535,6 +724,7 @@ export async function attachDesk(host, post, pt, hq = false) {
       contacts: t('Contacts', 'Contatos'),
       staff: t('Staff access', 'Equipe'),
       operations: t('Operations', 'Operações'),
+      insights: t('Reports', 'Relatórios'),
     };
     title.textContent = hq
       ? 'ASH-TRA HQ'
@@ -542,7 +732,11 @@ export async function attachDesk(host, post, pt, hq = false) {
         ? t('Teaching diary', 'Agenda docente')
         : t('My lessons', 'Minhas aulas');
     tabs.replaceChildren();
-    for (const key of hq ? Object.keys(names) : data.role === 'staff' ? ['lessons'] : ['lessons', 'packages']) {
+    for (const key of hq
+      ? Object.keys(names)
+      : data.role === 'staff'
+        ? ['lessons']
+        : ['lessons', 'packages']) {
       const b = btn(
         names[key],
         () => {
@@ -558,11 +752,12 @@ export async function attachDesk(host, post, pt, hq = false) {
     if (view === 'contacts') return contacts();
     if (view === 'staff') return staff();
     if (view === 'operations') return operations();
+    if (view === 'insights') return insights();
     if (view === 'packages') {
       for (const item of data.money || [])
         content.append(
           row(
-            tag(item.test ? testLabel : t('Recorded payments', 'Pagamentos registrados')),
+            tag((item.test_only ?? item.test) ? testLabel : t('Recorded payments', 'Pagamentos registrados')),
             node('strong', money(item.cents, item.unit)),
             paragraph(String(item.payments) + t(' payments', ' pagamentos')),
           ),

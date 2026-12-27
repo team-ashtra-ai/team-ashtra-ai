@@ -43,6 +43,8 @@ with sync_playwright() as browser:
       assert p.is_checked('[name=accurate]')
      p.locator('label.check').first.click()
      assert p.is_checked('[name=privacy]')
+     assert not p.is_checked('[name=school-news]')
+     if intent=='interest':p.locator('[name=school-news]').locator('..').click()
      p.click('#study-request [type=submit]')
      p.wait_for_selector('#confirm-request')
      if not mode:
@@ -56,6 +58,7 @@ with sync_playwright() as browser:
        p.click('#study-request [type=submit]');p.click('#confirm-request')
        assert received[0]['submission_id']==received[1]['submission_id']
       p.wait_for_selector('#request-result[data-status="success"]')
+      assert received[-1]['fields'].get('consent-marketing')==('Yes' if intent=='interest' else None)
       assert received[-1]['fields']['topic']==intent
       assert received[-1]['fields']['meeting-language']==('pt-BR' if locale else 'en')
       assert not errors,errors

@@ -24,7 +24,7 @@ export function brandedHtml(subject, text, metadata = {}) {
     : /portuguese school|escola de português/.test(first) ? "portuguese" : "parent";
   const b = BRAND.schools[school];
   const paras = String(text).split(/\r?\n\s*\r?\n/).map(p =>
-    '<p style="margin:0 0 16px;overflow-wrap:anywhere">' + escapeHtml(p).replace(/\r?\n/g, "<br>") + "</p>").join("");
+    '<p style="margin:0 0 16px;overflow-wrap:anywhere">' + p.split(/\r?\n/).map(line=>actionLine(line,lang,b)).join("<br>") + "</p>").join("");
   return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>' +
     '<body style="margin:0;background:' + b.paper + ';color:' + b.ink + ';font:16px/1.6 Arial,sans-serif">' +
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:' + b.paper + '"><tr><td align="center">' +
@@ -35,4 +35,37 @@ export function brandedHtml(subject, text, metadata = {}) {
     '<tr><td style="padding:28px"><h1 style="font:normal 29px/1.2 Georgia,serif;margin:0 0 24px">' + escapeHtml(subject) + '</h1>' + paras + '</td></tr>' +
     '<tr><td style="border-top:1px solid ' + b.accent + ';padding:20px 28px;font:13px/1.6 Arial,sans-serif;color:' + b.ink + '">ASH-TRA · Londrina, Paraná, Brasil<br>' +
     '<a style="color:inherit" href="' + BRAND.site + '">ash-tra.com</a></td></tr></table></td></tr></table></body></html>';
+}
+
+// Reject arbitrary URLs in message text. Only entire, known first-party action
+// lines may turn into buttons. The plain text part keeps the original links.
+function actionLine(line, lang, brand) {
+  const action = /^https:\/\/ash-tra\.com\/campus\/(room\/|preferences\/)?(?:\?lang=pt)?#(join|claim|confirm|unsubscribe)=[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.exec(line);
+  const routes = {join:'room/',claim:'',confirm:'preferences/',unsubscribe:'preferences/'};
+  if(!action || routes[action[2]] !== (action[1] || ''))return escapeHtml(line);
+  const labels={
+    join:['Open classroom','Abrir sala de aula'],
+    claim:['Link lesson to Campus','Vincular aula ao Campus'],
+    confirm:['Confirm subscription','Confirmar inscrição'],
+    unsubscribe:['Unsubscribe','Cancelar inscrição'],
+  };
+  return '<a style="display:inline-block;margin:12px 0;padding:13px 22px;border-radius:3px;background:'+brand.night+';color:#fff;font:bold 16px Arial,sans-serif;text-decoration:none" href="'+
+     escapeHtml(line)+'">'+labels[action[2]][lang==='pt-BR'?1:0]+'</a>';
+}
+
+// No names, meeting proofs, address or other personal information in calendars.
+// A stable UID and increasing sequence let a client recognise changes.
+export function calendarAttachment(data, now=Date.now()){
+  if(!data || !['invitation','moved','cancelled'].includes(data.kind))return null;
+  if(!/^[a-f0-9]{8}-(?:[0-9a-f]{4}-){3}[a-f0-9]{12}$/i.test(data.school_lesson)||
+     !Number.isSafeInteger(data.revision)||data.revision<1||
+     !(Date.parse(data.ends_at)>Date.parse(data.starts_at)))return null;
+  const stamp=d=>new Date(d).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const cancel=data.kind==='cancelled';
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ASH-TRA//School//EN',
+    'METHOD:'+(cancel?'CANCEL':'PUBLISH'),'BEGIN:VEVENT','UID:'+data.school_lesson+'@ash-tra.com',
+    'SEQUENCE:'+data.revision,'DTSTAMP:'+stamp(now),'DTSTART:'+stamp(data.starts_at),
+    'DTEND:'+stamp(data.ends_at),'SUMMARY:ASH-TRA','STATUS:'+(cancel?'CANCELLED':'CONFIRMED'),
+    'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+  return {filename:'ash-tra.ics',content:btoa(body),content_type:'text/calendar'};
 }

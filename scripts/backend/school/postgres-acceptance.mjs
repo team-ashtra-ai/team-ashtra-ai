@@ -242,6 +242,12 @@ try {
   // Existing Campus identities stand in for the separately installed private schema.
   connection(`
     alter table auth.users add column email_confirmed_at timestamptz;
+    create schema storage;
+    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+    create table storage.objects(bucket_id text,name text,primary key(bucket_id,name));
+    alter table storage.objects enable row level security;
+    grant usage on schema storage to authenticated;
+    grant select,insert on storage.objects to authenticated;
     create table ashtra_private.members(uid uuid primary key, role text not null,
       learner uuid unique, enabled boolean not null default true,
       since_epoch bigint not null default extract(epoch from now())::bigint);
@@ -252,6 +258,7 @@ try {
     '../../../supabase/migrations/20261227013436_school_private_rpc_boundaries.sql',
     '../../../supabase/migrations/20261227121643_school_desk_operations.sql',
     '../../../supabase/migrations/20261227122648_school_room_and_reminders.sql',
+    '../../../supabase/migrations/20261227123538_school_materials_and_preferences.sql',
     'desk.acceptance.sql'
   ]) checked('psql',['-h','127.0.0.1','-p',String(port),'-U','postgres','-d','postgres',
         '-X','-q','-v','ON_ERROR_STOP=1','-f',path.join(root,file)],{env:psqlEnv});

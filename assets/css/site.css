@@ -12482,12 +12482,12 @@ html[data-public] .lesson-selected-card p { overflow-wrap: anywhere; }
 }
 
 /* Private classroom and waiting screen. */
-[data-lesson-room] body {margin:0;display:grid;min-height:100svh;place-items:center;background:#122d2a;color:#242028}
+:is([data-lesson-room],[data-preferences]) body {margin:0;display:grid;min-height:100svh;place-items:center;background:#122d2a;color:#242028}
 #guest.sd-room {width:min(92vw,36rem);box-sizing:border-box;padding:clamp(1.2rem,4vw,3rem);box-shadow:0 1rem 4rem #07181855}
 #guest h1 {font:400 clamp(2rem,4vw,3.35rem)/1.12 Georgia,serif;letter-spacing:-.03em;color:#17463d;margin:.5em 0}
 dialog.sd-room {box-sizing:border-box;width:min(96vw,94rem);max-width:96vw;max-height:94svh;overflow:auto;margin:auto;border:0;border-top:4px solid #bb9656}
 dialog.sd-room::backdrop {background:#0a1721de}
-dialog.sd-room [hidden] {display:none!important}
+.sd-room [hidden] {display:none!important}
 .sd-room .sd-stage {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(min(18rem,100%),1fr);gap:1rem;margin:1rem 0}
 .sd-room .sd-stage>section {display:block;padding:0;margin:0;min-height:0}
 .sd-room .sd-videos {position:relative;background:#112d2a;overflow:hidden}
