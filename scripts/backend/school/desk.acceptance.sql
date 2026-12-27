@@ -45,6 +45,10 @@ do $$ begin
   raise exception 'Invalid profile accepted';
  exception when invalid_parameter_value then null; end;
  begin
+  perform public.ashtra_campus_profile('save','{"goals":"Prepare for study","language":"en","timezone":"UTC"}');
+  raise exception 'Missing profile choices accepted';
+ exception when invalid_parameter_value then null; end;
+ begin
   perform public.ashtra_school_desk('order','{"id":"50000000-0011-4000-8000-000000000011","quantity":10}');
   raise exception 'Premature sale';
  exception when insufficient_privilege then null; end;
