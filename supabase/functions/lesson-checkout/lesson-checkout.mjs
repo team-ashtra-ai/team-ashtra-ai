@@ -132,7 +132,7 @@ export function createLessonCheckoutHandler({
     };
     const session = details.stripe_session_id
       ? await stripe.checkout.sessions.retrieve(details.stripe_session_id)
-      : await stripe.checkout.sessions.create(sessionOptions, { idempotencyKey: `ashtra-lesson/${handle}` });
+      : await stripe.checkout.sessions.create(sessionOptions, { idempotencyKey: `ashtra-lesson-v2/${handle}` });
 
     if (!validSession(session, handle, amount, 'open') ||
         !session.url || new URL(session.url).origin !== 'https://checkout.stripe.com')
@@ -192,7 +192,7 @@ export function createLessonCheckoutHandler({
           product_data: { name: 'ASH-TRA · ' + purchase.quantity + (purchase.quantity===1
             ? (language==='pt-BR'?' aula':' lesson') : (language==='pt-BR'?' aulas':' lessons')) },
         } }],
-      }, { idempotencyKey: 'ashtra-pack/' + order });
+      }, { idempotencyKey: 'ashtra-pack-v2/' + order });
     if (!validSession(session, order, purchase.total, 'open') || session.metadata.ashtra_product !== 'pack' ||
         !session.url || new URL(session.url).origin !== 'https://checkout.stripe.com')
       return reply(409, { ok: false }, origin);

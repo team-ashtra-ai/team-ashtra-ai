@@ -161,7 +161,7 @@ test('creates a price-locked test Checkout Session from the protected hold and r
   assert.equal(options.payment_intent_data.metadata.ashtra_lesson_handle, handle);
   assert.equal(new URL(options.success_url).searchParams.get('payment'), 'returned');
   assert.equal(options.cancel_url, 'https://ash-tra.com/book/?payment=cancelled');
-  assert.equal(requestOptions.idempotencyKey, 'ashtra-lesson/' + handle);
+  assert.equal(requestOptions.idempotencyKey, 'ashtra-lesson-v2/' + handle);
   assert.equal(db.details.stripe_session_id, 'cs_test_fixture123');
 
   const replay = await post(handler, { action: 'checkout', checkout_handle: handle });
@@ -339,6 +339,8 @@ test('pack checkout ignores client prices and settles through the dedicated veri
   const { handler, db, getSession } = createHarness();
   const opened = await post(handler, { action: 'package', order: handle, total: 50, language: 'pt-BR' },undefined,'Bearer learner');
   assert.equal(opened.status, 200);
+  const [, , requestOptions] = db.calls.find(call => call[0] === 'stripe.create');
+  assert.equal(requestOptions.idempotencyKey, 'ashtra-pack-v2/' + handle);
   const s = getSession();
   assert.equal(s.amount_total, 25000);
   assert.deepEqual(s.allowed_payment_method_types, ['card']);
