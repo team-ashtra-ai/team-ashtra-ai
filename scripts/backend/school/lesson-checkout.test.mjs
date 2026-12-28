@@ -90,6 +90,11 @@ function createHarness({
     }
     const params = JSON.parse(options.body);
     db.calls.push([functionName, params]);
+    if (functionName==='ashtra_checkout_rehearsal') {
+      if (!db.rehearsal || options.headers.Authorization!=='Bearer learner' ||
+          (params.p_order!==null && params.p_order!==handle)) return Response.json({});
+      return Response.json({quantity:1,teacher:handle,expires:db.rehearsal});
+    }
     if (functionName==='ashtra_school_desk') {
       assert.equal(options.headers.apikey,env.ASHTRA_BROWSER_KEY);
       assert.deepEqual(params,{p_action:'order_status',p_input:{id:handle}});
@@ -535,4 +540,19 @@ test('verified expired and failed Campus payments close the bound order without 
     const actions=db.calls.filter(([fn])=>fn==='ashtra_pack_checkout').map(([,args])=>args.p_action);
     assert.deepEqual(actions,['details','bind',action]);
   }
+});
+
+test('private checkout only admits the approved learner and order during their window',async()=>{
+  const {handler,db}=createHarness({env:{...env,ASHTRA_STRIPE_TEST_BOOKING_ENABLED:'false'}});
+  db.orderTotal=2500; db.units=1; db.rehearsal=testGateExpiry;
+  const ready=async (who)=> (await handler(new Request(
+    'https://project.supabase.co/functions/v1/lesson-checkout?availability=1&scope=package',
+    {method:'POST',headers:{Origin:'https://ash-tra.com',Authorization:'Bearer '+who}}))).json();
+  assert.deepEqual(await ready('other'),{enabled:false});
+  assert.deepEqual(await ready('learner'),{enabled:true,teacher:handle,quantity:1});
+  assert.equal((await post(handler,{action:'package',order:handle},undefined,'Bearer other')).status,503);
+  assert.equal((await post(handler,{action:'package',order:handle},undefined,'Bearer learner')).status,200);
+  db.rehearsal=new Date(now-1000).toISOString();
+  assert.deepEqual(await ready('learner'),{enabled:false});
+  assert.equal((await post(handler,{action:'package',order:handle},undefined,'Bearer learner')).status,503);
 });

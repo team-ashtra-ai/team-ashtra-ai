@@ -245,6 +245,27 @@ try {
     throw new Error('The approved Portuguese programmes, schedule, price or inactive state were not preserved');
   }
   connection(`
+    DO $teacher_signin$
+    DECLARE uid uuid := gen_random_uuid();
+            teacher uuid := '10000000-0000-4000-8000-000000000003';
+    BEGIN
+      BEGIN
+        UPDATE ashtra_school.teachers SET active=true WHERE id=teacher;
+        RAISE EXCEPTION 'Missing teacher account accepted';
+      EXCEPTION WHEN invalid_parameter_value THEN NULL;
+      END;
+      INSERT INTO auth.users (id, email, email_confirmed_at, last_sign_in_at)
+        VALUES (uid, 'synthetic-teacher@example.invalid', now() - interval '2 days', now() - interval '1 day');
+      INSERT INTO ashtra_private.members(uid, role, since_epoch) VALUES (uid, 'staff', 1);
+      INSERT INTO ashtra_school.teacher_accounts (teacher_id, account) VALUES (teacher, uid);
+      BEGIN
+        UPDATE ashtra_school.teachers SET active=true WHERE id=teacher;
+        RAISE EXCEPTION 'Old sign-in accepted';
+      EXCEPTION WHEN invalid_parameter_value THEN NULL;
+      END;
+      UPDATE auth.users SET last_sign_in_at=clock_timestamp() WHERE id=uid;
+    END
+    $teacher_signin$;
     UPDATE ashtra_school.teachers
        SET active = true
      WHERE id = '10000000-0000-4000-8000-000000000003';

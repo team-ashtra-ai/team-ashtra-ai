@@ -77,6 +77,23 @@ export function createLessonCheckoutHandler({
     env?.ASHTRA_STRIPE_TEST_PACKAGE_EXPIRES_AT,
   ) && webhookConfigured;
 
+  async function rehearsal(request, order = null) {
+    const bearer = request.headers.get('authorization');
+    if (!webhookConfigured || !env.ASHTRA_BROWSER_KEY || !bearer?.startsWith('Bearer ') ||
+        bearer.length > 8192 || (order !== null && !HANDLE.test(order))) return null;
+    try {
+      const response = await fetchImpl(new URL('/rest/v1/rpc/ashtra_checkout_rehearsal', endpoint), {
+        method:'POST', credentials:'omit', redirect:'error', cache:'no-store',
+        headers:{ apikey:env.ASHTRA_BROWSER_KEY, Authorization:bearer, 'Content-Type':'application/json' },
+        body:JSON.stringify({p_order:order}), signal:AbortSignal.timeout(4000),
+      });
+      if (!response.ok) return null;
+      const window = await response.json();
+      if (window?.quantity !== 1 || !HANDLE.test(window.teacher) || !gateActive('true',window.expires)) return null;
+      return {teacher:window.teacher, quantity:1};
+    } catch { return null; }
+  }
+
   async function rpc(name, params) {
     const response = await fetchImpl(new URL(`/rest/v1/rpc/${name}`, endpoint), {
       method: 'POST',
@@ -383,6 +400,10 @@ export function createLessonCheckoutHandler({
     // Readiness responses expose no provider configuration or key details.
     if (requestUrl.searchParams.get('availability') === '1') {
       const scope = requestUrl.searchParams.get('scope');
+      if (scope === 'package' && !testPackageCheckoutConfigured()) {
+        const grant = await rehearsal(request);
+        return reply(200, grant ? {enabled:true,...grant} : {enabled:false},origin);
+      }
       const enabled = scope === 'package'
         ? testPackageCheckoutConfigured()
         : scope === null && publicCheckoutConfigured();
@@ -400,7 +421,7 @@ export function createLessonCheckoutHandler({
     } catch { return reply(400, { ok: false }, origin); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, { ok: false }, origin);
     const gateOpen = body.action === 'package'
-      ? testPackageCheckoutConfigured()
+      ? testPackageCheckoutConfigured() || (typeof body.order === 'string' && await rehearsal(request,body.order))
       : publicCheckoutConfigured();
     if (!gateOpen) return reply(503, { configured: false }, origin);
     try {

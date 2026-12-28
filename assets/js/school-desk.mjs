@@ -383,9 +383,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           'Não há ofertas disponíveis para o seu perfil. Complete o perfil de aprendizagem ou peça um orçamento abaixo.')));
         return;
       }
-      const ready=await post('/functions/v1/lesson-checkout?availability=1&scope=package',{},'').catch(()=>null);
+      const ready=await post('/functions/v1/lesson-checkout?availability=1&scope=package',{}).catch(()=>null);
       area.replaceChildren();
       for (const teacher of result.teachers) {
+        if (ready?.teacher && ready.teacher!==teacher.teacherId) continue;
         const choices=stack(node('h3',teacher.teacher+' · '+(teacher.school==='english'
           ? t('English','Inglês') : t('Portuguese','Português'))),
           paragraph(teacher.programmes.map(p=>programmeLabel(p,locale)).join(' · ')));
@@ -396,6 +397,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           'Prices are estimates. Online checkout is unavailable. You can request a quote below.',
           'Os preços são estimativas. O pagamento online está indisponível. Peça um orçamento abaixo.')));
         for (const {quantity,total} of teacher.prices) {
+          if (ready?.quantity && ready.quantity!==quantity) continue;
           const label=quantity+(quantity===1?t(' lesson',' aula'):t(' lessons',' aulas'))+' · '+money(total);
           const key=uuid();
           choices.append(checked ? btn(label,async()=>{

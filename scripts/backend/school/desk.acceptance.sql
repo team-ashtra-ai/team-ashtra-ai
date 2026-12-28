@@ -174,6 +174,17 @@ do $$ begin
  then raise exception 'Invalid admin notice rules'; end if;
 end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000072';
+do $$ begin
+ if public.ashtra_checkout_rehearsal()<>'{}'::jsonb then raise exception 'Unapproved learner'; end if;
+ begin
+  insert into ashtra_school.checkout_rehearsals(account,teacher,expires_at) values(auth.uid(),'10000000-0000-4000-8000-000000000001',now()+interval '5 minutes');
+  raise exception 'Learner issued a checkout grant';
+ exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+insert into ashtra_school.checkout_rehearsals(account,teacher,expires_at)
+ values ('90000000-0000-4000-8000-000000000072','10000000-0000-4000-8000-000000000001',now()+interval '10 minutes');
+set local role authenticated;
 -- First-ever purchase, without requiring an already purchased lesson.
 do $$
 declare
@@ -202,6 +213,9 @@ begin
  response:=public.ashtra_school_desk('campus_order',jsonb_build_object('key',gen_random_uuid(),
    'teacher',tutor,'quantity',5,'total',12500));
  perform set_config('desk.abandoned',response->>'order',true);
+ if public.ashtra_checkout_rehearsal(current_setting('desk.first')::uuid)->>'teacher' is distinct from tutor::text
+    or public.ashtra_checkout_rehearsal((response->>'order')::uuid)<>'{}'::jsonb
+ then raise exception 'Wrong test grant scope'; end if;
 end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000071';
 do $$ begin
