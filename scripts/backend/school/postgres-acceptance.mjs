@@ -213,6 +213,53 @@ try {
   if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}[+-]\d{2}(?::\d{2})?$/.test(raceSlot)) {
     throw new Error('Could not calculate a synthetic race-test slot');
   }
+  connection(`
+    INSERT INTO public.ashtra_leads
+      (id, external_submission_id, source, full_name, email, consent_privacy)
+    VALUES
+      ('20000000-0000-4000-8000-000000000041',
+       '40000000-0000-4000-8000-000000000041',
+       'contact', 'Synthetic Cross-School Student', 'cross-school@example.invalid', true);
+  `);
+  const portugueseConfig = query(`
+    SELECT count(*) FROM ashtra_school.teachers AS teacher
+     WHERE teacher.school = 'portuguese'
+       AND teacher.slug = 'portuguese-1'
+       AND NOT teacher.active
+       AND teacher.timezone = 'America/Sao_Paulo'
+       AND teacher.rate_currency = 'USD'
+       AND teacher.rate_cents = 2500
+       AND (SELECT array_agg(programme.programme_key ORDER BY programme.programme_key)
+              FROM ashtra_school.teacher_programmes AS programme
+             WHERE programme.teacher_id = teacher.id)
+           = ARRAY['celpe', 'everyday', 'professional', 'study']
+       AND (SELECT count(*) FROM ashtra_school.teacher_weekly_availability AS hours
+             WHERE hours.teacher_id = teacher.id
+               AND hours.weekday BETWEEN 1 AND 5
+               AND hours.opens_at = time '07:00'
+               AND hours.closes_at = time '17:00') = 5
+       AND (SELECT count(*) FROM ashtra_school.teacher_weekly_availability AS hours
+             WHERE hours.teacher_id = teacher.id) = 5
+  `);
+  if (portugueseConfig !== '1') {
+    throw new Error('The approved Portuguese programmes, schedule, price or inactive state were not preserved');
+  }
+  connection(`
+    UPDATE ashtra_school.teachers
+       SET active = true
+     WHERE id = '10000000-0000-4000-8000-000000000003';
+  `);
+  const crossSchoolSlot = query(`
+    SELECT count(*) FROM public.ashtra_lesson_availability(
+      'portuguese',
+      ('${raceSlot}'::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date,
+      1
+    ) WHERE starts_at = '${raceSlot}'::timestamptz
+      AND programme_key = 'everyday'
+  `);
+  if (crossSchoolSlot !== '1') {
+    throw new Error(`Portuguese cross-school test slot was not initially available: ${crossSchoolSlot}`);
+  }
   const calls = Array.from({ length: 20 }, (_, index) => {
     const suffix = String(index + 10).padStart(12, '0');
     const request = `30000000-0000-4000-8000-${suffix}`;
@@ -252,7 +299,40 @@ try {
       AND starts_at = '${raceSlot}'::timestamptz AND status IN ('held', 'confirmed')`);
   if (count !== '1') throw new Error(`Race slot contains ${count} active reservations, expected one`);
 
-  console.log('PostgreSQL 17 acceptance passed: private grants/RLS, live availability, configurable schedules, checkout idempotency, expiry, isolated test confirmation drafts, overlap constraints and 20-way race (1 winner).');
+  const hiddenCrossSchoolSlot = query(`
+    SELECT count(*) FROM public.ashtra_lesson_availability(
+      'portuguese',
+      ('${raceSlot}'::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date,
+      1
+    ) WHERE starts_at = '${raceSlot}'::timestamptz
+      AND programme_key = 'everyday'
+  `);
+  if (hiddenCrossSchoolSlot !== '0') {
+    throw new Error(`An English hold remained bookable from the Portuguese school: ${hiddenCrossSchoolSlot}`);
+  }
+  connection(`
+    DO $cross_school$
+    DECLARE rejected boolean := false;
+    BEGIN
+      BEGIN
+        PERFORM ashtra_school.reserve_lesson(
+          '30000000-0000-4000-8000-000000000050',
+          '20000000-0000-4000-8000-000000000041',
+          '10000000-0000-4000-8000-000000000003',
+          'everyday',
+          '${raceSlot}'::timestamptz
+        );
+      EXCEPTION WHEN exclusion_violation THEN
+        rejected := true;
+      END;
+      IF NOT rejected THEN
+        RAISE EXCEPTION 'A conflicting Portuguese reservation was accepted';
+      END IF;
+    END;
+    $cross_school$;
+  `);
+
+  console.log('PostgreSQL 17 acceptance passed: private grants/RLS, availability, Portuguese configuration, checkout idempotency, expiry, isolated test confirmation drafts, cross-school overlap protection and 20-way race (1 winner).');
 } finally {
   if (native) {
     if (started) checked('pg_ctl', ['-D', data, '-m', 'fast', '-w', 'stop'], {env:psqlEnv});

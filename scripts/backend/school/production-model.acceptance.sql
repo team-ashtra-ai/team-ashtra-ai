@@ -9,10 +9,11 @@ SELECT ('20000000-0000-4000-8000-' || pg_catalog.lpad(n::text, 12, '0'))::uuid,
   FROM pg_catalog.generate_series(1, 40) AS n;
 
 INSERT INTO ashtra_school.teachers
-  (id, school, slug, display_name, active, rate_currency, rate_cents)
+  (id, school, slug, display_name, active, timezone, rate_currency, rate_cents)
 VALUES
-  ('10000000-0000-4000-8000-000000000001', 'english', 'synthetic-one', 'Synthetic Teacher One', true, 'USD', 2500),
-  ('10000000-0000-4000-8000-000000000002', 'english', 'synthetic-two', 'Synthetic Teacher Two', true, 'USD', 2500);
+  ('10000000-0000-4000-8000-000000000001', 'english', 'synthetic-one', 'Synthetic Teacher One', true, 'America/Sao_Paulo', 'USD', 2500),
+  ('10000000-0000-4000-8000-000000000002', 'english', 'synthetic-two', 'Synthetic Teacher Two', true, 'America/Sao_Paulo', 'USD', 2500),
+  ('10000000-0000-4000-8000-000000000003', 'portuguese', 'portuguese-1', 'Synthetic Portuguese Record', false, 'America/Sao_Paulo', 'USD', 2500);
 INSERT INTO ashtra_school.teacher_programmes (teacher_id, programme_key)
 VALUES
   ('10000000-0000-4000-8000-000000000001', 'synthetic-general'),
@@ -24,6 +25,12 @@ SELECT t.id, d.weekday, time '07:00',
   FROM ashtra_school.teachers t
  CROSS JOIN pg_catalog.generate_series(1, 5) AS d(weekday)
  WHERE t.slug LIKE 'synthetic-%';
+INSERT INTO ashtra_school.teacher_weekly_availability
+  (teacher_id, weekday, opens_at, closes_at)
+SELECT t.id, d.weekday, time '07:00', time '17:00'
+  FROM ashtra_school.teachers AS t
+ CROSS JOIN pg_catalog.generate_series(1, 5) AS d(weekday)
+ WHERE t.slug = 'portuguese-1';
 
 DO $public_availability$
 DECLARE
@@ -552,7 +559,7 @@ BEGIN
   END IF;
   UPDATE ashtra_school.school_admins SET enabled = true WHERE user_id = admin_id;
   admin_result := public.ashtra_school_admin('list', '{}'::jsonb);
-  IF pg_catalog.jsonb_array_length(admin_result->'teachers') <> 3 THEN
+  IF pg_catalog.jsonb_array_length(admin_result->'teachers') <> 4 THEN
     RAISE EXCEPTION 'The allowlisted school administrator could not load current teacher configuration';
   END IF;
   admin_result := public.ashtra_school_admin('save_teacher', pg_catalog.jsonb_build_object(
