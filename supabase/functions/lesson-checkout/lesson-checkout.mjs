@@ -5,6 +5,7 @@ const SESSION = /^cs_test_[A-Za-z0-9]+$/;
 const EVENT = /^evt_[A-Za-z0-9]+$/;
 const MAX_BODY = 16_000;
 const MIN_SESSION_LIFETIME = 32 * 60 * 1000;
+const MAX_TEST_GATE_LIFETIME = 15 * 60 * 1000;
 const PROGRAMMES = {
   'ielts-preparation': 'IELTS preparation',
   'academic-english': 'Academic English',
@@ -55,14 +56,26 @@ export function createLessonCheckoutHandler({
 }) {
   const endpoint = env?.SUPABASE_URL || '';
   const serviceKey = env?.ASHTRA_SUPABASE_SECRET_KEY || '';
-  const testBookingEnabled = env?.ASHTRA_STRIPE_TEST_BOOKING_ENABLED === 'true';
   const apiSecret = env?.ASHTRA_STRIPE_TEST_KEY || '';
   const signingSecret = env?.ASHTRA_STRIPE_TEST_SIGNING_SECRET || '';
   const webhookConfigured = Boolean(
     stripe && endpoint.startsWith('https://') && serviceKey &&
     apiSecret.startsWith('sk_test_') && signingSecret.startsWith('whsec_'),
   );
-  const testCheckoutConfigured = testBookingEnabled && webhookConfigured;
+  function gateActive(enabled, expiresAt) {
+    const current = now();
+    const expiry = Date.parse(expiresAt || '');
+    return enabled === 'true' && Number.isFinite(expiry) &&
+      expiry > current && expiry <= current + MAX_TEST_GATE_LIFETIME;
+  }
+  const publicCheckoutConfigured = () => gateActive(
+    env?.ASHTRA_STRIPE_TEST_BOOKING_ENABLED,
+    env?.ASHTRA_STRIPE_TEST_BOOKING_EXPIRES_AT,
+  ) && webhookConfigured && env?.INTAKE_VERIFICATION_SET === 'true';
+  const testPackageCheckoutConfigured = () => gateActive(
+    env?.ASHTRA_STRIPE_TEST_PACKAGE_ENABLED,
+    env?.ASHTRA_STRIPE_TEST_PACKAGE_EXPIRES_AT,
+  ) && webhookConfigured;
 
   async function rpc(name, params) {
     const response = await fetchImpl(new URL(`/rest/v1/rpc/${name}`, endpoint), {
@@ -366,10 +379,15 @@ export function createLessonCheckoutHandler({
         'Vary': 'Origin',
       } });
     if (request.method !== 'POST') return reply(405, { ok: false }, origin);
-    // Public UI gets one readiness bit. No key presence or provider details.
-    if (new URL(request.url).searchParams.get('availability') === '1')
-      return reply(200, { enabled: testCheckoutConfigured && env.INTAKE_VERIFICATION_SET === 'true' }, origin);
-    if (!testCheckoutConfigured) return reply(503, { configured: false }, origin);
+    const requestUrl = new URL(request.url);
+    // Readiness responses expose no provider configuration or key details.
+    if (requestUrl.searchParams.get('availability') === '1') {
+      const scope = requestUrl.searchParams.get('scope');
+      const enabled = scope === 'package'
+        ? testPackageCheckoutConfigured()
+        : scope === null && publicCheckoutConfigured();
+      return reply(200, { enabled }, origin);
+    }
     if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json'))
       return reply(415, { ok: false }, origin);
     if (Number(request.headers.get('Content-Length') || '0') > MAX_BODY)
@@ -381,6 +399,10 @@ export function createLessonCheckoutHandler({
       body = JSON.parse(raw);
     } catch { return reply(400, { ok: false }, origin); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, { ok: false }, origin);
+    const gateOpen = body.action === 'package'
+      ? testPackageCheckoutConfigured()
+      : publicCheckoutConfigured();
+    if (!gateOpen) return reply(503, { configured: false }, origin);
     try {
       if (body.action === 'status') return await status(body.session_id, origin);
       if (body.action === 'package') return await packageCheckout(body.order, origin, body.language,

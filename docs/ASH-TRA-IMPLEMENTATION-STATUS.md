@@ -4,6 +4,14 @@ Updated 28 December 2026. Use this file for operational handover. The Project 00
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
+## Current production state · Release 42 recheck
+
+- Local `main`, `origin/main` and `HEAD` are at `02c1418c`; the checkout was clean before the current Release 43 sandbox-gate work. Cloudflare Pages serves `ashtra-static-20261228-42` from that release with 448 routes in English and Brazilian Portuguese.
+- The hosted migration ledger matches the 38 repository migrations. All six school Edge Functions are active. Their deployed versions do not prove source-hash parity.
+- The controlled learner is verified, enabled and already has a saved profile. The Portuguese Teacher 1 record has the approved weekday schedule, rate and programmes and is now linked to a verified, enabled staff account; the invitation was consumed. The record remains inactive and unpublished until the teacher confirms Campus access and real teaching coverage.
+- The Stripe sandbox webhook destination is configured for the six required event types, and a signed expiry event has returned HTTP 200. No successful paid order, credit allocation, booking, sandbox calendar event, booking email or live classroom session has been verified. Live payment is disabled.
+- Release 43 locally separates the authenticated Campus package test path from public Turnstile checkout and caps either test gate at 15 minutes. The full build, 74 school tests, PostgreSQL 17 acceptance and requested synthetic browser suites passed; the code is not deployed yet. Supabase hosted-name inspection found the Turnstile secret absent. Do not enable either test gate outside a supervised attempt.
+
 ## Release 32 · Verified access and scheduled delivery
 
 The controlled learner and the invited English teacher completed separate verification and sign-in flows. The learner saved a private profile and the teacher is linked to the existing English record. The Portuguese record is inactive. The owner-only function `ashtra_school.approve_teacher_setup(address, locale)` reuses the single-use setup sender below for a pending account with a current invitation to an active, unassigned teacher. It never assigns access. Supabase verifies the code before the enrolment RPC consumes the invitation.

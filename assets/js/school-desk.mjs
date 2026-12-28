@@ -383,7 +383,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           'Não há ofertas disponíveis para o seu perfil. Complete o perfil de aprendizagem ou peça um orçamento abaixo.')));
         return;
       }
-      const ready=await post('/functions/v1/lesson-checkout?availability=1',{},'').catch(()=>null);
+      const ready=await post('/functions/v1/lesson-checkout?availability=1&scope=package',{},'').catch(()=>null);
       area.replaceChildren();
       for (const teacher of result.teachers) {
         const choices=stack(node('h3',teacher.teacher+' · '+(teacher.school==='english'

@@ -75,6 +75,7 @@ def route(r):
     elif rpc == 'lesson-checkout':
         assert 'apikey' in r.request.headers
         if parse_qs(url.query).get('availability') == ['1']:
+            assert parse_qs(url.query).get('scope') == ['package']
             assert 'authorization' not in r.request.headers
             data = {'enabled': True}
         else:

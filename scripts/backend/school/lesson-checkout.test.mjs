@@ -4,17 +4,26 @@ import { createLessonCheckoutHandler } from '../../../supabase/functions/lesson-
 
 const handle = '8b67c972-28da-4b2c-9189-8d0c52bfdf56';
 const now = Date.parse('2026-12-26T12:00:00.000Z');
+const testGateExpiry = new Date(now + 10 * 60 * 1000).toISOString();
 const env = {
   SUPABASE_URL: 'https://project.supabase.co',
   ASHTRA_BROWSER_KEY: 'sb_publishable_test',
   ASHTRA_SUPABASE_SECRET_KEY: 'test-service-key',
+  INTAKE_VERIFICATION_SET: 'true',
   ASHTRA_STRIPE_TEST_BOOKING_ENABLED: 'true',
+  ASHTRA_STRIPE_TEST_BOOKING_EXPIRES_AT: testGateExpiry,
   ASHTRA_STRIPE_TEST_KEY: 'sk_test_fixture',
   ASHTRA_STRIPE_TEST_SIGNING_SECRET: 'whsec_fixture',
+};
+const packageEnv = {
+  ...env,
+  ASHTRA_STRIPE_TEST_PACKAGE_ENABLED: 'true',
+  ASHTRA_STRIPE_TEST_PACKAGE_EXPIRES_AT: testGateExpiry,
 };
 
 function createHarness({
   confirmed = 'confirmed',
+  env: configuredEnv = env,
   syncCalendar = async () => {},
   logger = { error() {} },
 } = {}) {
@@ -110,7 +119,7 @@ function createHarness({
   };
   return {
     db, stripe, refunded,
-    handler: createLessonCheckoutHandler({ stripe, env, fetchImpl, now: () => now, syncCalendar, logger }),
+    handler: createLessonCheckoutHandler({ stripe, env: configuredEnv, fetchImpl, now: () => now, syncCalendar, logger }),
     setSession(value) { session = value; },
     getSession() { return session; },
   };
@@ -266,6 +275,7 @@ test('logs the protected RPC and HTTP status without exposing its response body'
   const handler = createLessonCheckoutHandler({
     stripe: {},
     env,
+    now: () => now,
     fetchImpl: async () => new Response('private database response', { status: 503 }),
     logger: { error: (message, details) => failures.push({ message, details }) },
   });
@@ -342,7 +352,7 @@ test('verifies paid test webhooks, confirms once, and refunds a late paid lesson
 });
 
 test('Campus preflight permits the actual headers and a first credit requires its owner and a checked teacher calendar',async()=>{
-  const {handler,db,getSession}=createHarness();
+  const {handler,db,getSession}=createHarness({env:packageEnv});
   const endpoint='https://project.supabase.co/functions/v1/lesson-checkout';
   const result=await handler(new Request(endpoint,{method:'OPTIONS',headers:{Origin:'https://ash-tra.com',
     'Access-Control-Request-Headers':'apikey,authorization,content-type','Access-Control-Request-Method':'POST'}}));
@@ -373,7 +383,7 @@ test('Campus preflight permits the actual headers and a first credit requires it
 });
 
 test('pack checkout ignores client prices and settles through the dedicated verified callback only', async () => {
-  const { handler, db, getSession } = createHarness();
+  const { handler, db, getSession } = createHarness({env:packageEnv});
   const opened = await post(handler, { action: 'package', order: handle, total: 50, language: 'pt-BR' },undefined,'Bearer learner');
   assert.equal(opened.status, 200);
   const [, , requestOptions] = db.calls.find(call => call[0] === 'stripe.create');
@@ -455,19 +465,64 @@ test('asynchronous failure releases only a verified unpaid test session',async()
   assert.deepEqual(db.calls.slice(-2).map(([name])=>name),['ashtra_checkout_exception','ashtra_expire_lesson_checkout']);
 });
 
-test('readiness gate exposes a single boolean and makes no provider requests',async()=>{
+test('public and Campus readiness are independently gated and time bounded',async()=>{
   for(const flag of ['true','false']) {
-    const handler=createLessonCheckoutHandler({stripe:{},env:{...env,INTAKE_VERIFICATION_SET:flag}});
+    const handler=createLessonCheckoutHandler({stripe:{},env:{...env,INTAKE_VERIFICATION_SET:flag},now:()=>now});
     const r=await handler(new Request('https://project.supabase.co/functions/v1/lesson-checkout?availability=1',
       {method:'POST',headers:{Origin:'https://ash-tra.com'}}));
     assert.deepEqual(await r.json(),{enabled:flag==='true'});
   }
+  const packageHandler=createLessonCheckoutHandler({
+    stripe:{},env:{...packageEnv,ASHTRA_STRIPE_TEST_BOOKING_ENABLED:'false'},now:()=>now,
+  });
+  const publicReady=await packageHandler(new Request(
+    'https://project.supabase.co/functions/v1/lesson-checkout?availability=1',
+    {method:'POST',headers:{Origin:'https://ash-tra.com'}}));
+  const campusReady=await packageHandler(new Request(
+    'https://project.supabase.co/functions/v1/lesson-checkout?availability=1&scope=package',
+    {method:'POST',headers:{Origin:'https://ash-tra.com'}}));
+  assert.deepEqual(await publicReady.json(),{enabled:false});
+  assert.deepEqual(await campusReady.json(),{enabled:true});
+  const verificationMissing=createLessonCheckoutHandler({
+    stripe:{},env:{...env,INTAKE_VERIFICATION_SET:'false'},now:()=>now,
+  });
+  const unverifiedPublicReady=await verificationMissing(new Request(
+    'https://project.supabase.co/functions/v1/lesson-checkout?availability=1',
+    {method:'POST',headers:{Origin:'https://ash-tra.com'}}));
+  assert.deepEqual(await unverifiedPublicReady.json(),{enabled:false});
+  const packageOnly=createHarness({
+    env:{...packageEnv,ASHTRA_STRIPE_TEST_BOOKING_ENABLED:'false',INTAKE_VERIFICATION_SET:'false'},
+  });
+  assert.equal((await post(packageOnly.handler,{action:'package',order:handle},
+    undefined,'Bearer learner')).status,200);
+  assert.equal((await post(packageOnly.handler,{action:'checkout',checkout_handle:handle})).status,503);
+  const packageClosed=createHarness({
+    env:{...packageEnv,ASHTRA_STRIPE_TEST_PACKAGE_ENABLED:'false'},
+  });
+  assert.equal((await post(packageClosed.handler,{action:'package',order:handle},
+    undefined,'Bearer learner')).status,503);
+  const expiredHandler=createLessonCheckoutHandler({
+    stripe:{},env:{...packageEnv,ASHTRA_STRIPE_TEST_PACKAGE_EXPIRES_AT:new Date(now-1).toISOString()},
+    now:()=>now,
+  });
+  const expiredReady=await expiredHandler(new Request(
+    'https://project.supabase.co/functions/v1/lesson-checkout?availability=1&scope=package',
+    {method:'POST',headers:{Origin:'https://ash-tra.com'}}));
+  assert.deepEqual(await expiredReady.json(),{enabled:false});
+  const overlongHandler=createLessonCheckoutHandler({
+    stripe:{},env:{...packageEnv,ASHTRA_STRIPE_TEST_PACKAGE_EXPIRES_AT:new Date(now+16*60*1000).toISOString()},
+    now:()=>now,
+  });
+  const overlongReady=await overlongHandler(new Request(
+    'https://project.supabase.co/functions/v1/lesson-checkout?availability=1&scope=package',
+    {method:'POST',headers:{Origin:'https://ash-tra.com'}}));
+  assert.deepEqual(await overlongReady.json(),{enabled:false});
 });
 
 test('verified expired and failed Campus payments close the bound order without a credit',async()=>{
   for(const [type,phase,action] of [['checkout.session.expired','expired','expired'],
     ['checkout.session.async_payment_failed','complete','failed']]){
-    const {handler,db,getSession}=createHarness();
+    const {handler,db,getSession}=createHarness({env:packageEnv});
     const opened=await post(handler,{action:'package',order:handle},undefined,'Bearer learner');
     assert.equal(opened.status,200);
     const session=getSession();

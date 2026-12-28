@@ -179,10 +179,18 @@ check('Campus checkout preflight', async () => {
   return 'signed-in Campus request headers permitted';
 });
 check('Sandbox checkout', async () => {
-  const response = await probe(api + '/functions/v1/lesson-checkout?availability=1', 200, 'POST');
-  const { enabled } = await response.json();
-  requireCheck(typeof enabled === 'boolean', 'unexpected readiness response');
-  return enabled ? 'server reports test mode ready' : 'REVIEW server reports test mode disabled';
+  const [publicResponse, campusResponse] = await Promise.all([
+    probe(api + '/functions/v1/lesson-checkout?availability=1', 200, 'POST'),
+    probe(api + '/functions/v1/lesson-checkout?availability=1&scope=package', 200, 'POST'),
+  ]);
+  const [{ enabled: publicEnabled }, { enabled: campusEnabled }] = await Promise.all([
+    publicResponse.json(), campusResponse.json(),
+  ]);
+  requireCheck(typeof publicEnabled === 'boolean' && typeof campusEnabled === 'boolean',
+    'unexpected readiness response');
+  return publicEnabled || campusEnabled
+    ? `REVIEW public=${publicEnabled} Campus-package=${campusEnabled}`
+    : 'public and Campus-package test gates are disabled';
 });
 
 // Keep diagnostics bounded. Never log response bodies, user identifiers or tokens.
