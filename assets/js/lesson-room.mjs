@@ -293,7 +293,9 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     ends,
     pollId,
     generation = 0,
-    failures = 0;
+    failures = 0, retryTimer, automaticRetries = 0;
+  const relayStatus = el('p');
+  relayStatus.setAttribute('role','status');
   const mediaStatus = el('p');
   async function connectionStats() {
     const connection = pc;
@@ -348,7 +350,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     channel.onopen = () => {
       if (channel !== data) return;
       tools.panel.inert = tools.panel.hidden = false;
-      screen.disabled = !navigator.mediaDevices?.getDisplayMedia;
+      screen.disabled = !navigator.mediaDevices?.getDisplayMedia || !stream?.getVideoTracks().length;
       say(t('Connected', 'Conectado'));
       tools.connected();
     };
@@ -360,6 +362,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     };
   }
   function resetPeer() {
+    clearTimeout(retryTimer);
     const old = pc;
     pc = channel = remoteId = null;
     old?.close();
@@ -377,12 +380,14 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     if (peer) request('leave').catch(() => {});
     peer = null;
     relayServers = [];
+    relayStatus.textContent = '';
+    automaticRetries = 0;
     delete dialog.dataset.active;
     resetPeer();
     stop(stream);
     stream = null;
     local.srcObject = null;
-    preview.disabled = false;
+    preview.disabled = audioOnly.disabled = false;
     mic.disabled = camera.disabled = join.disabled = true;
     join.textContent = t('Join lesson', 'Entrar na aula');
     if (end) end.disabled = true;
@@ -423,11 +428,12 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     updateMedia();
   });
   updateMedia();
-  const preview = button(t('Check devices', 'Testar dispositivos'), async () => {
-    preview.disabled = true;
+  async function checkDevices(video) {
+    if (stream || preview.disabled) return;
+    preview.disabled = audioOnly.disabled = true;
     const seq = generation;
     try {
-      const media = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const media = await navigator.mediaDevices.getUserMedia({ video, audio: true });
       if (seq !== generation) {
         stop(media);
         return;
@@ -435,23 +441,22 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
       stream = media;
       local.srcObject = stream;
       join.disabled = false;
-      say(
-        t(
-          'Ready to join. Check the preview and adjust your controls.',
-          'Tudo pronto. Confira sua imagem e ajuste os controles.',
-        ),
-      );
+      say(video ? t('Ready to join. Check the preview and adjust your controls.',
+        'Tudo pronto. Confira sua imagem e ajuste os controles.')
+        : t('Microphone ready. Your camera will stay off. Leave and reopen to use video.',
+          'Microfone pronto. A câmera ficará desligada. Saia e abra a sala de novo para usar vídeo.'));
       updateMedia();
     } catch {
-      preview.disabled = false;
-      say(
-        t(
-          'Allow microphone and camera access in your browser, then try again.',
-          'Permita o acesso ao microfone e à câmera no navegador e tente de novo.',
-        ),
-      );
+      if (seq !== generation) return;
+      preview.disabled = audioOnly.disabled = false;
+      say(video ? t('Check camera and microphone permissions, or try audio only.',
+        'Confira as permissões da câmera e do microfone ou tente usar só o áudio.')
+        : t('Allow microphone access in your browser, then try again.',
+          'Permita o uso do microfone no navegador e tente novamente.'));
     }
-  });
+  }
+  const preview = button(t('Check devices', 'Testar dispositivos'), () => checkDevices(true));
+  const audioOnly = button(t('Use audio only', 'Usar só o áudio'), () => checkDevices(false));
   const shareLabel = t('Share screen', 'Compartilhar tela');
   const screen = button(shareLabel, async () => {
     const current = pc;
@@ -526,15 +531,36 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     pc = connection;
     connection.onconnectionstatechange = () => {
       if (connection !== pc) return;
-      if (['disconnected', 'failed'].includes(pc.connectionState))
+      clearTimeout(retryTimer);
+      if (pc.connectionState === 'connected') {
+        if (channel?.readyState === 'open') say(t('Connected', 'Conectado'));
+        return;
+      }
+      if (['disconnected', 'failed'].includes(pc.connectionState)) {
+        mediaStatus.textContent = '';
+        // Only the offerer restarts signalling. Preserve mute/camera choices
+        // and never restart a screen capture without an explicit user gesture.
+        if (teacher && automaticRetries < 2) {
+          say(t('Connection interrupted. Reconnecting…', 'Conexão interrompida. Reconectando…'));
+          retryTimer = setTimeout(() => {
+            if (pc !== connection || !peer || !stream || join.disabled ||
+                !['disconnected', 'failed'].includes(connection.connectionState)) return;
+            automaticRetries++;
+            connect();
+          }, pc.connectionState === 'failed' ? 1500 : 6000);
+          return;
+        }
         say(
           t(
             'Connection interrupted. Try reconnecting or use another network.',
             'Conexão interrompida. Reconecte ou tente outra rede.',
           ),
         );
+      }
     };
     stream.getTracks().forEach((track) => connection.addTrack(track, stream));
+    if (teacher && !stream.getVideoTracks().length)
+      connection.addTransceiver('video', { direction: 'recvonly' });
     connection.ontrack = (e) => {
       if (pc !== connection) return;
       remote.srcObject = e.streams[0];
@@ -571,6 +597,10 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
         if (seq !== generation) return;
         if (servers.length) relayServers=servers;
       }
+      if (first) relayStatus.textContent = relayServers.length
+        ? t('Relay available if a direct connection fails.', 'Servidor de apoio disponível se a conexão direta falhar.')
+        : t('Direct connection only. If you cannot connect, try another network.',
+            'Apenas conexão direta. Se não conseguir entrar, tente outra rede.');
       dialog.dataset.active = '';
       ends = Date.parse(state.ends);
       if (end) end.disabled = false;
@@ -579,12 +609,23 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
       failures = 0;
     } catch (error) {
       if (seq !== generation) return;
-      if (first || error.status || ++failures >= 3) return failed();
+      if ([400,401,403,404,410].includes(error.status) || ++failures >= 3) return failed();
+      if (first) {
+        const wait = failures * 1500;
+        say(t('Retrying room entry…', 'Tentando entrar novamente…'));
+        await new Promise(resolve => setTimeout(resolve, wait));
+        return poll(true, seq);
+      }
       say(t('Connection interrupted. Retrying…', 'Conexão interrompida. Tentando de novo…'));
     }
     pollId = setTimeout(() => poll(false, seq), channel?.readyState === 'open' ? 5000 : 1400);
   }
-  const join = button(t('Join lesson', 'Entrar na aula'), async () => {
+  const join = button(t('Join lesson', 'Entrar na aula'), () => {
+    automaticRetries = 0;
+    return connect();
+  });
+  async function connect() {
+    if (!stream || join.disabled) return;
     join.disabled = true;
     const seq = ++generation;
     clearTimeout(pollId);
@@ -599,7 +640,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
       join.textContent = t('Reconnect', 'Reconectar');
       join.disabled = false;
     }
-  });
+  }
   join.disabled = true;
   const end = teacher
     ? button(t('End for everyone', 'Encerrar para todos'), async () => {
@@ -623,14 +664,14 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     : null;
   if (end) end.disabled = true;
   inactive();
-  const toolbar = row(preview, join, mic, camera, screen, play, button(t('Leave', 'Sair'), close), end);
+  const toolbar = row(preview, audioOnly, join, mic, camera, screen, play, button(t('Leave', 'Sair'), close), end);
   const support = el('a', t('Need help? Contact the school', 'Precisa de ajuda? Fale com a escola'));
   support.href = 'mailto:ashtra.hq@gmail.com';
   add(
     dialog,
     row(title, countdown),
     progress,
-    add(el('div', '', 'sd-stage'), add(el('section'), videos, toolbar, mediaStatus, hint, support), tools.panel),
+    add(el('div', '', 'sd-stage'), add(el('section'), videos, toolbar, mediaStatus, relayStatus, hint, support), tools.panel),
   );
   document.body.append(dialog);
   dialog.oncancel = (e) => {

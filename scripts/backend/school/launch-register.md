@@ -28,3 +28,14 @@ The reports deliberately do not disclose student identifiers, provider reference
 - Complete the teacher/student pilot on separate devices and networks with actual participants. Record the relevant evidence and exceptions, then repeat for a returning student and Portuguese school.
 
 The commercial gate must not be opened to turn a failed acceptance check green.
+
+## Static build 48 · Campus follow-up
+
+The site build number is independent of the six commercial milestones above.
+
+- Teacher and learner lesson filters cover the loaded page. Attendance starts blank, requires an explicit choice and remains separate from room diagnostics. The published assignment stays with the existing answer when the teacher edits feedback in Campus.
+- Camera access is optional. The teacher's browser attempts at most two automatic reconnects per manual join. Screen sharing requires another user action. A relay availability message indicates configuration, while “Relay in use” comes from the connection statistics.
+- A Stripe return retains the pending order reference in the current browser history entry. Campus reads the signed-in order status up to five more times, with a manual check available. Only cancelled, pending orders offer resume, using the same order and mode. Renewal quotes are scoped to the same teacher and environment. No recurring charge is created.
+- HQ Reports can check recent accepted messages against Resend without sending mail. Failed and unverified records need operator review. The readbacks are temporary and do not modify the delivery ledger.
+
+Run the Node school suite and the Pages publication policy test. Run the intercepted browser scenarios in scripts/test_campus_access.py, scripts/test_school_admin.py and scripts/test_school_room.py in a complete checkout with Chromium. Repeat the room test with ASHTRA_ROOM_LEARNER=1. These simulations do not establish delivery, device compatibility or commercial acceptance.

@@ -149,7 +149,7 @@ def dispatch(route):
     if url.path == "/functions/v1/send-approved-email":
         assert request.headers.get("authorization") == "Bearer synthetic-admin-token"
         if request.post_data_json == {"message_id": INVITE_MESSAGE_ID, "action": "delivery"}:
-            route.fulfill(json={"ok": True, "event": "delivered"}, headers=cors)
+            route.fulfill(json={"ok": True, "message_id": INVITE_MESSAGE_ID, "event": "delivered"}, headers=cors)
             return
         assert request.post_data_json == {"message_id": INVITE_MESSAGE_ID, "action": "send"}
         calls.append(("invite_delivery", copy_data(request.post_data_json)))

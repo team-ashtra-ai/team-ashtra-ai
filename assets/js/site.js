@@ -2535,6 +2535,10 @@
       }
     }
     el('logout').onclick = () => {
+      if (history.state?.campusReturn) {
+        const {campusReturn, ...rest} = history.state;
+        history.replaceState(rest, '', location.href);
+      }
       account.forget();
       const saved = token;
       clear();
@@ -2546,7 +2550,7 @@
       const url = new URL(location.href);
       if (pt) url.searchParams.set('lang', 'pt');
       else url.searchParams.delete('lang');
-      history.replaceState(null, '', url);
+      history.replaceState(history.state, '', url);
       translate();
       loadSchoolDesk();
       if (record) {

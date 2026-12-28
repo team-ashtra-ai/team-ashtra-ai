@@ -111,6 +111,32 @@ export function learningInput(values) {
   };
 }
 
+// Derive follow-up from the current server-scoped page. Classroom diagnostics
+// cannot mark attendance or publish a teacher's work.
+export function lessonFollowUp(l, now, hq = false) {
+  if (l.status !== 'confirmed') return null;
+  if (l.own && l.published && l.homework && !l.answer) return 'due';
+  if (!(l.teaching || hq) || !(Date.parse(l.end) <= Date.parse(now))) return null;
+  if (!l.reported && !l.outcome) return 'report';
+  if (l.outcome === 'completed' && !l.published) return 'publish';
+  if (l.teaching && l.published && l.answer) return 'submitted';
+  return null;
+}
+
+export function deliveryOutcome(event) {
+  if (['delivered','opened','clicked'].includes(event)) return 'delivered';
+  if (['bounced','complained','failed','suppressed'].includes(event)) return 'attention';
+  if (['queued','scheduled','sent','delivery_delayed'].includes(event)) return 'pending';
+  return 'unknown';
+}
+
+export function verifiedReturn(order, id) {
+  if (!id || !order || typeof order.test !== 'boolean' || order.order !== id ||
+      !['pending','credited','review','expired','failed'].includes(order.state)) return null;
+  if (order.state === 'pending' && (!Number.isSafeInteger(order.total) || order.total < 50)) return null;
+  return order;
+}
+
 export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   const t = (en, br) => (pt ? br : en);
   const root = disclosure(
@@ -201,6 +227,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     await rpc(action, input);
     // The transaction queues each credit booking revision for Google, including cancellations.
     await refresh();
+    if (available() && words[action]) status.textContent = words[action];
   }
   const words = {
     booked: t('Booked', 'Agendadas'),
@@ -408,25 +435,33 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (url.origin !== 'https://checkout.stripe.com') throw Error('Unexpected checkout');
     if (available()) location.assign(url.href);
   }
-  function catalogue() {
+  function catalogue(renew = null) {
     const area=stack();
-    const open=btn(t('View lesson options','Consultar opções de aulas'),async()=>{
+    const open=btn(renew ? t('Renew with ', 'Renovar com ') + renew.teacher :
+        t('View lesson options','Consultar opções de aulas'),async()=>{
       const gate='/functions/v1/lesson-checkout?availability=1&scope=package';
       const sandbox=await post(gate,{}).catch(()=>null);
       const sales=sandbox?.enabled===true ? null : await post(gate+'&mode=live',{}).catch(()=>null);
       const live=sales?.live===true && sales.enabled===true;
       const ready=live?sales:sandbox;
+      if (renew && (renew.test !== !live || !ready?.enabled ||
+          (ready.teacher && ready.teacher !== renew.teacherId))) {
+        area.replaceChildren(paragraph(t('Online renewal is unavailable. Request a quote below.',
+          'Renovação online indisponível. Peça um orçamento abaixo.')));
+        return;
+      }
       const result=await rpc(live?'live_catalogue':'catalogue');
       if (result?.test!==!live || result.currency!=='USD' || !Array.isArray(result.teachers)) throw Error('Quote');
-      if (!result.teachers.length) {
+      const teachers = result.teachers.filter(teacher =>
+        (!renew || teacher.teacherId === renew.teacherId) && (!ready?.teacher || ready.teacher === teacher.teacherId));
+      if (!teachers.length) {
         area.replaceChildren(paragraph(t(
           'No online offers are available for your profile. Complete your learning profile or request a quote below.',
           'Não há ofertas disponíveis para o seu perfil. Complete o perfil de aprendizagem ou peça um orçamento abaixo.')));
         return;
       }
       area.replaceChildren();
-      for (const teacher of result.teachers) {
-        if (ready?.teacher && ready.teacher!==teacher.teacherId) continue;
+      for (const teacher of teachers) {
         const choices=stack(node('h3',teacher.teacher+' · '+(teacher.school==='english'
           ? t('English','Inglês') : t('Portuguese','Português'))),
           paragraph(teacher.programmes.map(p=>programmeLabel(p,locale)).join(' · ')));
@@ -560,6 +595,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     }
     return section;
   }
+  const followLabels = {
+    report: t('Record attendance', 'Registrar presença'),
+    publish: t('Feedback due', 'Feedback pendente'),
+    due: t('Homework due', 'Tarefa pendente'),
+    submitted: t('Homework submitted', 'Tarefa entregue'),
+  };
+  let followFilter = '';
   function lesson(l) {
     const box = add(
       node('article', null, 'sd-card'),
@@ -572,10 +614,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       paragraph(l.own ? l.teacher : l.name + ' · ' + l.teacher),
     );
     if (l.status === 'held' || l.status === 'expired') return box;
+    const follow = lessonFollowUp(l, data.now, hq);
+    if (follow) box.append(tag(followLabels[follow]));
+    if (typeof l.published === 'string' && Number.isFinite(Date.parse(l.published))) box.append(paragraph(t('Feedback published · ', 'Feedback publicado · ') + date(l.published)));
     if (l.paymentReview) box.append(tag(t('Payment under review', 'Pagamento em análise')));
     if (l.amount && l.paid && !l.paymentReview) box.append(row(node('strong', money(l.amount, l.currency)), receipt(l)));
     if (l.pack) box.append(paragraph(t('Paid with a lesson credit', 'Pago com crédito de aula')));
-    if (l.status==='confirmed' && (!l.calendarState || l.calendarState==='synced')) box.append(calendar(l));
+    if (l.status==='cancelled' || (l.status==='confirmed' && (!l.calendarState || l.calendarState==='synced'))) box.append(calendar(l));
     if (l.status === 'cancelled') return box;
     if (l.teaching) {
       const result = stack();
@@ -635,7 +680,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
               person.relay?tag(t('Relay used','Conexão via servidor')):null)));
       },true),activity);
     }
-    if (l.teaching && Date.parse(l.end) <= Date.parse(data.now)) {
+    if (l.teaching && l.status === 'confirmed' && Date.parse(l.end) <= Date.parse(data.now)) {
       box.append(
         disclosure(
           t('Private assessment', 'Avaliação privada'),
@@ -650,8 +695,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
               field(
                 t('Attendance', 'Presença'),
                 'outcome',
-                choices(['completed', 'absent', 'incomplete', 'technical']),
-                l.outcome,
+                [['', t('Choose attendance', 'Selecione a presença')], ...choices(['completed', 'absent', 'incomplete', 'technical'])],
+                l.outcome || '',
               ),
               field(
                 t('Recommendation', 'Recomendação'),
@@ -686,10 +731,12 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             form(
               [
                 field(t('Student feedback', 'Feedback para o aluno'), 'feedback', null, l.feedback),
-                field(t('Homework, optional', 'Tarefa opcional'), 'homework', null, l.homework, false),
+                ...(l.answer ? [paragraph(t('Work already submitted. The assignment stays with this answer.',
+                  'Tarefa já entregue. O enunciado será mantido com esta resposta.'))]
+                  : [field(t('Homework, optional', 'Tarefa opcional'), 'homework', null, l.homework, false)]),
               ],
               t('Publish to Campus', 'Publicar no Campus'),
-              (v) => save('publish', { ...v, id: l.id }),
+              (v) => save('publish', { ...v, homework: l.answer ? l.homework : v.homework, id: l.id }),
             ),
           ),
         );
@@ -697,18 +744,19 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (l.published && l.feedback) box.append(node('strong', 'Feedback'), paragraph(l.feedback));
     if (l.homework) {
       box.append(node('strong', t('Homework', 'Tarefa')), paragraph(l.homework));
+      if (l.own && l.answer) box.append(tag(words.answer));
       if (l.own)
         box.append(
           form(
             [field(t('Your answer', 'Sua resposta'), 'answer', null, l.answer)],
-            t('Submit work', 'Enviar tarefa'),
+            l.answer ? t('Update answer', 'Atualizar resposta') : t('Submit work', 'Enviar tarefa'),
             (v) => save('answer', { ...v, id: l.id }),
           ),
         );
       else if (l.answer) box.append(paragraph(l.answer));
     }
     if (
-      l.test && l.packPrices?.length &&
+      !checkOrder && returnOrder?.state !== 'review' && l.test && l.packPrices?.length &&
       !data.lessons
         .slice(0, data.lessons.indexOf(l))
         .some((x) => x.student === l.student && x.teacherId === l.teacherId && x.packPrices?.length)
@@ -1056,16 +1104,55 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             status.textContent=label+' · '+(saved.rules[kind] ? enabled : disabled);
           },true));
       });
+      const results = new Map();
+      const readbacks = [];
+      const summary = paragraph('');
+      summary.setAttribute('role','status');
+      const labels = {
+        delivered:t('Delivered', 'Entregue'),
+        pending:t('Awaiting delivery', 'Aguardando entrega'),
+        attention:t('Needs review', 'Requer atenção'),
+        unknown:t('Unverified', 'Sem confirmação'),
+      };
+      const summarise = () => {
+        summary.textContent = Object.entries(labels).map(([key,label]) =>
+          label + ' · ' + [...results.values()].filter(v => v === key).length).join(' / ');
+      };
       const receipts = config.recent.map(item => {
-        const result=paragraph(item.status);
+        const result=paragraph(words[item.status] || item.status);
         result.setAttribute('role','status');
-        return row(node('strong',deliveryLabels[item.kind]),paragraph(date(item.created_at)),result,
-          item.status==='sent' ? btn(t('Check delivery','Conferir entrega'),async()=>{
+        const check = async () => {
+          let event;
+          try {
             const receipt = await post('/functions/v1/send-approved-email',{action:'delivery',message_id:item.id});
-            result.textContent='Resend · '+receipt.event;
-          },true) : tag(t('Attempts','Tentativas')+' · '+item.attempts));
+            if (receipt?.ok === true && receipt.message_id === item.id) event = receipt.event;
+          } catch { /* Only read provider state. Never resend on failure. */ }
+          const outcome = deliveryOutcome(event);
+          results.set(item.id, outcome);
+          result.textContent = outcome === 'unknown' ? labels.unknown : 'Resend · ' + event;
+          summarise();
+        };
+        if (item.status === 'sent') {
+          results.set(item.id, 'unknown');
+          result.textContent = t('Accepted by provider', 'Aceito pelo provedor');
+          readbacks.push(check);
+        } else if (item.status === 'failed') results.set(item.id, 'attention');
+        else if (['approved','sending'].includes(item.status)) results.set(item.id, 'pending');
+        return row(node('strong',deliveryLabels[item.kind] || item.kind),paragraph(date(item.created_at)),result,
+          item.status==='sent' ? btn(t('Check delivery','Conferir entrega'),check,true)
+            : tag(t('Attempts','Tentativas')+' · '+item.attempts));
       });
-      delivery.replaceChildren(...controls,...receipts);
+      summarise();
+      const batch = btn(t('Check recent deliveries', 'Conferir entregas recentes'), async () => {
+        for (const [index, check] of readbacks.entries()) {
+          if (index) await new Promise(resolve => setTimeout(resolve, 650));
+          if (!available() || !root.contains(delivery)) break;
+          await check();
+        }
+      }, true);
+      delivery.replaceChildren(...controls);
+      if (receipts.length) add(delivery, node('h4', t('Recent messages','Mensagens recentes')),
+        summary, readbacks.length ? batch : null, ...receipts);
     }
     try { renderDelivery(await mailSettings()); }
     catch { delivery.replaceChildren(paragraph(t('Could not load email settings.','Não foi possível carregar as configurações de e-mail.'))); }
@@ -1181,15 +1268,48 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       );
   }
   const landing = new URL(location.href);
-  const returned = !hq && ['returned','cancelled'].includes(landing.searchParams.get('pack'));
-  const orderId = returned ? landing.searchParams.get('order') : null;
-  let checkOrder = Boolean(returned);
+  const savedReturn = history.state?.campusReturn;
+  const pack = landing.searchParams.get('pack') ?? savedReturn?.pack;
+  const returned = !hq && ['returned','cancelled'].includes(pack);
+  const orderId = returned ? (landing.searchParams.has('pack') ? landing.searchParams.get('order') : savedReturn?.order) : null;
+  let checkOrder = Boolean(returned), returnOrder = null, returnTimer, attempts = 0;
+  const recovery = stack();
+  function scheduleCheck() {
+    clearTimeout(returnTimer);
+    if (!checkOrder || attempts >= 5 || view !== 'packages' || !available()) return;
+    returnTimer = setTimeout(async () => {
+      if (!available() || !root.isConnected || view !== 'packages' || !checkOrder) return;
+      if (document.hidden || root.querySelector('details[open]')) return;
+      if (busy) return scheduleCheck();
+      attempts++;
+      await task(refresh);
+      if (checkOrder) scheduleCheck();
+    }, [2500, 4000, 6000, 9000, 15000][attempts]);
+  }
+  function showRecovery() {
+    recovery.replaceChildren();
+    if (!checkOrder) return;
+    recovery.append(paragraph(t('Check this purchase before starting another. If you have paid, do not pay again.',
+      'Confira esta compra antes de iniciar outra. Se já pagou, não pague novamente.')),
+      btn(t('Check payment now', 'Conferir pagamento agora'), refresh, true));
+    const original = returnOrder;
+    if (original?.state === 'pending' && pack === 'cancelled') {
+      recovery.append(original.test ? tag(testLabel) : tag(t('One-time payment in USD','Pagamento único em USD')),
+        btn(t('Resume checkout · ', 'Retomar pagamento · ') + money(original.total), async () => {
+          const current = verifiedReturn(await rpc('order_status',{id:orderId}), orderId);
+          if (current?.state !== 'pending' || current.test !== original.test || current.total !== original.total)
+            return refresh();
+          await openCheckout(current, original.total);
+        }));
+    }
+  }
   async function receiptStatus() {
-    const cancelled=landing.searchParams.get('pack')==='cancelled';
+    const cancelled=pack==='cancelled';
     const order=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId||'')
       ? await rpc('order_status',{id:orderId}).catch(()=>null) : null;
     if (!available()) return;
-    const state=typeof order?.test==='boolean' && order.order===orderId ? order.state : 'unknown';
+    returnOrder = verifiedReturn(order, orderId);
+    const state = returnOrder?.state || 'unknown';
     const messages={
       credited:order?.test===false
         ? t('Payment verified. Choose a time below to book your lesson.','Pagamento verificado. Escolha um horário abaixo para agendar a aula.')
@@ -1206,11 +1326,16 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     status.textContent=Object.hasOwn(messages,state)?messages[state]:t(
       'We could not verify this order. Check your balance or contact the school.',
       'Não foi possível verificar o pedido. Consulte o saldo ou fale com a escola.');
-    const current=new URL(location.href);
+    // Keep just the opaque pending reference on this history entry. Always
+    // resolve ownership, mode, amount and status again with the signed-in RPC.
+    checkOrder = state === 'pending' || (!order && /^[a-f0-9-]{36}$/i.test(orderId || ''));
+    const current = new URL(location.href);
     current.searchParams.delete('pack');
     current.searchParams.delete('order');
-    history.replaceState(null,'',current);
-    checkOrder=state==='pending' && !cancelled;
+    const snapshot = {...history.state};
+    if (checkOrder) snapshot.campusReturn = {order:orderId, pack};
+    else delete snapshot.campusReturn;
+    history.replaceState(snapshot,'',current);
     return state;
   }
   async function draw() {
@@ -1255,6 +1380,11 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (view === 'operations') return operations();
     if (view === 'insights') return insights();
     if (view === 'packages') {
+      if (checkOrder) {
+        showRecovery();
+        content.append(recovery);
+        scheduleCheck();
+      }
       for (const item of data.money || [])
         content.append(
           row(
@@ -1263,7 +1393,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             paragraph(String(item.payments) + t(' payments', ' pagamentos')),
           ),
         );
-      for (const item of data.packages)
+      const renewals = new Set();
+      for (const item of data.packages) {
+        const group = data.packages.filter(p => p.teacherId === item.teacherId && p.test === item.test);
+        const balance = group.reduce((sum, p) => sum + p.balance, 0);
+        const renew = !hq && !checkOrder && returnOrder?.state !== 'review' && data.role === 'learner' && item.teacherId &&
+          typeof item.test === 'boolean' && !renewals.has(item.teacherId + '/' + item.test) &&
+          group.every(p => !p.paymentReview && Number.isSafeInteger(p.balance)) && balance <= 2;
+        if (renew) renewals.add(item.teacherId + '/' + item.test);
         content.append(
           stack(
             node('h3', item.teacher),
@@ -1272,12 +1409,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
                 t(' · Check again before booking.',' · Confira antes de agendar.')) : null,
             paragraph(item.name),
             item.test === true ? tag(testLabel) : null,
-            !hq && !item.paymentReview && item.balance <= 2
-              ? paragraph(t(
-                'Your package has two or fewer lesson credits remaining. Review your upcoming lessons and request a renewal quote when you are ready.',
-                'Seu pacote tem dois créditos de aula ou menos. Confira as próximas aulas e peça um orçamento de renovação quando quiser.',
-              ))
-              : null,
+            renew ? stack(paragraph(t('Credits left with this teacher · ','Créditos restantes com este docente · ') + balance),
+              catalogue(item)) : null,
             paragraph(
               item.quantity +
                 t(' purchased · ', ' compradas · ') +
@@ -1291,6 +1424,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             !hq && typeof item.test === 'boolean' && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
           ),
         );
+      }
       if (!data.packages.length)
         content.append(paragraph(t('No prepaid lessons yet.', 'Ainda não há aulas pré-pagas.')));
       if (!hq && data.role === 'learner') {
@@ -1299,7 +1433,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         quote.href = prefix + 'request-quote/';
         const schedule = node('a', t('Check lesson times', 'Consultar horários das aulas'));
         schedule.href = prefix + 'availability/';
-        content.append(catalogue(),row(quote, schedule));
+        if (!checkOrder && returnOrder?.state !== 'review') content.append(catalogue());
+        content.append(row(quote, schedule));
       }
       return;
     }
@@ -1314,12 +1449,35 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       draw();
     };
     const grid = node('div', null, 'sd-grid');
-    for (const item of data.lessons) grid.append(lesson(item));
+    const cards = data.lessons.map(lesson);
+    const filters = row();
+    const matches = key => data.lessons.filter(l => lessonFollowUp(l, data.now, hq) === key);
+    const keys = Object.keys(followLabels).filter(key => matches(key).length);
+    if (!keys.includes(followFilter)) followFilter = '';
+    function filterLessons(key) {
+      followFilter = key;
+      for (const control of filters.children) {
+        control.setAttribute('aria-pressed',String(control.value === key));
+        control.className = control.value === key ? 'sd-primary' : 'sd-secondary';
+      }
+      grid.replaceChildren(...cards.filter((_,i) =>
+        !key || lessonFollowUp(data.lessons[i], data.now, hq) === key));
+    }
+    if (keys.length) {
+      for (const key of ['', ...keys]) {
+        const control = btn(key ? followLabels[key] + ' · ' + matches(key).length
+          : t('All on this page', 'Todas nesta página'), () => filterLessons(key), true);
+        control.value = key;
+        filters.append(control);
+      }
+    }
+    filterLessons(followFilter);
     if (!data.lessons.length)
       grid.append(paragraph(t('No lessons on this page.', 'Não há aulas nesta página.')));
     if (!hq && data.role === 'learner') content.append(await learnerProfile());
-    content.append(
+    add(content,
       zoneField,
+      keys.length ? filters : null,
       grid,
       pager(page, data.lessons.length === 80, (n) => {
         page = n;
@@ -1333,7 +1491,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (checkOrder) {
       if (!available() || id!==run) return;
       if (next.role==='learner') {
-        view='packages';
+        if (!data) view='packages';
         const state=await receiptStatus();
         if (state==='credited' && !next.packages.some(item=>item.purchase===orderId))
           next=await rpc('overview',{page});

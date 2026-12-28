@@ -108,7 +108,7 @@ def route(r):
             data=dict(order=purchase_id,total=2500,test=not live)
         elif action == 'order_status':
             assert role=='learner' and payload['p_input']==dict(id=purchase_id)
-            data=dict(test=True,order=purchase_id,state=order_state)
+            data=dict(test=True,order=purchase_id,state=order_state,total=12500)
         elif action == 'redeem':
             request = payload['p_input']
             assert role == 'learner' and request['id'] == purchase_id
@@ -322,6 +322,9 @@ with sync_playwright() as pw:
         p.click('#enter')
         p.locator('#school-workspace .sd-status').get_by_text(expected,exact=False).wait_for()
         assert 'order=' not in p.url and 'pack=' not in p.url
+        assert p.evaluate('Boolean(history.state?.campusReturn)') == (order_state == 'pending')
+        if order_state in ('pending','review'):
+            assert not p.get_by_role('button',name='View lesson options').count()
         with p.expect_response(lambda res: '/auth/v1/logout' in res.url and res.request.method=='POST') as logout:
             p.click('#logout')
         logout.value.finished()
