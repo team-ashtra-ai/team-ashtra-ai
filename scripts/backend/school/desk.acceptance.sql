@@ -680,7 +680,55 @@ begin
   if n=10 then perform set_config('desk.test_pack',quote->>'order',true); end if;
  end loop;
 end $$;
+-- This suite uses synthetic accounts inside the disposable database.
+do $prefs$
+begin
+ if public.ashtra_mail_preferences()->>'balance' is distinct from 'false'
+    or public.ashtra_mail_preferences('ten',false)->>'ten' is distinct from 'false'
+    or public.ashtra_mail_preferences()->>'ten' is distinct from 'false'
+ then raise exception 'Learner preferences did not persist'; end if;
+ begin
+   perform public.ashtra_mail_preferences('payment',false);
+   raise exception 'Receipt preferences were exposed';
+ exception when invalid_parameter_value then null; end;
+ begin
+   perform public.ashtra_mail_preferences('submission',true);
+   raise exception 'Teacher settings exposed to learner';
+ exception when invalid_parameter_value then null; end;
+end $prefs$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';
+do $teacher_prefs$
+begin
+ if public.ashtra_mail_preferences()->>'ten' is distinct from 'true'
+    or public.ashtra_mail_preferences()->>'submission' is distinct from 'false'
+    or public.ashtra_mail_preferences('submission',true)->>'submission' is distinct from 'true'
+ then raise exception 'Teacher preferences were shared or enabled by default'; end if;
+ begin
+   perform public.ashtra_school_desk('publish','{"id":"50000000-0011-4000-8000-000000000015","feedback":"changed","homework":"stale assignment"}');
+   raise exception 'Submitted assignment overwritten';
+ exception when check_violation then null; end;
+ begin
+   perform public.ashtra_school_desk('report','{"id":"50000000-0011-4000-8000-000000000015","outcome":"absent","assessment":"late","decision":"review"}');
+   raise exception 'Published lesson was changed to absent';
+ exception when check_violation then null; end;
+end $teacher_prefs$;
 reset role;
+do $notice_privacy$
+begin
+ if has_function_privilege('anon','public.ashtra_mail_preferences(text,boolean)','execute')
+    or has_table_privilege('authenticated','ashtra_school.mail_preferences','select') then raise exception 'Direct access to mail preferences'; end if;
+ if (select count(*) from public.ashtra_messages m where m.idempotency_key='submission/50000000-0011-4000-8000-000000000015'
+      and m.lead_id is null and m.recipient='staff@example.invalid' and m.payload->>'audience'='teacher'
+      and m.payload::text not like '%My completed exercise%' and m.payload::text not like '%private progress observation%'
+      and m.status='draft' and ashtra_school.current_notice(m))<>1
+ then raise exception 'Submission notification missing or disclosed private information'; end if;
+ if exists(select from public.ashtra_messages m where m.idempotency_key='submission/50000000-0011-4000-8000-000000000011'
+         and ashtra_school.current_notice(m)) then raise exception 'Sandbox submission eligible'; end if;
+ update ashtra_school.mail_preferences set enabled=false where kind='submission';
+ if exists(select from public.ashtra_messages m where m.payload->>'kind'='submission' and ashtra_school.current_notice(m))
+ then raise exception 'Withdrawal did not suppress queued submission'; end if;
+end $notice_privacy$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
 update ashtra_school.package_orders set created=now()-interval '61 minutes',session_id='cs_test_late'
  where id=current_setting('desk.expired_pack')::uuid;
 set local role service_role;

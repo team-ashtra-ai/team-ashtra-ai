@@ -289,3 +289,26 @@ test('HQ distinguishes live key, read permission, webhook configuration and clos
   for(const label of ['Recognised','Unverified','Missing or shared','None verified','Sales switch'])
     assert.ok(host.find(label),label);
 });
+
+for(const staff of [true,false]) test('optional email settings use the signed-in '+(staff?'teacher':'learner')+' only',async t=>{
+  const host=fixture(t);
+  const values={day:true,hour:true,ten:true,...(staff?{submission:false}:{balance:false,feedback:true})};
+  const calls=[];
+  const post=async(path,body)=>{
+    if(path.endsWith('school_desk'))return {role:staff?'staff':'learner',now,lessons:[],packages:[]};
+    if(path.endsWith('campus_profile'))return {};
+    assert.equal(path,'/rest/v1/rpc/ashtra_mail_preferences');
+    calls.push(body);
+    if(body.p_kind) values[body.p_kind]=body.p_enabled;
+    return {...values};
+  };
+  await attachDesk(host,post,false);
+  assert.deepEqual(calls,[]);
+  await host.find('Email preferences').click();
+  const label=staff?'Homework submitted':'Low credit balance';
+  assert.equal(host.find('Turn on · '+(staff?'Low credit balance':'Homework submitted')),undefined);
+  await host.find('Turn on · '+label).click();
+  assert.ok(host.find('Turn off · '+label));
+  await host.find('Turn off · 24-hour reminder').click();
+  assert.deepEqual(calls,[{},{p_kind:staff?'submission':'balance',p_enabled:true},{p_kind:'day',p_enabled:false}]);
+});

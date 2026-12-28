@@ -738,7 +738,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
               field(
                 t('Attendance', 'Presença'),
                 'outcome',
-                [['', t('Choose attendance', 'Selecione a presença')], ...choices(['completed', 'absent', 'incomplete', 'technical'])],
+                l.published ? choices(['completed']) : [['', t('Choose attendance', 'Selecione a presença')], ...choices(['completed', 'absent', 'incomplete', 'technical'])],
                 l.outcome || '',
               ),
               field(
@@ -806,6 +806,38 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     )
       box.append(offers(l));
     return box;
+  }
+  function mailPreferences() {
+    const panel = stack();
+    const labels = {
+      day:t('24-hour reminder','Lembrete de 24 horas'),
+      hour:t('One-hour reminder','Lembrete de uma hora'),
+      ten:t('Ten-minute reminder','Lembrete de dez minutos'),
+      ...(data.role === 'staff'
+        ? {submission:t('Homework submitted','Tarefa entregue')}
+        : {feedback:t('Published feedback','Feedback publicado'),
+           balance:t('Low credit balance','Poucos créditos disponíveis')}),
+    };
+    async function load(kind,enabled) {
+      const values = await post('/rest/v1/rpc/ashtra_mail_preferences',
+        kind ? {p_kind:kind,p_enabled:enabled} : {});
+      const keys = Object.keys(labels);
+      if (keys.some(key => typeof values?.[key] !== 'boolean') ||
+          (kind && values[kind] !== enabled)) throw Error('Invalid email preferences');
+      panel.replaceChildren(
+        paragraph(t('Choose which optional emails you want when the school offers them. Booking changes and payment records are separate.',
+          'Escolha quais e-mails opcionais deseja receber quando disponíveis. Alterações de agendamento e comprovantes são independentes.')),
+        ...keys.map(key=>row(node('strong',labels[key]),
+          btn((values[key] ? t('Turn off','Desativar') : t('Turn on','Ativar'))+' · '+labels[key],
+            ()=>load(key,!values[key]),true))),
+      );
+      if (kind) {
+        status.textContent=labels[kind]+' · '+(enabled ? t('On','Ativado') : t('Off','Desativado'));
+        panel.querySelectorAll('button')[keys.indexOf(kind)]?.focus?.();
+      }
+    }
+    panel.append(btn(t('Email preferences','Preferências de e-mail'),()=>load(),true));
+    return panel;
   }
   async function learnerProfile() {
     const profile = await post('/rest/v1/rpc/ashtra_campus_profile', {
@@ -1135,11 +1167,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       hour: t('One-hour reminder','Lembrete de uma hora'),
       ten: t('Ten-minute reminder','Lembrete de dez minutos'),
       feedback: t('Published feedback','Feedback publicado'),
+      submission: t('Homework received by teacher · opt-in','Tarefa entregue ao professor · opcional'),
+      balance: t('Low credit balance · opt-in','Saldo baixo de créditos · opcional'),
     };
     const mailSettings = (options={}) => post('/rest/v1/rpc/ashtra_notice_settings', options);
     function renderDelivery(config) {
       const enabled = t('Enabled','Ativado'), disabled = t('Off','Desativado');
-      const controls = Object.entries(deliveryLabels).map(([kind,label]) => {
+      const controls = Object.entries(deliveryLabels).filter(([kind]) => Object.hasOwn(config.rules,kind)).map(([kind,label]) => {
         const on = config.rules[kind] === true;
         return disclosure(label+' · '+(on ? enabled : disabled),
           paragraph(on ? t('Stop new automatic sends for this category.','Interromper novos envios automáticos desta categoria.')
@@ -1525,6 +1559,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (!hq && data.role === 'learner') content.append(await learnerProfile());
     add(content,
       zoneField,
+      !hq ? mailPreferences() : null,
       keys.length ? filters : null,
       grid,
       pager(page, data.lessons.length === 80, (n) => {
