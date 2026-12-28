@@ -154,6 +154,8 @@ test('creates a price-locked test Checkout Session from the protected hold and r
   const [, options, requestOptions] = db.calls.find(call => call[0] === 'stripe.create');
   assert.equal(options.line_items[0].price_data.unit_amount, 2500);
   assert.equal(options.customer_email, 'student@example.invalid');
+  assert.deepEqual(options.allowed_payment_method_types, ['card']);
+  assert.equal(Object.hasOwn(options, 'payment_method_types'), false);
   assert.equal(options.client_reference_id, handle);
   assert.equal(options.metadata.ashtra_lesson_handle, handle);
   assert.equal(options.payment_intent_data.metadata.ashtra_lesson_handle, handle);
@@ -339,6 +341,8 @@ test('pack checkout ignores client prices and settles through the dedicated veri
   assert.equal(opened.status, 200);
   const s = getSession();
   assert.equal(s.amount_total, 25000);
+  assert.deepEqual(s.allowed_payment_method_types, ['card']);
+  assert.equal(Object.hasOwn(s, 'payment_method_types'), false);
   assert.equal(s.metadata.ashtra_product, 'pack');
   assert.match(s.success_url, /campus.*lang=pt/);
   const events = () => db.calls.filter(([name, data]) => name === 'ashtra_pack_checkout' && data.p_action === 'settle');

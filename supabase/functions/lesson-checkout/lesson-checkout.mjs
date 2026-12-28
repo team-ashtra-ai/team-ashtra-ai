@@ -111,7 +111,7 @@ export function createLessonCheckoutHandler({
     const sessionOptions = {
       mode: 'payment',
       adaptive_pricing: { enabled: false },
-      payment_method_types: ['card'],
+      allowed_payment_method_types: ['card'],
       client_reference_id: handle,
       customer_email: details.student_email,
       metadata: { ashtra_lesson_handle: handle },
@@ -184,7 +184,7 @@ export function createLessonCheckoutHandler({
     const back = origin + '/campus/?' + (language === 'pt-BR' ? 'lang=pt&' : '');
     const session = purchase.session ? await stripe.checkout.sessions.retrieve(purchase.session)
       : await stripe.checkout.sessions.create({
-        mode: 'payment', adaptive_pricing: { enabled: false }, payment_method_types: ['card'], client_reference_id: order,
+        mode: 'payment', adaptive_pricing: { enabled: false }, allowed_payment_method_types: ['card'], client_reference_id: order,
         customer_email: purchase.email, metadata, payment_intent_data: { metadata },
         expires_at: purchase.expires, success_url: back + 'pack=returned&order='+order, cancel_url: back + 'pack=cancelled&order='+order,
         line_items: [{ quantity: 1, price_data: {

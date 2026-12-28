@@ -11,7 +11,7 @@ export function stripeTest(Stripe,api,secret,signing,origin){
       if(o.state!=='held'||Date.now()>=o.until)throw Error('Expired order');
       const metadata={school_order:o.id};
       const s=await stripe.checkout.sessions.create({
-        mode:'payment',payment_method_types:['card'],client_reference_id:o.id,
+        mode:'payment',allowed_payment_method_types:['card'],client_reference_id:o.id,
         metadata,payment_intent_data:{metadata},expires_at:Math.ceil(o.until/1000)+60,
         success_url:origin+'/campus/?checkout=returned',cancel_url:origin+'/book/',
         line_items:[{quantity:o.price.count,price_data:{currency:o.price.currency,unit_amount:o.price.unit,
