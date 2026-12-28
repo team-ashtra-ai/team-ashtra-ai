@@ -179,6 +179,7 @@ test('logs safe diagnostics for checkout provider failures without exposing the 
     const error = new Error('Secret key and student@example.invalid were rejected');
     error.type = 'StripeAuthenticationError';
     error.code = 'api_key_invalid';
+    error.param = 'line_items[0][price_data][unit_amount]';
     error.statusCode = 401;
     error.requestId = 'req_fixture123';
     throw error;
@@ -193,11 +194,32 @@ test('logs safe diagnostics for checkout provider failures without exposing the 
       name: 'Error',
       type: 'StripeAuthenticationError',
       code: 'api_key_invalid',
+      param: 'line_items[0][price_data][unit_amount]',
       statusCode: 401,
       requestId: 'req_fixture123',
     },
   }]);
   assert.doesNotMatch(JSON.stringify(failures), /Secret key|student@example\.invalid/);
+});
+
+test('omits provider parameter values from checkout failure diagnostics', async () => {
+  const failures = [];
+  const { handler, stripe } = createHarness({
+    logger: { error: (message, details) => failures.push({ message, details }) },
+  });
+  stripe.checkout.sessions.create = async () => {
+    const error = new Error('Invalid parameter');
+    error.type = 'StripeInvalidRequestError';
+    error.param = 'customer_email=student@example.invalid';
+    error.statusCode = 400;
+    throw error;
+  };
+
+  const response = await post(handler, { action: 'checkout', checkout_handle: handle });
+  assert.equal(response.status, 503);
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0].details.param, undefined);
+  assert.doesNotMatch(JSON.stringify(failures), /student@example\.invalid/);
 });
 
 test('logs the protected RPC and HTTP status without exposing its response body', async () => {

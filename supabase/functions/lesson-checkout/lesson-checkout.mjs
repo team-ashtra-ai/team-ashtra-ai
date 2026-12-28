@@ -35,6 +35,8 @@ function safeFailureDetails(error) {
     if (typeof value === 'string' && /^[A-Za-z0-9_.-]{1,80}$/.test(value))
       details[property] = value;
   }
+  if (typeof error.param === 'string' && /^[A-Za-z0-9_.\[\]-]{1,120}$/.test(error.param))
+    details.param = error.param;
   if (Number.isInteger(error.statusCode) && error.statusCode >= 100 && error.statusCode <= 599)
     details.statusCode = error.statusCode;
   if (typeof error.requestId === 'string' && /^req_[A-Za-z0-9]+$/.test(error.requestId))
