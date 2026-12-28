@@ -1,0 +1,30 @@
+# School production acceptance register — 28 December 2026
+
+## Verified continuation baseline
+
+Main `2079798897ddbbf6dd0335adcfd84bbf47c05127` (site release 47) supersedes the earlier release-44 assessment. The repository and hosted migration histories both contain the same 46 version/name pairs, including the recovered sandbox calendar migration. These are history identifiers, not a full schema checksum.
+
+| Release | Implemented / verified | Still required |
+|---|---|---|
+| 45 | Calendar migration recovery, duplicate fixture correction, HQ provider-check path; hosted purchase check reports both Stripe and Google matched for the one sandbox order. | Independent operator reconciliation and controlled cancellation/rescheduling evidence. |
+| 46 | Classroom room entry, one-use TURN tickets, advisory media telemetry, lesson report and homework functionality. | Real two-device audio/video, screen share/reconnect, TURN fallback, genuine classroom and report acceptance. |
+| 47 | Protected transactional drafts, bilingual payment/refund templates and rules. | Provider delivery/receipt and retry acceptance for each notification type, including reminders. |
+| 48 | Isolated live orders, offers, settlement, exceptions, credit booking and provider reconciliation code. | Live signing configuration, controlled webhook/recovery/refund and settlement acceptance. All live offers remain disabled. |
+| 49 | One sandbox package purchased and one confirmed lesson with an invitation. | Two genuine controlled journeys, repeat purchase/renewal and Portuguese acceptance. |
+| 50 | Not authorised for commercial launch. | Founder-approved policy, tax/invoice arrangements, monitoring and recovery, explicit financial activation. |
+
+## Hosted evidence at the baseline
+
+The aggregate read-only query in `scripts/backend/school/launch_evidence.sql` found one sandbox package, one settled package, one granted credit, one confirmed lesson, zero missing current invitations, and one completed purchase check whose payment and calendar both report matched. There are no room-activity rows establishing both roles or bidirectional media, no published reports, no assigned/submitted homework, and no sent sandbox emails. One past confirmed sandbox lesson still has no report. Live orders, live bookings and enabled live offers are all zero. The database contains one message marked sent in the live scope; this does not establish delivery of booking mail to a recipient.
+
+The reports deliberately do not disclose student identifiers, provider references or any secrets. Database state and advisory client telemetry are not substitutes for provider-side evidence or a witnessed lesson.
+
+## Repeatable release checks
+
+- Run `npm run test:all` and `node scripts/backend/school/postgres-acceptance.mjs` in a complete checkout with a disposable PostgreSQL 17 environment.
+- Run `npm run school:production` after deployment. The default expects live sales OFF. An explicitly approved launch operator may use `npm run school:production -- --expect-live` only after activation; neither command changes sales state.
+- Run `scripts/backend/school/launch_evidence.sql` as a trusted database operator. Review the aggregate evidence by environment, not just overall totals.
+- Perform the provider audit from HQ and retrieve provider-side proof separately; record no fabricated purchase, attendance, feedback, homework or delivery.
+- Complete the teacher/student pilot on separate devices and networks with actual participants. Record the relevant evidence and exceptions, then repeat for a returning student and Portuguese school.
+
+The commercial gate must not be opened to turn a failed acceptance check green.
