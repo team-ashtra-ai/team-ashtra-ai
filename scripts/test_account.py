@@ -33,6 +33,14 @@ def intercept(route):
         assert parse_qs(url.query)['redirect_to'] == [origin+target]
         assert 'password' not in data
         sent.update(data)
+    elif url.path == '/auth/v1/verify':
+        assert not url.query and data['type']=='email' and data['email']=='learner@example.invalid'
+        assert set(data)=={'email','type','token'} and 'authorization' not in req.headers
+        if data['token']=='000000':
+            route.fulfill(status=403, json={}, headers=cors)
+            return
+        assert data['token']=='00123456'
+        result = {'user':{'email':data['email'],'email_confirmed_at':'2026-12-28T00:00:00Z'},'access_token':'mock'}
     elif url.path == '/auth/v1/token':
         assert url.query == 'grant_type=pkce'
         digest = hashlib.sha256(data['code_verifier'].encode()).digest()
@@ -119,5 +127,38 @@ with sync_playwright() as w:
         page.goto(origin+target+'?error=access_denied#error_code=otp_expired')
         page.wait_for_selector('[id$=notice]:not(:empty)')
         assert '#' not in page.url and '?' not in page.url
+    for lang in ['', '&lang=pt']:
+        calls.clear()
+        role='learner'
+        page.goto(origin+'/campus/?setup=code'+lang)
+        code_field=page.locator('[autocomplete=one-time-code]')
+        code_field.wait_for()
+        assert not page.is_visible('#login')
+        assert not page.is_visible('#account-tools')
+        assert page.inner_text('#code-label')==('Código de uso único' if lang else 'One-time code')
+        for width in [320,390,768,1024,1440,1920,2560,3440]:
+            page.set_viewport_size(dict(width=width,height=920))
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+        page.fill('[name=address]','learner@example.invalid')
+        code_field.fill('000000')
+        code_field.press('Enter')
+        page.wait_for_selector('#notice:not(:empty)')
+        assert code_field.input_value()==''
+        assert not page.locator('[autocomplete=new-password]').count()
+        code_field.fill('00123456')
+        code_field.press('Enter')
+        page.wait_for_selector('[autocomplete=new-password]')
+        assert 'setup=code' not in page.url and '00123456' not in page.url
+        assert '00123456' not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
+        assert calls==['/auth/v1/verify','/auth/v1/verify']
+        page.fill('[name=fullName]','Controlled learner')
+        page.check('.account-setup input[type=checkbox]')
+        page.fill('[autocomplete=new-password]','only-synthetic-password')
+        page.click('.account-setup button[type=submit]')
+        page.wait_for_selector('[name=goals]')
+        assert calls[-1]=='/rest/v1/rpc/ashtra_join_campus'
+    page.goto(origin+'/school-admin/?setup=code')
+    page.wait_for_selector('#account-tools')
+    assert not page.locator('[autocomplete=one-time-code]').count()
     assert not errors,errors
-    print('Learner retry, invited staff, PKCE, expiry, toggles and eight widths passed')
+    print('Learner retry, invited staff, PKCE, email code, expiry, toggles and eight widths passed')

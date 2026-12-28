@@ -1,6 +1,6 @@
 # ASH-TRA student lifecycle delivery register
 
-Updated 27 December 2026. This is the persistent work register for the 23-stage commercial student journey. “Implemented” describes repository and infrastructure capability; it does not imply a genuine production transaction or delivery. Close each external acceptance with provider evidence and synthetic or expressly authorised accounts only.
+Updated 28 December 2026. This is the persistent work register for the 23-stage commercial student journey. “Implemented” describes repository and infrastructure capability; it does not imply a genuine production transaction or delivery. Close each external acceptance with provider evidence and synthetic or expressly authorised accounts only.
 
 | # | Stage | State | Current implementation and evidence | Remaining acceptance |
 |---:|---|---|---|---|
@@ -8,7 +8,7 @@ Updated 27 December 2026. This is the persistent work register for the 23-stage 
 | 2 | Course exploration | Implemented | English and Brazilian Portuguese school and programme routes, outcomes and methodology | Live-content review and route-level accessibility review |
 | 3 | Teacher selection | Partial | School schedules and teacher records exist. A published timetable does not establish an authenticated teacher | Complete invitation setup and verify hours for each roster |
 | 4 | Registration | Implemented / hosted acceptance pending | Registration uses Supabase PKCE. The server returns the membership role before learner onboarding begins | Verify both role journeys and recovery privately |
-| 5 | Email verification | Partial provider evidence | Resend reported delivery of teacher invitations. That does not establish successful account activation or automated lesson emails | Confirm signup, expiry, resend and bounce handling |
+| 5 | Email verification | Partial provider evidence | Resend reported delivery of teacher invitations and one authorised learner signup link. That does not establish successful account activation or automated lesson emails | Confirm signup, expiry, resend and bounce handling |
 | 6 | Onboarding | Implemented / account acceptance pending | Learner-only goals, level, exam details, preferred language and time zone. A failed profile save can be retried without replaying registration | Verify the real teacher view and resume after interruption |
 | 7 | Package selection | Test-only | Server quotes USD 25 per lesson. Only eligible learners can see package offers after a qualifying test lesson | Confirm the first product and approve pricing and policies |
 | 8 | Real payment | Missing live implementation | The Edge Function and hosted database restrict Checkout sessions to test mode | Implement isolated live settlement, obtain approval and verify the complete delivery path |
@@ -27,6 +27,10 @@ Updated 27 December 2026. This is the persistent work register for the 23-stage 
 | 21 | Package renewal | Partial | A reserve that leaves at most two credits creates one approval-gated draft. Test-only drafts cannot be sent | Verify renewal timing, delivery, customer consent and a follow-on order |
 | 22 | Repeat purchase | Test-only / connected acceptance pending | Repeat package order, signed settlement and idempotent credit grant pass synthetic tests; server quotes now preserve $25 per lesson | Complete two connected sandbox purchases and repeat bookings with one controlled learner |
 | 23 | Continued education | Not accepted end-to-end | The components above exist in parts, with schedule/communications/payment gates still open | Run the entire guest-to-follow-up-to-repeat-purchase journey with connected integrations |
+
+## Assisted registration in release 30
+
+A pending learner can now enter a Supabase email code on their own device at [Campus](https://ash-tra.com/campus/?setup=code). The operator approves one private delivery. Normal public registration still uses a PKCE link opened in the same browser. Code verification and the fresh, authenticated membership RPC remain mandatory on the assisted route. This does not create an administrator or assign a teacher. Verify delivery, activation and profile persistence separately.
 
 ## Release 29 review on 27 December 2026
 

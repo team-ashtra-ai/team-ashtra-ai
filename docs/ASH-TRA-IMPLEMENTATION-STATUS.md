@@ -1,8 +1,14 @@
 # ASH-TRA implementation status
 
-Updated 27 December 2026. Use this file for operational handover. The Project 002 roadmap is historical. The static HTML files, deployed migrations and provider checks take precedence over older setup notes. Keep identifiers for individual learners and all credentials out of this public repository.
+Updated 28 December 2026. Use this file for operational handover. The Project 002 roadmap is historical. The static HTML files, deployed migrations and provider checks take precedence over older setup notes. Keep identifiers for individual learners and all credentials out of this public repository.
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
+
+## Assisted learner activation
+
+The default registration path remains unchanged. If a learner cannot open a verification link in their original browser, an authorised database operator can approve one code delivery for the pending address. Use the private function `ashtra_school.approve_learner_setup(address, locale)` through a secure server process. Pass its one-use delivery ticket in memory as a bearer value with prefix `setup_` to a bodyless POST to the `send-approved-email/learner-setup` function route within two minutes. Never print or persist the ticket. It cannot be used for a login or other messages. Do not use this process to reset an existing account.
+
+The sender checks the operator-approved address again, claims it atomically, requests a signup code from Supabase Auth and delivers it only to that mailbox. The recipient enters their address and code at `/campus/?setup=code`, sets a private password and completes the usual privacy and profile steps. No code or password is written to the school tables. If delivery is uncertain, inspect the status in Resend before requesting a replacement. Do not manually mark the address confirmed or create membership records.
 
 ## Release record
 

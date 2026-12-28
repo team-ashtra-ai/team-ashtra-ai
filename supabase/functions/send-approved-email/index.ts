@@ -2,6 +2,7 @@
 // No auto-send: invoked manually through authorized HQ/n8n with scoped secret.
 // Needs ASHTRA_AUTOMATION_TOKEN, a hosted database credential and Resend settings.
 // Must NEVER be invoked directly from a website browser.
+import { sendLearnerSetup } from "./learner-setup.mjs";
 import { canDeliverMessage } from "./policy.mjs";
 import { serviceKey, databaseHeaders } from "../_shared/credentials.mjs";
 import { brandedHtml, calendarAttachment } from "./template.mjs";
@@ -53,6 +54,14 @@ Deno.serve(async (request: Request) => {
     console.warn("Sender unavailable", { missingAutomation: !token || token.length < 32,
       missingDatabase: !key, missingResend: !resend, missingSender: !sender });
     return output(503, { error: "Email delivery not configured" }, origin);
+  }
+  // A database operator can trigger one approved learner setup delivery.
+  // This route cannot select recipients or invoke the general sender.
+  if (new URL(request.url).pathname.endsWith("/learner-setup")) {
+    try {
+      const status = await sendLearnerSetup(request, { project: PROJECT, key, resend, sender, replyTo });
+      return output(status, { ok: status === 200 });
+    } catch { return output(503, { ok: false }); }
   }
   const incoming = (request.headers.get("Authorization") || "").replace(/^Bearer /i, "");
   let authorized = Boolean(token && token.length >= 32 && await equal(incoming, token));

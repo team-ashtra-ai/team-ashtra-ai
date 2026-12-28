@@ -136,7 +136,8 @@ try {
       -- Supabase provides this event trigger helper. Only its ACL is used here.
       CREATE FUNCTION public.rls_auto_enable() RETURNS event_trigger LANGUAGE plpgsql AS $$ BEGIN END $$;
       ALTER TABLE auth.users ADD COLUMN email_confirmed_at timestamptz,
-        ADD COLUMN deleted_at timestamptz, ADD COLUMN banned_until timestamptz;
+        ADD COLUMN deleted_at timestamptz, ADD COLUMN banned_until timestamptz,
+        ADD COLUMN last_sign_in_at timestamptz, ADD COLUMN is_sso_user boolean;
       CREATE SCHEMA storage;
       CREATE TABLE storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
       CREATE TABLE storage.objects(bucket_id text,name text,primary key(bucket_id,name));
@@ -198,6 +199,7 @@ try {
   `);
 
   for (const file of files.slice(split)) apply(path.join(migrate, file));
+  apply(path.join(root, 'learner-setup.acceptance.sql'));
   apply(path.join(root, 'desk.acceptance.sql'));
   console.log('Replayed ' + files.length + ' migrations, including the original calendar, Campus and billing schemas.');
 

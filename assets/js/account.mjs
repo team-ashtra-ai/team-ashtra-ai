@@ -15,6 +15,7 @@ const translate = (en,pt) => document.documentElement.lang.startsWith('pt') ? pt
 const notice = message => { byId(prefix+'notice').textContent = message; };
 const callback = new URL(location.href);
 const code = callback.searchParams.get('code');
+const codeSetup = !admin && location.pathname === '/campus/' && callback.searchParams.get('setup') === 'code';
 const failed = callback.searchParams.has('error') || /(?:^#|&)(?:error|access_token)=/.test(location.hash);
 if (code || failed) history.replaceState(null,'',location.pathname);
 
@@ -48,7 +49,7 @@ export async function persist(auth) {
 }
 export async function resume() {
   try {
-    if (code || failed || location.hash || ['reset','register','verify'].includes(document.documentElement.dataset.entry)
+    if (code || failed || codeSetup || location.hash || ['reset','register','verify'].includes(document.documentElement.dataset.entry)
         || !localStorage.getItem(marker)) return null;
     const auth = await session('resume');
     byId('remember-device').checked=true;
@@ -131,6 +132,67 @@ async function finish() {
   localStorage.removeItem(key);
   if (!result.access_token || !result.user?.email) throw Error('expired');
   if (state.lang==='pt-BR' && document.documentElement.lang!=='pt-BR') byId('language')?.click();
+  showSetup(result,state);
+}
+
+// The code is entered by the recipient, never passed in the URL or stored.
+// Supabase verifies it and supplies the identity for the normal enrolment RPC.
+function enterSignupCode() {
+  const entry=document.createElement('form');
+  entry.className='account-setup school-admin-form';
+  entry.method='post';
+  entry.innerHTML='<label>Email<input type="email" autocomplete="username" required name="address"></label>'+
+    '<label><span id="code-label"></span><input name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" '+
+    'pattern="[0-9]{6,10}" minlength="6" maxlength="10" required></label>'+
+    '<button type="submit"></button><a href="/portal/register/" id="request-link"></a>';
+  const submit=entry.querySelector('button');
+  const address=entry.elements.address, otp=entry.elements.otp;
+  const labels=()=>{
+    byId('title').textContent=translate('Verify your email','Confirme seu e-mail');
+    byId('intro').textContent=translate('Enter the address and one-time code from your Campus email.',
+      'Digite o endereço e o código de uso único do e-mail do Campus.');
+    byId('code-label').textContent=translate('One-time code','Código de uso único');
+    submit.textContent=translate('Verify code','Confirmar código');
+    byId('request-link').textContent=translate('Request a new email link','Solicitar um novo link por e-mail');
+    byId('request-link').href='/portal/register/'+translate('','?lang=pt');
+    byId('assist').textContent=translate('Keep the code private. Only enter it here.',
+      'Mantenha o código em segredo. Digite-o apenas aqui.');
+  };
+  form.hidden=true;
+  byId('account-tools').hidden=true;
+  form.after(entry);
+  labels();
+  document.addEventListener('campus-language',labels);
+  entry.onsubmit=async event=>{
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled=address.readOnly=otp.readOnly=true;
+    const mailbox=address.value.trim().toLowerCase();
+    try {
+      const result=await auth('/auth/v1/verify',{email:mailbox,token:otp.value,type:'email'});
+      if (!result?.access_token || !result.user?.email_confirmed_at ||
+          result.user.email?.toLowerCase()!==mailbox) throw Error('invalid');
+      document.removeEventListener('campus-language',labels);
+      otp.value='';
+      entry.remove();
+      history.replaceState(null,'',translate('/campus/','/campus/?lang=pt'));
+      try { localStorage.removeItem(pending+area); } catch { /* No device storage required. */ }
+      byId('title').textContent=translate('Create your Campus account','Crie sua conta no Campus');
+      byId('intro').textContent=translate('Your email is verified.','Seu e-mail foi confirmado.');
+      showSetup(result,{register:true});
+    } catch (error) {
+      submit.disabled=address.readOnly=otp.readOnly=false;
+      otp.value='';
+      notice(error.message==='429'
+        ? translate('Too many attempts. Wait before trying again.','Muitas tentativas. Aguarde antes de tentar novamente.')
+        : translate('Check the email address and code. If the code has expired, request a new email link.',
+          'Confira o e-mail e o código. Se o código expirou, solicite um novo link por e-mail.'));
+      otp.focus();
+    }
+  };
+}
+
+function showSetup(result,state) {
   const t=translate;
   const setup=document.createElement('form');
   setup.className='account-setup school-admin-form';
@@ -161,6 +223,10 @@ async function finish() {
     setup.remove();
     form.hidden=false;
     byId('account-tools').hidden=false;
+    if (codeSetup) {
+      byId('title').textContent=t('Welcome back','Boas-vindas');
+      byId('intro').textContent=t('Use your new password to sign in.','Use sua nova senha para entrar.');
+    }
     email.value=result.user.email;
     password.value='';
     password.focus();
@@ -260,4 +326,5 @@ export function mount() {
     'Link expirado ou aberto em outro navegador. Solicite um novo link aqui.'));
   if (failed) expired();
   else if (code) finish().catch(expired);
+  else if (codeSetup && !location.hash) enterSignupCode();
 }
