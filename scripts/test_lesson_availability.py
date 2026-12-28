@@ -73,12 +73,19 @@ def main() -> None:
             )
             page = browser.new_page(viewport={"width": 1440, "height": 1000})
             browser_errors = []
+            expected_checkout_503 = {"pending": False, "observed": 0}
             page.on("pageerror", lambda error: browser_errors.append(str(error)))
-            page.on(
-                "console",
-                lambda message: browser_errors.append("console: " + message.text)
-                if message.type == "error" else None,
-            )
+
+            def capture_console(message):
+                if message.type != "error":
+                    return
+                if expected_checkout_503["pending"] and "503" in message.text:
+                    expected_checkout_503["pending"] = False
+                    expected_checkout_503["observed"] += 1
+                    return
+                browser_errors.append("console: " + message.text)
+
+            page.on("console", capture_console)
 
             header_text = (ROOT / "_headers").read_text(encoding="utf-8")
             public_policy = re.search(
@@ -169,12 +176,15 @@ def main() -> None:
             assert "programme=ielts-preparation" in contact.get_attribute("href")
             assert "teacher-id=11111111-1111-4111-8111-111111111111" in contact.get_attribute("href")
             assert "lesson-start=" in contact.get_attribute("href")
+            assert "checkout=test" in contact.get_attribute("href")
             request_href = contact.get_attribute("href")
             def turnstile(route):
-                route.fulfill(content_type="application/javascript", body='window.turnstile={render:(el,c)=>{window.opts=c;c.callback("synthetic-test-token");return 1},reset:()=>opts.callback("synthetic-test-token")}')
+                route.fulfill(content_type="application/javascript", body='window.turnstile={render:(el,c)=>{window.opts=c;c.callback("synthetic-test-token");return 1},reset:()=>setTimeout(()=>opts.callback("synthetic-test-token"),0)}')
 
             page.route("**/challenges.cloudflare.com/**", turnstile)
             page.goto(base + request_href, wait_until="domcontentloaded")
+            assert page.locator("#test-checkout-note").is_visible()
+            assert "synthetic details" in page.locator("#test-checkout-note").inner_text()
             assert page.locator('#study-request input[name="day"]').input_value() == start.strftime("%Y-%m-%d")
             assert page.locator('#study-request input[name="hour"]').input_value() == "07:00"
 
@@ -196,6 +206,10 @@ def main() -> None:
                 if payload.get("action") == "status":
                     route.fulfill(status=200, headers={"Access-Control-Allow-Origin": base}, json={"ok": True, "status": "confirmed"})
                     return
+                if sum(item.get("action") == "checkout" for item in received["checkout"]) == 1:
+                    expected_checkout_503["pending"] = True
+                    route.fulfill(status=503, headers={"Access-Control-Allow-Origin": base}, json={"ok": False})
+                    return
                 route.fulfill(status=200, headers={"Access-Control-Allow-Origin": base}, json={"ok": True, "url": "https://checkout.stripe.com/c/pay/cs_test_e2e", "session_id": "cs_test_e2e"})
 
             page.route("**/functions/v1/intake", intake)
@@ -210,6 +224,13 @@ def main() -> None:
             page.locator('#study-request [type="submit"]').click()
             page.locator("#confirm-request").wait_for()
             page.locator("#confirm-request").click()
+            failure = page.locator('#request-result[data-status="error"]')
+            failure.wait_for()
+            page.wait_for_timeout(50)
+            assert "Checkout did not open" in failure.inner_text()
+            page.locator('#study-request [type="submit"]').click()
+            page.locator("#confirm-request").wait_for()
+            page.locator("#confirm-request").click()
             page.wait_for_url("https://checkout.stripe.com/**")
             request_payload = received["intake"][0]
             assert request_payload["source"] == "lesson"
@@ -219,6 +240,8 @@ def main() -> None:
             assert request_payload["fields"]["preferred-start"].endswith(" | tz=Pacific/Kiritimati")
             assert received["checkout"][0]["action"] == "checkout"
             assert received["checkout"][0]["checkout_handle"] == "8b67c972-28da-4b2c-9189-8d0c52bfdf56"
+            assert received["checkout"][1]["checkout_handle"] == received["checkout"][0]["checkout_handle"]
+            assert received["intake"][1]["submission_id"] == received["intake"][0]["submission_id"]
             page.goto(base + "/book/?payment=returned&session_id=cs_test_e2e", wait_until="networkidle")
             page.locator('[data-lesson-status][data-state="success"]').wait_for()
             assert page.locator("[data-lesson-status]").inner_text() == "Test payment confirmed. This is not a real lesson booking, and no real money was charged."
@@ -247,7 +270,7 @@ def main() -> None:
             assert "ielts-preparation" in enquiry["fields"]["programme"]
             assert "Ashlyn" in enquiry["fields"]["message"]
             assert enquiry["fields"]["preferred-start"].endswith(" | tz=Pacific/Kiritimati")
-            assert [entry["action"] for entry in received["checkout"]] == ["checkout", "status"]
+            assert [entry["action"] for entry in received["checkout"]] == ["checkout", "checkout", "status"]
             page.goto(base + "/pt-br/book/", wait_until="networkidle")
             assert 'preferência' in page.locator('[data-lesson-status]').inner_text()
             page.locator("[data-lesson-results] .lesson-slot").first.wait_for()
@@ -277,6 +300,7 @@ def main() -> None:
                     assert dimensions["main"] <= dimensions["mainClient"] + 1, f"{path} main overflows at {width}px: {dimensions}"
                     if path == "/pt-br/availability/" and width == 320:
                         page.screenshot(path="/tmp/ashtra-availability-320.png", full_page=True)
+            assert expected_checkout_503["observed"] == 1, "Expected the mocked checkout 503"
             assert not browser_errors, "Browser errors: " + "; ".join(browser_errors)
             browser.close()
         print("Lesson availability browser smoke passed: timezone changes, selected lesson, no Portuguese fixtures, bilingual routes and 8 viewport widths.")

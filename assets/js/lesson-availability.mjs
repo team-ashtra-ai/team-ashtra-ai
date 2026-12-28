@@ -362,7 +362,9 @@ async function init(root) {
       url.searchParams.set('zone', zone.value);
       return url.pathname + url.search;
     }
-    return lessonRequestUrl(slot, programme.value, zone.value, locale);
+    const url = new URL(lessonRequestUrl(slot, programme.value, zone.value, locale), location.origin);
+    url.searchParams.set('checkout', 'test');
+    return url.pathname + url.search;
   }
 
   function render() {
