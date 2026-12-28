@@ -4,11 +4,23 @@
 begin;
 insert into auth.users(id,email,email_confirmed_at) values
  ('90000000-0000-4000-8000-000000000071','inbox+teacher@example.invalid',now()),
- ('90000000-0000-4000-8000-000000000072','inbox+student@example.invalid',now());
+ ('90000000-0000-4000-8000-000000000072','inbox+student@example.invalid',now()),
+ ('90000000-0000-4000-8000-000000000073','inbox+english-teacher@example.invalid',now());
+insert into ashtra_private.members(uid,role,since_epoch)
+ values('90000000-0000-4000-8000-000000000073','staff',0);
+insert into ashtra_school.teacher_accounts(teacher_id,account)
+ values('10000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000073');
 set local role authenticated;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
 select set_config('request.jwt.claims',jsonb_build_object('iat',floor(extract(epoch from now())))::text,true);
-select public.ashtra_invite_teacher('10000000-0000-4000-8000-000000000001','inbox+teacher@example.invalid','en');
+select public.ashtra_invite_teacher('10000000-0000-4000-8000-000000000003','inbox+teacher@example.invalid','en');
+do $$
+begin
+ if (select active from ashtra_school.teachers
+      where id='10000000-0000-4000-8000-000000000003') then
+   raise exception 'Inviting an inactive teacher published availability';
+ end if;
+end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000071';
 do $$
 begin
@@ -21,7 +33,7 @@ begin
  if public.ashtra_join_campus('Invited teacher','en','UTC',true) is distinct from 'staff'
  then raise exception 'Teacher link failed'; end if;
  if public.ashtra_campus('list')->>'role' is distinct from 'staff'
-   or public.ashtra_teacher_hours('list')->0->>'id' is distinct from '10000000-0000-4000-8000-000000000001'
+   or public.ashtra_teacher_hours('list')->0->>'id' is distinct from '10000000-0000-4000-8000-000000000003'
    or public.ashtra_school_is_admin() then raise exception 'Incorrect teacher access'; end if;
  begin
   perform public.ashtra_campus_profile('save','{}');

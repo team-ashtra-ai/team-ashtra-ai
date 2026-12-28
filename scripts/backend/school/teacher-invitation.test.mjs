@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { canDeliverMessage } from '../../../supabase/functions/send-approved-email/policy.mjs';
 
-const migration = await readFile(new URL('../../../supabase/migrations/20261227201500_admin_teacher_invitation.sql', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../../../supabase/migrations/20261228153000_allow_inactive_teacher_invites.sql', import.meta.url), 'utf8');
 
-test('teacher invitations require an administrator and produce an approved, single-use registration message', () => {
+test('teacher invitations can be sent before publication and require an administrator', () => {
   assert.match(migration, /not public\.ashtra_school_is_admin\(\)/);
   assert.match(migration, /lower\(btrim\(coalesce\(p_email/);
-  assert.match(migration, /where t\.id=p_teacher_id and t\.active/);
+  assert.match(migration, /where t\.id=p_teacher_id;/);
+  assert.doesNotMatch(migration, /where t\.id=p_teacher_id and t\.active/);
   assert.match(migration, /teacher_accounts where teacher_id=p_teacher_id/);
   assert.match(migration, /'enrollment_invite','approved'/);
   assert.match(migration, /insert into ashtra_school\.teacher_invites/);
