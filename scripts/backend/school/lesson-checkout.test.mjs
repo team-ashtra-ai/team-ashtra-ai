@@ -13,7 +13,11 @@ const env = {
   ASHTRA_STRIPE_TEST_SIGNING_SECRET: 'whsec_fixture',
 };
 
-function createHarness({ confirmed = 'confirmed', syncCalendar = async () => {} } = {}) {
+function createHarness({
+  confirmed = 'confirmed',
+  syncCalendar = async () => {},
+  logger = { error() {} },
+} = {}) {
   const db = {
     confirmed,
     calls: [],
@@ -106,7 +110,7 @@ function createHarness({ confirmed = 'confirmed', syncCalendar = async () => {} 
   };
   return {
     db, stripe, refunded,
-    handler: createLessonCheckoutHandler({ stripe, env, fetchImpl, now: () => now, syncCalendar }),
+    handler: createLessonCheckoutHandler({ stripe, env, fetchImpl, now: () => now, syncCalendar, logger }),
     setSession(value) { session = value; },
     getSession() { return session; },
   };
@@ -164,6 +168,59 @@ test('creates a price-locked test Checkout Session from the protected hold and r
   db.status = 'confirmed';
   const status = await post(handler, { action: 'status', session_id: 'cs_test_fixture123' });
   assert.deepEqual(await status.json(), { ok: true, status: 'confirmed' });
+});
+
+test('logs safe diagnostics for checkout provider failures without exposing the error message', async () => {
+  const failures = [];
+  const { handler, stripe } = createHarness({
+    logger: { error: (message, details) => failures.push({ message, details }) },
+  });
+  stripe.checkout.sessions.create = async () => {
+    const error = new Error('Secret key and student@example.invalid were rejected');
+    error.type = 'StripeAuthenticationError';
+    error.code = 'api_key_invalid';
+    error.statusCode = 401;
+    error.requestId = 'req_fixture123';
+    throw error;
+  };
+
+  const response = await post(handler, { action: 'checkout', checkout_handle: handle });
+  assert.equal(response.status, 503);
+  assert.deepEqual(failures, [{
+    message: 'Lesson checkout operation failed',
+    details: {
+      operation: 'checkout',
+      name: 'Error',
+      type: 'StripeAuthenticationError',
+      code: 'api_key_invalid',
+      statusCode: 401,
+      requestId: 'req_fixture123',
+    },
+  }]);
+  assert.doesNotMatch(JSON.stringify(failures), /Secret key|student@example\.invalid/);
+});
+
+test('logs the protected RPC and HTTP status without exposing its response body', async () => {
+  const failures = [];
+  const handler = createLessonCheckoutHandler({
+    stripe: {},
+    env,
+    fetchImpl: async () => new Response('private database response', { status: 503 }),
+    logger: { error: (message, details) => failures.push({ message, details }) },
+  });
+
+  const response = await post(handler, { action: 'checkout', checkout_handle: handle });
+  assert.equal(response.status, 503);
+  assert.deepEqual(failures, [{
+    message: 'Lesson checkout operation failed',
+    details: {
+      operation: 'checkout',
+      name: 'SupabaseRpcError',
+      rpc: 'ashtra_lesson_checkout_details',
+      statusCode: 503,
+    },
+  }]);
+  assert.doesNotMatch(JSON.stringify(failures), /private database response/);
 });
 
 test('rejects other origins and invalid or expired handles before creating a session', async () => {

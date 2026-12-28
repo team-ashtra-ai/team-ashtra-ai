@@ -42,9 +42,16 @@ The scheduler dispatched one manually approved welcome to the authorised learner
 - The Pages Turnstile verifier returned HTTP 204 to a read-only HEAD probe. The direct Supabase `TURNSTILE_SECRET_KEY` name was absent; a valid challenge and real intake submission remain unverified.
 - `npm test` passed. Under Node 24.22.3, all 64 school tests and `npm run build:pages` passed; the isolated build contained 1,619 public files. No account actions, form submissions, Stripe transactions, email deliveries or Google Calendar writes were performed.
 
+## Supervised sandbox checkout attempt · 28 December 2026
+
+- A synthetic English lesson request passed Turnstile and intake with HTTP 202. The subsequent `lesson-checkout` request returned HTTP 503 twice. No Checkout URL, payment, webhook settlement, credit grant or calendar event was confirmed. The Edge request logs showed a function error, while application logs contained no actionable detail.
+- The public sandbox gate was restored to `false` after the attempt. Any accepted test hold is not a confirmed booking and expires automatically.
+- Release 33 adds allow-listed Stripe/RPC error diagnostics without logging error messages, response bodies, credentials or learner data. The bilingual contact form now identifies sandbox-only requests, and a fresh Turnstile proof no longer clears the checkout failure message.
+- The release 33 source tests pass; a supervised retry is still required after deploying the diagnostic function. Keep the sandbox gate off outside that acceptance.
+
 ### Next executable work and founder dependencies
 
-1. In the dedicated Stripe test account, verify the account mode and the `lesson-checkout` destination for all six required events. Only after that is confirmed, enable test checkout for a supervised synthetic learner, complete a sandbox purchase and verify signed settlement, credit allocation and reconciliation. Keep the public test gate off outside supervised acceptance.
+1. Deploy release 33 and inspect its sanitized checkout diagnostic after a supervised synthetic retry. If Stripe reports invalid credentials or permissions, resolve that in the dedicated test account; verify the account mode and `lesson-checkout` destination for all six required events before accepting sandbox settlement. Keep the public test gate off outside supervised acceptance.
 2. Obtain the Portuguese teacher's real, founder-approved identity, qualifications, contact address and availability through the secure administration workflow. Do not invent a person or publish immediate-purchase availability before calendar acceptance.
 3. Confirm the lesson and package prices, duration, cancellation/refund terms and tax/invoicing policy for each school. Live payment activation remains blocked until those terms and a separate explicit financial authorisation are confirmed, and the connected sandbox lifecycle has passed.
 

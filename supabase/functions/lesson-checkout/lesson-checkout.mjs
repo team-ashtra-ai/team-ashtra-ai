@@ -27,7 +27,30 @@ function reply(status, body, origin = '') {
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, now = () => Date.now(), cryptoProvider, syncCalendar = async () => {} }) {
+function safeFailureDetails(error) {
+  if (!error || typeof error !== 'object') return { thrownType: typeof error };
+  const details = {};
+  for (const property of ['name', 'type', 'code', 'rpc']) {
+    const value = error[property];
+    if (typeof value === 'string' && /^[A-Za-z0-9_.-]{1,80}$/.test(value))
+      details[property] = value;
+  }
+  if (Number.isInteger(error.statusCode) && error.statusCode >= 100 && error.statusCode <= 599)
+    details.statusCode = error.statusCode;
+  if (typeof error.requestId === 'string' && /^req_[A-Za-z0-9]+$/.test(error.requestId))
+    details.requestId = error.requestId;
+  return details;
+}
+
+export function createLessonCheckoutHandler({
+  stripe,
+  env,
+  fetchImpl = fetch,
+  now = () => Date.now(),
+  cryptoProvider,
+  syncCalendar = async () => {},
+  logger = console,
+}) {
   const endpoint = env?.SUPABASE_URL || '';
   const serviceKey = env?.ASHTRA_SUPABASE_SECRET_KEY || '';
   const testBookingEnabled = env?.ASHTRA_STRIPE_TEST_BOOKING_ENABLED === 'true';
@@ -46,7 +69,13 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
       body: JSON.stringify(params),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!response.ok) throw new Error('Protected lesson RPC failed');
+    if (!response.ok) {
+      const error = new Error('Protected lesson RPC failed');
+      error.name = 'SupabaseRpcError';
+      error.rpc = name;
+      error.statusCode = response.status;
+      throw error;
+    }
     return response.json();
   }
 
@@ -314,7 +343,13 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
         return reply(400, { ok: false });
       }
       try { return reply(200, { result: await receive(event) }); }
-      catch { return reply(503, { ok: false }); }
+      catch (error) {
+        logger.error('Lesson checkout operation failed', {
+          operation: 'webhook',
+          ...safeFailureDetails(error),
+        });
+        return reply(503, { ok: false });
+      }
     }
 
     if (!ORIGINS.has(origin)) return reply(403, { ok: false });
@@ -349,7 +384,11 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
         request.headers.get('Authorization'));
       if (body.action === 'checkout') return await checkout(body.checkout_handle, origin, body.language);
       return reply(400, { ok: false }, origin);
-    } catch {
+    } catch (error) {
+      logger.error('Lesson checkout operation failed', {
+        operation: body.action,
+        ...safeFailureDetails(error),
+      });
       return reply(503, { ok: false }, origin);
     }
   };

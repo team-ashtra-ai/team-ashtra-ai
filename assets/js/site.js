@@ -1682,6 +1682,13 @@
     const result = by('request-result'),
       send = by('confirm-request'),
       edit = by('edit-request');
+    const testCheckoutNote = by('test-checkout-note');
+    if (testCheckoutNote) {
+      testCheckoutNote.textContent = text(
+        'Test-only checkout: this sandbox test uses synthetic details. It will not charge a real card or book a real lesson.',
+        'Checkout exclusivamente de teste: este teste de sandbox usa dados sintéticos. Não haverá cobrança real nem agendamento de uma aula.',
+      );
+    }
     const { intent, service, units, goal, full, email, privacy, accurate, day, hour, alternative } = fields;
     const newsLabel = document.createElement('label');
     newsLabel.className = 'check';
@@ -1753,6 +1760,11 @@
     const requestedTeacher = params.get('teacher') || '';
     const requestedTeacherId = params.get('teacher-id') || '';
     const requestedLessonStart = params.get('lesson-start') || '';
+    const testCheckout =
+      params.get('checkout') === 'test' &&
+      requestedTeacher === 'ashlyn' &&
+      !!requestedTeacherId &&
+      !!requestedLessonStart;
     let zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const preferred = params.get('zone');
     if (preferred && (preferred === 'UTC' || Intl.supportedValuesOf?.('timeZone').includes(preferred))) zone = preferred;
@@ -1816,6 +1828,7 @@
     }
     function update() {
       const schedule = intent.value === 'lesson';
+      if (testCheckoutNote) testCheckoutNote.hidden = !(testCheckout && schedule);
       by('preferences').hidden = by('preferences').disabled = !schedule;
       day.disabled = hour.disabled = !schedule;
       day.required = schedule && (intent.value === 'lesson' || !!hour.value);
@@ -1955,7 +1968,7 @@
       retry.hidden = !!value || busy;
       proof = value;
       send.disabled = busy || !proof;
-      if (!busy && value) result.textContent = '';
+      if (!busy && value && result.dataset.status !== 'error') result.textContent = '';
     }
     function resetProof() {
       verified('');
@@ -2096,6 +2109,7 @@
       review.hidden = true;
       form.hidden = false;
       result.textContent = '';
+      delete result.dataset.status;
       intent.focus();
     };
     send.onclick = async () => {
