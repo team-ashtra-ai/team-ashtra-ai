@@ -144,6 +144,43 @@ test('keeps the public test booking path off by default even with valid test Str
   assert.deepEqual(await response.json(), { configured: false });
 });
 
+test('accepts signed sandbox webhooks while public test booking remains disabled', async () => {
+  let signatureChecks = 0;
+  let databaseCalls = 0;
+  const event = {
+    id: 'evt_orphanfixture123',
+    type: 'checkout.session.expired',
+    livemode: false,
+    data: { object: { id: 'cs_test_orphanfixture123', metadata: {} } },
+  };
+  const handler = createLessonCheckoutHandler({
+    stripe: {
+      webhooks: {
+        constructEventAsync: async (raw, signature, secret) => {
+          signatureChecks++;
+          if (signature !== 'signature-fixture' || secret !== env.ASHTRA_STRIPE_TEST_SIGNING_SECRET)
+            throw new Error('signature');
+          return JSON.parse(raw);
+        },
+      },
+    },
+    env: { ...env, ASHTRA_STRIPE_TEST_BOOKING_ENABLED: 'false' },
+    fetchImpl: async () => {
+      databaseCalls++;
+      throw new Error('An unmatched expiry event must not touch the database');
+    },
+  });
+  const response = await handler(new Request('https://project.supabase.co/functions/v1/lesson-checkout', {
+    method: 'POST',
+    headers: { 'stripe-signature': 'signature-fixture' },
+    body: JSON.stringify(event),
+  }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { result: 'ignored' });
+  assert.equal(signatureChecks, 1);
+  assert.equal(databaseCalls, 0);
+});
+
 test('creates a price-locked test Checkout Session from the protected hold and reuses it', async () => {
   const { db, handler } = createHarness();
   const first = await post(handler, { action: 'checkout', checkout_handle: handle, price_cents: 1 });

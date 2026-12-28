@@ -113,25 +113,29 @@ export async function queryFreeBusy({ accessToken, calendarId, timeMin, timeMax,
   });
 }
 
-export function lessonEventId(lessonId) {
+export function lessonEventId(lessonId, testOnly = false) {
   const id = required(lessonId, 'lessonId').replaceAll('-', '').toLowerCase();
   if (!/^[0-9a-f]{32}$/.test(id)) throw new TypeError('lessonId must be a UUID');
-  return `a${id}`;
+  return `${testOnly ? 't' : 'a'}${id}`;
 }
 
-export function lessonEvent({ lessonId, startsAt, endsAt, studentEmail, programme, timezone = 'America/Sao_Paulo' }) {
+export function lessonEvent({ lessonId, startsAt, endsAt, studentEmail, programme, timezone = 'America/Sao_Paulo', testOnly = false }) {
   const start = Date.parse(startsAt), end = Date.parse(endsAt);
   if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end || end - start !== 3600000)
     throw new TypeError('A lesson event must have a valid 60-minute time');
-  const email = required(studentEmail, 'studentEmail').toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new TypeError('studentEmail is invalid');
+  let attendees;
+  if (!testOnly) {
+    const email = required(studentEmail, 'studentEmail').toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new TypeError('studentEmail is invalid');
+    attendees = [{ email }];
+  }
   return {
-    id: lessonEventId(lessonId),
-    summary: 'ASH-TRA lesson',
-    description: `Programme: ${required(programme, 'programme')}\nReference: ${lessonId}`,
+    id: lessonEventId(lessonId, testOnly),
+    summary: testOnly ? '[TEST ONLY] ASH-TRA sandbox lesson' : 'ASH-TRA lesson',
+    description: `${testOnly ? 'TEST ONLY - no customer entitlement or live lesson.\n' : ''}Programme: ${required(programme, 'programme')}\nReference: ${lessonId}`,
     start: { dateTime: new Date(start).toISOString(), timeZone: timezone },
     end: { dateTime: new Date(end).toISOString(), timeZone: timezone },
-    attendees: [{ email }],
+    ...(attendees ? { attendees } : {}),
     guestsCanModify: false,
     guestsCanInviteOthers: false,
     guestsCanSeeOtherGuests: false,
@@ -139,20 +143,20 @@ export function lessonEvent({ lessonId, startsAt, endsAt, studentEmail, programm
   };
 }
 
-export function insertLessonEvent({ accessToken, calendarId, event, fetchImpl = fetch }) {
-  return calendarRequest(`/calendars/${encodeURIComponent(required(calendarId, 'calendarId'))}/events?sendUpdates=all`, {
+export function insertLessonEvent({ accessToken, calendarId, event, testOnly = false, fetchImpl = fetch }) {
+  return calendarRequest(`/calendars/${encodeURIComponent(required(calendarId, 'calendarId'))}/events?sendUpdates=${testOnly ? 'none' : 'all'}`, {
     accessToken, method: 'POST', body: event, fetchImpl,
   });
 }
 
-export function patchLessonEvent({ accessToken, calendarId, eventId, event, fetchImpl = fetch }) {
-  return calendarRequest(`/calendars/${encodeURIComponent(required(calendarId, 'calendarId'))}/events/${encodeURIComponent(required(eventId, 'eventId'))}?sendUpdates=all`, {
+export function patchLessonEvent({ accessToken, calendarId, eventId, event, testOnly = false, fetchImpl = fetch }) {
+  return calendarRequest(`/calendars/${encodeURIComponent(required(calendarId, 'calendarId'))}/events/${encodeURIComponent(required(eventId, 'eventId'))}?sendUpdates=${testOnly ? 'none' : 'all'}`, {
     accessToken, method: 'PATCH', body: event, fetchImpl,
   });
 }
 
-export function deleteLessonEvent({ accessToken, calendarId, eventId, fetchImpl = fetch }) {
-  return calendarRequest(`/calendars/${encodeURIComponent(required(calendarId, 'calendarId'))}/events/${encodeURIComponent(required(eventId, 'eventId'))}?sendUpdates=all`, {
+export function deleteLessonEvent({ accessToken, calendarId, eventId, testOnly = false, fetchImpl = fetch }) {
+  return calendarRequest(`/calendars/${encodeURIComponent(required(calendarId, 'calendarId'))}/events/${encodeURIComponent(required(eventId, 'eventId'))}?sendUpdates=${testOnly ? 'none' : 'all'}`, {
     accessToken, method: 'DELETE', fetchImpl,
   });
 }

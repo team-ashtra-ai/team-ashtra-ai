@@ -1,7 +1,7 @@
 import { serviceKey, databaseHeaders } from '../_shared/credentials.mjs';
 import {
   buildAuthorizationUrl, exchangeAuthorizationCode, refreshGoogleAccessToken,
-  queryFreeBusy, lessonEvent, insertLessonEvent, patchLessonEvent, deleteLessonEvent,
+  queryFreeBusy, lessonEventId, lessonEvent, insertLessonEvent, patchLessonEvent, deleteLessonEvent,
 } from './calendar.mjs';
 
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (request: Request) => Promise<Response>): void };
@@ -22,6 +22,7 @@ const env = {
   clientSecret: Deno.env.get('GOOGLE_OAUTH_CLIENT_SECRET') || '',
   redirectUri: Deno.env.get('GOOGLE_CALENDAR_REDIRECT_URI') || '',
   calendarId: Deno.env.get('GOOGLE_CALENDAR_ID') || 'team.ashtra.ai@gmail.com',
+  sandboxCalendarId: Deno.env.get('GOOGLE_CALENDAR_SANDBOX_ID') || '',
   ownerEmail: Deno.env.get('GOOGLE_CALENDAR_OWNER_EMAIL') || 'team.ashtra.ai@gmail.com',
 };
 const allowedOrigins = new Set(['https://ash-tra.com', 'https://www.ash-tra.com']);
@@ -68,27 +69,32 @@ async function liveAccessToken() {
 async function syncLesson(input: Record<string, unknown>) {
   const lesson = await rpc('ashtra_google_calendar_private', { p_action: 'lesson_get', p_input: input });
   if (!lesson.lesson_id) return { synced: false, reason: 'lesson_not_found' };
-  if (lesson.test_only) return { synced: false, reason: 'test_lesson' };
+  if (typeof lesson.test_only !== 'boolean') throw new Error('Lesson environment is unavailable');
+  const testOnly = lesson.test_only;
+  if (testOnly && !env.sandboxCalendarId) throw new Error('Sandbox calendar is not configured');
+  if (lesson.provider_event_id && lesson.provider_event_id !== lessonEventId(lesson.lesson_id, testOnly))
+    throw new Error('Calendar event mapping mismatch');
   const access = await liveAccessToken();
+  const calendarId = testOnly ? env.sandboxCalendarId : access.calendarId;
   if (lesson.cancelled || lesson.status === 'cancelled') {
     if (lesson.provider_event_id) {
-      try { await deleteLessonEvent({ accessToken: access.token, calendarId: access.calendarId, eventId: lesson.provider_event_id }); }
+      try { await deleteLessonEvent({ accessToken: access.token, calendarId, eventId: lesson.provider_event_id, testOnly }); }
       catch (error) { if ((error as { status?: number }).status !== 404) throw error; }
     }
     await rpc('ashtra_google_calendar_private', { p_action: 'event_delete', p_input: { lesson_id: lesson.lesson_id } });
     return { synced: true, cancelled: true };
   }
-  if (lesson.status !== 'confirmed' || !lesson.student_email) return { synced: false, reason: 'lesson_not_confirmed' };
+  if (lesson.status !== 'confirmed' || (!testOnly && !lesson.student_email)) return { synced: false, reason: 'lesson_not_confirmed' };
   const event = lessonEvent({ lessonId: lesson.lesson_id, startsAt: lesson.starts_at, endsAt: lesson.ends_at,
-    studentEmail: lesson.student_email, programme: lesson.programme_key, timezone: lesson.teacher_timezone || 'America/Sao_Paulo' });
-  if (lesson.provider_event_id) await patchLessonEvent({ accessToken: access.token, calendarId: access.calendarId, eventId: lesson.provider_event_id, event });
+    studentEmail: lesson.student_email, programme: lesson.programme_key, timezone: lesson.teacher_timezone || 'America/Sao_Paulo', testOnly });
+  if (lesson.provider_event_id) await patchLessonEvent({ accessToken: access.token, calendarId, eventId: lesson.provider_event_id, event, testOnly });
   else {
-    try { await insertLessonEvent({ accessToken: access.token, calendarId: access.calendarId, event }); }
+    try { await insertLessonEvent({ accessToken: access.token, calendarId, event, testOnly }); }
     catch (error) {
       // Stable IDs make retries idempotent when Google accepted an insert but
       // the following database mapping write did not complete.
       if ((error as { status?: number }).status !== 409) throw error;
-      await patchLessonEvent({ accessToken: access.token, calendarId: access.calendarId, eventId: event.id, event });
+      await patchLessonEvent({ accessToken: access.token, calendarId, eventId: event.id, event, testOnly });
     }
   }
   await rpc('ashtra_google_calendar_private', { p_action: 'event_save', p_input: { lesson_id: lesson.lesson_id, provider_event_id: event.id, revision: lesson.revision } });

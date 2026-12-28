@@ -5,7 +5,7 @@ const api = 'https://school.example';
 const email = 'team.ashtra.ai@gmail.com';
 const callback = api + '/functions/v1/google-calendar/callback';
 
-async function calendarFixture(t, send) {
+async function calendarFixture(t, send, extraSettings = {}) {
   const saved = globalThis.fetch;
   let handle;
   const settings = {
@@ -14,6 +14,8 @@ async function calendarFixture(t, send) {
     SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: 'sb_publishable_fixture' }),
     GOOGLE_OAUTH_CLIENT_ID: 'client', GOOGLE_OAUTH_CLIENT_SECRET: 'fixture',
     GOOGLE_CALENDAR_REDIRECT_URI: callback,
+    GOOGLE_CALENDAR_SANDBOX_ID: 'sandbox@example.invalid',
+    ...extraSettings,
   };
   t.after(() => { globalThis.fetch = saved; delete globalThis.Deno; });
   globalThis.Deno = { env: { get: name => settings[name] }, serve: fn => { handle = fn; } };
@@ -111,4 +113,160 @@ test('admin connects with one-use state and the exact callback, rejects replay a
     partial = false;
   }
   assert.equal(saved,1);
+});
+
+test('test-only lesson sync uses only the sandbox calendar for create, reschedule and cancellation', async t => {
+  const lesson = {
+    lesson_id: 'b59cf157-0c4a-4ec9-a678-26900b2d9ca9',
+    revision: 1,
+    status: 'confirmed',
+    cancelled: false,
+    test_only: true,
+    starts_at: '2027-01-05T14:00:00.000Z',
+    ends_at: '2027-01-05T15:00:00.000Z',
+    student_email: 'student@example.invalid',
+    programme_key: 'IELTS preparation',
+    teacher_timezone: 'America/Sao_Paulo',
+    provider_event_id: null,
+  };
+  const calls = [];
+  const request = await calendarFixture(t, async (url, opts) => {
+    calls.push({ url, opts });
+    if (url.pathname.endsWith('/ashtra_google_calendar_private')) {
+      const { p_action: action, p_input: input } = JSON.parse(opts.body);
+      if (action === 'lesson_get') return Response.json(lesson);
+      if (action === 'connection_get') return Response.json({
+        access_token: 'access', refresh_token: 'refresh',
+        access_expires_at: new Date(Date.now() + 3600000).toISOString(),
+        calendar_id: 'production@example.invalid',
+      });
+      if (action === 'event_save') {
+        lesson.provider_event_id = input.provider_event_id;
+        return Response.json({ saved: true });
+      }
+      if (action === 'event_delete') {
+        lesson.provider_event_id = null;
+        return Response.json({ deleted: true });
+      }
+      throw new Error(`Unexpected private action: ${action}`);
+    }
+    if (url.hostname === 'www.googleapis.com') {
+      return opts.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json({ id: lesson.provider_event_id });
+    }
+    throw new Error('Unexpected external request');
+  });
+  const sync = () => request('?action=sync', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer sb_secret_fixture', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lesson_id: lesson.lesson_id }),
+  });
+
+  const created = await sync();
+  assert.equal(created.status, 200);
+  const createdBody = await created.json();
+  assert.equal(createdBody.event_id, 'tb59cf1570c4a4ec9a67826900b2d9ca9');
+
+  lesson.revision++;
+  lesson.starts_at = '2027-01-05T15:00:00.000Z';
+  lesson.ends_at = '2027-01-05T16:00:00.000Z';
+  assert.equal((await sync()).status, 200);
+
+  lesson.cancelled = true;
+  lesson.status = 'cancelled';
+  assert.equal((await sync()).status, 200);
+
+  const googleRequests = calls.filter(call => call.url.hostname === 'www.googleapis.com');
+  assert.deepEqual(googleRequests.map(call => call.opts.method), ['POST', 'PATCH', 'DELETE']);
+  assert.ok(googleRequests.every(call => call.url.pathname.includes(encodeURIComponent('sandbox@example.invalid'))));
+  assert.ok(googleRequests.every(call => call.url.searchParams.get('sendUpdates') === 'none'));
+  const event = JSON.parse(googleRequests[0].opts.body);
+  assert.equal(event.summary, '[TEST ONLY] ASH-TRA sandbox lesson');
+  assert.equal('attendees' in event, false);
+  assert.ok(!googleRequests.some(call => call.url.pathname.includes('production@example.invalid')));
+});
+
+test('test-only lesson sync fails closed without sandbox calendar configuration', async t => {
+  let externalRequests = 0;
+  const request = await calendarFixture(t, async url => {
+    if (url.pathname.endsWith('/ashtra_google_calendar_private'))
+      return Response.json({ lesson_id: 'lesson', test_only: true });
+    externalRequests++;
+    throw new Error('A test lesson must not reach any calendar without sandbox configuration');
+  }, { GOOGLE_CALENDAR_SANDBOX_ID: '' });
+  const result = await request('?action=sync', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer sb_secret_fixture', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lesson_id: 'lesson' }),
+  });
+  assert.equal(result.status, 502);
+  assert.deepEqual(await result.json(), { error: 'Calendar operation failed' });
+  assert.equal(externalRequests, 0);
+});
+
+test('ordinary lesson sync continues to use the production calendar and attendee updates', async t => {
+  const lesson = {
+    lesson_id: 'b59cf157-0c4a-4ec9-a678-26900b2d9ca9',
+    revision: 1,
+    status: 'confirmed',
+    cancelled: false,
+    test_only: false,
+    starts_at: '2027-01-05T14:00:00.000Z',
+    ends_at: '2027-01-05T15:00:00.000Z',
+    student_email: 'student@example.invalid',
+    programme_key: 'IELTS preparation',
+    teacher_timezone: 'America/Sao_Paulo',
+    provider_event_id: null,
+  };
+  let googleRequest;
+  const request = await calendarFixture(t, async (url, opts) => {
+    if (url.pathname.endsWith('/ashtra_google_calendar_private')) {
+      const { p_action: action } = JSON.parse(opts.body);
+      if (action === 'lesson_get') return Response.json(lesson);
+      if (action === 'connection_get') return Response.json({
+        access_token: 'access', refresh_token: 'refresh',
+        access_expires_at: new Date(Date.now() + 3600000).toISOString(),
+        calendar_id: 'production@example.invalid',
+      });
+      if (action === 'event_save') return Response.json({ saved: true });
+      throw new Error(`Unexpected private action: ${action}`);
+    }
+    if (url.hostname === 'www.googleapis.com') {
+      googleRequest = { url, opts };
+      return Response.json({ id: lesson.provider_event_id });
+    }
+    throw new Error('Unexpected external request');
+  });
+  const result = await request('?action=sync', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer sb_secret_fixture', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lesson_id: lesson.lesson_id }),
+  });
+  assert.equal(result.status, 200);
+  assert.equal((await result.json()).event_id, 'ab59cf1570c4a4ec9a67826900b2d9ca9');
+  assert.ok(googleRequest.url.pathname.includes(encodeURIComponent('production@example.invalid')));
+  assert.equal(googleRequest.url.searchParams.get('sendUpdates'), 'all');
+  assert.deepEqual(JSON.parse(googleRequest.opts.body).attendees, [{ email: lesson.student_email }]);
+});
+
+test('test-only event mapping cannot be used to touch the production calendar', async t => {
+  let googleRequests = 0;
+  const request = await calendarFixture(t, async (url, opts) => {
+    if (url.pathname.endsWith('/ashtra_google_calendar_private')) {
+      const { p_action: action } = JSON.parse(opts.body);
+      if (action === 'lesson_get') return Response.json({
+        lesson_id: 'b59cf157-0c4a-4ec9-a678-26900b2d9ca9', revision: 1, status: 'confirmed', cancelled: false,
+        test_only: true, provider_event_id: 'a' + 'b'.repeat(32),
+      });
+      throw new Error(`Unexpected private action: ${action}`);
+    }
+    googleRequests++;
+    throw new Error('Mismatched calendar event IDs must not reach Google');
+  });
+  const result = await request('?action=sync', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer sb_secret_fixture', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lesson_id: 'b59cf157-0c4a-4ec9-a678-26900b2d9ca9' }),
+  });
+  assert.equal(result.status, 502);
+  assert.equal(googleRequests, 0);
 });

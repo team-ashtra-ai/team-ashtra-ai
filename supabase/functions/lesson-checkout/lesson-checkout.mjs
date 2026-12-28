@@ -58,10 +58,11 @@ export function createLessonCheckoutHandler({
   const testBookingEnabled = env?.ASHTRA_STRIPE_TEST_BOOKING_ENABLED === 'true';
   const apiSecret = env?.ASHTRA_STRIPE_TEST_KEY || '';
   const signingSecret = env?.ASHTRA_STRIPE_TEST_SIGNING_SECRET || '';
-  const configured = Boolean(
-    testBookingEnabled && stripe && endpoint.startsWith('https://') && serviceKey &&
+  const webhookConfigured = Boolean(
+    stripe && endpoint.startsWith('https://') && serviceKey &&
     apiSecret.startsWith('sk_test_') && signingSecret.startsWith('whsec_'),
   );
+  const testCheckoutConfigured = testBookingEnabled && webhookConfigured;
 
   async function rpc(name, params) {
     const response = await fetchImpl(new URL(`/rest/v1/rpc/${name}`, endpoint), {
@@ -333,7 +334,7 @@ export function createLessonCheckoutHandler({
     const signature = request.headers.get('stripe-signature');
     if (signature) {
       if (request.method !== 'POST') return reply(405, { ok: false });
-      if (!configured) return reply(503, { configured: false });
+      if (!webhookConfigured) return reply(503, { configured: false });
       const length = Number(request.headers.get('Content-Length') || '0');
       if (length > MAX_BODY) return reply(413, { ok: false });
       const raw = await request.text();
@@ -367,8 +368,8 @@ export function createLessonCheckoutHandler({
     if (request.method !== 'POST') return reply(405, { ok: false }, origin);
     // Public UI gets one readiness bit. No key presence or provider details.
     if (new URL(request.url).searchParams.get('availability') === '1')
-      return reply(200, { enabled: configured && env.INTAKE_VERIFICATION_SET === 'true' }, origin);
-    if (!configured) return reply(503, { configured: false }, origin);
+      return reply(200, { enabled: testCheckoutConfigured && env.INTAKE_VERIFICATION_SET === 'true' }, origin);
+    if (!testCheckoutConfigured) return reply(503, { configured: false }, origin);
     if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json'))
       return reply(415, { ok: false }, origin);
     if (Number(request.headers.get('Content-Length') || '0') > MAX_BODY)

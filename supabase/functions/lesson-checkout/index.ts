@@ -27,7 +27,7 @@ const env = {
 const key = env.ASHTRA_STRIPE_TEST_KEY || "";
 if (env.ASHTRA_STRIPE_TEST_BOOKING_ENABLED !== "true" || !key.startsWith("sk_test_") ||
     !env.ASHTRA_STRIPE_TEST_SIGNING_SECRET?.startsWith("whsec_") || !env.ASHTRA_SUPABASE_SECRET_KEY) {
-  console.warn("Checkout unavailable", {
+  console.warn("Public test checkout unavailable", {
     disabled: env.ASHTRA_STRIPE_TEST_BOOKING_ENABLED !== "true",
     missingTestKey: !key.startsWith("sk_test_"),
     missingSigningKey: !env.ASHTRA_STRIPE_TEST_SIGNING_SECRET?.startsWith("whsec_"),

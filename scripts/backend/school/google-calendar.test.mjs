@@ -100,6 +100,15 @@ test('lesson event ids are stable and event details keep the event private to at
   assert.throws(() => lessonEvent({ ...base, endsAt: '2027-01-05T14:30:00Z' }), /60-minute/);
 });
 
+test('sandbox events are clearly marked, have isolated ids and never include attendees', () => {
+  const event = lessonEvent({ ...base, studentEmail: undefined, testOnly: true });
+  assert.equal(lessonEventId(base.lessonId, true), 'tb59cf1570c4a4ec9a67826900b2d9ca9');
+  assert.equal(event.id, lessonEventId(base.lessonId, true));
+  assert.equal(event.summary, '[TEST ONLY] ASH-TRA sandbox lesson');
+  assert.match(event.description, /^TEST ONLY - no customer entitlement or live lesson\./);
+  assert.equal('attendees' in event, false);
+});
+
 test('event create, reschedule and cancellation notify the calendar attendee', async () => {
   const requests = [];
   const fetchImpl = async (url, init) => {
@@ -113,4 +122,19 @@ test('event create, reschedule and cancellation notify the calendar attendee', a
   assert.deepEqual(requests.map(x => x.init.method), ['POST', 'PATCH', 'DELETE']);
   assert.ok(requests.every(x => x.url.includes('sendUpdates=all')));
   assert.ok(requests.every(x => x.init.headers.Authorization === 'Bearer access'));
+});
+
+test('sandbox create, reschedule and cancellation never send attendee updates', async () => {
+  const requests = [];
+  const fetchImpl = async (url, init) => {
+    requests.push({ url: String(url), init });
+    return init.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json({ id: 'event' });
+  };
+  const event = lessonEvent({ ...base, studentEmail: undefined, testOnly: true });
+  await insertLessonEvent({ accessToken: 'access', calendarId: 'sandbox@example.invalid', event, testOnly: true, fetchImpl });
+  await patchLessonEvent({ accessToken: 'access', calendarId: 'sandbox@example.invalid', eventId: event.id, event, testOnly: true, fetchImpl });
+  await deleteLessonEvent({ accessToken: 'access', calendarId: 'sandbox@example.invalid', eventId: event.id, testOnly: true, fetchImpl });
+  assert.deepEqual(requests.map(x => x.init.method), ['POST', 'PATCH', 'DELETE']);
+  assert.ok(requests.every(x => new URL(x.url).searchParams.get('sendUpdates') === 'none'));
+  assert.ok(requests.every(x => x.url.includes(encodeURIComponent('sandbox@example.invalid'))));
 });
