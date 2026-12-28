@@ -1,6 +1,7 @@
 // Run locally with Node 24. This command never uploads configuration.
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { verificationConfigured } from '../supabase/functions/_shared/turnstile.mjs';
 import { serviceKey } from '../supabase/functions/_shared/credentials.mjs';
 
 const project = 'girhytnjqizlklfpynkk';
@@ -36,7 +37,16 @@ if (!hosted) {
 } else {
   console.log('Hosted database credentials are supplied by the Edge runtime and may be omitted from the list.');
 }
-check('TURNSTILE_SECRET_KEY',/^\S{16,}$/);
+if (hosted && !keys.has('TURNSTILE_SECRET_KEY')) {
+  report('Cloudflare Pages Turnstile binding (presence only)', await verificationConfigured('https://' + project + '.supabase.co'));
+} else check('TURNSTILE_SECRET_KEY',/^\S{16,}$/);
+if (process.argv.includes('--live')) {
+  check('ASHTRA_STRIPE_LIVE_KEY',/^sk_live_\S+$/);
+  check('ASHTRA_STRIPE_LIVE_SIGNING_SECRET',/^whsec_\S+$/);
+  if (!hosted) report('Distinct webhook secrets',Boolean(env.ASHTRA_STRIPE_LIVE_SIGNING_SECRET &&
+    env.ASHTRA_STRIPE_LIVE_SIGNING_SECRET !== env.ASHTRA_STRIPE_TEST_SIGNING_SECRET));
+  console.log('Verify offers, enabled state and webhook delivery independently.');
+}
 check('ASHTRA_STRIPE_TEST_KEY',/^sk_test_\S+$/);
 check('ASHTRA_STRIPE_TEST_SIGNING_SECRET',/^whsec_\S+$/);
 if(!hosted) console.log(env.ASHTRA_STRIPE_TEST_BOOKING_ENABLED==='true' ? 'Test booking flag on' : 'Test booking flag off');

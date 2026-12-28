@@ -45,14 +45,20 @@ async function rpc(name: string, args: Record<string, unknown>) {
   if (!result.ok) throw new Error(`Supabase RPC ${name} failed (${result.status})`);
   return result.json();
 }
-async function userFrom(request: Request) {
+async function verifiedUser(request: Request) {
   const authorization = request.headers.get('authorization') || '';
-  if (!/^Bearer\s+\S+$/i.test(authorization)) return null;
+  if (authorization.length > 8192 || !/^Bearer\s+\S+$/i.test(authorization)) return null;
   const token = authorization.replace(/^Bearer\s+/i, '');
   const result = await fetch(`${env.url}/auth/v1/user`, { headers: { apikey: env.publicKey, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
   if (!result.ok) return null;
   const user = await result.json();
   if (!user?.id || !user.email_confirmed_at) return null;
+  return { id: user.id, token };
+}
+async function userFrom(request: Request) {
+  const user = await verifiedUser(request);
+  if (!user) return null;
+  const { token } = user;
   const adminResult = await fetch(`${env.url}/rest/v1/rpc/ashtra_school_is_admin`, { method: 'POST', headers: { apikey: env.publicKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) });
   return adminResult.ok && (await adminResult.json()) === true ? { id: user.id, token } : null;
 }
@@ -197,6 +203,28 @@ Deno.serve(async (request) => {
     if (action === 'availability' && request.method === 'GET')
       return await availability(url.searchParams, origin);
     if (request.method !== 'POST') return response({ error: 'Method not allowed' }, 405, origin);
+    if (action === 'check-slot') {
+      const user = await verifiedUser(request);
+      if (!user) return response({ error: 'Sign in required' }, 403, origin);
+      const raw = await request.text();
+      const input = raw.length <= 1024 ? JSON.parse(raw || '{}') : {};
+      if (!['english', 'portuguese'].includes(input?.school) ||
+          !/^[a-f0-9-]{36}$/i.test(input?.teacher || '') ||
+          !/^[a-z0-9-]{1,80}$/.test(input?.programme || '') ||
+          typeof input?.start !== 'string' || !(Date.parse(input.start) > Date.now()))
+        return response({ error: 'Invalid slot' }, 400, origin);
+      const check = await availability(new URLSearchParams({school:input.school, days:'28'}), origin);
+      const schedule = check.ok ? await check.json() : null;
+      const slot = schedule?.calendar_checked === true && schedule.slots.find(
+        (row: {teacher_id:string; programme_key:string; starts_at:string}) =>
+          row.teacher_id === input.teacher && row.programme_key === input.programme &&
+          Date.parse(row.starts_at) === Date.parse(input.start));
+      if (!slot) return response({ error: 'Choose a new time' }, 409, origin);
+      const proof = await rpc('ashtra_checked_slot', {
+        p_account:user.id, p_teacher:slot.teacher_id, p_programme:slot.programme_key, p_starts:slot.starts_at,
+      });
+      return response({proof}, 200, origin);
+    }
     if (action === 'connect') {
       const user = await userFrom(request);
       if (!user) return response({ error: 'Administrator access required' }, 403, origin);

@@ -389,6 +389,98 @@ begin
     or not public.ashtra_finish_calendar_job(target,2)
  then raise exception 'Calendar replay or stale finish'; end if;
 end $$;
+-- Exercise the gated contract only inside this disposable transaction.
+set local request.jwt.claim.role='authenticated';
+set local role authenticated;
+do $$ begin
+ if public.ashtra_school_desk('live_catalogue')->'teachers'<>'[]'::jsonb
+  or has_table_privilege('authenticated','ashtra_school.live_offers','insert')
+  or has_function_privilege('authenticated','public.ashtra_checked_slot(uuid,uuid,text,timestamptz)','execute')
+  or has_function_privilege('authenticated','public.ashtra_live_pack_checkout(text,uuid,text,integer,text)','execute')
+ then raise exception 'Open by default'; end if;
+end $$;
+reset role;
+insert into ashtra_school.live_offers values('10000000-0000-4000-8000-000000000001',1,2500,'fixture-v1',true);
+update auth.users set last_sign_in_at=clock_timestamp() where id='90000000-0000-4000-8000-000000000073';
+set local role authenticated;
+do $$
+declare tutor uuid:='10000000-0000-4000-8000-000000000001'; req jsonb; answer jsonb; chosen timestamptz;
+begin
+ if public.ashtra_school_desk('live_catalogue')#>>'{teachers,0,prices,0,terms}' is distinct from 'fixture-v1'
+ then raise exception 'Missing approved offer'; end if;
+ req:=jsonb_build_object('key',gen_random_uuid(),'teacher',tutor,'quantity',1,'total',2500,'terms','fixture-v1');
+ begin
+   perform public.ashtra_school_desk('live_order',req);
+   raise exception 'Missing consent accepted';
+ exception when invalid_parameter_value then null; end;
+ req:=req||'{"accepted":true}'::jsonb;
+ begin
+   perform public.ashtra_school_desk('live_order',req||'{"total":1}'::jsonb);
+   raise exception 'Invalid quote accepted';
+ exception when invalid_parameter_value then null; end;
+ answer:=public.ashtra_school_desk('live_order',req);
+ if answer->>'test' is distinct from 'false' or answer is distinct from public.ashtra_school_desk('live_order',req)
+ then raise exception 'Order mode or retry'; end if;
+ perform set_config('desk.offer',answer->>'order',true);
+ select min(s.starts_at) into chosen from public.ashtra_lesson_availability('english',current_date+15,7) s
+   where s.teacher_id=tutor and s.programme_key='synthetic-general';
+ perform set_config('desk.slot',chosen::text,true);
+end $$;
+reset role;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $$
+declare o uuid:=current_setting('desk.offer')::uuid;
+begin
+ begin
+   perform public.ashtra_pack_checkout('details',o);
+   raise exception 'Mixed modes';
+ exception when insufficient_privilege then null; end;
+ begin
+   perform public.ashtra_live_pack_checkout('bind',o,'cs_test_invalid',2500);
+   raise exception 'Accepted sandbox';
+ exception when raise_exception then if sqlerrm<>'Order mismatch' then raise; end if; end;
+ if public.ashtra_live_pack_checkout('details',o)->>'total' is distinct from '2500'
+   or public.ashtra_live_pack_checkout('bind',o,'cs_live_fixture',2500)<>'"bound"'::jsonb
+   or public.ashtra_live_pack_checkout('settle',o,'cs_live_fixture',2500,'evt_fixture')<>'"confirmed"'::jsonb
+   or public.ashtra_live_pack_checkout('settle',o,'cs_live_fixture',2500,'evt_retry')<>'"confirmed"'::jsonb
+ then raise exception 'Settlement'; end if;
+ perform set_config('desk.proof',public.ashtra_checked_slot('90000000-0000-4000-8000-000000000072',
+   '10000000-0000-4000-8000-000000000001','synthetic-general',current_setting('desk.slot')::timestamptz),true);
+end $$;
+reset role;
+set local request.jwt.claim.role='authenticated';
+set local role authenticated;
+do $$
+declare o uuid:=current_setting('desk.offer')::uuid; req jsonb; lesson jsonb;
+begin
+ req:=jsonb_build_object('id',o,'key',gen_random_uuid(),'programme','synthetic-general','start',current_setting('desk.slot'));
+ begin
+   perform public.ashtra_school_desk('redeem',req);
+   raise exception 'Missing calendar check';
+ exception when insufficient_privilege then null; end;
+ req:=req||jsonb_build_object('proof',current_setting('desk.proof'));
+ perform public.ashtra_school_desk('redeem',req);
+ perform public.ashtra_school_desk('redeem',req);
+ select l into strict lesson from jsonb_array_elements(public.ashtra_school_desk('overview')->'lessons') l where l->>'test'='false';
+ perform public.ashtra_school_desk('cancel',jsonb_build_object('id',lesson->>'id','revision',1,'reason','Synthetic restoration'));
+ begin
+   perform public.ashtra_school_desk('redeem',req||jsonb_build_object('key',gen_random_uuid()));
+   raise exception 'Replayed calendar check';
+ exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set local request.jwt.claim.role='service_role';
+do $$
+declare o uuid:=current_setting('desk.offer')::uuid;
+begin
+ if (select sum(delta) from ashtra_school.credit_events where purchase=o)<>1
+    or (select count(*) from ashtra_school.credit_events where purchase=o)<>3
+    or public.ashtra_live_exception('evt_refundFixture','cs_live_fixture','refunded',2500,2500)<>'recorded'
+    or public.ashtra_live_exception('evt_refundFixture','cs_live_fixture','refunded',2500,2500)<>'duplicate'
+ then raise exception 'Invalid refund or credit journal'; end if;
+ if not ashtra_school.payment_review('cs_live_fixture') then raise exception 'Refund still spendable'; end if;
+end $$;
 rollback;
 
 begin;

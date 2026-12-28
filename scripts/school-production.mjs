@@ -178,6 +178,16 @@ check('Campus checkout preflight', async () => {
     headers.every(h=>allowed.includes(h)), 'Campus checkout headers blocked');
   return 'signed-in Campus request headers permitted';
 });
+check('Live package sales', async () => {
+  const url = api + '/functions/v1/lesson-checkout?availability=1&scope=package&mode=live';
+  const state = await (await probe(url, 200, 'POST')).json();
+  requireCheck(state.live === true && typeof state.enabled === 'boolean','live mode could not be distinguished');
+  return state.enabled ? 'enabled, settlement requires a separate check' : 'REVIEW live sales disabled';
+});
+check('Slot verification requires a signed-in account', async () => {
+  await probe(calendar + '?action=check-slot', 403, 'POST');
+  return 'anonymous request denied';
+});
 check('Sandbox checkout', async () => {
   const [publicResponse, campusResponse] = await Promise.all([
     probe(api + '/functions/v1/lesson-checkout?availability=1', 200, 'POST'),
