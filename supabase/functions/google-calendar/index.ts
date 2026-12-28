@@ -94,7 +94,7 @@ async function syncLesson(input: Record<string, unknown>) {
     const attendees = stored?.attendees || [];
     const correctAudience = testOnly ? attendees.length === 0 :
       attendees.some((item: {email?:string})=>item.email?.toLowerCase()===lesson.student_email?.toLowerCase());
-    return {synced: stored?.id===lesson.provider_event_id && stored.status==='confirmed' && correctAudience &&
+    return {meet:stored?.hangoutLink, synced: stored?.id===lesson.provider_event_id && stored.status==='confirmed' && correctAudience &&
       Date.parse(stored.start?.dateTime)===Date.parse(lesson.starts_at) &&
       Date.parse(stored.end?.dateTime)===Date.parse(lesson.ends_at)};
   }
@@ -268,7 +268,9 @@ Deno.serve(async (request) => {
       if (!input?.lesson_id || typeof input.test_only!=='boolean' || !Number.isInteger(input.revision))
         return response({ok:false},400,origin);
       const result = await syncLesson({lesson_id:input.lesson_id,revision:input.revision,test_only:input.test_only,audit:true});
-      return response({matched:result.synced===true});
+      return response({matched:result.synced===true,
+        ...(input.include_meet===true && input.test_only===false && result.synced===true && 'meet' in result
+          ? {meet:result.meet} : {})});
     }
     if (action === 'sync') {
       const internal = request.headers.get('authorization') === `Bearer ${env.key}`;

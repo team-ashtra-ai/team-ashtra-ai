@@ -155,3 +155,20 @@ test('receipts and refunds must have explicit production provenance and transact
     assert.equal(canDeliverMessage({...approved,template_key,status:'draft'}),false);
   }
 });
+
+test('only a current live invitation or reminder can include a verified Meet link',async()=>{
+  const {meetForNotice}=await import('../../../supabase/functions/send-approved-email/policy.mjs');
+  const event={matched:true,meet:'https://meet.google.com/abc-defg-hij'};
+  const payload={kind:'invitation',audience:'learner',test_only:false,revision:2,school_lesson:'fixture'};
+  const check=(overrides,lookup)=>meetForNotice({...approved,payload:{...payload,...overrides}},lookup);
+  for(const kind of ['invitation','day','hour','ten','moved'])
+    for(const audience of ['teacher','learner'])
+      assert.ok((await check({kind,audience},async p=>p.revision===2&&p.include_meet?event:null)).includes(event.meet));
+  let reads=0;
+  for(const change of [{test_only:true},{kind:'cancelled'},{kind:'feedback'},{kind:'submission'}])
+    assert.equal(await check(change,async()=>{reads++;return event;}),'');
+  assert.equal(reads,0);
+  for(const result of [null,{...event,matched:false},{...event,meet:event.meet+'.example.org'}])
+    assert.equal(await check({},async()=>result),'');
+  assert.equal(await check({},async()=>{throw Error('pending')}),'');
+});

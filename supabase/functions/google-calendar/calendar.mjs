@@ -144,13 +144,15 @@ export function lessonEvent({ lessonId, startsAt, endsAt, studentEmail, programm
 }
 
 export function insertLessonEvent({ accessToken, calendarId, event, testOnly = false, fetchImpl = fetch }) {
-  return calendarRequest(`/calendars/${encodeURIComponent(required(calendarId, 'calendarId'))}/events?sendUpdates=${testOnly ? 'none' : 'all'}`, {
-    accessToken, method: 'POST', body: event, fetchImpl,
+  return calendarRequest(`/calendars/${encodeURIComponent(required(calendarId, 'calendarId'))}/events?conferenceDataVersion=1&sendUpdates=${testOnly ? 'none' : 'all'}`, {
+    accessToken, method: 'POST', body: { ...event, conferenceData: { createRequest: {
+      requestId: crypto.randomUUID(), conferenceSolutionKey: { type: 'hangoutsMeet' },
+    } } }, fetchImpl,
   });
 }
 
 export function patchLessonEvent({ accessToken, calendarId, eventId, event, testOnly = false, fetchImpl = fetch }) {
-  return calendarRequest(`/calendars/${encodeURIComponent(required(calendarId, 'calendarId'))}/events/${encodeURIComponent(required(eventId, 'eventId'))}?sendUpdates=${testOnly ? 'none' : 'all'}`, {
+  return calendarRequest(`/calendars/${encodeURIComponent(required(calendarId, 'calendarId'))}/events/${encodeURIComponent(required(eventId, 'eventId'))}?conferenceDataVersion=1&sendUpdates=${testOnly ? 'none' : 'all'}`, {
     accessToken, method: 'PATCH', body: event, fetchImpl,
   });
 }
@@ -162,7 +164,7 @@ export function deleteLessonEvent({ accessToken, calendarId, eventId, testOnly =
 }
 
 export async function readLessonEvent({ accessToken, calendarId, eventId, fetchImpl = fetch }) {
-  const fields = 'id,status,start,end,attendees(email)';
+  const fields = 'id,status,start,end,attendees(email),hangoutLink';
   return calendarRequest('/calendars/' + encodeURIComponent(required(calendarId,'calendarId')) +
     '/events/' + encodeURIComponent(required(eventId,'eventId')) + '?fields=' + encodeURIComponent(fields),
     { accessToken, fetchImpl });

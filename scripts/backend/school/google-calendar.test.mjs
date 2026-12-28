@@ -138,3 +138,20 @@ test('sandbox create, reschedule and cancellation never send attendee updates', 
   assert.ok(requests.every(x => new URL(x.url).searchParams.get('sendUpdates') === 'none'));
   assert.ok(requests.every(x => x.url.includes(encodeURIComponent('sandbox@example.invalid'))));
 });
+
+test('each lesson requests a new Meet conference and a move preserves the existing room',async()=>{
+  const calls=[];
+  const fetchImpl=async(url,init)=>{
+    assert.equal(new URL(url).searchParams.get('conferenceDataVersion'),'1');
+    calls.push(JSON.parse(init.body));
+    return Response.json({id:'fixture'});
+  };
+  const options={accessToken:'fixture',calendarId:'fixture',event:lessonEvent(base),fetchImpl};
+  await insertLessonEvent(options);
+  await insertLessonEvent({...options,event:lessonEvent({...base,testOnly:true}),testOnly:true});
+  await patchLessonEvent({...options,eventId:options.event.id});
+  const [a,b]=calls.map(c=>c.conferenceData?.createRequest);
+  assert.equal(a.conferenceSolutionKey.type,'hangoutsMeet');
+  assert.notEqual(a.requestId,b.requestId);
+  assert.equal(calls[2].conferenceData,undefined);
+});
