@@ -4,13 +4,13 @@ Updated 28 December 2026. Use this file for operational handover. The Project 00
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
-## Current production state · Release 42 recheck
+## Current production state · Release 43 recheck
 
-- Local `main`, `origin/main` and `HEAD` are at `02c1418c`; the checkout was clean before the current Release 43 sandbox-gate work. Cloudflare Pages serves `ashtra-static-20261228-42` from that release with 448 routes in English and Brazilian Portuguese.
+- Commit `a08d1a5929e0310a110829beec41cff837a609e9` is on `main`. Cloudflare Pages deployment `55770240-dd04-4c73-8560-3beb4a0acab5` is active from that commit and `https://ash-tra.com/release.json` serves `ashtra-static-20261228-43` with 448 routes in English and Brazilian Portuguese.
 - The hosted migration ledger matches the 38 repository migrations. All six school Edge Functions are active. Their deployed versions do not prove source-hash parity.
 - The controlled learner is verified, enabled and already has a saved profile. The Portuguese Teacher 1 record has the approved weekday schedule, rate and programmes and is now linked to a verified, enabled staff account; the invitation was consumed. The record remains inactive and unpublished until the teacher confirms Campus access and real teaching coverage.
 - The Stripe sandbox webhook destination is configured for the six required event types, and a signed expiry event has returned HTTP 200. No successful paid order, credit allocation, booking, sandbox calendar event, booking email or live classroom session has been verified. Live payment is disabled.
-- Release 43 locally separates the authenticated Campus package test path from public Turnstile checkout and caps either test gate at 15 minutes. The full build, 74 school tests, PostgreSQL 17 acceptance and requested synthetic browser suites passed; the code is not deployed yet. Supabase hosted-name inspection found the Turnstile secret absent. Do not enable either test gate outside a supervised attempt.
+- Supabase `lesson-checkout` v42 is active. Its separate public and authenticated Campus package gates are both verified disabled; the package gate requires an owner-bound order and expires after at most 15 minutes. `npm run school:production` matched all six public modules and passed 41 probes with zero technical failures and one review (Portuguese remains unpublished). Hosted inspection confirms the Stripe test credential names but not the Supabase `TURNSTILE_SECRET_KEY`; public intake delivery remains unverified. Do not enable either test gate outside a supervised attempt.
 
 ## Release 32 · Verified access and scheduled delivery
 
