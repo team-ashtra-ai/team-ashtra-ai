@@ -6,7 +6,7 @@ The current 23-stage student journey register is [ASH-TRA Student Lifecycle Back
 
 ## Current production state · Release 43 recheck
 
-- Commit `a08d1a5929e0310a110829beec41cff837a609e9` is on `main`. Cloudflare Pages deployment `55770240-dd04-4c73-8560-3beb4a0acab5` is active from that commit and `https://ash-tra.com/release.json` serves `ashtra-static-20261228-43` with 448 routes in English and Brazilian Portuguese.
+- Commit `a08d1a5929e0310a110829beec41cff837a609e9` is on `main`. Cloudflare Pages deployment `55770240-dd04-4c73-8560-3beb4a0acab5` succeeded from that commit and `https://ash-tra.com/release.json` serves `ashtra-static-20261228-43` with 448 routes in English and Brazilian Portuguese.
 - The hosted migration ledger matches the 38 repository migrations. All six school Edge Functions are active. Their deployed versions do not prove source-hash parity.
 - The controlled learner is verified, enabled and already has a saved profile. The Portuguese Teacher 1 record has the approved weekday schedule, rate and programmes and is now linked to a verified, enabled staff account; the invitation was consumed. The record remains inactive and unpublished until the teacher confirms Campus access and real teaching coverage.
 - The Stripe sandbox webhook destination is configured for the six required event types, and a signed expiry event has returned HTTP 200. No successful paid order, credit allocation, booking, sandbox calendar event, booking email or live classroom session has been verified. Live payment is disabled.
