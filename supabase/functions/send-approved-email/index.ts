@@ -144,7 +144,7 @@ Deno.serve(async (request: Request) => {
       return output(200, { ok: true, message_id: id, event: event.last_event }, origin);
     }
     if (msg?.id !== id || msg?.provider_message_id || !canDeliverMessage(msg) ||
-        (scheduled && !["campus_welcome", "lesson_confirmation"].includes(msg.template_key)))
+        (scheduled && !["campus_welcome", "lesson_confirmation", "package_payment", "package_refund"].includes(msg.template_key)))
       return output(409, { error: "Message has not been approved for transactional delivery" }, origin);
     const subject = msg.payload?.subject, text = msg.payload?.text;
     if (typeof subject !== "string" || !subject.trim() || subject.length > 250 ||
@@ -156,7 +156,7 @@ Deno.serve(async (request: Request) => {
     const attachment = msg.template_key === "lesson_confirmation"
       ? calendarAttachment(msg.payload,Date.parse(msg.approved_at!)) : null;
     const privateLink = /#(?:join|claim|confirm|unsubscribe)=/i.test(text)
-      || ["campus_welcome", "lesson_confirmation", "package_renewal", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
+      || ["campus_welcome", "lesson_confirmation", "package_payment", "package_refund", "package_renewal", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
 
     // Atomic compare-and-set ensures two workers cannot claim the same approved record.
     const claimed = await fetch(url + "&status=eq.approved&provider_message_id=is.null&select=id", {

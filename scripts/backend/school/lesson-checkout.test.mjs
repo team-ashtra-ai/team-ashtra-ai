@@ -598,3 +598,40 @@ test('live packages require separate secrets, active terms, ownership and a matc
   assert.equal(refunded.length,0);
   assert.ok(!db.calls.some(([name])=>name==='ashtra_pack_checkout'));
 });
+
+test('provider check reads a single ticket-bound purchase without replaying settlement or leaking provider data',async()=>{
+  const saved=[];
+  let claimed=false;
+  const ticket='a'.repeat(64);
+  const metadata={ashtra_product:'pack',ashtra_lesson_handle:handle};
+  const stripe={checkout:{sessions:{retrieve:async id=>({
+    id,livemode:false,amount_total:2500,currency:'usd',status:'complete',payment_status:'paid',
+    mode:'payment',client_reference_id:handle,metadata,payment_intent:{
+      amount_received:2500,livemode:false,metadata,currency:'usd',status:'succeeded',latest_charge:{
+        amount_captured:2500,amount_refunded:0,paid:true,livemode:false,currency:'usd',disputed:false}}})}}};
+  const handler=createLessonCheckoutHandler({stripe,env,fetchImpl:async(url,options)=>{
+    const args=JSON.parse(options.body);
+    if(url.pathname.endsWith('/ashtra_claim_purchase_check')){
+      assert.equal(args.p_test,true);
+      assert.match(args.p_digest,/^[0-9a-f]{64}$/);
+      assert.notEqual(args.p_digest,ticket);
+      if(claimed)return Response.json({});
+      claimed=true;
+      return Response.json({order:handle,attempt:handle,valid:true,session:'cs_test_order',amount:2500,booking:{lesson_id:handle}});
+    }
+    if(url.pathname.endsWith('/google-calendar')){
+      assert.equal(url.search,'?action=verify-event');
+      return Response.json({matched:true});
+    }
+    assert.ok(url.pathname.endsWith('/ashtra_finish_purchase_check'));
+    saved.push(args);
+    return Response.json(true);
+  }});
+  const run=headers=>handler(new Request('https://school.example/?audit=1',{method:'POST',headers:{
+    authorization:'Bearer audit_'+ticket,...headers}}));
+  assert.equal((await run({Origin:'https://ash-tra.com'})).status,403);
+  assert.equal((await run({authorization:'Bearer random'})).status,403);
+  assert.deepEqual(await (await run()).json(),{ok:true});
+  assert.equal((await run()).status,403);
+  assert.deepEqual(saved,[{p_attempt:handle,p_payment:'matched',p_calendar:'matched'}]);
+});

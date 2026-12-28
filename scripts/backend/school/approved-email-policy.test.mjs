@@ -145,3 +145,12 @@ test('scheduled notices use a single server-selected message and reject other ro
   assert.equal(messages[0].bcc,undefined);
   assert.ok(messages[0].html.includes('href="https://ash-tra.com/campus/"'));
 });
+
+test('receipts and refunds must have explicit production provenance and transactional approval',()=>{
+  for (const template_key of ['package_payment','package_refund']) {
+    assert.equal(canDeliverMessage({...approved,template_key}),true);
+    for (const payload of [{},{test_only:true},{test_only:'false'}])
+      assert.equal(canDeliverMessage({...approved,template_key,payload}),false);
+    assert.equal(canDeliverMessage({...approved,template_key,status:'draft'}),false);
+  }
+});

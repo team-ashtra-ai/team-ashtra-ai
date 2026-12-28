@@ -365,7 +365,43 @@ export function createLessonCheckoutHandler({
     return 'confirmed';
   }
 
+  async function audit(request) {
+    const ticket=request.headers.get('Authorization')?.match(/^Bearer audit_([a-f0-9]{64})$/)?.[1];
+    if (request.headers.has('Origin') || !ticket || request.method!=='POST') return reply(403,{ok:false});
+    if (!webhookConfigured) return reply(503,{ok:false});
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ticket));
+    const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+    const q=await rpc('ashtra_claim_purchase_check',{p_digest:digest,p_test:!liveMode});
+    if (!HANDLE.test(q?.attempt) || !HANDLE.test(q.order) || !SESSION.test(q.session)) return reply(403,{ok:false});
+    let payment='unavailable', calendar=q.booking?'unavailable':'none';
+    try {
+      const session=await stripe.checkout.sessions.retrieve(q.session,{expand:['payment_intent.latest_charge']});
+      const intent=session?.payment_intent, charge=intent?.latest_charge;
+      payment=q.valid===true && session?.id===q.session && validSession(session,q.order,q.amount,'complete') &&
+        session.payment_status==='paid' && session.metadata.ashtra_product==='pack' &&
+        intent?.status==='succeeded' && intent.livemode===liveMode && intent.amount_received===q.amount &&
+        intent.currency==='usd' && intent.metadata?.ashtra_product==='pack' &&
+        intent.metadata.ashtra_lesson_handle===q.order && charge?.paid===true && charge.livemode===liveMode &&
+        charge.amount_captured===q.amount && charge.currency==='usd' && charge.amount_refunded===0 &&
+        charge.disputed===false ? 'matched':'review';
+    } catch { /* Keep unavailable separate from a returned mismatch. */ }
+    if (q.booking) {
+      try {
+        const event=await fetchImpl(new URL('/functions/v1/google-calendar?action=verify-event',endpoint),{
+          method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(18000),
+          headers:{...databaseHeaders(serviceKey),Authorization:'Bearer '+serviceKey},body:JSON.stringify(q.booking),
+        });
+        if (event.ok) calendar=(await event.json()).matched===true?'matched':'review';
+      } catch { /* The payment check still counts if Calendar is offline. */ }
+    }
+    const ok=await rpc('ashtra_finish_purchase_check',{p_attempt:q.attempt,p_payment:payment,p_calendar:calendar});
+    return reply(ok===true?200:409,{ok:ok===true});
+  }
+
   return async function handle(request) {
+    if (new URL(request.url).searchParams.get('audit')==='1') {
+      try { return await audit(request); } catch { return reply(503,{ok:false}); }
+    }
     const origin = request.headers.get('Origin') || '';
     const signature = request.headers.get('stripe-signature');
     if (signature) {

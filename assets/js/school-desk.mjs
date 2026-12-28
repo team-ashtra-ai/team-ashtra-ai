@@ -270,6 +270,27 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       () => printReceipt(item),
       true,
     );
+  function checkPurchase(item) {
+    const message=paragraph('');
+    message.setAttribute('role','status');
+    const states={
+      matched:t('Verified','Verificado'), review:t('Review needed','Revisão necessária'),
+      unavailable:t('Unavailable','Indisponível'), none:t('No current lesson','Sem aula atual'),
+    };
+    const read=async(refresh)=>{
+      const result=await post('/rest/v1/rpc/ashtra_purchase_check',{p_order:item.purchase,p_refresh:refresh});
+      if (!available()) return;
+      message.textContent=result.state==='done'
+        ? ['Stripe · '+states[result.payment],'Google Calendar · '+states[result.calendar],date(result.checked)].join(' / ')
+        : result.state==='pending'
+          ? t('Checking the payment and latest booking. Refresh in a moment.','Verificando o pagamento e a última aula. Atualize em instantes.')
+          : t('No recent result. Run the check again.','Nenhum resultado recente. Faça a verificação novamente.');
+    };
+    return disclosure(t('Check payment and booking','Verificar pagamento e agendamento'),
+      paragraph(t('Reads the Stripe payment and latest active Google event. This keeps credits and reservations unchanged.',
+        'Consulta o pagamento na Stripe e o último evento ativo no Google. Os créditos e as reservas permanecem iguais.')),
+      row(btn(t('Run check','Verificar'),()=>read(true)),btn(t('Refresh result','Atualizar resultado'),()=>read(false),true)),message);
+  }
   function calendar(l) {
     const link = node('a', t('Apple / Outlook (.ics)', 'Apple / Outlook (.ics)'));
     link.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lessonCalendar(l));
@@ -980,6 +1001,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     const delivery = stack();
     const deliveryLabels = {
       welcome: t('Welcome after profile setup','Boas-vindas após o cadastro'),
+      payment: t('Payment and credit receipts','Comprovantes de pagamento e créditos'),
+      refund: t('Refund updates','Atualizações de reembolso'),
       booking: t('Lesson confirmations, changes and cancellations','Confirmações, mudanças e cancelamentos de aula'),
       day: t('24-hour reminder','Lembrete de 24 horas'),
       hour: t('One-hour reminder','Lembrete de uma hora'),
@@ -1230,6 +1253,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
                 t(' reserved', ' reservadas'),
             ),
             item.paymentReview ? tag(t('Payment under review', 'Pagamento em análise')) : receipt(item),
+            hq && item.purchase ? checkPurchase(item) : null,
             !hq && typeof item.test === 'boolean' && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
           ),
         );

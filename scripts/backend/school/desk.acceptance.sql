@@ -389,6 +389,32 @@ begin
     or not public.ashtra_finish_calendar_job(target,2)
  then raise exception 'Calendar replay or stale finish'; end if;
 end $$;
+reset role;
+set local request.jwt.claim.role='service_role';
+do $$
+declare o uuid:=current_setting('desk.first')::uuid; claim jsonb; token text:=repeat('a',64);
+begin
+ if has_function_privilege('authenticated','ashtra_school.issue_purchase_check(uuid)','execute')
+  or has_function_privilege('anon','public.ashtra_purchase_check(uuid,boolean)','execute')
+  or has_function_privilege('authenticated','public.ashtra_claim_purchase_check(text,boolean)','execute')
+ then raise exception 'Purchase check grant'; end if;
+ insert into ashtra_school.purchase_checks(purchase,digest) values(o,token);
+ if public.ashtra_claim_purchase_check(token,false)<>'{}'::jsonb then raise exception 'Crossed environments'; end if;
+ claim:=public.ashtra_claim_purchase_check(token,true);
+ if claim->>'order' is distinct from o::text or claim->>'valid' is distinct from 'true'
+   or public.ashtra_claim_purchase_check(token,true)<>'{}'::jsonb
+   or not public.ashtra_finish_purchase_check((claim->>'attempt')::uuid,'matched','none')
+   or public.ashtra_finish_purchase_check((claim->>'attempt')::uuid,'review','review')
+ then raise exception 'Reconciliation replay'; end if;
+end $$;
+set local request.jwt.claim.role='authenticated';
+set local role authenticated;
+do $$ begin
+ begin
+   perform public.ashtra_purchase_check(current_setting('desk.first')::uuid,false);
+   raise exception 'Participant queried reconciliation';
+ exception when insufficient_privilege then null; end;
+end $$;
 -- Exercise the gated contract only inside this disposable transaction.
 set local request.jwt.claim.role='authenticated';
 set local role authenticated;
@@ -474,11 +500,22 @@ set local request.jwt.claim.role='service_role';
 do $$
 declare o uuid:=current_setting('desk.offer')::uuid;
 begin
+ if ashtra_school.package_drafts()<>1 then raise exception 'Payment draft count'; end if;
+ if ashtra_school.package_drafts()<>0 or not exists(select from public.ashtra_messages m
+   where m.template_key='package_payment' and m.payload->>'locale'='pt-BR' and m.payload->>'text' like '%USD 25,00%'
+   and ashtra_school.current_notice(m) and m.lead_id=(select student from ashtra_school.package_orders where id=o))
+ then raise exception 'Receipt language, eligibility or duplication'; end if;
+ if exists(select from public.ashtra_messages m where m.template_key='package_payment' and ashtra_school.approve_notice(m.id,true))
+ then raise exception 'Disabled receipt rule delivered'; end if;
  if (select sum(delta) from ashtra_school.credit_events where purchase=o)<>1
     or (select count(*) from ashtra_school.credit_events where purchase=o)<>3
     or public.ashtra_live_exception('evt_refundFixture','cs_live_fixture','refunded',2500,2500)<>'recorded'
     or public.ashtra_live_exception('evt_refundFixture','cs_live_fixture','refunded',2500,2500)<>'duplicate'
  then raise exception 'Invalid refund or credit journal'; end if;
+ if ashtra_school.package_drafts()<>1 then raise exception 'No refund draft'; end if;
+ if exists(select from public.ashtra_messages m where m.template_key='package_payment' and ashtra_school.current_notice(m))
+    or not exists(select from public.ashtra_messages m where m.template_key='package_refund' and ashtra_school.current_notice(m))
+ then raise exception 'Refund did not supersede the pending receipt'; end if;
  if not ashtra_school.payment_review('cs_live_fixture') then raise exception 'Refund still spendable'; end if;
 end $$;
 rollback;

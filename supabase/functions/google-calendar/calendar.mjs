@@ -160,3 +160,10 @@ export function deleteLessonEvent({ accessToken, calendarId, eventId, testOnly =
     accessToken, method: 'DELETE', fetchImpl,
   });
 }
+
+export async function readLessonEvent({ accessToken, calendarId, eventId, fetchImpl = fetch }) {
+  const fields = 'id,status,start,end,attendees(email)';
+  return calendarRequest('/calendars/' + encodeURIComponent(required(calendarId,'calendarId')) +
+    '/events/' + encodeURIComponent(required(eventId,'eventId')) + '?fields=' + encodeURIComponent(fields),
+    { accessToken, fetchImpl });
+}

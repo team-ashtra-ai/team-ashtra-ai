@@ -321,3 +321,27 @@ test('a slot check binds the verified caller to one exact opening and fails clos
   assert.deepEqual(await (await verify()).json(),{proof:'fixtureproof'});
   assert.equal(checks,1);
 });
+
+test('a purchase check can only read the bound event, and rejects an unexpected sandbox attendee',async t=>{
+  const start=new Date(Date.now()+86400000).toISOString(),end=new Date(Date.now()+90000000).toISOString();
+  const lesson_id=crypto.randomUUID(), id='t'+lesson_id.replaceAll('-','');
+  let attendees=[];
+  const request=await calendarFixture(t,(url,opts)=>{
+    if(url.pathname.endsWith('/ashtra_google_calendar_private')){
+      const {p_action}=JSON.parse(opts.body);
+      if(p_action==='lesson_get')return Response.json({lesson_id,provider_event_id:id,revision:1,
+        test_only:true,status:'confirmed',starts_at:start,ends_at:end});
+      assert.equal(p_action,'connection_get');
+      return Response.json({calendar_id:email,access_token:'fixture',refresh_token:'refresh',access_expires_at:end});
+    }
+    assert.equal(opts.method,'GET');
+    assert.ok(url.pathname.endsWith('/sandbox%40example.invalid/events/'+id));
+    return Response.json({id,status:'confirmed',start:{dateTime:start},end:{dateTime:end},attendees});
+  });
+  const verify=(auth='sb_secret_fixture')=>request('?action=verify-event',{method:'POST',
+    headers:{authorization:'Bearer '+auth},body:JSON.stringify({lesson_id,revision:1,test_only:true})});
+  assert.equal((await verify('unprivileged')).status,403);
+  assert.deepEqual(await (await verify()).json(),{matched:true});
+  attendees=[{email:'unexpected@example.invalid'}];
+  assert.deepEqual(await (await verify()).json(),{matched:false});
+});

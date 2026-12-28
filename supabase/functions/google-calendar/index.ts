@@ -1,7 +1,7 @@
 import { serviceKey, databaseHeaders } from '../_shared/credentials.mjs';
 import {
   buildAuthorizationUrl, exchangeAuthorizationCode, refreshGoogleAccessToken,
-  queryFreeBusy, lessonEventId, lessonEvent, insertLessonEvent, patchLessonEvent, deleteLessonEvent,
+  queryFreeBusy, readLessonEvent, lessonEventId, lessonEvent, insertLessonEvent, patchLessonEvent, deleteLessonEvent,
 } from './calendar.mjs';
 
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (request: Request) => Promise<Response>): void };
@@ -87,6 +87,17 @@ async function syncLesson(input: Record<string, unknown>) {
   if (testOnly && (calendarId.trim().toLowerCase() === 'primary' ||
       [access.calendarId,env.ownerEmail,env.calendarId].some(id => id?.toLowerCase()===calendarId.trim().toLowerCase())))
     throw new Error('Sandbox needs a separate calendar');
+  if (input.audit === true) {
+    if (input.test_only !== testOnly || lesson.status !== 'confirmed' || !lesson.provider_event_id)
+      return {synced:false};
+    const stored = await readLessonEvent({accessToken:access.token,calendarId,eventId:lesson.provider_event_id});
+    const attendees = stored?.attendees || [];
+    const correctAudience = testOnly ? attendees.length === 0 :
+      attendees.some((item: {email?:string})=>item.email?.toLowerCase()===lesson.student_email?.toLowerCase());
+    return {synced: stored?.id===lesson.provider_event_id && stored.status==='confirmed' && correctAudience &&
+      Date.parse(stored.start?.dateTime)===Date.parse(lesson.starts_at) &&
+      Date.parse(stored.end?.dateTime)===Date.parse(lesson.ends_at)};
+  }
   if (lesson.cancelled || lesson.status === 'cancelled') {
     // Google may have created the event just before a mapping write failed.
     if (lesson.provider_event_id || input.revision !== undefined) {
@@ -250,6 +261,14 @@ Deno.serve(async (request) => {
       const done = saved.synced && await rpc('ashtra_finish_calendar_job',
         { p_lesson:job.lesson_id,p_revision:job.revision });
       return response({synced:done===true},done===true?200:409,origin);
+    }
+    if (action === 'verify-event') {
+      if (origin || request.headers.get('authorization') !== 'Bearer '+env.key) return response({ok:false},403,origin);
+      const input = await request.json();
+      if (!input?.lesson_id || typeof input.test_only!=='boolean' || !Number.isInteger(input.revision))
+        return response({ok:false},400,origin);
+      const result = await syncLesson({lesson_id:input.lesson_id,revision:input.revision,test_only:input.test_only,audit:true});
+      return response({matched:result.synced===true});
     }
     if (action === 'sync') {
       const internal = request.headers.get('authorization') === `Bearer ${env.key}`;

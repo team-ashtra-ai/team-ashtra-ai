@@ -112,6 +112,19 @@ check('Teacher-owned schedule policy', async () => {
   return 'Campus pages allow authenticated weekly-hours, learner-profile and progress RPCs';
 });
 
+check('Purchase checks require administration', async () => {
+  const response = await fetch(api + '/rest/v1/rpc/ashtra_purchase_check', {
+    method:'POST', credentials:'omit', redirect:'error', cache:'no-store',
+    headers:{ Origin:site, apikey:publishableKey,'Content-Type':'application/json' },
+    body:JSON.stringify({p_order:null,p_refresh:false}),signal:AbortSignal.timeout(12000),
+  });
+  requireCheck([401,403].includes(response.status),'anonymous purchase check not denied');
+  for (const path of ['/school-admin/','/pt-br/school-admin/']) {
+    const policy=(await probe(site + path)).headers.get('content-security-policy') || '';
+    requireCheck(policy.includes(api+'/rest/v1/rpc/ashtra_purchase_check'),'blocked check in '+path);
+  }
+  return 'EN/PT allow HQ checks and reject anonymous reads';
+});
 check('Administrator email settings', async () => {
   const response = await fetch(api + '/rest/v1/rpc/ashtra_notice_settings', {
     method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
