@@ -102,8 +102,10 @@ check('Teacher-owned schedule policy', async () => {
       'teacher hours RPC is missing from ' + path);
     requireCheck(connect.includes(api + '/rest/v1/rpc/ashtra_campus_profile'),
       'learner profile RPC is missing from ' + path);
+    requireCheck(connect.includes(api + '/rest/v1/rpc/ashtra_campus_progress'),
+      'role-scoped learner progress RPC is missing from ' + path);
   }
-  return 'Campus pages allow authenticated weekly-hours and learner-profile RPCs';
+  return 'Campus pages allow authenticated weekly-hours, learner-profile and progress RPCs';
 });
 
 check('Administrator email settings', async () => {
@@ -126,6 +128,18 @@ check('Learner profile access policy', async () => {
   requireCheck([401,403].includes(response.status), 'anonymous profile read was not denied');
   requireCheck(response.headers.get('access-control-allow-origin') === site, 'missing production origin');
   return 'anonymous profile read denied';
+});
+
+check('Campus progress access policy', async () => {
+  const response = await fetch(api + '/rest/v1/rpc/ashtra_campus_progress', {
+    method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
+    headers: { Origin: site, apikey: publishableKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_input: {} }),
+    signal: AbortSignal.timeout(12000),
+  });
+  requireCheck([401,403].includes(response.status), 'anonymous progress read was not denied');
+  requireCheck(response.headers.get('access-control-allow-origin') === site, 'missing production origin');
+  return 'anonymous progress read denied';
 });
 
 for (const school of ['english','portuguese']) {

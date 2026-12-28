@@ -189,11 +189,20 @@ insert into ashtra_school.lesson_reservations
  values(gen_random_uuid(),'50000000-0011-4000-8000-000000000011','20000000-0000-4000-8000-000000000011',
  '10000000-0000-4000-8000-000000000001','synthetic-general',now()-interval '25 hours',now()-interval '24 hours',
  'confirmed',now()-interval '2 days','evt_syntheticFirst',true,'cs_test_deskLesson',2500,'usd');
+insert into ashtra_school.lesson_reservations
+ (request_id,lesson_id,student_id,teacher_id,programme_key,starts_at,ends_at,status,created_at,confirmed_at,
+ payment_event_id,test_only)
+ values(gen_random_uuid(),'50000000-0011-4000-8000-000000000015','20000000-0000-4000-8000-000000000011',
+ '10000000-0000-4000-8000-000000000001','synthetic-general',now()-interval '50 hours',now()-interval '49 hours',
+ 'confirmed',now()-interval '61 hours',now()-interval '55 hours','evt_syntheticProgress',false);
 do $$
 begin
  if has_function_privilege('anon','public.ashtra_school_desk(text,jsonb)','execute')
    or has_function_privilege('authenticated','public.ashtra_pack_checkout(text,uuid,text,integer,text)','execute')
-   or has_table_privilege('authenticated','ashtra_school.lesson_reports','select') then
+  or has_table_privilege('authenticated','ashtra_school.lesson_reports','select')
+  or has_function_privilege('anon','public.ashtra_campus_progress(jsonb)','execute')
+  or has_function_privilege('service_role','public.ashtra_campus_progress(jsonb)','execute')
+  or not has_function_privilege('authenticated','public.ashtra_campus_progress(jsonb)','execute') then
    raise exception 'Invalid grants';
  end if;
 end $$;
@@ -205,6 +214,10 @@ select public.ashtra_school_desk('follow','{"id":"20000000-0000-4000-8000-000000
 do $$ begin
  if not (public.ashtra_school_desk('contacts','{"query":"student-11@","stage":"contacted"}')::text like '%Desk test%')
    or public.ashtra_school_desk('overview')->>'role'<>'admin' then raise exception 'Admin failed'; end if;
+ begin
+  perform public.ashtra_campus_progress('{}');
+  raise exception 'Admin read learner progress';
+ exception when insufficient_privilege then null; end;
 end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
 do $$ begin
@@ -232,6 +245,9 @@ do $$ begin
 end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000014';
 do $$ begin
+ if jsonb_array_length(public.ashtra_campus_progress('{}')->'students')<>0 then
+  raise exception 'Unassigned staff saw learner progress';
+ end if;
  begin
   perform public.ashtra_campus_profile('read','{"lesson":"50000000-0011-4000-8000-000000000011"}');
   raise exception 'Unassigned staff read learner profile';
@@ -240,10 +256,34 @@ end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';
 select public.ashtra_school_desk('report','{"id":"50000000-0011-4000-8000-000000000011","outcome":"completed","assessment":"secret observation","decision":"continue"}');
 select public.ashtra_school_desk('publish','{"id":"50000000-0011-4000-8000-000000000011","feedback":"visible correction","homework":"Submit a paragraph"}');
+select public.ashtra_school_desk('report','{"id":"50000000-0011-4000-8000-000000000015","outcome":"completed","assessment":"private progress observation","decision":"continue"}');
+select public.ashtra_school_desk('publish','{"id":"50000000-0011-4000-8000-000000000015","feedback":"Focused progress correction","homework":"Practice ten questions"}');
+do $$
+declare progress jsonb:=public.ashtra_campus_progress('{}'); learner jsonb;
+begin
+ if progress->>'role'<>'staff' then raise exception 'Teacher progress role missing'; end if;
+ select item.value into learner
+   from jsonb_array_elements(progress->'students') as item(value)
+  where item.value->>'id'='20000000-0000-4000-8000-000000000011';
+ if learner is null or learner->>'completedLessons'<>'1'
+   or jsonb_array_length(learner->'recent')<>1
+   or learner#>>'{recent,0,teacherNotes,assessment}'<>'private progress observation'
+   or learner#>>'{recent,0,feedback}'<>'Focused progress correction'
+   or progress::text like '%secret observation%'
+   or progress::text like '%visible correction%' then
+  raise exception 'Teacher progress did not isolate real completed work and assigned private notes';
+ end if;
+end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000012';
 do $$ begin
  if public.ashtra_campus_profile('read','{}')<>'{}'::jsonb then raise exception 'Another learner saw a private learning profile'; end if;
  if public.ashtra_school_desk('overview')::text like '%visible correction%' then raise exception 'Wrong student'; end if;
+ if public.ashtra_campus_progress('{}')#>>'{students,0,id}'<>'20000000-0000-4000-8000-000000000012'
+   or public.ashtra_campus_progress('{}')#>>'{students,0,completedLessons}'<>'0'
+   or public.ashtra_campus_progress('{}')::text like '%Focused progress correction%'
+   or public.ashtra_campus_progress('{}')::text like '%private progress observation%' then
+  raise exception 'Learner progress crossed account boundaries';
+ end if;
  begin
    perform public.ashtra_school_desk('answer','{"id":"50000000-0011-4000-8000-000000000011","answer":"Not mine"}');
    raise exception 'Unauthorised homework';
@@ -251,12 +291,40 @@ do $$ begin
 end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
 do $$
-declare data jsonb:=public.ashtra_school_desk('overview'); n int; quote jsonb;
+declare data jsonb:=public.ashtra_school_desk('overview'); progress jsonb; learner jsonb; n int; quote jsonb;
 begin
  if data#>>'{lessons,0,packPrices,1,total}' is distinct from '25000' then raise exception 'Server quotes missing'; end if;
  if data::text like '%secret observation%' or data::text not like '%visible correction%' or data::text like '%request_id%' then
   raise exception 'Wrong projection'; end if;
+ progress:=public.ashtra_campus_progress('{}');
+ select item.value into learner
+   from jsonb_array_elements(progress->'students') as item(value)
+  where item.value->>'id'='20000000-0000-4000-8000-000000000011';
+ if progress->>'role'<>'learner' or learner is null
+   or learner->>'completedLessons'<>'1'
+   or learner->>'homeworkAssigned'<>'1'
+   or learner->>'homeworkSubmitted'<>'0'
+   or jsonb_array_length(learner->'recent')<>1
+   or learner#>>'{recent,0,feedback}'<>'Focused progress correction'
+   or learner#>>'{recent,0,homework}'<>'Practice ten questions'
+   or learner#>>'{achievements,0,earned}'<>'true'
+   or learner#>>'{achievements,1,earned}'<>'false'
+   or progress::text like '%private progress observation%'
+   or progress::text like '%secret observation%'
+   or progress::text like '%visible correction%' then
+  raise exception 'Learner progress leaked private or test-only data, or missed the real completion';
+ end if;
  perform public.ashtra_school_desk('answer','{"id":"50000000-0011-4000-8000-000000000011","answer":"My paragraph"}');
+ perform public.ashtra_school_desk('answer','{"id":"50000000-0011-4000-8000-000000000015","answer":"My completed exercise"}');
+ progress:=public.ashtra_campus_progress('{}');
+ select item.value into learner
+   from jsonb_array_elements(progress->'students') as item(value)
+  where item.value->>'id'='20000000-0000-4000-8000-000000000011';
+ if learner->>'homeworkSubmitted'<>'1'
+   or learner#>>'{recent,0,homeworkSubmitted}'<>'true'
+   or learner::text like '%teacherNotes%' then
+  raise exception 'Learner homework progress is incorrect or exposed teacher-only notes';
+ end if;
  foreach n in array array[5,10,15,20] loop
   quote:=public.ashtra_school_desk('order',jsonb_build_object('id','50000000-0011-4000-8000-000000000011','key',gen_random_uuid(),'quantity',n));
   if (quote->>'total')::integer<>n*2500 then raise exception 'Wrong quote'; end if;

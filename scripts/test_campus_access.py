@@ -158,6 +158,21 @@ def route(r):
             data = dict(profile)
         else:
             raise AssertionError(action)
+    elif rpc == 'ashtra_campus_progress':
+        assert payload == {'p_input': {}}
+        recent = dict(id=lesson, start='2027-01-18T12:00:00Z', programme='ielts-preparation',
+                      feedback='Focused correction', homework='Write five sentences',
+                      homeworkSubmitted=True)
+        if role == 'staff':
+            recent['teacherNotes'] = dict(assessment='Teacher-only coaching note',
+                                          recommendation='continue')
+        data = dict(role=role, students=[dict(
+            id='one', name='Synthetic student', goals='Prepare for study', level='intermediate',
+            exam='IELTS', examGoal='Academic IELTS', completedLessons=3, homeworkAssigned=2,
+            homeworkSubmitted=1, feedbackCount=2, lastCompletedAt=recent['start'],
+            achievements=[dict(threshold=1, earned=True), dict(threshold=5, earned=False),
+                          dict(threshold=10, earned=False), dict(threshold=20, earned=False)],
+            recent=[recent])])
     else:
         assert rpc == 'logout'
     r.fulfill(json=data, headers=cors)
@@ -254,6 +269,13 @@ with sync_playwright() as pw:
             p.get_by_text('5 purchased · 0 available · 1 reserved', exact=True).wait_for()
             assert len(used) == 1 and p.get_by_role('button', name='Book with a credit').count() == 0
             assert p.locator('#school-workspace a[href="/request-quote/"]').is_visible()
+        p.locator('#school-workspace').get_by_role('button', name='Progress', exact=True).click()
+        p.get_by_text('Learning objectives: Prepare for study', exact=True).wait_for()
+        p.get_by_text('3 lessons completed', exact=True).wait_for()
+        if role == 'staff':
+            p.get_by_text('Private teacher notes: Teacher-only coaching note', exact=True).wait_for()
+        else:
+            assert p.get_by_text('Teacher-only coaching note', exact=False).count() == 0
         for w in (320,390,768,1024,1440,1920,2560,3440):
             p.set_viewport_size({'width': w, 'height': 930})
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), w
@@ -261,6 +283,21 @@ with sync_playwright() as pw:
             p.click('#logout')
         logout.value.finished()
         assert not p.inner_text('#school-workspace')
+    role='learner'
+    p.goto('https://ash-tra.com/campus/?lang=pt')
+    p.fill('#email', 'test@example.invalid')
+    p.fill('#password', 'synthetic account')
+    p.click('#enter')
+    p.locator('#school-workspace').get_by_role('button', name='Progresso', exact=True).click()
+    p.get_by_text('Objetivos de aprendizagem: Prepare for study', exact=True).wait_for()
+    p.get_by_text('3 aulas concluídas', exact=True).wait_for()
+    assert p.get_by_text('Teacher-only coaching note', exact=False).count() == 0
+    for w in (320,390,768,1024,1440,1920,2560,3440):
+        p.set_viewport_size({'width': w, 'height': 930})
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), w
+    with p.expect_response(lambda res: '/auth/v1/logout' in res.url and res.request.method=='POST') as logout:
+        p.click('#logout')
+    logout.value.finished()
     role='learner'
     for order_state, expected in [('pending','Waiting for payment verification'),('credited','Payment verified.'),
                                   ('review','This payment is under review')]:
@@ -275,4 +312,4 @@ with sync_playwright() as pw:
         logout.value.finished()
     p.unroute_all(behavior='wait')
     assert not errors, errors
-    print('Opt-in/out, verified activation, private learner profile, teacher upload and weekly hours, learner download, first orders, payment returns, calendar checks and eight widths passed')
+    print('Opt-in/out, profile and homework privacy, teacher uploads and weekly hours, package quote paths, role-scoped progress in EN/PT and eight widths passed')

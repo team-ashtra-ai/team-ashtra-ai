@@ -655,6 +655,82 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (!profile.goals) section.open = true;
     return section;
   }
+  async function campusProgress() {
+    const report = await post('/rest/v1/rpc/ashtra_campus_progress', { p_input: {} });
+    if (report?.role !== data.role || !Array.isArray(report.students)) throw Error('Invalid progress response');
+    const cards = node('div', null, 'sd-grid');
+    const format = (value) => new Intl.NumberFormat(locale).format(value);
+    const levels = {
+      unsure: t('Not sure yet', 'Ainda não sei'),
+      beginner: t('Beginner', 'Iniciante'),
+      elementary: t('Elementary', 'Básico'),
+      intermediate: t('Intermediate', 'Intermediário'),
+      advanced: t('Advanced', 'Avançado'),
+    };
+    for (const student of report.students) {
+      if (
+        !Number.isSafeInteger(student.completedLessons) ||
+        !Number.isSafeInteger(student.homeworkAssigned) ||
+        !Number.isSafeInteger(student.homeworkSubmitted) ||
+        !Array.isArray(student.achievements) ||
+        !Array.isArray(student.recent)
+      ) throw Error('Invalid student progress');
+      const card = node('article', null, 'sd-card');
+      card.append(
+        node('h3', data.role === 'staff' ? student.name : t('Your learning progress', 'Seu progresso de aprendizagem')),
+        paragraph(format(student.completedLessons) + t(' lessons completed', ' aulas concluídas')),
+        paragraph(t('Learning objectives: ', 'Objetivos de aprendizagem: ') +
+          (student.goals || t('Not provided yet.', 'Ainda não informado.'))),
+        paragraph(t('Current level: ', 'Nível atual: ') +
+          (levels[student.level] || t('Not provided yet.', 'Ainda não informado.'))),
+        paragraph(t('Exam goal: ', 'Objetivo de exame: ') +
+          (student.exam && student.exam !== 'none'
+            ? student.exam + (student.examGoal ? ' · ' + student.examGoal : '')
+            : t('None recorded.', 'Nenhum registrado.'))),
+        paragraph(t('Homework: ', 'Tarefas: ') +
+          format(student.homeworkAssigned) + t(' assigned · ', ' atribuídas · ') +
+          format(student.homeworkSubmitted) + t(' submitted', ' entregues')),
+        node('h4', t('Milestones', 'Conquistas')),
+      );
+      const milestones = row();
+      for (const achievement of student.achievements) {
+        if (!Number.isSafeInteger(achievement.threshold) || typeof achievement.earned !== 'boolean')
+          throw Error('Invalid progress milestone');
+        const label = achievement.threshold === 1
+          ? t('First lesson', 'Primeira aula')
+          : format(achievement.threshold) + t(' lessons', ' aulas');
+        milestones.append(tag(
+          (achievement.earned ? t('Earned', 'Conquistada') : t('Not yet', 'Ainda não')) + ' · ' + label,
+        ));
+      }
+      const history = stack(node('h4', t('Completed lesson history', 'Histórico de aulas concluídas')));
+      if (!student.recent.length)
+        history.append(paragraph(t('No completed lessons recorded yet.', 'Ainda não há aulas concluídas.')));
+      for (const lesson of student.recent) {
+        const item = stack(
+          node('strong', programmeLabel(lesson.programme, locale)),
+          paragraph(date(lesson.start) + ' · ' + zone),
+          lesson.feedback ? paragraph(t('Shared feedback: ', 'Feedback compartilhado: ') + lesson.feedback) : null,
+          lesson.homework ? paragraph(t('Homework: ', 'Tarefa: ') + lesson.homework) : null,
+          lesson.homework
+            ? paragraph(lesson.homeworkSubmitted
+              ? t('Homework submitted.', 'Tarefa entregue.')
+              : t('Homework not submitted yet.', 'Tarefa ainda não entregue.'))
+            : null,
+          lesson.teacherNotes?.assessment
+            ? paragraph(t('Private teacher notes: ', 'Anotações privadas do professor: ') +
+              lesson.teacherNotes.assessment)
+            : null,
+        );
+        history.append(item);
+      }
+      card.append(milestones, history);
+      cards.append(card);
+    }
+    if (!report.students.length)
+      cards.append(paragraph(t('No learner progress to display yet.', 'Ainda não há progresso de alunos para exibir.')));
+    content.replaceChildren(cards);
+  }
   function pager(current, more, load) {
     return row(
       current ? btn(t('Previous', 'Anterior'), () => load(current - 1), true) : null,
@@ -1037,6 +1113,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       operations: t('Operations', 'Operações'),
       insights: t('Reports', 'Relatórios'),
     };
+    if (!hq) names.progress = t('Progress', 'Progresso');
     title.textContent = hq
       ? 'ASH-TRA HQ'
       : data.role === 'staff'
@@ -1046,8 +1123,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     for (const key of hq
       ? Object.keys(names)
       : data.role === 'staff'
-        ? ['lessons', 'hours']
-        : ['lessons', 'packages']) {
+        ? ['lessons', 'hours', 'progress']
+        : ['lessons', 'packages', 'progress']) {
       const b = btn(
         names[key],
         () => {
@@ -1060,6 +1137,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       tabs.append(b);
     }
     content.replaceChildren();
+    if (view === 'progress') return campusProgress();
     if (view === 'contacts') return contacts();
     if (view === 'hours') return teacherHours();
     if (view === 'staff') return staff();
