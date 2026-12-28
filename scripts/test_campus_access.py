@@ -328,11 +328,12 @@ with sync_playwright() as pw:
     # Simulated live-mode responses only. All network requests stay intercepted.
     live=True
     used.clear()
-    p.goto('https://ash-tra.com/campus/')
+    from urllib.parse import urlencode
+    p.goto('https://ash-tra.com/campus/?'+urlencode(dict(view='credits',teacher=teacher_id,programme='ielts-preparation',start=start)))
     p.fill('#email','test@example.invalid')
     p.fill('#password','synthetic account')
     p.click('#enter')
-    p.locator('#school-workspace').get_by_role('button',name='Credits',exact=True).click()
+    p.get_by_text('Preferred time ·',exact=False).wait_for()
     p.get_by_role('button',name='View lesson options').click()
     buy=p.get_by_role('button',name='1 lesson ·',exact=False)
     buy.wait_for()
@@ -346,6 +347,7 @@ with sync_playwright() as pw:
     p.locator('#school-workspace .sd-status').get_by_text('We couldn’t complete',exact=False).wait_for()
     assert ('ashtra_school_desk','live_order') in calls
     p.get_by_role('button', name='Book with a credit').click()
+    p.get_by_text('Your preferred time is first.',exact=False).wait_for()
     p.get_by_role('button', name='Use one credit',exact=True).click()
     p.get_by_text('5 purchased · 0 available · 1 reserved',exact=True).wait_for()
     assert len(used)==1

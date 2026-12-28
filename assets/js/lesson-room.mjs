@@ -279,8 +279,8 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
   const hint = el(
     'p',
     t(
-      'Preview your devices first. Joining shares your audio, video and network address with your lesson partner. Cloudflare helps connect you. This room makes no recording. Save your writing before you leave.',
-      'Teste seus dispositivos. Ao entrar, você compartilha áudio, vídeo e endereço de rede com a outra pessoa. A Cloudflare ajuda na conexão. A sala não grava a aula. Salve seu texto antes de sair.',
+      'Preview your devices first. Joining shares your audio, video and network address with your lesson partner. Cloudflare helps connect you. The school keeps join times and audio and video connection indicators. This room makes no recording. Save your writing before you leave.',
+      'Teste seus dispositivos. Ao entrar, você compartilha áudio, vídeo e endereço de rede com a outra pessoa. A Cloudflare ajuda na conexão. A escola salva os horários de entrada e indicadores de conexão de áudio e vídeo. A sala não grava a aula. Salve seu texto antes de sair.',
     ),
   );
   let stream,
@@ -289,10 +289,43 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     channel,
     remoteId,
     peer,
+    relayServers = [],
     ends,
     pollId,
     generation = 0,
     failures = 0;
+  const mediaStatus = el('p');
+  async function connectionStats() {
+    const connection = pc;
+    if (!connection || connection.connectionState !== 'connected') return {};
+    try {
+      const stats = await connection.getStats();
+      if (connection !== pc) return {};
+      const reports = Array.from(stats.values());
+      const received = kind => reports.some(r => r.type==='inbound-rtp' && r.kind===kind &&
+        r.bytesReceived>0 && (kind==='audio' ? r.totalSamplesReceived>0 : r.framesDecoded>0));
+      const pair = reports.find(r=>r.type==='candidate-pair' && r.nominated && r.state==='succeeded');
+      const relay = Boolean(pair && [pair.localCandidateId,pair.remoteCandidateId].some(
+        id=>stats.get(id)?.candidateType==='relay'));
+      const audio=received('audio'), video=received('video');
+      mediaStatus.textContent=[
+        audio?t('Audio received','Áudio recebido'):t('Waiting for audio','Aguardando áudio'),
+        video?t('Video received','Vídeo recebido'):t('Waiting for video','Aguardando vídeo'),
+        relay?t('Relay in use','Conexão via servidor'):null,
+      ].filter(Boolean).join(' · ');
+      return {media:{audio,video,relay}};
+    } catch { return {}; }
+  }
+  async function loadRelay(ticket) {
+    if (!ticket) return [];
+    try {
+      const result=await fetch('/api/class-relay',{method:'POST',credentials:'omit',cache:'no-store',
+        redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket}),
+        signal:AbortSignal.timeout(5000)});
+      const config=result.ok?await result.json():null;
+      return Array.isArray(config?.servers)?config.servers:[];
+    } catch { return []; }
+  }
   const request = (action, extra = {}) =>
     post(path, { p_input: { action, peer, ...(guest ? { guest } : { lesson }), ...extra } });
   function send(kind, value) {
@@ -330,6 +363,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     const old = pc;
     pc = channel = remoteId = null;
     old?.close();
+    mediaStatus.textContent='';
     remote.srcObject = null;
     stop(share);
     share = null;
@@ -342,6 +376,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     generation++;
     if (peer) request('leave').catch(() => {});
     peer = null;
+    relayServers = [];
     delete dialog.dataset.active;
     resetPeer();
     stop(stream);
@@ -486,7 +521,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     remoteId = state.remote;
     say(t('Connecting…', 'Conectando…'));
     const connection = new RTCPeerConnection({
-      iceServers: state.ice || [{ urls: 'stun:stun.cloudflare.com:3478' }],
+      iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }, ...relayServers],
     });
     pc = connection;
     connection.onconnectionstatechange = () => {
@@ -519,7 +554,9 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
   async function poll(first, seq) {
     if (seq !== generation) return;
     try {
-      const state = await request(first ? 'start' : 'poll');
+      const diagnostics = first ? {} : await connectionStats();
+      if (seq !== generation) return;
+      const state = await request(first ? 'start' : 'poll', diagnostics);
       if (seq !== generation) return;
       if (state.waiting) {
         disconnect();
@@ -529,6 +566,11 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
         return;
       }
       if (state.closed || state.teacher !== teacher) return failed();
+      if (first && state.relayTicket) {
+        const servers=await loadRelay(state.relayTicket);
+        if (seq !== generation) return;
+        if (servers.length) relayServers=servers;
+      }
       dialog.dataset.active = '';
       ends = Date.parse(state.ends);
       if (end) end.disabled = false;
@@ -588,7 +630,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     dialog,
     row(title, countdown),
     progress,
-    add(el('div', '', 'sd-stage'), add(el('section'), videos, toolbar, hint, support), tools.panel),
+    add(el('div', '', 'sd-stage'), add(el('section'), videos, toolbar, mediaStatus, hint, support), tools.panel),
   );
   document.body.append(dialog);
   dialog.oncancel = (e) => {

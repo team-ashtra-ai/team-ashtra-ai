@@ -191,6 +191,13 @@ check('Campus checkout preflight', async () => {
     headers.every(h=>allowed.includes(h)), 'Campus checkout headers blocked');
   return 'signed-in Campus request headers permitted';
 });
+check('Classroom relay configuration and access',async()=>{
+  const presence=await fetch(site+'/api/class-relay',{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(9000)});
+  const denied=await fetch(site+'/api/class-relay',{method:'POST',headers:{Origin:site,'Content-Type':'application/json'},
+    body:'{}',redirect:'error',signal:AbortSignal.timeout(9000)});
+  requireCheck(denied.status===403, 'relay did not reject missing ticket');
+  return presence.status===204?'binding present, empty ticket rejected, media transport unverified':'REVIEW relay binding absent';
+});
 check('Live package sales', async () => {
   const url = api + '/functions/v1/lesson-checkout?availability=1&scope=package&mode=live';
   const state = await (await probe(url, 200, 'POST')).json();

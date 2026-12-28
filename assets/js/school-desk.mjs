@@ -142,6 +142,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     busy = false,
     view = hq && new URL(location.href).searchParams.get('view') === 'staff' ? 'staff' : 'lessons',
     run = 0;
+  const entry = new URL(location.href).searchParams;
+  const creditsEntry = !hq && entry.get('view') === 'credits';
+  const preferred = creditsEntry && entry.has('teacher') && entry.has('start')
+    ? { teacher:entry.get('teacher'), programme:entry.get('programme'), start:Date.parse(entry.get('start')) } : null;
   const available = () => host.contains(root);
   async function task(fn) {
     if (busy || !available()) return;
@@ -331,6 +335,16 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
                 (l.teacherId === item.teacherId || l.student === item.student),
             ),
         );
+        let preferredResult=null;
+        if (credit && preferred && preferred.teacher===item.teacherId) {
+          const index=rows.findIndex(r=>r.programme_key===preferred.programme && Date.parse(r.starts_at)===preferred.start);
+          if (index>=0) {
+            rows.unshift(...rows.splice(index,1));
+            preferredResult=paragraph(t('Your preferred time is first. Confirm below to spend one credit.',
+              'Seu horário preferido aparece primeiro. Confirme abaixo para usar um crédito.'));
+          } else preferredResult=paragraph(t('Your earlier choice is unavailable. Choose another time below.',
+            'O horário escolhido antes está indisponível. Escolha outro abaixo.'));
+        }
         if (!rows.length) {
           area.replaceChildren(
             paragraph(schedules.some(s=>!s.checked)
@@ -341,6 +355,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           return;
         }
         area.replaceChildren(
+          ...(preferredResult ? [preferredResult] : []),
           form(
             [
               field(
@@ -603,6 +618,22 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           ),
         ),
       );
+    }
+    if ((l.teaching || hq) && l.status==='confirmed') {
+      const activity=stack();
+      box.append(btn(t('Check classroom activity','Conferir atividade da sala'),async()=>{
+        const reports=await post('/rest/v1/rpc/ashtra_room_activity',{p_lesson:l.id});
+        activity.replaceChildren(paragraph(t(
+          'Browser reports show when each person joined and which streams arrived. The teacher records attendance separately.',
+          'O navegador informa a entrada e o recebimento de áudio e vídeo. O docente registra a presença separadamente.')));
+        if (!reports.length) activity.append(paragraph(t('No joins recorded.','Nenhuma entrada registrada.')));
+        for (const person of reports) activity.append(stack(
+          node('strong',person.teacher?t('Teacher','Docente'):t('Student or guest','Aluno ou convidado')),
+          paragraph(date(person.first)+' – '+date(person.last)+' · '+zone),
+          row(tag(person.audio?t('Audio received','Áudio recebido'):t('Audio unverified','Áudio sem confirmação')),
+              tag(person.video?t('Video received','Vídeo recebido'):t('Video unverified','Vídeo sem confirmação')),
+              person.relay?tag(t('Relay used','Conexão via servidor')):null)));
+      },true),activity);
     }
     if (l.teaching && Date.parse(l.end) <= Date.parse(data.now)) {
       box.append(
@@ -1236,9 +1267,12 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         content.append(
           stack(
             node('h3', item.teacher),
+            preferred && preferred.teacher===item.teacherId && Number.isFinite(preferred.start)
+              ? paragraph(t('Preferred time · ','Horário preferido · ')+date(preferred.start)+' · '+zone+
+                t(' · Check again before booking.',' · Confira antes de agendar.')) : null,
             paragraph(item.name),
             item.test === true ? tag(testLabel) : null,
-            item.balance <= 2
+            !hq && !item.paymentReview && item.balance <= 2
               ? paragraph(t(
                 'Your package has two or fewer lesson credits remaining. Review your upcoming lessons and request a renewal quote when you are ready.',
                 'Seu pacote tem dois créditos de aula ou menos. Confira as próximas aulas e peça um orçamento de renovação quando quiser.',
@@ -1307,6 +1341,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     }
     if (!available() || id !== run) return;
     if (!next?.lessons || !next?.packages) throw Error('Invalid response');
+    if (!data && creditsEntry && next.role==='learner') view='packages';
     data = next;
     await draw();
   }
@@ -1315,6 +1350,6 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   if (available()) {
     root.hidden = false;
     root.open = true;
-    if (hq && view === 'staff') root.scrollIntoView({ block: 'start' });
+    if ((hq && view === 'staff') || (creditsEntry && view === 'packages')) root.scrollIntoView({ block: 'start' });
   }
 }

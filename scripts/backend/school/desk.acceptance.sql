@@ -842,7 +842,18 @@ set local role anon;
 do $$
 declare g jsonb:=jsonb_build_object('guest',current_setting('desk.room'),'peer',gen_random_uuid(),'action','start');
 begin
- if (public.ashtra_lesson_room(g)->>'teacher')::boolean is distinct from false then raise exception 'Guest role'; end if;
+ declare res jsonb:=public.ashtra_lesson_room(g);
+ begin
+   if (res->>'teacher')::boolean is distinct from false or length(res->>'relayTicket') is distinct from 64
+     or public.ashtra_room_relay(res->>'relayTicket')->>'test' is distinct from 'true'
+   then raise exception 'Guest role or missing relay'; end if;
+   if public.ashtra_room_relay(res->>'relayTicket')<>'{}'::jsonb
+     or public.ashtra_room_relay(repeat('f',64))<>'{}'::jsonb
+     or public.ashtra_lesson_room(g)->>'relayTicket' is not null
+     or has_function_privilege('anon','public.ashtra_room_activity(uuid)','execute')
+   then raise exception 'Replayed room grant'; end if;
+   perform public.ashtra_lesson_room(g||'{"action":"poll","media":{"audio":true,"video":true,"relay":true}}'::jsonb);
+ end;
  begin
    perform public.ashtra_lesson_room(g||jsonb_build_object('peer',gen_random_uuid()));
    raise exception 'Unexpected second guest';
@@ -856,6 +867,9 @@ do $$
 declare t jsonb:=jsonb_build_object('lesson','50000000-0011-4000-8000-000000000014','peer',gen_random_uuid(),'action','start');
 begin
  if public.ashtra_lesson_room(t)->>'remote' is null then raise exception 'Teacher could not see peer'; end if;
+ if public.ashtra_room_activity((t->>'lesson')::uuid)#>>'{1,video}' is distinct from 'true'
+    or public.ashtra_room_activity((t->>'lesson')::uuid)#>>'{0,audio}' is distinct from 'false'
+ then raise exception 'Participant evidence'; end if;
  perform public.ashtra_lesson_room(t||'{"action":"end"}'::jsonb);
 end $$;
 reset role;
