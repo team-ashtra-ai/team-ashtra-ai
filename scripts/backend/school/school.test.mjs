@@ -263,3 +263,48 @@ test('protected guest checkout retries and browser input never override the serv
   record.start+=hour;
   await assert.rejects(c.guest('fixture'));
 });
+
+// Deterministic pilot model only. No Stripe calls, mail delivery or real bookings.
+for (const [teacher,programme] of [['ashlyn','ielts'],['portuguese1','celpe']])
+  test('repeat purchase and continued learning with reschedule and one credit restore · '+programme,async()=>{
+    const {api,pay,order,at,sid}=await setup();
+    const entry={teacher,programme};
+    const first=await order(entry);
+    await pay(first);
+    const finish=async (lesson,number)=>{
+      at(lesson.start);
+      const student=await api.access(sid,lesson.id),tutor=await api.access(teacher,lesson.id);
+      assert.ok(student.room && student.room===tutor.room && !student.moderator && tutor.moderator);
+      await api.share(teacher,lesson.id,'Practice '+number,'Example material');
+      at(lesson.start+hour);
+      await api.report(teacher,lesson.id,{attendance:'completed',result:'continue',notes:'private-'+number,feedback:'Shared '+number});
+      await assert.rejects(api.access(sid,lesson.id));
+    };
+    await finish(first,1);
+    for (let n=1;n<=2;n++) {
+      const pack=await order({...entry,key:'package'+n,count:5,start:null});
+      const payment=await pay(pack);
+      await api.settle({...payment,event:'evt_replay_'+n});
+      assert.equal((await api.offer(sid,teacher)).available,(n-1)*4+5);
+      const slot=start+(n===1?48:120)*hour;
+      const book={...entry,key:'lesson'+n,start:slot,credit:true};
+      const booked=await order(book);
+      assert.equal((await order(book)).id,booked.id);
+      assert.equal((await api.offer(sid,teacher)).available,n*4);
+      if(n===1){
+        await api.move(sid,booked.id,slot+hour,0);
+        await assert.rejects(api.cancel(sid,booked.id,0));
+        await api.cancel(sid,booked.id,1);
+        await assert.rejects(api.cancel(sid,booked.id,1));
+        assert.equal((await api.offer(sid,teacher)).available,5);
+        await finish(await order({...book,key:'replacement'}),n+1);
+      } else await finish(booked,n+1);
+      assert.equal((await api.offer(sid,teacher)).available,n*4);
+    }
+    const campus=await api.campus(sid);
+    assert.equal(campus.lessons.filter(l=>l.state==='completed').length,3);
+    assert.equal(campus.documents.length,3);
+    assert.equal(campus.receipts.length,3);
+    assert.doesNotMatch(JSON.stringify(campus),/private-/);
+    assert.equal((await api.offer(sid,teacher==='ashlyn'?'portuguese1':'ashlyn')).available,0);
+  });

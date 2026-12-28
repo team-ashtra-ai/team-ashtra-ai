@@ -39,3 +39,9 @@ The site build number is independent of the six commercial milestones above.
 - HQ Reports can check recent accepted messages against Resend without sending mail. Failed and unverified records need operator review. The readbacks are temporary and do not modify the delivery ledger.
 
 Run the Node school suite and the Pages publication policy test. Run the intercepted browser scenarios in scripts/test_campus_access.py, scripts/test_school_admin.py and scripts/test_school_room.py in a complete checkout with Chromium. Repeat the room test with ASHTRA_ROOM_LEARNER=1. These simulations do not establish delivery, device compatibility or commercial acceptance.
+
+## From classroom to follow-up
+
+Leaving an active classroom refreshes the teacher diary. After the scheduled end, the teacher can record attendance and private notes, then publish feedback and homework separately. Unsaved drafts survive changes of view in the same open desk. Reloading or signing out clears them. Room activity never records an attendance decision.
+
+Run `scripts/backend/school/journey_reconciliation.sql` for separate English and Portuguese sandbox and live totals. Investigate ledger and booking anomalies before repeating a purchase. The report distinguishes a second settled order, a second booked order and two orders with lesson and provider evidence. Check actual mail receipt, classroom quality and device behaviour separately. Empty scopes are untested. The English and Portuguese repeat-purchase tests use simulated data only.

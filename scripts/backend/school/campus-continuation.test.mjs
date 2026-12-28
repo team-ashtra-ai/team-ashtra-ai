@@ -15,7 +15,10 @@ class Element {
   removeAttribute(k) { delete this[k]; }
   all() { return [this,...this.children.flatMap(x=>x instanceof Element ? x.all() : [])]; }
   contains(el) { return this.all().includes(el); }
-  querySelector(tag) { return this.all().find(x => x.tag===tag); }
+  querySelectorAll(tags) { return this.all().filter(x=>tags.split(',').includes(x.tag) ||
+    tags===x.tag+'.'+x.className); }
+  querySelector(tag) { return this.all().find(x => x.tag===tag || (x.name && tag==='[name="'+x.name+'"]')); }
+  closest() { return null; }
   find(text) { return this.all().find(x=>x.textContent===text); }
   click() { assert.ok(!this.disabled); return this.onclick(); }
   setCustomValidity() {}
@@ -192,4 +195,80 @@ test('audio-only fallback, reconnect limit, mute preservation and cleanup', asyn
   host.find('Leave').click();
   assert.ok(track.stopped);
   assert.ok(peers.every(p=>p.closed));
+});
+
+for (const pt of [false,true]) test('Campus report, publication, homework and privacy · '+(pt?'Portuguese':'English'),async t=>{
+  const host=fixture(t);
+  const original=globalThis.FormData;
+  t.after(()=>{ globalThis.FormData=original; });
+  globalThis.FormData=class {
+    constructor(form) { return form.all().filter(x=>x.name).map(x=>[x.name,x.value]); }
+  };
+  const submit=async (field,values)=>{
+    const f=host.all().find(x=>x.tag==='form' && x.all().some(el=>el.name===field));
+    assert.ok(f,field);
+    for(const [name,value] of Object.entries(values)) f.all().find(x=>x.name===name).value=value;
+    f.oninput?.();
+    f.onsubmit({preventDefault(){}});
+    await new Promise(resolve=>setImmediate(resolve));
+  };
+  const row={...lesson,school:pt?'portuguese':'english',subject:pt?'celpe':'ielts-preparation'};
+  let staff=true;
+  const actions=[];
+  const post=async(path,{p_action:action,p_input:v})=>{
+    if(path.endsWith('campus_profile'))return {goals:'Practice writing'};
+    if(path.endsWith('campus_progress'))return {role:'learner',students:[{completedLessons:1,
+      homeworkAssigned:1,homeworkSubmitted:1,achievements:[],recent:[{programme:row.subject,
+        start:row.start,feedback:row.feedback,homework:row.homework,homeworkSubmitted:true,
+        teacherNotes:{assessment:'Private text'}}]}]};
+    if(action==='overview'){
+      const {assessment,decision,outcome,...student}=row;
+      return {role:staff?'staff':'learner',now,packages:[],lessons:[staff?{...row}:{...student,own:true,teaching:false}]};
+    }
+    actions.push([action,v]);
+    if(action==='report'&&staff)Object.assign(row,v,{reported:true});
+    if(action==='publish'&&staff)Object.assign(row,v,{published:now});
+    if(action==='answer'&&!staff)row.answer=v.answer;
+    return {ok:true};
+  };
+  await attachDesk(host,post,pt);
+  const notes=host.all().find(x=>x.name==='assessment');
+  notes.value='Private text';
+  host.all().find(x=>x.tag==='form' && x.contains(notes)).oninput();
+  await host.find(pt?'Atualizar':'Refresh').click();
+  assert.equal(host.all().find(x=>x.name==='assessment').value,'Private text');
+  assert.equal(actions.length,0);
+  await submit('outcome',{outcome:'completed',decision:'continue',assessment:'Private text'});
+  assert.ok(!host.find(pt?'Descartar alterações não salvas':'Discard unsaved changes'));
+  await submit('feedback',{feedback:'Public suggestion',homework:'Write a paragraph'});
+  staff=false;
+  await attachDesk(host,post,pt);
+  assert.ok(host.find('Public suggestion'));
+  assert.ok(!host.all().some(x=>x.value==='Private text'));
+  await submit('answer',{answer:'My paragraph'});
+  assert.equal(row.answer,'My paragraph');
+  assert.deepEqual(actions.map(x=>x[0]),['report','publish','answer']);
+  assert.ok(actions.every(([,v])=>v.id===order));
+  assert.ok(!JSON.stringify(actions.slice(1)).includes('Private text'));
+  await host.find(pt?'Progresso':'Progress').click();
+  assert.ok(host.find(pt?'Tarefa entregue.':'Homework submitted.'));
+  assert.ok(!host.all().some(x=>x.textContent.includes('Private text')));
+  staff=true;
+  await attachDesk(host,post,pt);
+  assert.ok(host.find('My paragraph'));
+  assert.ok(!host.all().some(x=>x.name==='homework'));
+  await submit('feedback',{feedback:'Updated feedback'});
+  assert.equal(actions.at(-1)[1].homework,'Write a paragraph');
+});
+
+test('renewal calculates the combined balance per teacher and mode and omits reviewed purchases', async t=>{
+  const host=fixture(t,'?view=credits');
+  const pack={test:false,quantity:5,teacherId:'a',teacher:'Tutor',balance:2,reserved:0};
+  const packages=[pack,{...pack,balance:1},{...pack,teacherId:'b',teacher:'Other',paymentReview:true}];
+  await attachDesk(host,async()=>({role:'learner',now,lessons:[],packages}),false);
+  assert.ok(!host.find('Renew with Tutor'));
+  assert.ok(!host.find('Renew with Other'));
+  packages[1].balance=0;
+  await host.find('Refresh').click();
+  assert.equal(host.all().filter(x=>x.textContent==='Renew with Tutor').length,1);
 });

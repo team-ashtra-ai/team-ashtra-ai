@@ -255,7 +255,7 @@ function studyTools(t, send, teacher) {
   };
 }
 
-export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
+export function startClass({ host, post, lesson, guest, pt, teacher = false, onExit }) {
   if (!host.isConnected || document.querySelector('dialog.sd-room')) return;
   const t = (en, br) => (pt ? br : en);
   const dialog = el('dialog', '', 'sd-room');
@@ -392,13 +392,17 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
     join.textContent = t('Join lesson', 'Entrar na aula');
     if (end) end.disabled = true;
   }
-  function close() {
+  let entered = false;
+  function close(event) {
+    const refreshDiary = entered && host.isConnected && event?.type !== 'pagehide';
+    entered = false;
     observer.disconnect();
     clearInterval(ticker);
     window.removeEventListener('pagehide', close);
     disconnect();
     dialog.close();
     dialog.remove();
+    if (refreshDiary) onExit?.();
   }
   function failed() {
     disconnect();
@@ -601,6 +605,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false }) {
         ? t('Relay available if a direct connection fails.', 'Servidor de apoio disponível se a conexão direta falhar.')
         : t('Direct connection only. If you cannot connect, try another network.',
             'Apenas conexão direta. Se não conseguir entrar, tente outra rede.');
+      entered = true;
       dialog.dataset.active = '';
       ends = Date.parse(state.ends);
       if (end) end.disabled = false;

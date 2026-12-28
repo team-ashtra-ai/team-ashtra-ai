@@ -223,8 +223,39 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     };
     return f;
   }
+  // Scoped to this signed-in desk. Never serialise private lesson drafts into
+  // browser storage, a URL, or a different lesson's form.
+  const drafts = new Map();
+  let nextStep;
+  function lessonForm(l, action, fields, label, submit) {
+    const key = [l.id, l.revision, action].join('/');
+    const f = form(fields, label, submit);
+    const saved = drafts.get(key);
+    const inputs = [...f.querySelectorAll('textarea,select')];
+    for (const input of inputs) {
+      if (saved && Object.hasOwn(saved, input.name)) input.value = saved[input.name];
+    }
+    const remember = () => drafts.set(key, Object.fromEntries(inputs.map(x => [x.name, x.value])));
+    f.oninput = f.onchange = remember;
+    if (saved) {
+      const reset = btn(t('Discard unsaved changes', 'Descartar alterações não salvas'), async () => {
+        drafts.delete(key);
+        await draw();
+      }, true);
+      f.append(paragraph(t('Unsaved changes in this session', 'Alterações não salvas nesta sessão')), reset);
+    }
+    return f;
+  }
   async function save(action, input) {
     await rpc(action, input);
+    if (['report','publish','answer'].includes(action)) {
+      const current = data.lessons.find(l => l.id === input.id);
+      drafts.delete([input.id,current?.revision,action].join('/'));
+      if (action === 'report' && input.outcome === 'completed') {
+        followFilter = '';
+        nextStep = {lesson:input.id, action:'publish'};
+      }
+    }
     // The transaction queues each credit booking revision for Google, including cancellations.
     await refresh();
     if (available() && words[action]) status.textContent = words[action];
@@ -614,6 +645,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       paragraph(l.own ? l.teacher : l.name + ' · ' + l.teacher),
     );
     if (l.status === 'held' || l.status === 'expired') return box;
+    box.dataset.lesson = l.id;
     const follow = lessonFollowUp(l, data.now, hq);
     if (follow) box.append(tag(followLabels[follow]));
     if (typeof l.published === 'string' && Number.isFinite(Date.parse(l.published))) box.append(paragraph(t('Feedback published · ', 'Feedback publicado · ') + date(l.published)));
@@ -648,7 +680,18 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       box.append(
         btn(t('Enter classroom', 'Entrar na sala'), async () => {
           const { startClass } = await import('./lesson-room.mjs');
-          await startClass({ host: box, post, lesson: l.id, pt, teacher: l.teaching });
+          await startClass({ host: box, post, lesson: l.id, pt, teacher: l.teaching,
+            onExit: () => task(async () => {
+              if (!box.isConnected || !l.teaching) return;
+              followFilter = '';
+              nextStep = {lesson:l.id, action:'report'};
+              await refresh();
+              const current = data.lessons.find(item => item.id === l.id);
+              if (current && Date.parse(current.end) > Date.parse(data.now))
+                status.textContent = t('Refresh after the scheduled end to record attendance.',
+                  'Atualize após o fim previsto da aula para registrar a presença.');
+            }),
+          });
         }),
       );
     if ((l.own || hq) && (l.test || l.pack) && !l.paymentReview && l.status==='confirmed' && Date.parse(l.start) > Date.parse(data.now) + (hq ? 0 : 86400000)) {
@@ -690,7 +733,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
               'Somente o docente responsável vê estas anotações.',
             ),
           ),
-          form(
+          lessonForm(l, 'report',
             [
               field(
                 t('Attendance', 'Presença'),
@@ -728,7 +771,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         box.append(
           disclosure(
             t('Share feedback with student', 'Compartilhar feedback com o aluno'),
-            form(
+            lessonForm(l, 'publish',
               [
                 field(t('Student feedback', 'Feedback para o aluno'), 'feedback', null, l.feedback),
                 ...(l.answer ? [paragraph(t('Work already submitted. The assignment stays with this answer.',
@@ -747,13 +790,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       if (l.own && l.answer) box.append(tag(words.answer));
       if (l.own)
         box.append(
-          form(
+          lessonForm(l, 'answer',
             [field(t('Your answer', 'Sua resposta'), 'answer', null, l.answer)],
             l.answer ? t('Update answer', 'Atualizar resposta') : t('Submit work', 'Enviar tarefa'),
             (v) => save('answer', { ...v, id: l.id }),
           ),
         );
-      else if (l.answer) box.append(paragraph(l.answer));
+      else if (l.teaching && l.answer) box.append(paragraph(l.answer));
     }
     if (
       !checkOrder && returnOrder?.state !== 'review' && l.test && l.packPrices?.length &&
@@ -843,7 +886,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
               ? t('Homework submitted.', 'Tarefa entregue.')
               : t('Homework not submitted yet.', 'Tarefa ainda não entregue.'))
             : null,
-          lesson.teacherNotes?.assessment
+          data.role === 'staff' && lesson.teacherNotes?.assessment
             ? paragraph(t('Private teacher notes: ', 'Anotações privadas do professor: ') +
               lesson.teacherNotes.assessment)
             : null,
@@ -1502,6 +1545,17 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (!data && creditsEntry && next.role==='learner') view='packages';
     data = next;
     await draw();
+    if (nextStep && available() && view === 'lessons') {
+      const card = [...root.querySelectorAll('article.sd-card')].find(el => el.dataset.lesson === nextStep.lesson);
+      const control = card?.querySelector(nextStep.action === 'report' ? '[name="outcome"]' : '[name="feedback"]');
+      const section = control?.closest('details');
+      if (section) {
+        section.open = true;
+        section.scrollIntoView({block:'nearest'});
+        control.focus({preventScroll:true});
+      }
+    }
+    nextStep = null;
   }
   add(root, row(title, btn(t('Refresh', 'Atualizar'), refresh, true)), tabs, status, content);
   await refresh();
