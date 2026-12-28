@@ -105,13 +105,21 @@ The scheduler dispatched one manually approved welcome to the authorised learner
 - Reminder jobs and bilingual notice drafts are implemented. All six automatic rules (`welcome`, `booking`, `day`, `hour`, `ten`, `feedback`) default off. The scheduled sender excludes test-only records and allows only the protected Campus welcome and lesson-confirmation templates. No genuine booking exists for a delivery test; keep reminders off until a real booking and sender acceptance are verified.
 - Portuguese Teacher 1 still has the approved weekday schedule, time zone, rate and programmes but no verified linked staff account. One pending invitation has no message ID. The new RPC enables re-sending it from School Administration without activating availability; no genuine teacher identity or email has been inferred.
 
-### Current executable work and unavoidable founder dependencies · operational patch
+## Release 42 · Teacher access after password recovery
 
-1. The founder must open the latest verification message for the controlled learner alias in the same browser, complete verification and set a password. The registration page is already prepared; it has not confirmed email delivery. Do not start checkout until the sandbox gate is opened for the supervised session.
+The password reset completed email verification for the invited Portuguese account. A separate invitation is still awaiting linking. The teacher profile remains unpublished. The controlled learner is already verified and enabled, with a saved profile and a prior sign-in. An empty registration screen on another device does not override those records.
+
+Sign in as an administrator at [Staff access](https://ash-tra.com/school-admin/?view=staff). Open the unlinked teacher, enter the exact verified invitation email and choose **Link verified teacher**. This consumes the invitation and records an audited staff assignment. The teacher then signs in to [Campus](https://ash-tra.com/campus/) in a fresh session. The teacher cannot approve this step or administer the school. Linking never changes publication status. When a different person takes over the role, use that person's own verified identity and revoke obsolete access.
+
+The database and browser checks use synthetic identities. They cover an inactive teacher, wrong address, missing verification, expired invitation, prior role, suspension, duplicate use, self-approval and bilingual navigation. Confirm actual linking and teaching diary access separately.
+
+### Current executable work and unavoidable founder dependencies
+
+1. Use the existing verified learner in Campus. Do not start checkout until the sandbox gate is opened for the supervised session.
 2. For the connected credit path, use Campus to purchase one lesson with Ashlyn for USD 25, then redeem it for IELTS Preparation at the rechecked 4 January 2027, 11:00 São Paulo slot. Complete the genuine Turnstile challenge only if the separate public intake path is being tested; never bypass it.
 3. During the supervised session, verify signed settlement, idempotent credit allocation, booking, isolated sandbox-calendar write, protected confirmation handling and classroom access. Restore the sandbox gate to off immediately after acceptance. Test-only communications are not proof of customer email delivery.
 4. Keep all automatic notice rules off until a real booking and protected sender delivery are verified. After the connected cycle, verify a genuine completed lesson, teacher feedback, homework, progress and renewal.
-5. In School Administration → Staff, re-send the existing Portuguese Teacher 1 invitation to the genuine teacher’s real email in Portuguese. The teacher must register and verify that same address. Only then link/activate the existing record and publish its already-approved schedule and programmes.
+5. For the existing verified invitation use the Release 42 linking flow. Confirm the actual teacher and availability before separately publishing the schedule.
 6. Keep live payments disabled. Before activation, approve the production package quantities and price treatment; credit expiry/rollover; cancellation, rescheduling, no-show and refund rules; renewal/auto-renew consent; tax/currency and invoice or fiscal-receipt handling; and the contracting entity for Brazil and other target markets. Current bilingual terms defer these points to an individual written offer, the package page leaves expiry and missed-lesson treatment open, and refunds require staff authorisation. Obtain qualified legal/accounting review of applicable consumer-withdrawal terms and separate explicit financial authorisation before configuring or accepting live charges.
 
 ## Release 31 on 28 December 2026

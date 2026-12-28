@@ -360,7 +360,17 @@ async function signIn(restored) {
       setNotice(text('Your session expired. Sign in again.', 'Sua sessão expirou. Entre novamente.'));
     }, Math.min(1800, Number(session.expires_in) || 1800) * 1000);
     const allowed = await request('/rest/v1/rpc/ashtra_school_is_admin', {}, accessToken);
-    if (allowed !== true) throw new Error('not authorised');
+    if (allowed !== true) {
+      const deniedToken = accessToken;
+      clearSession();
+      setNotice(text(
+        'Your sign-in worked. This account has no administrator access. Teachers and students sign in to Campus.',
+        'Seu login funcionou. Esta conta não tem acesso à administração. Professores e alunos entram pelo Campus.',
+      ));
+      await account.forget();
+      await request('/auth/v1/logout?scope=local', {}, deniedToken).catch(() => {});
+      return;
+    }
     await refreshTeachers();
     if (!restored) await account.persist(session);
     el('admin-login').reset();
@@ -376,8 +386,8 @@ async function signIn(restored) {
   } catch {
     clearSession();
     setNotice(text(
-      'Sign-in failed or this account has not been approved for school administration.',
-      'Não foi possível entrar ou esta conta ainda não foi autorizada para administrar a escola.',
+      'Could not sign in. Check your administrator email and password, then try again.',
+      'Não foi possível entrar. Confira o e-mail e a senha da conta de administração e tente novamente.',
     ));
   } finally {
     button.disabled = false;

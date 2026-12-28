@@ -12103,6 +12103,17 @@ html[data-school-admin] [hidden] {
   color: #d1c9d3;
 }
 
+.school-admin-campus {
+  color: var(--admin-gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.school-admin-campus:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 .school-admin-form {
   display: grid;
   gap: 1rem;

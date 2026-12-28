@@ -1,5 +1,74 @@
 -- Disposable database only. After production-model.acceptance.sql.
 -- Synthetic identities have no connection to the hosted Auth service.
+-- A password reset alone does not grant teaching access. Admin recovery must
+-- consume exactly one matching invitation and preserve the unpublished state.
+begin;
+insert into auth.users(id,email,email_confirmed_at,last_sign_in_at) values
+ ('90000000-0000-4000-8000-000000000081','reset-teacher@example.invalid',now(),now()),
+ ('90000000-0000-4000-8000-000000000082','another@example.invalid',now(),now());
+select set_config('request.jwt.claims',jsonb_build_object('iat',floor(extract(epoch from now())))::text,true);
+set local role authenticated;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
+select public.ashtra_invite_teacher('10000000-0000-4000-8000-000000000003','reset-teacher@example.invalid','pt-BR');
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000081';
+do $$
+begin
+ if has_function_privilege('anon','public.ashtra_link_invited_teacher(uuid,text)','execute') or
+    has_function_privilege('service_role','public.ashtra_link_invited_teacher(uuid,text)','execute') or
+    to_regprocedure('ashtra_school.link_verified_teacher_invite(uuid,text)') is not null
+ then raise exception 'Invitation recovery exposed'; end if;
+ begin
+   perform public.ashtra_link_invited_teacher('10000000-0000-4000-8000-000000000003','reset-teacher@example.invalid');
+   raise exception 'Self promotion after recovery';
+ exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
+do $$
+declare
+ teacher constant uuid:='10000000-0000-4000-8000-000000000003';
+ candidate constant uuid:='90000000-0000-4000-8000-000000000081';
+ email_address constant text:='reset-teacher@example.invalid';
+ scenario text;
+begin
+ foreach scenario in array array['wrong','expired','unverified','banned','suspended','learner'] loop
+   begin
+     if scenario='expired' then update ashtra_school.teacher_invites set expires_at=now()-interval '1 hour' where teacher_id=teacher;
+     elsif scenario='unverified' then update auth.users set email_confirmed_at=null where id=candidate;
+     elsif scenario='banned' then update auth.users set banned_until=now()+interval '1 day' where id=candidate;
+     elsif scenario='suspended' then insert into ashtra_private.members(uid,role,enabled) values(candidate,'staff',false);
+     elsif scenario='learner' then insert into ashtra_private.members(uid,role,learner) values(candidate,'learner','20000000-0000-4000-8000-000000000011');
+     end if;
+     if public.ashtra_link_invited_teacher(teacher,case when scenario='wrong' then 'another@example.invalid' else email_address end) is not false
+        then raise exception 'Incorrect recovery accepted: %',scenario; end if;
+     raise sqlstate 'X0001';
+   exception when sqlstate 'X0001' then null; end;
+ end loop;
+end $$;
+set local role authenticated;
+select public.ashtra_link_invited_teacher('10000000-0000-4000-8000-000000000003',' Reset-Teacher@Example.invalid ');
+do $$ begin
+ if public.ashtra_link_invited_teacher('10000000-0000-4000-8000-000000000003','reset-teacher@example.invalid') is not false
+ then raise exception 'Invitation replayed'; end if;
+end $$;
+reset role;
+do $$ begin
+ if exists(select from ashtra_school.teacher_invites where email='reset-teacher@example.invalid')
+    or exists(select from ashtra_school.teachers where id='10000000-0000-4000-8000-000000000003' and active)
+    or not exists(select from public.ashtra_audit_events where event_type='teacher_invitation_linked'
+                   and record_id='10000000-0000-4000-8000-000000000003')
+ then raise exception 'Recovery changed publication or did not consume the invitation'; end if;
+end $$;
+set local role authenticated;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000081';
+select set_config('request.jwt.claims',jsonb_build_object('iat',ceil(extract(epoch from clock_timestamp()))+1)::text,true);
+do $$ begin
+ if public.ashtra_campus('list')->>'role' is distinct from 'staff'
+   or public.ashtra_teacher_hours('list')->0->>'id' is distinct from '10000000-0000-4000-8000-000000000003'
+   or public.ashtra_school_is_admin() then raise exception 'Incorrect restored access'; end if;
+end $$;
+rollback;
+
 -- Enter through the same join RPC as the PKCE callback, before seeding any members.
 begin;
 insert into auth.users(id,email,email_confirmed_at) values

@@ -75,11 +75,15 @@ for (const prefix of ['/', '/pt-br/']) {
 for (const [path, marker, endpoint] of pages) {
   check(path, async () => {
     const result = await probe(site + path);
-    requireCheck((await result.text()).includes(marker), 'wrong route or missing interface');
+    const html = await result.text();
+    requireCheck(html.includes(marker), 'wrong route or missing interface');
     const policy = result.headers.get('content-security-policy') || '';
     const connect = policy.match(/\bconnect-src\s+([^;]+)/)?.[1].split(/\s+/) || [];
     requireCheck(connect.includes(endpoint), 'required connection is missing from browser policy');
     if (path.endsWith('/school-admin/')) {
+      const campus = path.startsWith('/pt-br/') ? '/campus/?lang=pt' : '/campus/';
+      requireCheck(html.includes('class="school-admin-campus" href="'+campus+'"') &&
+        connect.includes(api+'/rest/v1/rpc/ashtra_link_invited_teacher'), 'teacher access controls missing');
       requireCheck(connect.includes(api+'/rest/v1/rpc/ashtra_notice_settings') &&
         connect.includes(api+'/functions/v1/send-approved-email'), 'administrator email controls blocked');
     }

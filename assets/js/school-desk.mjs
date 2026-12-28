@@ -140,7 +140,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   let data,
     page = 0,
     busy = false,
-    view = 'lessons',
+    view = hq && new URL(location.href).searchParams.get('view') === 'staff' ? 'staff' : 'lessons',
     run = 0;
   const available = () => host.contains(root);
   async function task(fn) {
@@ -855,6 +855,34 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       content.append(
         disclosure(
           teacher.name + ' · ' + (teacher.assigned ? t('Linked', 'Vinculado') : t('Unlinked', 'Sem vínculo')),
+          !teacher.assigned ? stack(
+            paragraph(t(
+              'Already verified the invitation email? Link that account to this teacher. This grants teaching access and keeps the current timetable visibility.',
+              'O e-mail do convite já foi confirmado? Vincule a conta a este professor. Isso libera o acesso docente e mantém a visibilidade atual dos horários.',
+            )),
+            form(
+              [line(t('Verified invitation email', 'E-mail confirmado do convite'), 'email', 'email')],
+              t('Link verified teacher', 'Vincular professor verificado'),
+              async (v) => {
+                const linked = await post('/rest/v1/rpc/ashtra_link_invited_teacher', {
+                  p_teacher_id: teacher.id, p_email: v.email.trim(),
+                });
+                if (!available()) return;
+                if (linked !== true) {
+                  status.textContent = t(
+                    'No account was linked. Check the invitation address, expiry and email verification. Existing memberships need separate review.',
+                    'Nenhuma conta foi vinculada. Confira o endereço, a validade do convite e a confirmação do e-mail. Vínculos existentes exigem análise.',
+                  );
+                  return;
+                }
+                await refresh();
+                status.textContent = teacher.name + ' · ' + t(
+                  'Linked. Sign in to Campus with the teacher account.',
+                  'Vinculado. Entre no Campus com a conta docente.',
+                );
+              },
+            ),
+          ) : null,
           !teacher.assigned
             ? form(
                 [line(t('Teacher email', 'E-mail do professor'), 'email', 'email')],
@@ -1235,5 +1263,6 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   if (available()) {
     root.hidden = false;
     root.open = true;
+    if (hq && view === 'staff') root.scrollIntoView({ block: 'start' });
   }
 }

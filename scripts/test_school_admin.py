@@ -113,8 +113,16 @@ def dispatch(route):
         return
     if url.path == "/rest/v1/rpc/ashtra_school_desk":
         route.fulfill(json={"role":"admin","lessons":[],"packages":[],"teachers":[
-            {"id": TEACHER_ID, "name": "Synthetic Teacher", "assigned": False}
+            {"id": TEACHER_ID, "name": "Synthetic Teacher", "assigned": any(k=="linked" for k,_ in calls)}
         ]},headers=cors)
+        return
+    if url.path == "/rest/v1/rpc/ashtra_link_invited_teacher":
+        assert request.headers.get("authorization") == "Bearer synthetic-admin-token"
+        data = request.post_data_json
+        assert set(data) == {"p_teacher_id", "p_email"} and data["p_teacher_id"] == TEACHER_ID
+        ok = data["p_email"] == "ashlyn@example.invalid"
+        calls.append(("linked" if ok else "link_denied", copy_data(data)))
+        route.fulfill(json=ok, headers=cors)
         return
     if url.path == "/rest/v1/rpc/ashtra_invite_teacher":
         assert request.headers.get("authorization") == "Bearer synthetic-admin-token"
@@ -229,6 +237,7 @@ def run():
         )
         page.goto("https://ash-tra.com/school-admin/", wait_until="networkidle")
         assert page.locator("#admin-gate").is_visible()
+        assert page.locator(".school-admin-campus").get_attribute("href") == "/campus/"
         for width in WIDTHS:
             page.set_viewport_size({"width": width, "height": 960})
             check_no_overflow(page, width)
@@ -303,21 +312,31 @@ def run():
 
         deny_admin = True
         page.goto("https://ash-tra.com/pt-br/school-admin/", wait_until="networkidle")
-        sign_in_denied = False
         page.locator("#admin-email").fill("school-admin@example.invalid")
         page.locator("#admin-password").fill("synthetic-password")
         page.locator("#admin-sign-in").click()
-        page.get_by_text("Não foi possível entrar ou esta conta ainda não foi autorizada para administrar a escola.").wait_for()
+        page.locator("#admin-notice",has_text="Seu login funcionou").wait_for()
+        assert page.locator(".school-admin-campus").get_attribute("href") == "/campus/?lang=pt"
         assert page.locator("#admin-desk").is_hidden()
-        sign_in_denied = True
-        assert sign_in_denied
+        assert not page.locator("#admin-password").input_value()
 
         deny_admin = False
-        page.goto("https://ash-tra.com/pt-br/school-admin/", wait_until="networkidle")
+        page.goto("https://ash-tra.com/pt-br/school-admin/?view=staff", wait_until="networkidle")
         sign_in(page, "pt")
+        page.get_by_text("Synthetic Teacher · Sem vínculo", exact=True).click()
+        assert not any(k=="linked" for k,_ in calls)
+        verified = page.get_by_label("E-mail confirmado do convite",exact=True)
+        verified.fill("another@example.invalid")
+        page.get_by_role("button", name="Vincular professor verificado").click()
+        page.get_by_text("Nenhuma conta foi vinculada.",exact=False).wait_for()
         for width in WIDTHS:
             page.set_viewport_size({"width": width, "height": 1000})
             check_no_overflow(page, width)
+        verified.fill("ashlyn@example.invalid")
+        page.get_by_role("button", name="Vincular professor verificado").click()
+        page.get_by_text("Synthetic Teacher · Vinculado",exact=True).wait_for()
+        assert sum(k=="linked" for k,_ in calls)==1
+        assert sum(k=="invite_delivery" for k,_ in calls)==1
         assert not errors, errors
         browser.close()
     print("School admin EN/PT, allowlist denial, teacher edits, exception management and eight viewport widths passed")
