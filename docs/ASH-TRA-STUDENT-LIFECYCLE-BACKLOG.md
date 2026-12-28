@@ -11,12 +11,12 @@ Updated 28 December 2026. This is the persistent work register for the 23-stage 
 | 5 | Email verification | Controlled delivery and verification passed | Both accounts completed Supabase email verification after Resend delivered one-time codes | Confirm public PKCE link completion, expiry, resend and bounce handling |
 | 6 | Onboarding | Hosted profile saved | The learner granted privacy consent and saved a profile, preferred language and time zone. Resend confirmed delivery of one scheduled welcome | Verify teacher access after an assigned lesson and learner resume |
 | 7 | Package selection | Test-only | An onboarded learner can request a first order for 1, 5, 10, 15 or 20 lessons at USD 25 each with a verified active teacher. Teacher recommendations still apply after lessons | Confirm the first product and approve pricing and policies |
-| 8 | Real payment | Missing live implementation | The Edge Function and hosted database restrict Checkout sessions to test mode | Implement isolated live settlement, obtain approval and verify the complete delivery path |
+| 8 | Real payment | Not implemented / correctly gated | Checkout remains test-only; live payments are not implemented or enabled | Complete verified sandbox acceptance, approve commercial terms, then implement and explicitly authorise a separate live path |
 | 9 | Payment verification | Sandbox code only | Signature verification, fresh provider lookup, duplicate protection and exception recording exist | Verify the correct event destination, two sandbox payments, partial refunds and disputes |
 | 10 | Credit allocation | Test path implemented | Settlement and credit idempotency pass PostgreSQL 17 and synthetic callback tests | Prove only a provider-verified sandbox order grants credits to its authenticated learner |
-| 11 | Availability selection | Partial | Weekly hours and school conflicts; teachers can manage their weekly windows; public fallback is labelled as a preference | Founder completes Google OAuth consent; verify free/busy, token refresh and Portuguese roster |
+| 11 | Availability selection | Partial | English live Google free/busy returned 199 distinct teacher starts and 796 programme options over 28 days; Portuguese has no published times | Verify calendar event create/move/cancel and obtain a real Portuguese teacher roster and schedule |
 | 12 | Lesson booking | Test-only / email request available | Protected hold, collision prevention, expiry and sandbox booking path | Verify confirmed production calendar booking and cancellation with authorised test accounts |
-| 13 | Calendar synchronisation | Partial | Single-calendar integration implemented. Owner consent and Google event delivery remain unverified | Verify calendar association and real reconciliation on create, move and cancellation |
+| 13 | Calendar synchronisation | Partial | English live free/busy is verified against Google; event creation, movement, cancellation and reconciliation remain unverified | Verify calendar association and real reconciliation on create, move and cancellation; define mapping before adding separately scheduled teachers |
 | 14 | Confirmation | Controlled sender verified | Learner and teacher notices are separate, revision-aware and restricted to current recipients | Verify both real booking notifications after calendar confirmation |
 | 15 | Automated reminders | Dispatch operational, rules off | Hosted cron and the protected sender delivered one approved welcome. Reminder deadlines and suppression are checked separately | Approve the intended rules and prove delivery for a real booking at each interval |
 | 16 | Live classroom | Synthetic media verified | Signed-in learner and guest paths tested with a teacher, two browser contexts and active session renewal | Validate real devices, mobile, separate networks, relay and fallback |
@@ -33,6 +33,20 @@ Updated 28 December 2026. This is the persistent work register for the 23-stage 
 The controlled learner completed email verification, consent, profile setup and a subsequent sign-in. The invited English teacher verified a separate account, signed in and linked to the existing English teaching record. The learner has no staff or administrator role. The teacher has staff access without administrator permissions. The Portuguese record remains inactive.
 
 The scheduler dispatched one manually approved welcome to the authorised learner. The message ledger recorded one attempt and Resend reported delivery. All six automatic email categories remain off. No booking notification, reminder, sale or live lesson was verified by this welcome.
+
+## Read-only production recheck after release 32 · 28 December 2026
+
+- `npm run school:production` matched the deployed release marker and six public JavaScript assets to this checkout. All 40 probes completed with zero technical failures and two review items.
+- The English availability endpoint reported `calendar_checked=true`, with 199 distinct teacher starts and 796 programme options across the 28-day window. This verifies live free/busy reads only, not a booking or calendar event write. Portuguese returned no published times.
+- Anonymous administration and learner-profile reads remained denied; Campus checkout preflight allowed its required headers. The public sandbox checkout gate reported disabled. `npm run school:hosted` confirmed only that the dedicated Stripe test key and signing-secret names exist; their values, mode, webhook destination and event delivery were not inspected or verified.
+- The Pages Turnstile verifier returned HTTP 204 to a read-only HEAD probe. The direct Supabase `TURNSTILE_SECRET_KEY` name was absent; a valid challenge and real intake submission remain unverified.
+- `npm test` passed. Under Node 24.22.3, all 64 school tests and `npm run build:pages` passed; the isolated build contained 1,619 public files. No account actions, form submissions, Stripe transactions, email deliveries or Google Calendar writes were performed.
+
+### Next executable work and founder dependencies
+
+1. In the dedicated Stripe test account, verify the account mode and the `lesson-checkout` destination for all six required events. Only after that is confirmed, enable test checkout for a supervised synthetic learner, complete a sandbox purchase and verify signed settlement, credit allocation and reconciliation. Keep the public test gate off outside supervised acceptance.
+2. Obtain the Portuguese teacher's real, founder-approved identity, qualifications, contact address and availability through the secure administration workflow. Do not invent a person or publish immediate-purchase availability before calendar acceptance.
+3. Confirm the lesson and package prices, duration, cancellation/refund terms and tax/invoicing policy for each school. Live payment activation remains blocked until those terms and a separate explicit financial authorisation are confirmed, and the connected sandbox lifecycle has passed.
 
 ## Release 31 on 28 December 2026
 
