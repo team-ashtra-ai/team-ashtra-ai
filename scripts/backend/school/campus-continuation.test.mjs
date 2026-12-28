@@ -272,3 +272,20 @@ test('renewal calculates the combined balance per teacher and mode and omits rev
   await host.find('Refresh').click();
   assert.equal(host.all().filter(x=>x.textContent==='Renew with Tutor').length,1);
 });
+
+test('HQ distinguishes live key, read permission, webhook configuration and closed sales',async t=>{
+  const host=fixture(t);
+  const post=async (path,body)=>{
+    if(path.endsWith('school_desk'))return {role:'admin',now,lessons:[],packages:[]};
+    if(path.endsWith('school_metrics'))return {schedules:[],delivery:[],subscriptions:{},lateJobs:0,unspent:0};
+    if(path.endsWith('notice_settings'))return {rules:{},recent:[]};
+    assert.equal(path,'/functions/v1/campus-access');
+    assert.deepEqual(body,{action:'health'});
+    return {liveKey:true,liveRead:false,liveWebhook:false,liveSwitch:false,liveOffer:false};
+  };
+  await attachDesk(host,post,false,true);
+  await host.find('Reports').click();
+  await host.find('Check provider settings').click();
+  for(const label of ['Recognised','Unverified','Missing or shared','None verified','Sales switch'])
+    assert.ok(host.find(label),label);
+});

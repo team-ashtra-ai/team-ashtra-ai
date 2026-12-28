@@ -1,3 +1,4 @@
+import { liveKeyConfigured } from '../_shared/stripe-live.mjs';
 import { verificationConfigured } from '../_shared/turnstile.mjs';
 import { serviceKey } from "../_shared/credentials.mjs";
 import Stripe from "npm:stripe@23.4.0";
@@ -71,7 +72,7 @@ const testCheckout = createLessonCheckoutHandler({
 const liveKey = env.ASHTRA_STRIPE_LIVE_KEY || "";
 const liveCheckout = createLessonCheckoutHandler({
   liveMode: true,
-  stripe: liveKey.startsWith("sk_live_") ? new Stripe(liveKey, {
+  stripe: liveKeyConfigured(liveKey) ? new Stripe(liveKey, {
     httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 1, timeout: 12000,
   }) : null,
   env,

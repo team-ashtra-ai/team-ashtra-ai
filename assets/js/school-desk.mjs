@@ -1102,22 +1102,27 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         turnstile: 'Turnstile',
         testCheckout: t('Test checkout enabled', 'Checkout de teste ativado'),
         testKey: t('Stripe test key', 'Chave de teste Stripe'),
-        webhook: 'Stripe webhook',
+        webhook: t('Stripe test signing secret', 'Segredo de assinatura de teste da Stripe'),
         emailKey: 'Resend',
         sender: t('Email sender', 'Remetente'),
         automation: t('Automation token', 'Token de automação'),
       };
+      const flag = (key,label,yes,no) => row(node('strong',label), tag(
+        config[key] === true ? yes : config[key] === false ? no : t('Unknown','Desconhecido')));
+      const set = t('Set','Configurado'), missing = t('Missing or disabled','Ausente ou desativado');
       health.replaceChildren(
-        ...Object.entries(services).map(([name, label]) =>
-          row(
-            node('strong', label),
-            tag(
-              config[name] === true
-                ? t('Set', 'Configurado')
-                : t('Missing or disabled', 'Ausente ou desativado'),
-            ),
-          ),
-        ),
+        ...Object.entries(services).map(([key,label]) => flag(key,label,set,missing)),
+        node('h4', t('Stripe live payments','Pagamentos reais da Stripe')),
+        flag('liveKey', t('API key format','Formato da chave da API'), t('Recognised','Reconhecido'),missing),
+        flag('liveRead', t('Checkout read access','Leitura de sessões de pagamento'),
+          t('Verified','Verificada'), t('Unverified','Não verificada')),
+        flag('liveWebhook', t('Separate live signing secret','Segredo de assinatura de produção separado'),
+          t('Present','Presente'),t('Missing or shared','Ausente ou compartilhado')),
+        flag('liveSwitch', t('Sales switch','Chave de vendas'),t('On','Ativada'),t('Off','Desativada')),
+        flag('liveOffer', t('Eligible live offer','Oferta válida em produção'),
+          t('Found','Encontrada'), t('None verified','Nenhuma verificada')),
+        paragraph(t('This read-only check cannot confirm signed webhook delivery, settlement or payout.',
+          'Esta consulta não confirma a entrega do webhook assinado, a liquidação nem o repasse.')),
       );
     });
     const delivery = stack();

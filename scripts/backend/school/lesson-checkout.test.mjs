@@ -635,3 +635,22 @@ test('provider check reads a single ticket-bound purchase without replaying sett
   assert.equal((await run()).status,403);
   assert.deepEqual(saved,[{p_attempt:handle,p_payment:'matched',p_calendar:'matched'}]);
 });
+
+test('restricted live keys work only with a separate live secret and approved sale',async()=>{
+  const config={...packageEnv, ASHTRA_STRIPE_LIVE_SIGNING_SECRET:'whsec_liveFixture', ASHTRA_STRIPE_LIVE_PACKAGES_ENABLED:'true'};
+  for (const key of ['rk_live_fixture','rk_test_fixture','rk_live_','pk_live_fixture','rk_live_bad key']) {
+    const {handler,db}=createHarness({env:{...config,ASHTRA_STRIPE_LIVE_KEY:key},liveMode:true});
+    const open=()=>post(handler,{action:'package',order:handle},undefined,'Bearer learner');
+    assert.equal((await open()).status,503);
+    db.approved=true;
+    assert.equal((await open()).status,key==='rk_live_fixture'?200:503);
+    assert.equal(db.calls.filter(([name])=>name==='stripe.create').length,key==='rk_live_fixture'?1:0);
+  }
+});
+
+test('provider errors, unrelated data and malformed lists cannot verify live checkout access',async()=>{
+  const {liveReadAccess}=await import('../../../supabase/functions/_shared/stripe-live.mjs');
+  for (const reply of [()=>{throw Error('offline')},()=>new Response(null,{status:403}),
+    ()=>Response.json({data:[]}),()=>Response.json({object:'list',data:[{customer:'fixture'}]})])
+    assert.equal(await liveReadAccess('rk_live_fixture',reply),false);
+});

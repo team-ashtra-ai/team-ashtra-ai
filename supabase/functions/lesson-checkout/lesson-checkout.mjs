@@ -1,3 +1,4 @@
+import { liveKeyConfigured, signingConfigured } from '../_shared/stripe-live.mjs';
 import { databaseHeaders } from '../_shared/credentials.mjs';
 const ORIGINS = new Set(['https://ash-tra.com', 'https://www.ash-tra.com']);
 const HANDLE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -62,8 +63,9 @@ export function createLessonCheckoutHandler({
   const signingSecret = (liveMode ? env?.ASHTRA_STRIPE_LIVE_SIGNING_SECRET : env?.ASHTRA_STRIPE_TEST_SIGNING_SECRET) || '';
   const webhookConfigured = Boolean(
     stripe && endpoint.startsWith('https://') && serviceKey &&
-    (!liveMode || signingSecret !== env?.ASHTRA_STRIPE_TEST_SIGNING_SECRET) &&
-    apiSecret.startsWith(liveMode ? 'sk_live_' : 'sk_test_') && signingSecret.startsWith('whsec_'),
+    (liveMode
+      ? liveKeyConfigured(apiSecret) && signingConfigured(signingSecret, env?.ASHTRA_STRIPE_TEST_SIGNING_SECRET)
+      : apiSecret.startsWith('sk_test_') && signingSecret.startsWith('whsec_')),
   );
   function gateActive(enabled, expiresAt) {
     const current = now();

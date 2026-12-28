@@ -11,6 +11,9 @@ test('Campus account activation binds a separate email proof, cannot reset exist
     SUPABASE_URL: 'https://example.invalid',
     SUPABASE_SERVICE_ROLE_KEY: 'eyJfixture',
     RESEND_API_KEY: 'private',
+    ASHTRA_STRIPE_LIVE_KEY: 'rk_live_fixture',
+    ASHTRA_STRIPE_LIVE_SIGNING_SECRET: 'whsec_production',
+    ASHTRA_STRIPE_TEST_SIGNING_SECRET: 'whsec_sandbox',
   };
   let handle,
     admin = false,
@@ -18,8 +21,16 @@ test('Campus account activation binds a separate email proof, cannot reset exist
   globalThis.Deno = { serve: (fn) => (handle = fn), env: { get: (k) => vars[k] } };
   const claim = crypto.randomUUID(),
     email = 'user@example.invalid';
-  let writes = 0;
+  let writes = 0, reads = 0;
   globalThis.fetch = async (url, opts) => {
+    if (url.startsWith('https://api.stripe.com/')) {
+      reads++;
+      assert.equal(opts.method, 'GET');
+      assert.equal(opts.redirect, 'error');
+      assert.equal(opts.headers.Authorization,'Bearer rk_live_fixture');
+      assert.equal(new URL(url).searchParams.get('created[lt]'),'1');
+      return Response.json({object:'list',data:[]});
+    }
     const data = JSON.parse(opts.body);
     assert.equal(opts.redirect, 'error');
     assert.equal(opts.method, 'POST');
@@ -28,6 +39,7 @@ test('Campus account activation binds a separate email proof, cannot reset exist
       return Response.json(admin);
     }
     assert.equal(opts.headers.apikey, 'eyJfixture');
+    if (url.endsWith('ashtra_sales_ready')) return Response.json(true);
     if (url.endsWith('ashtra_invitation_valid'))
       return Response.json(data.p_claim === claim && data.p_email === email);
     assert.equal(url, 'https://example.invalid/auth/v1/admin/users');
@@ -62,8 +74,22 @@ test('Campus account activation binds a separate email proof, cannot reset exist
   assert.equal((await call(valid)).status, 409);
   assert.equal(writes, 1);
   assert.equal((await call({ action: 'health' })).status, 403);
+  assert.equal(reads,0);
   admin = true;
   const response = await (await call({ action: 'health' })).json();
   assert.equal(response.emailKey, true);
+  assert.equal(reads,1);
+  assert.equal(response.liveKey,true);
+  assert.equal(response.liveRead,true);
+  assert.equal(response.liveWebhook,true);
+  assert.equal(response.liveSwitch,false);
+  assert.equal(response.liveOffer,true);
+  vars.ASHTRA_STRIPE_LIVE_SIGNING_SECRET=vars.ASHTRA_STRIPE_TEST_SIGNING_SECRET;
+  vars.ASHTRA_STRIPE_LIVE_KEY='sk_test_fixture';
+  const wrong=await (await call({action:'health'})).json();
+  assert.equal(wrong.liveWebhook,false);
+  assert.equal(wrong.liveKey,false);
+  assert.equal(wrong.liveRead,false);
+  assert.equal(reads,1);
   assert.ok(Object.values(response).every((v) => typeof v === 'boolean'));
 });

@@ -1,3 +1,4 @@
+import { liveKeyConfigured, signingConfigured, liveReadAccess } from '../_shared/stripe-live.mjs';
 import { verificationConfigured } from '../_shared/turnstile.mjs';
 // Account activation is separate from the private classroom invitation. No
 // user address, proof, password, account ID or provider response is logged.
@@ -52,8 +53,18 @@ Deno.serve(async (request: Request) => {
         },
       );
       if (!admin.ok || (await admin.json()) !== true) return reply(403);
+      const live = read('ASHTRA_STRIPE_LIVE_KEY');
+      const [turnstile, liveRead, liveOffer] = await Promise.all([
+        verificationConfigured(host, read('TURNSTILE_SECRET_KEY')),
+        liveReadAccess(live),
+        send('/rest/v1/rpc/ashtra_sales_ready', {})
+          .then(async result => result.ok && await result.json() === true).catch(() => false),
+      ]);
       return reply(200, {
-        turnstile: await verificationConfigured(host, read('TURNSTILE_SECRET_KEY')),
+        turnstile, liveRead, liveOffer,
+        liveKey: liveKeyConfigured(live),
+        liveWebhook: signingConfigured(read('ASHTRA_STRIPE_LIVE_SIGNING_SECRET'), read('ASHTRA_STRIPE_TEST_SIGNING_SECRET')),
+        liveSwitch: read('ASHTRA_STRIPE_LIVE_PACKAGES_ENABLED') === 'true',
         testCheckout: read('ASHTRA_STRIPE_TEST_BOOKING_ENABLED') === 'true',
         testKey: Boolean(read('ASHTRA_STRIPE_TEST_KEY')?.startsWith('sk_test_')),
         webhook: Boolean(read('ASHTRA_STRIPE_TEST_SIGNING_SECRET')?.startsWith('whsec_')),
