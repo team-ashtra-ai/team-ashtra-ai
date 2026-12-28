@@ -1,6 +1,6 @@
 // UI for authenticated school operations. No token or learner data in local storage.
 // The existing sign-in handlers provide a session-bound request function.
-import { programmeLabel, readAvailability, getZones } from './lesson-availability.mjs';
+import { programmeLabel, readSchedule, getZones } from './lesson-availability.mjs';
 
 const node = (tag, value, cls) => {
   const n = document.createElement(tag);
@@ -310,10 +310,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         const school = item.school || teacher?.school;
         // A package can outlive the page containing its qualifying lesson.
         // Older package responses carry only the teacher ID, not the school.
-        const schedules = school
-          ? [await readAvailability(school)]
-          : await Promise.all(['english', 'portuguese'].map(value => readAvailability(value)));
-        const rows = schedules.flat().filter(
+        const schedules = await Promise.all((school ? [school] : ['english','portuguese']).map(value => readSchedule(value)));
+        const rows = schedules.flatMap(s=>s.checked?s.slots:[]).filter(
           (r) =>
             r.teacher_id === item.teacherId &&
             (credit || r.programme_key === item.subject) &&
@@ -327,7 +325,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         );
         if (!rows.length) {
           area.replaceChildren(
-            paragraph(t('No other times available.', 'Não há outros horários disponíveis.')),
+            paragraph(schedules.some(s=>!s.checked)
+              ? t('Calendar checks are unavailable. Your lesson and credit balance are unchanged.',
+                  'A agenda não pôde ser verificada. Sua aula e seu saldo permanecem iguais.')
+              : t('No other times available.', 'Não há outros horários disponíveis.')),
           );
           return;
         }
@@ -335,7 +336,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           form(
             [
               field(
-                t('Choose an opening', 'Escolha um horário'),
+                t('Choose an opening', 'Escolha um horário')+' · '+zone,
                 'slot',
                 rows.map((r, i) => [
                   String(i),
@@ -363,6 +364,50 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     );
     return stack(open, area);
   }
+  async function openCheckout(order, total) {
+    if (!order?.order || order.total !== total) throw Error('Price changed');
+    const checkout = await post('/functions/v1/lesson-checkout',
+      { action: 'package', order: order.order, language: locale });
+    const url = new URL(checkout.url);
+    if (url.origin !== 'https://checkout.stripe.com') throw Error('Unexpected checkout');
+    if (available()) location.assign(url.href);
+  }
+  function catalogue() {
+    const area=stack();
+    const open=btn(t('View lesson options','Consultar opções de aulas'),async()=>{
+      const result=await rpc('catalogue');
+      if (result?.test!==true || result.currency!=='USD' || !Array.isArray(result.teachers)) throw Error('Quote');
+      if (!result.teachers.length) {
+        area.replaceChildren(paragraph(t(
+          'No online offers are available for your profile. Complete your learning profile or request a quote below.',
+          'Não há ofertas disponíveis para o seu perfil. Complete o perfil de aprendizagem ou peça um orçamento abaixo.')));
+        return;
+      }
+      const ready=await post('/functions/v1/lesson-checkout?availability=1',{},'').catch(()=>null);
+      area.replaceChildren();
+      for (const teacher of result.teachers) {
+        const choices=stack(node('h3',teacher.teacher+' · '+(teacher.school==='english'
+          ? t('English','Inglês') : t('Portuguese','Português'))),
+          paragraph(teacher.programmes.map(p=>programmeLabel(p,locale)).join(' · ')));
+        area.append(choices);
+        const schedule=ready?.enabled===true ? await readSchedule(teacher.school).catch(()=>null) : null;
+        const checked=schedule?.checked && schedule.slots.some(s=>s.teacher_id===teacher.teacherId);
+        choices.append(checked ? tag(testLabel) : paragraph(t(
+          'Prices are estimates. Online checkout is unavailable. You can request a quote below.',
+          'Os preços são estimativas. O pagamento online está indisponível. Peça um orçamento abaixo.')));
+        for (const {quantity,total} of teacher.prices) {
+          const label=quantity+(quantity===1?t(' lesson',' aula'):t(' lessons',' aulas'))+' · '+money(total);
+          const key=uuid();
+          choices.append(checked ? btn(label,async()=>{
+            const order=await rpc('campus_order',{teacher:teacher.teacherId,quantity,total,key});
+            if (order.test!==true) throw Error('Wrong mode');
+            await openCheckout(order,total);
+          }) : paragraph(label));
+        }
+      }
+    },true);
+    return stack(open,area);
+  }
   function offers(l) {
     const actions = stack(paragraph(testLabel));
     // The server returns only eligible packages, using the same quote as checkout.
@@ -371,15 +416,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       actions.append(
         btn(quantity + t(' lessons · ', ' aulas · ') + money(total), async () => {
           const order = await rpc('order', { id: l.id, quantity, key });
-          if (order.total !== total) throw Error('Price changed');
-          const checkout = await post(
-            '/functions/v1/lesson-checkout',
-            { action: 'package', order: order.order, language: locale },
-            '',
-          );
-          const url = new URL(checkout.url);
-          if (url.origin !== 'https://checkout.stripe.com') throw Error('Unexpected checkout');
-          if (available()) location.assign(url.href);
+          await openCheckout(order,total);
         }),
       );
     }
@@ -915,6 +952,37 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         ),
       );
   }
+  const landing = new URL(location.href);
+  const returned = !hq && ['returned','cancelled'].includes(landing.searchParams.get('pack'));
+  const orderId = returned ? landing.searchParams.get('order') : null;
+  let checkOrder = Boolean(returned);
+  async function receiptStatus() {
+    const cancelled=landing.searchParams.get('pack')==='cancelled';
+    const order=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId||'')
+      ? await rpc('order_status',{id:orderId}).catch(()=>null) : null;
+    if (!available()) return;
+    const state=order?.test===true && order.order===orderId ? order.state : 'unknown';
+    const messages={
+      credited:t('Payment verified. Your test credits are listed below.','Pagamento verificado. Seus créditos de teste estão abaixo.'),
+      review:t('This payment is under review. Contact the school before paying again.',
+        'Pagamento em análise. Fale com a escola antes de pagar novamente.'),
+      failed:t('Payment failed. No credits were issued.','O pagamento falhou. Nenhum crédito foi liberado.'),
+      expired:t('This checkout expired. Check your balance before starting again.',
+        'Este pagamento expirou. Confira seu saldo antes de tentar novamente.'),
+      pending:cancelled?t('Checkout closed. No payment has been confirmed.','Pagamento encerrado sem confirmação.'):
+        t('Waiting for payment verification. Refresh your balance before trying again.',
+          'Aguardando a confirmação do pagamento. Atualize seu saldo antes de tentar novamente.'),
+    };
+    status.textContent=Object.hasOwn(messages,state)?messages[state]:t(
+      'We could not verify this order. Check your balance or contact the school.',
+      'Não foi possível verificar o pedido. Consulte o saldo ou fale com a escola.');
+    const current=new URL(location.href);
+    current.searchParams.delete('pack');
+    current.searchParams.delete('order');
+    history.replaceState(null,'',current);
+    checkOrder=state==='pending' && !cancelled;
+    return state;
+  }
   async function draw() {
     if (!available()) return;
     const names = {
@@ -996,7 +1064,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         quote.href = prefix + 'request-quote/';
         const schedule = node('a', t('Check lesson times', 'Consultar horários das aulas'));
         schedule.href = prefix + 'availability/';
-        content.append(row(quote, schedule));
+        content.append(catalogue(),row(quote, schedule));
       }
       return;
     }
@@ -1026,7 +1094,16 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   }
   async function refresh() {
     const id = ++run;
-    const next = await rpc('overview', { page });
+    let next=await rpc('overview',{page});
+    if (checkOrder) {
+      if (!available() || id!==run) return;
+      if (next.role==='learner') {
+        view='packages';
+        const state=await receiptStatus();
+        if (state==='credited' && !next.packages.some(item=>item.purchase===orderId))
+          next=await rpc('overview',{page});
+      } else checkOrder=false;
+    }
     if (!available() || id !== run) return;
     if (!next?.lessons || !next?.packages) throw Error('Invalid response');
     data = next;

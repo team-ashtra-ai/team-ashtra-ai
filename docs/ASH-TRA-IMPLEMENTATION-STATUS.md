@@ -10,6 +10,12 @@ The default registration path remains unchanged. If a learner cannot open a veri
 
 The sender checks the operator-approved address again, claims it atomically, requests a signup code from Supabase Auth and delivers it only to that mailbox. The recipient enters their address and code at `/campus/?setup=code`, sets a private password and completes the usual privacy and profile steps. No code or password is written to the school tables. If delivery is uncertain, inspect the status in Resend before requesting a replacement. Do not manually mark the address confirmed or create membership records.
 
+## Campus checkout in release 31
+
+Release 30 added operator-assisted activation. Resend confirmed the controlled code email was delivered. The account was still pending verification at review time.
+
+Release 31 adds the authenticated first order and renewal route in Campus under Credits, then View lesson options. This uses the existing isolated order and credit ledger. It supports a single credit or 5, 10, 15 or 20 credits with a verified teacher. The checkout handler requires the learner session, a server-issued quote and a checked Google schedule. The payment return is read-only. The existing webhook remains the only source of credit grants. Expiry, failed payments, duplicate callbacks and cancellation are exercised in automated tests. The dedicated Stripe sandbox still needs an endpoint, the matching dedicated school test credential and a signing secret. Do not use a live credential or enable public sales for this test.
+
 ## Release record
 
 - Starting main and Cloudflare production both at 04e6f76, release ashtra-static-20261227-12. The Pages API reported success and the apex release file matched. No Actions runs or open issues were returned. The previous PR is closed. No additional platform roadmap was present.

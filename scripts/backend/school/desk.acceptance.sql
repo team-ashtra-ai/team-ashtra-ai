@@ -48,6 +48,83 @@ begin
   raise exception 'A repeated registration produced a second membership';
  exception when insufficient_privilege then null; end;
 end $$;
+-- First-ever purchase, without requiring an already purchased lesson.
+do $$
+declare
+ offers jsonb:=public.ashtra_school_desk('catalogue');
+ tutor uuid:='10000000-0000-4000-8000-000000000001'; direct jsonb; response jsonb;
+begin
+ if offers#>>'{teachers,0,teacherId}' is distinct from tutor::text or
+    offers#>>'{teachers,0,prices,0,total}' is distinct from '2500'
+ then raise exception 'No first purchase available for an onboarded learner: %',offers; end if;
+ direct:=jsonb_build_object('key',gen_random_uuid(),'teacher',tutor,'quantity',1,'total',2500);
+ begin
+   perform public.ashtra_school_desk('campus_order',direct||'{"total":1}'::jsonb);
+   raise exception 'Accepted browser price';
+ exception when invalid_parameter_value then null; end;
+ begin
+   perform public.ashtra_school_desk('campus_order',direct||'{"student":"another"}'::jsonb);
+   raise exception 'Accepted browser owner';
+ exception when invalid_parameter_value then null; end;
+ response:=public.ashtra_school_desk('campus_order',direct);
+ if public.ashtra_school_desk('campus_order',direct) is distinct from response
+    or public.ashtra_school_desk('campus_order',direct||jsonb_build_object('key',gen_random_uuid())) is distinct from response
+    or public.ashtra_school_desk('order_status',jsonb_build_object('id',response->>'order'))->>'state'<>'pending'
+    or public.ashtra_school_desk('overview')->'packages'<>'[]'::jsonb
+ then raise exception 'Repeated first order or premature credits'; end if;
+ perform set_config('desk.first',response->>'order',true);
+ response:=public.ashtra_school_desk('campus_order',jsonb_build_object('key',gen_random_uuid(),
+   'teacher',tutor,'quantity',5,'total',12500));
+ perform set_config('desk.abandoned',response->>'order',true);
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000071';
+do $$ begin
+ begin
+  perform public.ashtra_school_desk('order_status',jsonb_build_object('id',current_setting('desk.first')));
+  raise exception 'Teacher accessed a learner order';
+ exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set local role service_role;
+set local request.jwt.claim.role='service_role';
+do $$
+declare o uuid:=current_setting('desk.first')::uuid;
+begin
+ if public.ashtra_pack_checkout('details',o)->>'quantity' is distinct from '1'
+ then raise exception 'Initial price missing'; end if;
+ perform public.ashtra_pack_checkout('bind',current_setting('desk.abandoned')::uuid,'cs_test_left',12500);
+ for i in 1..2 loop
+   perform public.ashtra_pack_checkout('expired',current_setting('desk.abandoned')::uuid,'cs_test_left',12500,'evt_left');
+ end loop;
+ if public.ashtra_pack_checkout('settle',current_setting('desk.abandoned')::uuid,'cs_test_left',12500,'evt_tooLate')
+   is distinct from '"expired"'::jsonb then raise exception 'Late capture after expiry'; end if;
+ perform public.ashtra_pack_checkout('bind',o,'cs_test_first',2500);
+ perform public.ashtra_pack_checkout('settle',o,'cs_test_first',2500,'evt_firstIntro');
+ perform public.ashtra_pack_checkout('settle',o,'cs_test_first',2500,'evt_firstReplay');
+end $$;
+reset role;
+set local role authenticated;
+set local request.jwt.claim.role='authenticated';
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000072';
+do $$
+declare o uuid:=current_setting('desk.first')::uuid; n jsonb; id uuid; chosen timestamptz;
+begin
+ if public.ashtra_school_desk('order_status',jsonb_build_object('id',current_setting('desk.abandoned')))->>'state'
+    is distinct from 'expired' then raise exception 'Abandoned order still pending'; end if;
+ if public.ashtra_school_desk('order_status',jsonb_build_object('id',o))->>'state' is distinct from 'credited'
+  or public.ashtra_school_desk('overview')#>>'{packages,0,balance}' is distinct from '1'
+ then raise exception 'First credit missing or duplicated'; end if;
+ select min(s.starts_at) into chosen from public.ashtra_lesson_availability('english',current_date+15,7) s
+   where s.teacher_id='10000000-0000-4000-8000-000000000001' and s.programme_key='synthetic-general';
+ perform public.ashtra_school_desk('redeem',jsonb_build_object('id',o,'key',gen_random_uuid(),'programme','synthetic-general','start',chosen));
+ n:=public.ashtra_school_desk('overview');
+ if n#>>'{packages,0,balance}' is distinct from '0' or n#>>'{lessons,0,status}' is distinct from 'confirmed'
+ then raise exception 'First credit redemption failed'; end if;
+ id:=(n#>>'{lessons,0,id}')::uuid;
+ perform public.ashtra_school_desk('cancel',jsonb_build_object('id',id,'reason','Synthetic refund to balance','revision',1));
+ if public.ashtra_school_desk('overview')#>>'{packages,0,balance}' is distinct from '1'
+ then raise exception 'Initial credit not restored'; end if;
+end $$;
 rollback;
 
 begin;

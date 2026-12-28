@@ -135,6 +135,17 @@ check('Turnstile', async () => {
   await probe(site + '/api/turnstile', 204, 'HEAD');
   return 'verifier configured, intake delivery untested';
 });
+check('Campus checkout preflight', async () => {
+  const headers = ['content-type','apikey','authorization'];
+  const response = await fetch(api + '/functions/v1/lesson-checkout', {
+    method:'OPTIONS',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(12000),
+    headers:{Origin:site,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':headers.join(', ')},
+  });
+  const allowed = (response.headers.get('access-control-allow-headers')||'').toLowerCase().split(/,\s*/);
+  requireCheck(response.ok && response.headers.get('access-control-allow-origin')===site &&
+    headers.every(h=>allowed.includes(h)), 'Campus checkout headers blocked');
+  return 'signed-in Campus request headers permitted';
+});
 check('Sandbox checkout', async () => {
   const response = await probe(api + '/functions/v1/lesson-checkout?availability=1', 200, 'POST');
   const { enabled } = await response.json();

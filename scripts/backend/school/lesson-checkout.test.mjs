@@ -6,6 +6,7 @@ const handle = '8b67c972-28da-4b2c-9189-8d0c52bfdf56';
 const now = Date.parse('2026-12-26T12:00:00.000Z');
 const env = {
   SUPABASE_URL: 'https://project.supabase.co',
+  ASHTRA_BROWSER_KEY: 'sb_publishable_test',
   ASHTRA_SUPABASE_SECRET_KEY: 'test-service-key',
   ASHTRA_STRIPE_TEST_BOOKING_ENABLED: 'true',
   ASHTRA_STRIPE_TEST_KEY: 'sk_test_fixture',
@@ -68,13 +69,26 @@ function createHarness({ confirmed = 'confirmed', syncCalendar = async () => {} 
   };
   const fetchImpl = async (url, options) => {
     const functionName = new URL(url).pathname.split('/').at(-1);
+    if (functionName==='google-calendar') {
+      assert.equal(options.headers,undefined);
+      assert.equal(new URL(url).searchParams.get('school'),'english');
+      return Response.json({calendar_checked:db.checked!==false,
+        slots:[{teacher_id:db.otherTeacher?'other':handle,starts_at:new Date(now+86400000).toISOString()}]});
+    }
     const params = JSON.parse(options.body);
     db.calls.push([functionName, params]);
+    if (functionName==='ashtra_school_desk') {
+      assert.equal(options.headers.apikey,env.ASHTRA_BROWSER_KEY);
+      assert.deepEqual(params,{p_action:'order_status',p_input:{id:handle}});
+      if (options.headers.Authorization!=='Bearer learner') return new Response(null,{status:403});
+      return Response.json({test:true,order:handle,state:db.orderState||'pending',total:db.orderTotal||25000});
+    }
     if (functionName === 'ashtra_checkout_exception') return Response.json('recorded');
     if (functionName === 'ashtra_pack_checkout') {
-      if (params.p_action === 'details') return Response.json({ quantity: 10, total: 25000,
+      if (params.p_action === 'details') return Response.json({ quantity: db.units||10, total: 2500*(db.units||10),
+        teacher:handle,school:'english',
         expires: now / 1000 + 3600, email: 'test@example.invalid' });
-      return Response.json(params.p_action === 'bind' ? 'bound' : 'confirmed');
+      return Response.json(({bind:'bound',settle:'confirmed',expired:'expired',failed:'failed'})[params.p_action]);
     }
     if (functionName === 'ashtra_lesson_checkout_details')
       return Response.json(params.p_checkout_handle === handle ? [db.details] : []);
@@ -98,10 +112,10 @@ function createHarness({ confirmed = 'confirmed', syncCalendar = async () => {} 
   };
 }
 
-const post = (handler, body, origin = 'https://ash-tra.com') => handler(new Request(
+const post = (handler, body, origin = 'https://ash-tra.com', bearer = '') => handler(new Request(
   'https://project.supabase.co/functions/v1/lesson-checkout', {
     method: 'POST',
-    headers: { Origin: origin, 'Content-Type': 'application/json' },
+    headers: { Origin: origin, 'Content-Type': 'application/json', ...(bearer?{Authorization:bearer}:{}) },
     body: JSON.stringify(body),
   },
 ));
@@ -209,9 +223,40 @@ test('verifies paid test webhooks, confirms once, and refunds a late paid lesson
   assert.equal(refunded[0].requestOptions.idempotencyKey, 'ashtra-late-lesson-refund/cs_test_fixture123');
 });
 
+test('Campus preflight permits the actual headers and a first credit requires its owner and a checked teacher calendar',async()=>{
+  const {handler,db,getSession}=createHarness();
+  const endpoint='https://project.supabase.co/functions/v1/lesson-checkout';
+  const result=await handler(new Request(endpoint,{method:'OPTIONS',headers:{Origin:'https://ash-tra.com',
+    'Access-Control-Request-Headers':'apikey,authorization,content-type','Access-Control-Request-Method':'POST'}}));
+  assert.equal(result.status,204);
+  for (const field of ['apikey','authorization','content-type'])
+    assert.ok(result.headers.get('access-control-allow-headers').toLowerCase().split(/, */).includes(field));
+  assert.equal((await handler(new Request(endpoint,{method:'OPTIONS',headers:{Origin:'https://other.invalid'}}))).status,403);
+  const open=(who='Bearer learner')=>post(handler,{action:'package',order:handle},undefined,who);
+  assert.equal((await open('')).status,401);
+  assert.equal((await open('Bearer other')).status,404);
+  assert.ok(!db.calls.some(([name])=>name==='ashtra_pack_checkout'));
+  db.orderState='credited';
+  assert.equal((await open()).status,409);
+  db.orderState='pending';
+  db.orderTotal=2500;
+  assert.equal((await open()).status,409);
+  db.units=1;
+  db.checked=false;
+  assert.equal((await open()).status,409);
+  db.checked=true;
+  db.otherTeacher=true;
+  assert.equal((await open()).status,409);
+  assert.ok(!getSession());
+  db.otherTeacher=false;
+  assert.equal((await open()).status,200);
+  assert.equal(getSession().amount_total,2500);
+  assert.equal(new URL(getSession().success_url).searchParams.get('order'),handle);
+});
+
 test('pack checkout ignores client prices and settles through the dedicated verified callback only', async () => {
   const { handler, db, getSession } = createHarness();
-  const opened = await post(handler, { action: 'package', order: handle, total: 50, language: 'pt-BR' });
+  const opened = await post(handler, { action: 'package', order: handle, total: 50, language: 'pt-BR' },undefined,'Bearer learner');
   assert.equal(opened.status, 200);
   const s = getSession();
   assert.equal(s.amount_total, 25000);
@@ -294,5 +339,23 @@ test('readiness gate exposes a single boolean and makes no provider requests',as
     const r=await handler(new Request('https://project.supabase.co/functions/v1/lesson-checkout?availability=1',
       {method:'POST',headers:{Origin:'https://ash-tra.com'}}));
     assert.deepEqual(await r.json(),{enabled:flag==='true'});
+  }
+});
+
+test('verified expired and failed Campus payments close the bound order without a credit',async()=>{
+  for(const [type,phase,action] of [['checkout.session.expired','expired','expired'],
+    ['checkout.session.async_payment_failed','complete','failed']]){
+    const {handler,db,getSession}=createHarness();
+    const opened=await post(handler,{action:'package',order:handle},undefined,'Bearer learner');
+    assert.equal(opened.status,200);
+    const session=getSession();
+    session.status=phase;
+    session.payment_status='unpaid';
+    const event={id:'evt_close',type,livemode:false,data:{object:session}};
+    const response=await handler(new Request('https://example.invalid/',{method:'POST',
+      headers:{'stripe-signature':'signature-fixture'},body:JSON.stringify(event)}));
+    assert.equal(response.status,200);
+    const actions=db.calls.filter(([fn])=>fn==='ashtra_pack_checkout').map(([,args])=>args.p_action);
+    assert.deepEqual(actions,['details','bind',action]);
   }
 });

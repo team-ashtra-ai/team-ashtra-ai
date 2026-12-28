@@ -12,6 +12,13 @@ const env = {
   INTAKE_VERIFICATION_SET: Deno.env.get("ASHTRA_STRIPE_TEST_BOOKING_ENABLED") === "true" &&
     await verificationConfigured(Deno.env.get("SUPABASE_URL"), Deno.env.get("TURNSTILE_SECRET_KEY")) ? "true" : "false",
   SUPABASE_URL: Deno.env.get("SUPABASE_URL"),
+  ASHTRA_BROWSER_KEY: (() => {
+    try {
+      const value = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}").default;
+      if (typeof value === "string" && value.startsWith("sb_publishable_")) return value;
+    } catch { /* Retain support for the legacy anonymous API key. */ }
+    return Deno.env.get("SUPABASE_ANON_KEY");
+  })(),
   ASHTRA_SUPABASE_SECRET_KEY: serviceKey((name: string) => Deno.env.get(name)),
   ASHTRA_STRIPE_TEST_BOOKING_ENABLED: Deno.env.get("ASHTRA_STRIPE_TEST_BOOKING_ENABLED"),
   ASHTRA_STRIPE_TEST_KEY: Deno.env.get("ASHTRA_STRIPE_TEST_KEY"),

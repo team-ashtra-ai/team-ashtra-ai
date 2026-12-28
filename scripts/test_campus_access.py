@@ -14,6 +14,8 @@ teacher_id = '40000000-0000-4000-8000-000000000004'
 purchase_id = '50000000-0000-4000-8000-000000000005'
 start = (datetime.now(timezone.utc) + timedelta(days=3)).replace(microsecond=0).isoformat()
 used, schedules = [], []
+calendar_checked = True
+order_state = 'pending'
 weekly_hours = [dict(id='90000000-0000-4000-8000-000000000001', weekday=1, opens='07:00', closes='18:00')]
 profile = dict(goals='Prepare for conversation', level='intermediate', exam='IELTS',
                exam_goal='Academic IELTS', language='en', timezone='America/Sao_Paulo')
@@ -45,7 +47,7 @@ def route(r):
         schedules.append(school)
         slots = [dict(teacher_id=teacher_id, starts_at=start, programme_key='ielts-preparation'),
                  dict(teacher_id='other', starts_at=start, programme_key='academic-english')]
-        r.fulfill(json=dict(slots=slots if school == 'english' else [], calendar_checked=True), headers=cors)
+        r.fulfill(json=dict(slots=slots if school == 'english' else [], calendar_checked=calendar_checked), headers=cors)
         return
     if url.path.startswith('/storage/v1/object/'):
         assert rpc == file_id+'.txt' and r.request.headers['authorization'] == 'Bearer '+role
@@ -70,9 +72,31 @@ def route(r):
         data = {'access_token': role, 'expires_in': 1800}
     elif rpc == 'ashtra_campus':
         data = {'role': role, 'people': []}
+    elif rpc == 'lesson-checkout':
+        assert 'apikey' in r.request.headers
+        if parse_qs(url.query).get('availability') == ['1']:
+            assert 'authorization' not in r.request.headers
+            data = {'enabled': True}
+        else:
+            assert r.request.headers['authorization'] == 'Bearer learner'
+            assert payload == dict(action='package', order=purchase_id, language='en-GB')
+            # Fail safely without opening a third-party checkout.
+            data = {'url':'https://other.invalid/checkout'}
     elif rpc == 'ashtra_school_desk':
         if action == 'claim':
             assert payload['p_input']['id'] == proof and role == 'learner'
+        elif action == 'catalogue':
+            assert role == 'learner'
+            data = dict(test=True, currency='USD', teachers=[dict(teacherId=teacher_id, school='english',
+                teacher='Teacher 2', programmes=['ielts-preparation'],prices=[dict(quantity=1,total=2500)])])
+        elif action == 'campus_order':
+            item=payload['p_input']
+            assert role=='learner' and item['key'] and item['teacher']==teacher_id
+            assert item['quantity']==1 and item['total']==2500 and calendar_checked
+            data=dict(order=purchase_id,total=2500,test=True)
+        elif action == 'order_status':
+            assert role=='learner' and payload['p_input']==dict(id=purchase_id)
+            data=dict(test=True,order=purchase_id,state=order_state)
         elif action == 'redeem':
             request = payload['p_input']
             assert role == 'learner' and request['id'] == purchase_id
@@ -203,6 +227,24 @@ with sync_playwright() as pw:
             p.get_by_text('Your package has two or fewer lesson credits remaining.', exact=False).wait_for()
             assert p.locator('#school-workspace a[href="/request-quote/"]').is_visible()
             assert p.locator('#school-workspace a[href="/availability/"]').is_visible()
+            calendar_checked=False
+            p.get_by_role('button',name='View lesson options').click()
+            p.get_by_text('Prices are estimates.',exact=False).wait_for()
+            assert not p.get_by_role('button',name='1 lesson ·',exact=False).count()
+            p.get_by_role('button', name='Book with a credit').click()
+            p.get_by_text('Calendar checks are unavailable.',exact=False).wait_for()
+            assert not used and not p.locator('select[name=slot]').count()
+            calendar_checked=True
+            p.get_by_role('button',name='View lesson options').click()
+            direct=p.get_by_role('button',name='1 lesson ·',exact=False)
+            direct.wait_for()
+            for w in (320,390,768,1024,1440,1920,2560,3440):
+                p.set_viewport_size(dict(width=w,height=930))
+                assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),w
+            direct.click()
+            p.locator('#school-workspace .sd-status').get_by_text('We couldn’t complete',exact=False).wait_for()
+            assert ('lesson-checkout','package') in calls and p.url.startswith('https://ash-tra.com/')
+            schedules.clear()
             p.get_by_role('button', name='Book with a credit').click()
             slot = p.locator('#school-workspace select[name=slot]')
             slot.wait_for()
@@ -215,7 +257,22 @@ with sync_playwright() as pw:
         for w in (320,390,768,1024,1440,1920,2560,3440):
             p.set_viewport_size({'width': w, 'height': 930})
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), w
-        p.click('#logout')
+        with p.expect_response(lambda res: '/auth/v1/logout' in res.url and res.request.method=='POST') as logout:
+            p.click('#logout')
+        logout.value.finished()
         assert not p.inner_text('#school-workspace')
+    role='learner'
+    for order_state, expected in [('pending','Waiting for payment verification'),('credited','Payment verified.'),
+                                  ('review','This payment is under review')]:
+        p.goto('https://ash-tra.com/campus/?pack=returned&order='+purchase_id)
+        p.fill('#email','test@example.invalid')
+        p.fill('#password','synthetic account')
+        p.click('#enter')
+        p.locator('#school-workspace .sd-status').get_by_text(expected,exact=False).wait_for()
+        assert 'order=' not in p.url and 'pack=' not in p.url
+        with p.expect_response(lambda res: '/auth/v1/logout' in res.url and res.request.method=='POST') as logout:
+            p.click('#logout')
+        logout.value.finished()
+    p.unroute_all(behavior='wait')
     assert not errors, errors
-    print('Opt-in/out, verified activation, private learner profile, teacher upload and weekly hours, learner download, prices and eight widths passed')
+    print('Opt-in/out, verified activation, private learner profile, teacher upload and weekly hours, learner download, first orders, payment returns, calendar checks and eight widths passed')

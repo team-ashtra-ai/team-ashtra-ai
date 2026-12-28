@@ -120,25 +120,46 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     return reply(200, { ok: true, url: session.url, session_id: session.id }, origin);
   }
 
-  // Order handles are issued only to an eligible signed-in learner. The
-  // database returns the frozen quote. No amount or email comes from the UI.
-  async function packageCheckout(order, origin, language) {
+  // A handle alone cannot open a Checkout Session. Resolve ownership as the
+  // learner before retrieving the frozen order with the server credential.
+  async function packageCheckout(order, origin, language, bearer) {
     if (!HANDLE.test(order || '')) return reply(400, { ok: false }, origin);
+    if (!bearer?.startsWith('Bearer ') || bearer.length>8192) return reply(401, { ok:false }, origin);
+    if (!env.ASHTRA_BROWSER_KEY) return reply(503, { ok:false }, origin);
+    const owner = await fetchImpl(new URL('/rest/v1/rpc/ashtra_school_desk', endpoint), {
+      method:'POST', credentials:'omit', redirect:'error', cache:'no-store',
+      headers:{ apikey:env.ASHTRA_BROWSER_KEY, Authorization:bearer, 'Content-Type':'application/json' },
+      body:JSON.stringify({ p_action:'order_status', p_input:{ id:order } }), signal:AbortSignal.timeout(7000),
+    });
+    if (!owner.ok) return reply(owner.status===401?401:404, { ok:false }, origin);
+    const state=await owner.json();
+    if (state?.order!==order || state.test!==true || state.state!=='pending')
+      return reply(409, { ok:false }, origin);
     const purchase = await rpc('ashtra_pack_checkout', { p_action: 'details', p_order: order });
-    if (![5, 10, 15, 20].includes(purchase.quantity) || !Number.isSafeInteger(purchase.total) ||
+    if (![1, 5, 10, 15, 20].includes(purchase.quantity) || !Number.isSafeInteger(purchase.total) ||
+        purchase.total!==state.total || !HANDLE.test(purchase.teacher) || !['english','portuguese'].includes(purchase.school) ||
         purchase.total < 50 || !Number.isSafeInteger(purchase.expires) || purchase.expires * 1000 <= now() ||
         (!purchase.session && purchase.expires * 1000 - now() < MIN_SESSION_LIFETIME))
       return reply(409, { ok: false }, origin);
+    const calendar=new URL('/functions/v1/google-calendar',endpoint);
+    calendar.search=new URLSearchParams({ action:'availability', school:purchase.school, days:'28' });
+    const schedule=await fetchImpl(calendar,{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',
+      signal:AbortSignal.timeout(12000)});
+    const availability=schedule.ok ? await schedule.json() : null;
+    if (availability?.calendar_checked!==true || !Array.isArray(availability.slots) ||
+       !availability.slots.some(s=>s.teacher_id===purchase.teacher && Date.parse(s.starts_at)>now()))
+      return reply(409, {ok:false, status:'calendar_unavailable'}, origin);
     const metadata = { ashtra_lesson_handle: order, ashtra_product: 'pack' };
     const back = origin + '/campus/?' + (language === 'pt-BR' ? 'lang=pt&' : '');
     const session = purchase.session ? await stripe.checkout.sessions.retrieve(purchase.session)
       : await stripe.checkout.sessions.create({
         mode: 'payment', adaptive_pricing: { enabled: false }, payment_method_types: ['card'], client_reference_id: order,
         customer_email: purchase.email, metadata, payment_intent_data: { metadata },
-        expires_at: purchase.expires, success_url: back + 'pack=returned', cancel_url: back + 'pack=cancelled',
+        expires_at: purchase.expires, success_url: back + 'pack=returned&order='+order, cancel_url: back + 'pack=cancelled&order='+order,
         line_items: [{ quantity: 1, price_data: {
           currency: 'usd', unit_amount: purchase.total,
-          product_data: { name: 'ASH-TRA · ' + purchase.quantity + (language === 'pt-BR' ? ' aulas' : ' lessons') },
+          product_data: { name: 'ASH-TRA · ' + purchase.quantity + (purchase.quantity===1
+            ? (language==='pt-BR'?' aula':' lesson') : (language==='pt-BR'?' aulas':' lessons')) },
         } }],
       }, { idempotencyKey: 'ashtra-pack/' + order });
     if (!validSession(session, order, purchase.total, 'open') || session.metadata.ashtra_product !== 'pack' ||
@@ -218,7 +239,8 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
       throw new Error('Stripe session verification failed');
     const pack = session.metadata.ashtra_product === 'pack';
     if (session.status === 'expired' && session.payment_status !== 'paid') {
-      if (pack) return 'expired';
+      if (pack) return rpc('ashtra_pack_checkout', { p_action:'expired', p_order:handle,
+        p_session:session.id, p_event:event.id, p_amount:session.amount_total });
       const expired = await rpc('ashtra_expire_lesson_checkout', {
         p_checkout_handle: handle, p_stripe_session_id: session.id,
       });
@@ -226,7 +248,9 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     }
     if (event.type === 'checkout.session.async_payment_failed' && session.payment_status === 'unpaid') {
       await exception(event, session, 'failed');
-      if (!pack) await rpc('ashtra_expire_lesson_checkout', {
+      if (pack) return rpc('ashtra_pack_checkout', { p_action:'failed', p_order:handle,
+        p_session:session.id, p_event:event.id, p_amount:session.amount_total });
+      await rpc('ashtra_expire_lesson_checkout', {
         p_checkout_handle: handle, p_stripe_session_id: session.id,
       });
       return 'failed';
@@ -297,7 +321,7 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     if (request.method === 'OPTIONS')
       return new Response(null, { status: 204, headers: {
         'Access-Control-Allow-Origin': origin,
-        'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Allow-Headers': 'Content-Type, apikey, authorization',
         'Access-Control-Allow-Methods': 'POST, OPTIONS',
         'Access-Control-Max-Age': '300',
         'Cache-Control': 'no-store',
@@ -321,7 +345,8 @@ export function createLessonCheckoutHandler({ stripe, env, fetchImpl = fetch, no
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, { ok: false }, origin);
     try {
       if (body.action === 'status') return await status(body.session_id, origin);
-      if (body.action === 'package') return await packageCheckout(body.order, origin, body.language);
+      if (body.action === 'package') return await packageCheckout(body.order, origin, body.language,
+        request.headers.get('Authorization'));
       if (body.action === 'checkout') return await checkout(body.checkout_handle, origin, body.language);
       return reply(400, { ok: false }, origin);
     } catch {
