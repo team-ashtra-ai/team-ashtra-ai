@@ -59,6 +59,58 @@ export function lessonCalendar(lesson, now = Date.now()) {
   ].join('\r\n');
 }
 
+// Registration and later edits use the same fields and the same database rules.
+export function learningFields(profile, zone, pt) {
+  const t = (en, br) => (pt ? br : en);
+  const examChoices = [
+    ['none', t('No exam goal', 'Sem objetivo de exame')],
+    ['IELTS', 'IELTS'], ['CELPE-Bras', 'CELPE-Bras'],
+    ['other', t('Another exam', 'Outro exame')],
+  ];
+  const levelChoices = [
+    ['unsure', t('Not sure yet', 'Ainda não sei')],
+    ['beginner', t('Beginner', 'Iniciante')],
+    ['elementary', t('Elementary', 'Básico')],
+    ['intermediate', t('Intermediate', 'Intermediário')],
+    ['advanced', t('Advanced', 'Avançado')],
+  ];
+  const goals = field(t('Learning goals', 'Objetivos de aprendizagem'), 'goals', null, profile.goals || '');
+  goals.querySelector('textarea').minLength = 5;
+  goals.querySelector('textarea').maxLength = 1000;
+  const level = field(t('Current level', 'Nível atual'), 'level', levelChoices, profile.level || 'unsure');
+  const exam = field(t('Exam goal', 'Objetivo de exame'), 'exam', examChoices, profile.exam || 'none');
+  const examGoal = line(t('Exam or learning requirement', 'Exame ou necessidade de aprendizagem'), 'exam_goal', 'text', profile.exam_goal || '');
+  examGoal.querySelector('input').maxLength = 160;
+  const timezone = field(t('Time zone', 'Fuso horário'), 'timezone', getZones(profile.timezone || zone).map((z) => [z, z]), profile.timezone || zone);
+  const language = field(t('Preferred language', 'Idioma de preferência'), 'language',
+    [['en', 'English'], ['pt-BR', 'Português']], profile.language || (pt ? 'pt-BR' : 'en'));
+  const detail = examGoal.querySelector('input');
+  const choice = exam.querySelector('select');
+  function validate(input, min, message) {
+    const check = () => input.setCustomValidity(input.required && input.value.trim().length < min ? message : '');
+    input.oninput = check;
+    return check;
+  }
+  validate(goals.querySelector('textarea'), 5,
+    t('Describe your goal in at least five characters.', 'Descreva seu objetivo com pelo menos cinco caracteres.'))();
+  const check = validate(detail, 2,
+    t('Add your exam target or requirement.', 'Informe sua meta ou o requisito do exame.'));
+  choice.onchange = () => {
+    detail.required = choice.value !== 'none';
+    detail.disabled = examGoal.hidden = !detail.required;
+    check();
+  };
+  choice.onchange();
+  return [goals, level, exam, examGoal, language, timezone];
+}
+
+export function learningInput(values) {
+  return {
+    goals: values.goals.trim(), level: values.level, exam: values.exam,
+    exam_goal: (values.exam_goal || '').trim(), language: values.language, timezone: values.timezone,
+  };
+}
+
 export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   const t = (en, br) => (pt ? br : en);
   const root = disclosure(
@@ -553,36 +605,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     const profile = await post('/rest/v1/rpc/ashtra_campus_profile', {
       p_action: 'read', p_input: {},
     });
-    const examChoices = [
-      ['none', t('No exam goal', 'Sem objetivo de exame')],
-      ['IELTS', 'IELTS'], ['CELPE-Bras', 'CELPE-Bras'],
-      ['other', t('Another exam', 'Outro exame')],
-    ];
-    const levelChoices = [
-      ['unsure', t('Not sure yet', 'Ainda não sei')],
-      ['beginner', t('Beginner', 'Iniciante')],
-      ['elementary', t('Elementary', 'Básico')],
-      ['intermediate', t('Intermediate', 'Intermediário')],
-      ['advanced', t('Advanced', 'Avançado')],
-    ];
-    const goals = field(t('Learning goals', 'Objetivos de aprendizagem'), 'goals', null, profile.goals || '');
-    goals.querySelector('textarea').minLength = 5;
-    goals.querySelector('textarea').maxLength = 1000;
-    const level = field(t('Current level', 'Nível atual'), 'level', levelChoices, profile.level || 'unsure');
-    const exam = field(t('Exam goal', 'Objetivo de exame'), 'exam', examChoices, profile.exam || 'none');
-    const examGoal = line(t('Exam or learning requirement', 'Exame ou necessidade de aprendizagem'), 'exam_goal', 'text', profile.exam_goal || '');
-    examGoal.querySelector('input').required = false;
-    examGoal.querySelector('input').maxLength = 160;
-    const timezone = field(t('Time zone', 'Fuso horário'), 'timezone', getZones(profile.timezone || zone).map((z) => [z, z]), profile.timezone || zone);
+    const fields = learningFields(profile, zone, pt);
     const section = disclosure(t('Learning profile', 'Perfil de aprendizagem'), paragraph(
       t('This helps your assigned teachers prepare. You can update it any time.',
         'Isso ajuda seus professores a se prepararem. Você pode atualizar quando quiser.'),
-    ), form([goals, level, exam, examGoal, timezone], t('Save learning profile', 'Salvar perfil de aprendizagem'), async (v) => {
+    ), form(fields, t('Save learning profile', 'Salvar perfil de aprendizagem'), async (v) => {
       await post('/rest/v1/rpc/ashtra_campus_profile', {
-        p_action: 'save', p_input: {
-          goals: v.goals.trim(), level: v.level, exam: v.exam, exam_goal: v.exam_goal.trim(),
-          language: pt ? 'pt-BR' : 'en', timezone: v.timezone,
-        },
+        p_action: 'save', p_input: learningInput(v),
       });
       status.textContent = t('Learning profile saved.', 'Perfil de aprendizagem salvo.');
     }));

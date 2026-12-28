@@ -42,12 +42,28 @@ for (const file of ['site.js','account.mjs','lesson-availability.mjs','school-ad
   });
 }
 
+for (const [from, to] of [['/pt-br/campus/', '/campus/?lang=pt'], ['/portal/login/', '/campus/']]) {
+  check(from, async () => {
+    const response = await fetch(site + from, {redirect: 'manual', credentials: 'omit',
+      cache: 'no-store', signal: AbortSignal.timeout(12000)});
+    requireCheck([301,302,307,308].includes(response.status) &&
+      new URL(response.headers.get('location'), site).href === site + to, 'incorrect Campus destination');
+    return to;
+  });
+}
+
 const pages = [
+  ['/portal/register/', 'data-entry="register"', api + '/auth/v1/'],
+  ['/portal/reset-password/', 'data-entry="reset"', api + '/auth/v1/'],
   ['/campus/', 'id="login"', calendar],
   ['/campus/room/', 'data-lesson-room', api + '/rest/v1/rpc/ashtra_lesson_room'],
 ];
 for (const prefix of ['/', '/pt-br/']) {
   pages.push(
+    ...['celpe-bras', 'everyday', 'professional'].map(slug => [
+      prefix + 'portuguese/' + slug + '/',
+      'portuguese/contact/?intent=contact&amp;programme=' + (slug === 'celpe-bras' ? 'celpe' : slug), calendar,
+    ]),
     [prefix + 'english/ielts/', 'book/?school=english&amp;programme=ielts-preparation', calendar],
     [prefix + 'book/', 'data-purpose="book"', calendar],
     [prefix + 'availability/', 'data-lesson-results', calendar],

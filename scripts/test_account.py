@@ -44,10 +44,16 @@ def intercept(route):
             assert req.method == 'PUT' and list(data)==['password']
         elif url.path.endswith('ashtra_join_campus'):
             assert data['p_consent'] and 'role' not in data
-            result = 'learner'
+            result = role
         elif url.path.endswith('ashtra_campus_profile'):
+            assert role=='learner'
+            assert data['p_input']['timezone']=='America/Sao_Paulo'
+            assert data['p_input']['language']=='pt-BR'
             assert data['p_action']=='save' and data['p_input']['goals']=='Prepare for study'
             assert data['p_input']['exam']=='IELTS' and data['p_input']['level']=='intermediate'
+            if calls.count(url.path)==1:
+                route.fulfill(status=503, json={}, headers=cors)
+                return
         else:
             assert url.path == '/auth/v1/logout'
     route.fulfill(json=result,headers=cors)
@@ -58,8 +64,12 @@ with sync_playwright() as w:
     page.set_default_timeout(5000)
     page.route('**/*',intercept)
     page.on('pageerror',lambda error:errors.append(str(error)))
-    for start,target in [('/school-admin/','/school-admin/'),('/pt-br/school-admin/','/pt-br/school-admin/'),
-                         ('/portal/reset-password/','/campus/'),('/portal/register/','/campus/')]:
+    for start,target,role in [('/school-admin/','/school-admin/',None),
+                              ('/pt-br/school-admin/','/pt-br/school-admin/',None),
+                              ('/portal/reset-password/','/campus/',None),
+                              ('/portal/register/','/campus/','learner'),
+                              ('/portal/register/?lang=pt','/campus/','staff')]:
+
         calls.clear()
         page.goto(origin+start)
         page.wait_for_selector('#account-tools')
@@ -76,21 +86,38 @@ with sync_playwright() as w:
         page.wait_for_selector('input[autocomplete=new-password]')
         assert 'code=' not in page.url
         if registering:
-            page.fill('[name=fullName]','New Student')
-            page.fill('[name=goals]','Prepare for study')
-            page.select_option('[name=level]','intermediate')
-            page.select_option('[name=exam]','IELTS')
-            page.fill('[name=examGoal]','Academic IELTS next year')
+            page.fill('[name=fullName]','Invited Teacher' if role=='staff' else 'New Student')
+            assert not page.locator('[name=goals]').count()
             page.check('.account-setup input[type=checkbox]')
         page.fill('input[autocomplete=new-password]','only-synthetic-password')
         page.click('.account-setup button[type=submit]')
+        if role=='learner':
+            page.wait_for_selector('[name=goals]')
+            for width in [320,390,768,1024,1440,1920,2560,3440]:
+                page.set_viewport_size(dict(width=width,height=920))
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(start,width)
+            page.fill('[name=goals]','Prepare for study')
+            page.select_option('[name=level]','intermediate')
+            page.select_option('[name=language]','pt-BR')
+            page.select_option('[name=timezone]','America/Sao_Paulo')
+            assert not page.is_visible('[name=exam_goal]')
+            page.select_option('[name=exam]','IELTS')
+            assert not page.locator('.account-setup').evaluate('form=>form.checkValidity()')
+            page.fill('[name=exam_goal]','Academic IELTS next year')
+            page.click('.account-setup button[type=submit]')
+            page.get_by_text('Retry saving profile', exact=True).wait_for()
+            assert page.input_value('[name=goals]')=='Prepare for study'
+            page.click('.account-setup button[type=submit]')
         page.wait_for_selector('#account-tools')
-        assert ('/rest/v1/rpc/ashtra_join_campus' in calls)==registering
-        assert ('/rest/v1/rpc/ashtra_campus_profile' in calls)==registering
+        assert calls.count('/auth/v1/user')==1
+        assert calls.count('/rest/v1/rpc/ashtra_join_campus')==int(registering)
+        assert calls.count('/rest/v1/rpc/ashtra_campus_profile')==(2 if role=='learner' else 0)
+        if role=='staff':
+            assert 'Conta de professor vinculada' in page.inner_text('#notice')
         assert calls[-1]=='/auth/v1/logout'
         assert 'only-synthetic-password' not in page.evaluate('JSON.stringify(localStorage)')
         page.goto(origin+target+'?error=access_denied#error_code=otp_expired')
         page.wait_for_selector('[id$=notice]:not(:empty)')
         assert '#' not in page.url and '?' not in page.url
     assert not errors,errors
-    print('Account setup, PKCE, expiry, password toggles and eight widths passed')
+    print('Learner retry, invited staff, PKCE, expiry, toggles and eight widths passed')

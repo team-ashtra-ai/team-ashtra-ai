@@ -5,6 +5,7 @@ __pycache__/
 *.py[cod]
 .wrangler/
 .pages-dist/
+.pages-dist-*/
 .seo-state.json
 seo-sync.log
 screenshots/

@@ -198,13 +198,13 @@ route,language,data_layout,composition_status,responsive_status
 /portal/documents/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/invoices/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/lessons/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portal/login/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/login/,en,,Redirect to the complete Campus dashboard,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/materials/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/messages/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/payments/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/profile/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/progress/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
-/portal/register/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
+/portal/register/,en,,Verified registration with separate learner and staff setup,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/reset-password/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/schedule/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portal/settings/,en,,Campus portal entry composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
@@ -214,18 +214,18 @@ route,language,data_layout,composition_status,responsive_status
 /portuguese/about/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/brazilian/,en,horizon,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/business/,en,,301 redirect to /portuguese/; no HTML page is served,Responsive destination: /portuguese/
-/portuguese/celpe-bras/,en,studio,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/portuguese/celpe-bras/,en,studio,Programme preserved from both enquiry links,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/certificates/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/contact/,en,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /portuguese/conversation/,en,dialogue,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/culture/,en,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/documentation/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/portuguese/everyday/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/portuguese/everyday/,en,portrait,Programme preserved from both enquiry links,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/foreigners/,en,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/immigration/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/international-students/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/naturalisation/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/portuguese/professional/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/portuguese/professional/,en,portrait,Programme preserved from both enquiry links,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/residency/,en,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pricing/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /proficiency/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -412,18 +412,18 @@ route,language,data_layout,composition_status,responsive_status
 /pt-br/portuguese/about/,pt-BR,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/brazilian/,pt-BR,horizon,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/business/,pt-BR,,301 redirect to /pt-br/portuguese/; no HTML page is served,Responsive destination: /pt-br/portuguese/
-/pt-br/portuguese/celpe-bras/,pt-BR,studio,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/pt-br/portuguese/celpe-bras/,pt-BR,studio,Programme preserved from both enquiry links,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/certificates/,pt-BR,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/contact/,pt-BR,desk,contact and utility composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /pt-br/portuguese/conversation/,pt-BR,dialogue,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/culture/,pt-BR,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/documentation/,pt-BR,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/pt-br/portuguese/everyday/,pt-BR,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/pt-br/portuguese/everyday/,pt-BR,portrait,Programme preserved from both enquiry links,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/foreigners/,pt-BR,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/immigration/,pt-BR,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/international-students/,pt-BR,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/naturalisation/,pt-BR,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/pt-br/portuguese/professional/,pt-BR,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/pt-br/portuguese/professional/,pt-BR,portrait,Programme preserved from both enquiry links,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/portuguese/residency/,pt-BR,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/pricing/,pt-BR,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/proficiency/,pt-BR,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"

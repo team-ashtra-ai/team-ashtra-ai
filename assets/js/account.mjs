@@ -39,6 +39,7 @@ export async function persist(auth) {
   try {
     localStorage.setItem(marker,'1');
     await session('save',auth.refresh_token);
+    return true;
   } catch {
     await forget();
     byId('remember-device').checked=false;
@@ -47,12 +48,23 @@ export async function persist(auth) {
 }
 export async function resume() {
   try {
-    if (code || failed || location.hash || document.documentElement.dataset.entry === 'reset'
+    if (code || failed || location.hash || ['reset','register','verify'].includes(document.documentElement.dataset.entry)
         || !localStorage.getItem(marker)) return null;
     const auth = await session('resume');
     byId('remember-device').checked=true;
     return auth;
   } catch { return null; }
+}
+// Only called while the participant is in an active classroom. The server
+// rotates the HttpOnly cookie. A second tab may have switched accounts, so
+// never attach the current lesson to a different Supabase session.
+export async function renewRememberedLesson(previousToken) {
+  if (admin || !localStorage.getItem(marker)) throw Error('expired');
+  const next = await session('resume');
+  const sessionId = token => JSON.parse(atob(token.split('.')[1].replaceAll('-','+').replaceAll('_','/'))).session_id;
+  const previousId = sessionId(previousToken);
+  if (!previousId || sessionId(next.access_token) !== previousId) throw Error('changed');
+  return next;
 }
 async function auth(path,body,token,method='POST') {
   const result = await fetch(api+path,{
@@ -71,11 +83,22 @@ async function send(register) {
   const challenge = base64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
   const destination = 'https://ash-tra.com'+(admin ? location.pathname : '/campus/');
   const key = pending+area;
-  localStorage.setItem(key,JSON.stringify({verifier,register,at:Date.now(),lang:document.documentElement.lang}));
-  await auth('/auth/v1/'+(register?'otp':'recover')+'?redirect_to='+encodeURIComponent(destination),{
-    email:email.value.trim(),code_challenge:challenge,code_challenge_method:'s256',
-    ...(register ? {create_user:true} : {}),
-  });
+  // A failed resend must not invalidate the last working verification link.
+  const earlier=localStorage.getItem(key);
+  const attempt=JSON.stringify({verifier,register,at:Date.now(),lang:document.documentElement.lang});
+  localStorage.setItem(key,attempt);
+  try {
+    await auth('/auth/v1/'+(register?'otp':'recover')+'?redirect_to='+encodeURIComponent(destination),{
+      email:email.value.trim(),code_challenge:challenge,code_challenge_method:'s256',
+      ...(register ? {create_user:true} : {}),
+    });
+  } catch (error) {
+    if (localStorage.getItem(key)===attempt) {
+      if (earlier) localStorage.setItem(key,earlier);
+      else localStorage.removeItem(key);
+    }
+    throw error;
+  }
   notice(translate('If eligible, open the latest email link in this browser. Check spam too.',
     'Se elegível, abra o link mais recente neste navegador. Verifique também o spam.'));
 }
@@ -113,11 +136,6 @@ async function finish() {
   setup.className='account-setup school-admin-form';
   setup.innerHTML='<label>Email<input name="username" autocomplete="username" readonly></label>'+
     (state.register ? '<label>'+t('Full name','Nome completo')+'<input required name="fullName" autocomplete="name" minlength="2" maxlength="100"></label>'+
-    '<label>'+t('What would you like to learn?','O que você gostaria de aprender?')+'<textarea required name="goals" minlength="5" maxlength="1000" rows="4"></textarea></label>'+
-    '<label>'+t('Current level','Nível atual')+'<select required name="level">'+
-      '<option value="unsure">'+t('Not sure yet','Ainda não sei')+'</option><option value="beginner">'+t('Beginner','Iniciante')+'</option><option value="elementary">'+t('Elementary','Básico')+'</option><option value="intermediate">'+t('Intermediate','Intermediário')+'</option><option value="advanced">'+t('Advanced','Avançado')+'</option></select></label>'+
-    '<label>'+t('Exam goal','Objetivo de exame')+'<select required name="exam"><option value="none">'+t('No exam goal','Sem objetivo de exame')+'</option><option value="IELTS">IELTS</option><option value="CELPE-Bras">CELPE-Bras</option><option value="other">'+t('Another exam','Outro exame')+'</option></select></label>'+
-    '<label>'+t('Exam or learning requirement (optional)','Exame ou necessidade de aprendizagem (opcional)')+'<input name="examGoal" maxlength="160"></label>'+
     '<label class="account-check"><input type="checkbox" required> '+t('I agree to the','Concordo com a')+' <a target="_blank" rel="noopener" href="'+t('/legal/privacy/','/pt-br/legal/privacy/')+'">'+t('privacy policy','política de privacidade')+'</a></label>' : '')+
     '<label>'+t('New password (12 or more characters)','Nova senha (mínimo de 12 caracteres)')+'<input name="password" autocomplete="new-password" type="password" required minlength="12"></label>'+
     '<button type="submit">'+t('Save password','Salvar senha')+'</button>';
@@ -127,13 +145,34 @@ async function finish() {
   byId('account-tools').hidden=true;
   form.after(setup);
   toggle(field);
-  field.focus();
+  const tZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const button = setup.querySelector('[type=submit]');
+  const name = setup.elements.fullName;
+  if (name) {
+    name.oninput = () => name.setCustomValidity(name.value.trim().length < 2
+      ? t('Enter your full name.', 'Digite seu nome completo.') : '');
+  }
+  (name || field).focus();
   notice(t('Choose a new, unique password.','Escolha uma senha nova e exclusiva.'));
-  let saved=false;
+  let saved = false, role = null, profileInput = null, busy = false;
+  async function complete() {
+    await forget();
+    await auth('/auth/v1/logout',{},result.access_token).catch(()=>{});
+    setup.remove();
+    form.hidden=false;
+    byId('account-tools').hidden=false;
+    email.value=result.user.email;
+    password.value='';
+    password.focus();
+    notice(role === 'staff'
+      ? t('Teacher account linked. Sign in to open your teaching diary.',
+          'Conta de professor vinculada. Entre para abrir sua agenda docente.')
+      : t('Password saved. Sign in with your new password.','Senha salva. Entre com sua nova senha.'));
+  }
   setup.onsubmit=async event=>{
     event.preventDefault();
-    const button=setup.querySelector('[type=submit]');
-    button.disabled=true;
+    if (busy) return;
+    busy=button.disabled=true;
     try {
       if (!saved) {
         if (new TextEncoder().encode(field.value).length>72) throw Error('length');
@@ -141,35 +180,45 @@ async function finish() {
         saved=true;
         field.value='';
         field.disabled=true;
+        field.closest('.account-field').hidden=true;
       }
-      if (state.register) await auth('/rest/v1/rpc/ashtra_join_campus',{
-        p_name:setup.elements.fullName.value.trim(),p_language:document.documentElement.lang,
-        p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,p_consent:true,
+      if (!state.register) return await complete();
+      // The server consumes the invitation and determines the role. Do not
+      // collect learner data from staff, or repeat the join on a failed save.
+      if (!role) {
+        role = await auth('/rest/v1/rpc/ashtra_join_campus',{
+          p_name:name.value.trim(),p_language:document.documentElement.lang,
+          p_timezone:tZone,p_consent:true,
+        },result.access_token);
+      }
+      if (role === 'staff') return await complete();
+      if (role !== 'learner') throw Error('membership');
+      if (!profileInput) {
+        const {learningFields, learningInput} = await import('./school-desk.mjs');
+        const fields = learningFields({},tZone,document.documentElement.lang==='pt-BR');
+        button.textContent=t('Save learning profile','Salvar perfil de aprendizagem');
+        setup.replaceChildren(...fields,button);
+        profileInput=learningInput;
+        notice(t('Your account is ready. Tell your teacher what you want to learn.',
+          'Sua conta está pronta. Conte ao professor o que você quer aprender.'));
+        setup.elements.goals.focus();
+        return;
+      }
+      await auth('/rest/v1/rpc/ashtra_campus_profile',{
+        p_action:'save',p_input:profileInput(Object.fromEntries(new FormData(setup))),
       },result.access_token);
-      if (state.register) await auth('/rest/v1/rpc/ashtra_campus_profile',{
-        p_action:'save',p_input:{
-          goals:setup.elements.goals.value.trim(),level:setup.elements.level.value,
-          exam:setup.elements.exam.value,exam_goal:setup.elements.examGoal.value.trim(),
-          language:document.documentElement.lang,
-          timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,
-        },
-      },result.access_token);
-      await forget();
-      await auth('/auth/v1/logout',{},result.access_token).catch(()=>{});
-      setup.remove();
-      form.hidden=false;
-      byId('account-tools').hidden=false;
-      email.value=result.user.email;
-      password.value='';
-      password.focus();
-      notice(t('Password saved. Sign in with your new password.','Senha salva. Entre com sua nova senha.'));
+      await complete();
     } catch(err) {
-      button.disabled=false;
-      notice(saved?t('Password saved. Campus setup is incomplete. Try signing in at /campus/ or contact the school.',
-        'Senha salva. Cadastro incompleto. Tente entrar em /campus/ ou fale com a escola.'):
-        err.message==='length'?t('Use at most 72 bytes.','Use no máximo 72 bytes.'):
+      if (saved) button.textContent=profileInput
+        ? t('Retry saving profile','Tentar salvar o perfil novamente') : t('Continue setup','Continuar cadastro');
+      notice(role==='learner'
+        ? t('Your account is ready. Retry here or sign in later to complete your learning profile.',
+          'Sua conta está pronta. Tente novamente ou entre mais tarde para completar seu perfil.')
+        : saved?t('Password saved. Retry setup or sign in at /campus/ if you already have an account.',
+          'Senha salva. Tente novamente ou entre em /campus/ se já tiver uma conta.')
+        : err.message==='length'?t('Use at most 72 bytes.','Use no máximo 72 bytes.'):
         t('Use a different password or request a fresh link.','Use outra senha ou solicite um novo link.'));
-    }
+    } finally { busy=button.disabled=false; }
   };
 }
 export function mount() {
@@ -186,6 +235,8 @@ export function mount() {
     byId('device-label').textContent=translate('Remember me on this private device','Manter a sessão neste dispositivo pessoal');
     byId('recover-account').textContent=translate('Set or reset password','Criar ou redefinir senha');
     if (!admin) {
+      if (document.documentElement.dataset.entry==='register')
+        byId('title').textContent=translate('Create your Campus account','Crie sua conta no Campus');
       byId('register-account').textContent=translate('Register or resend verification','Cadastrar ou reenviar verificação');
       byId('assist').textContent=translate('Use the latest link on this device. Never forward it.','Use o último link neste dispositivo. Não o encaminhe.');
       if (['register','reset','verify'].includes(document.documentElement.dataset.entry))

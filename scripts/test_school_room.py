@@ -1,4 +1,4 @@
-"""Campus teacher and no-login guest on two browser contexts with synthetic media.
+"""Campus teacher and guest or signed-in learner on two browser contexts with synthetic media.
 No real credentials, providers, external signalling or TURN usage. The optional
 loopback adapter substitutes a disposable PostgreSQL fixture for the RPC doubles.
 """
@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib import request, error
 from urllib.parse import urlsplit
+import base64
 import json
 import mimetypes
 import os
@@ -15,6 +16,12 @@ from playwright.sync_api import sync_playwright
 
 guest = '20000000-0000-4000-8000-000000000001'
 lesson = '50000000-0011-4000-8000-000000000014'
+signed_in = os.getenv('ASHTRA_ROOM_LEARNER') == '1'
+def access_token(role, sequence):
+    data = base64.urlsafe_b64encode(json.dumps({'session_id':role+'-fixture'}).encode()).decode().rstrip('=')
+    return 'fixture.'+data+'.'+str(sequence)
+cookie_calls = []
+memory_calls = []
 peers = {}
 closed = False
 headers = Path('_headers').read_text().split('/campus/*', 1)[1]
@@ -39,6 +46,11 @@ def until(page, expression):
 def api(route):
     global closed
     url = urlsplit(route.request.url)
+    if url.hostname == 'ash-tra.com' and url.path == '/api/session':
+        assert route.request.post_data_json == {'action':'resume','area':'campus'}
+        cookie_calls.append(True)
+        route.fulfill(json={'access_token':access_token('staff',len(cookie_calls)), 'expires_in':3600})
+        return
     if url.hostname == 'ash-tra.com':
         src = Path(url.path.strip('/'))
         if src.is_dir():
@@ -52,13 +64,24 @@ def api(route):
         return
     rpc = url.path.split('/')[-1]
     payload = route.request.post_data_json
-    teacher = route.request.headers.get('authorization') == 'Bearer synthetic'
-    role = 'staff' if teacher else 'guest'
+    bearer = route.request.headers.get('authorization')
+    teacher = bearer == 'Bearer '+access_token('staff',len(cookie_calls))
+    learner = bearer == 'Bearer '+access_token('learner',len(memory_calls))
+    role = 'staff' if teacher else 'learner' if learner else 'guest'
     if rpc == 'token':
-        data = {'access_token': 'synthetic', 'expires_in': 3600}
+        assert signed_in
+        if url.query == 'grant_type=refresh_token':
+            assert payload == {'refresh_token':'memory-fixture'}
+            memory_calls.append(True)
+        else:
+            assert payload['email']=='learner@example.invalid'
+        data = {'access_token':access_token('learner',len(memory_calls)),'expires_in':3600,'refresh_token':'memory-fixture'}
     elif rpc == 'ashtra_campus':
-        assert teacher
-        data = {'role': 'staff', 'people': []}
+        assert teacher or learner
+        data = {'role':role, 'people': []}
+    elif rpc == 'ashtra_campus_profile':
+        assert learner and payload['p_action']=='read'
+        data = {}
     elif os.environ.get('ASHTRA_TEST_ROOM_PG') == '1':
         body = json.dumps(dict(role=role, rpc=rpc, payload=payload)).encode()
         try:
@@ -67,15 +90,15 @@ def api(route):
             route.fulfill(status=exc.code, json={}, headers=cors)
             return
     elif rpc == 'ashtra_school_desk':
-        assert teacher
+        assert teacher or learner
         data = dict(role=role, now=now.isoformat(), packages=[], lessons=[
-            dict(id=lesson, open=True, teaching=True, test=True, status='confirmed',
+            dict(id=lesson, open=True, teaching=teacher, own=learner, test=True, status='confirmed',
                  start=now.isoformat(), end=end, teacher='Teacher 1', name='Student',
                  subject='ielts', revision=1)])
     else:
         assert rpc == 'ashtra_lesson_room'
         body = payload['p_input']
-        assert body.get('lesson' if teacher else 'guest') == (lesson if teacher else guest)
+        assert body.get('lesson' if teacher or learner else 'guest') == (lesson if teacher or learner else guest)
         if closed:
             route.fulfill(status=403, json={}, headers=cors)
             return
@@ -104,26 +127,37 @@ with sync_playwright() as playwright:
     ])
     errors = []
 
-    def open_page(path):
+    def open_page(path,remember=False):
         p = browser.new_context(permissions=['camera', 'microphone']).new_page()
         p.on('pageerror', lambda e: errors.append(e.stack or str(e)))
         p.set_default_timeout(12000)
         p.route('**/*', api)
         # Force loopback-only ICE, even when the runner has external connectivity.
-        p.add_init_script("""window.RTCPeerConnection=class extends RTCPeerConnection{
-            constructor(){ super({iceServers:[]}) }
+        if remember:
+            p.add_init_script("localStorage.setItem('ashtra.remember.campus','1')")
+        p.add_init_script("""const originalTimeout = window.setTimeout.bind(window);
+          window.setTimeout=(fn,delay,...args)=>{
+            if(delay===1800000) window.renewLesson=fn;
+            return originalTimeout(fn,delay,...args);
+          };
+          window.RTCPeerConnection=class extends RTCPeerConnection{
+            constructor(){ super({iceServers:[]}); window.testPeer=this; }
         };""")
         p.goto('https://ash-tra.com/campus/'+path)
         return p
 
-    staff = open_page('')
-    staff.fill('#email', 'staff@example.invalid')
-    staff.fill('#password', 'synthetic')
-    staff.click('#enter')
+    staff = open_page('',remember=True)
     staff.get_by_text('Enter classroom', exact=True).click()
-    student = open_page('room/?lang=pt#join='+guest)
-    student.get_by_text('Abrir sala', exact=True).click()
-    assert guest not in student.url
+    if signed_in:
+        student = open_page('?lang=pt')
+        student.fill('#email','learner@example.invalid')
+        student.fill('#password','synthetic')
+        student.click('#enter')
+        student.get_by_text('Entrar na sala',exact=True).click()
+    else:
+        student = open_page('room/?lang=pt#join='+guest)
+        student.get_by_text('Abrir sala', exact=True).click()
+        assert guest not in student.url
     for page, preview, join in [(staff, 'Check devices', 'Join lesson'),
                                 (student, 'Testar dispositivos', 'Entrar na aula')]:
         page.get_by_text(preview, exact=True).click()
@@ -139,6 +173,16 @@ with sync_playwright() as playwright:
             }"""), (page.url, width)
         page.set_viewport_size(dict(width=1024, height=900))
 
+        until(page, """async () => {
+          const stats = Array.from((await testPeer.getStats()).values());
+          return ['audio','video'].every(kind=>stats.some(r=>r.type==='inbound-rtp' &&
+            r.kind===kind && r.bytesReceived>0 && (kind==='audio' ? r.totalSamplesReceived>0 : r.framesDecoded>0)));
+        }""")
+    staff.evaluate('() => window.renewLesson()')
+    assert len(cookie_calls)==2 and staff.locator('dialog[open]').count()==1
+    if signed_in:
+        student.evaluate('() => window.renewLesson()')
+        assert len(memory_calls)==1 and student.locator('dialog[open]').count()==1
     staff.get_by_text('Mute', exact=True).click()
     staff.get_by_text('Camera off', exact=True).click()
     staff.get_by_text('Unmute', exact=True).click()
@@ -173,5 +217,5 @@ with sync_playwright() as playwright:
     staff.wait_for_selector('dialog', state='detached')
     until(student, "!document.querySelector('dialog video+video').srcObject")
     assert not errors, errors
-    print('Teacher and guest video, controls, chat, writing, board, sharing, reconnect and end passed at eight widths')
+    print('Synthetic teacher and', 'learner' if signed_in else 'guest', 'audio/video, session refresh, controls, chat, writing, board, sharing, reconnect and end passed at eight widths')
     browser.close()

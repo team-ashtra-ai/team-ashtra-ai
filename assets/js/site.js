@@ -2214,7 +2214,7 @@
       const copy = {
         label: ['Students and staff', 'Alunos e equipe'],
         title: ['Welcome back', 'Boas-vindas'],
-        intro: ['Use the account provided by the school.', 'Use a conta fornecida pela escola.'],
+        intro: ['Sign in or use your email to create an account.', 'Entre ou use seu e-mail para criar uma conta.'],
         pass: ['Password', 'Senha'],
         enter: ['Sign in', 'Entrar'],
         logout: ['Sign out', 'Sair'],
@@ -2236,22 +2236,22 @@
         [
           'register',
           t(
-            'Accounts are issued after the school verifies your identity. Contact the school to request access.',
-            'O acesso é criado após a escola verificar sua identidade. Solicite uma conta à equipe.',
+            'Enter your email and choose Register or resend verification.',
+            'Digite seu e-mail e selecione Cadastrar ou reenviar verificação.',
           ),
         ],
         [
           'reset',
           t(
-            'Ask the school for an identity check and account recovery. Do not send a password or code.',
-            'Solicite à escola a verificação de identidade e a recuperação da conta. Não envie senha nem código.',
+            'Enter your email and choose Set or reset password.',
+            'Digite seu e-mail e selecione Criar ou redefinir senha.',
           ),
         ],
         [
           'verify',
           t(
-            'This page cannot verify an email token. Contact the school to confirm account access.',
-            'Esta página não valida códigos de e-mail. Confirme o acesso com a escola.',
+            'Open the latest link in the browser you used to request it.',
+            'Abra o link mais recente no navegador em que fez a solicitação.',
           ),
         ],
         [
@@ -2437,19 +2437,19 @@
         if (active === epoch && language === pt) return attachDesk(host, post, pt, false, materialFile);
       }).catch(() => {});
     }
-    // Stay signed in through a lesson. Refresh only in memory while a live room
-    // is open. Idle desks retain the standard 30-minute session limit.
-    function keepSession(session) {
+    // Refresh only for an active lesson. Remembered and in-memory sessions
+    // must not compete to rotate the same single-use refresh token.
+    function keepSession(session, remembered) {
       token = session.access_token;
       const active = epoch;
       timer = setTimeout(async () => {
         if (active !== epoch) return;
-        if (session.refresh_token && document.querySelector('dialog.sd-room[data-active][open]')) {
+        if ((remembered || session.refresh_token) && document.querySelector('dialog.sd-room[data-active][open]')) {
           try {
-            const next = await post('/auth/v1/token?grant_type=refresh_token', {
-              refresh_token: session.refresh_token,
-            }, '');
-            if (active === epoch && next.access_token) return keepSession(next);
+            const next = remembered
+              ? await account.renewRememberedLesson(token)
+              : await post('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh_token }, '');
+            if (active === epoch && next.access_token) return keepSession(next, remembered);
           } catch { /* close the desk on expiry */ }
         }
         if (active === epoch) { clear(); failure(); }
@@ -2493,14 +2493,18 @@
           email: el('email').value.trim(),
           password: el('password').value,
         });
-        keepSession(session);
+        if (!session?.access_token) throw Error('missing session');
+        const active = epoch;
+        token = session.access_token;
         if (claim) {
           await post('/rest/v1/rpc/ashtra_school_desk', {p_action:'claim', p_input:{id:claim}});
           claim = '';
           registration?.parentElement.remove();
         }
         await refresh();
-        if (!restored) await account.persist(session);
+        const remembered = Boolean(restored || await account.persist(session));
+        if (active !== epoch) return;
+        keepSession(remembered ? {access_token:token, expires_in:session.expires_in} : session, remembered);
         el('login').reset();
         loadSchoolDesk();
         el('gate').hidden = true;

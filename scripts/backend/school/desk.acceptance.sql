@@ -1,5 +1,55 @@
 -- Disposable database only. After production-model.acceptance.sql.
 -- Synthetic identities have no connection to the hosted Auth service.
+-- Enter through the same join RPC as the PKCE callback, before seeding any members.
+begin;
+insert into auth.users(id,email,email_confirmed_at) values
+ ('90000000-0000-4000-8000-000000000071','inbox+teacher@example.invalid',now()),
+ ('90000000-0000-4000-8000-000000000072','inbox+student@example.invalid',now());
+set local role authenticated;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
+select set_config('request.jwt.claims',jsonb_build_object('iat',floor(extract(epoch from now())))::text,true);
+select public.ashtra_invite_teacher('10000000-0000-4000-8000-000000000001','inbox+teacher@example.invalid','en');
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000071';
+do $$
+begin
+ begin
+  perform public.ashtra_join_campus('Invited teacher','en','UTC',true);
+  raise exception 'Teacher invitation consumed without OTP proof';
+ exception when insufficient_privilege then null; end;
+ perform set_config('request.jwt.claims',jsonb_build_object('iat',floor(extract(epoch from now())),
+   'amr',jsonb_build_array(jsonb_build_object('method','otp','timestamp',floor(extract(epoch from now())))))::text,true);
+ if public.ashtra_join_campus('Invited teacher','en','UTC',true) is distinct from 'staff'
+ then raise exception 'Teacher link failed'; end if;
+ if public.ashtra_campus('list')->>'role' is distinct from 'staff'
+   or public.ashtra_teacher_hours('list')->0->>'id' is distinct from '10000000-0000-4000-8000-000000000001'
+   or public.ashtra_school_is_admin() then raise exception 'Incorrect teacher access'; end if;
+ begin
+  perform public.ashtra_campus_profile('save','{}');
+  raise exception 'Teacher wrote a learner profile';
+ exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000072';
+do $$
+begin
+ if public.ashtra_join_campus('New learner','pt-BR','America/Sao_Paulo',true) is distinct from 'learner'
+ then raise exception 'Learner link failed'; end if;
+ if public.ashtra_campus('list')->>'role' is distinct from 'learner'
+    or jsonb_array_length(public.ashtra_campus('list')->'people') is distinct from 1
+    or public.ashtra_school_is_admin() then raise exception 'Incorrect learner access'; end if;
+ perform public.ashtra_campus_profile('save','{"goals":"Prepare for study","level":"intermediate","exam":"IELTS","exam_goal":"Academic","language":"pt-BR","timezone":"America/Sao_Paulo"}');
+ if public.ashtra_campus_profile('read')->>'language' is distinct from 'pt-BR'
+ then raise exception 'Profile not persisted after registration'; end if;
+ begin
+  perform public.ashtra_teacher_hours('list');
+  raise exception 'Learner accessed teacher tools';
+ exception when insufficient_privilege then null; end;
+ begin
+  perform public.ashtra_join_campus('Duplicate','en','UTC',true);
+  raise exception 'A repeated registration produced a second membership';
+ exception when insufficient_privilege then null; end;
+end $$;
+rollback;
+
 begin;
 insert into auth.users(id,email,email_confirmed_at) values
  ('90000000-0000-4000-8000-000000000011','student-11@example.invalid',now()),

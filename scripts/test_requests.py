@@ -24,6 +24,24 @@ with sync_playwright() as browser:
   csp=Path('_headers').read_text().split('Content-Security-Policy: ')[1].splitlines()[0]
   r.fulfill(body=data,content_type=mimetypes.guess_type(str(f))[0],headers={'Content-Security-Policy':csp})
  p.route('**/*',handle);p.on('pageerror',lambda e:errors.append(str(e)))
+ for prefix in ('/','/pt-br/'):
+  for slug,programme in (('celpe-bras','celpe'),('everyday','everyday'),('professional','professional')):
+   p.goto(f'https://ash-tra.com{prefix}portuguese/{slug}/')
+   links=p.locator('main a[href*="portuguese/contact/"]')
+   assert links.count()==2
+   for width in (320,390,768,1024,1440,1920,2560,3440):
+    p.set_viewport_size({'width':width,'height':880})
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(slug,width)
+    assert links.evaluate_all('nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1 || !n.clientWidth)'),(slug,width)
+   assert links.first.get_attribute('href')==links.last.get_attribute('href')
+   links.first.click()
+   p.wait_for_selector('#request-desk')
+   assert p.input_value('[name=intent]')=='contact'
+   assert p.locator('[name=service] :checked').get_attribute('data-programme')==programme
+   assert p.input_value('[name=goal]').startswith(p.inner_text('[name=service] :checked'))
+ assert not errors,errors
+ p.set_viewport_size({'width':390,'height':880})
+ print('Bilingual Portuguese programme enquiries and eight widths passed')
  for mode in [False,True]:
   for locale in ('','pt-br/'):
    for school in ('english','portuguese'):

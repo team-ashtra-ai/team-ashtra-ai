@@ -26,6 +26,9 @@ with sync_playwright() as w:
    assert role=='learner' and r.request.post_data_json=={'lead':'one','trial':'test'}
    d={'url':'https://checkout.stripe.com.example.invalid/blocked'}
   elif u.path=='/rest/v1/rpc/ashtra_school_desk':d={'role':role,'lessons':[],'packages':[]}
+  elif u.path=='/rest/v1/rpc/ashtra_campus_profile':
+   assert role=='learner' and r.request.post_data_json=={'p_action':'read','p_input':{}}
+   d={}
   elif u.path=='/rest/v1/rpc/ashtra_billing':
    j=r.request.post_data_json
    action=j['p_action']
@@ -37,6 +40,7 @@ with sync_playwright() as w:
    trials=[{'id':'test','amount':5050,'paid':0,'refunded':0,'status':'pending'}] if pending else None
    d={'enabled':True,'courses':[{'id':'course','title':'Example','total':10000,'trials':trials}]} if width!=820 else {'enabled':False}
   else:
+   assert u.path=='/rest/v1/rpc/ashtra_campus'
    j=r.request.post_data_json
    if j['p_action']=='list':d={'role':role,'people':[{'name':'Example','id':'one','programme':'english_with_ashlyn/help'}]}
    else:

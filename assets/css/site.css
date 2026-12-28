@@ -3958,6 +3958,10 @@
       color: var(--quiet);
       margin-top: 0.65rem;
     }
+    .place-film figcaption a {
+      border-bottom: 1px solid currentColor;
+      text-decoration: none;
+    }
     .place-caption {
       position: relative;
       isolation: isolate;
