@@ -4,6 +4,14 @@ Updated 28 December 2026. Use this file for operational handover. The Project 00
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
+## Release 32 · Verified access and scheduled delivery
+
+The controlled learner and the invited English teacher completed separate verification and sign-in flows. The learner saved a private profile and the teacher is linked to the existing English record. The Portuguese record is inactive. The owner-only function `ashtra_school.approve_teacher_setup(address, locale)` reuses the single-use setup sender below for a pending account with a current invitation to an active, unassigned teacher. It never assigns access. Supabase verifies the code before the enrolment RPC consumes the invitation.
+
+In School Administration, open Reports and then Automatic email. Each choice covers future messages only. Leave categories off until their audience has been approved. Welcome is triggered by a first profile save. The other categories cover lesson changes, three reminder windows and published feedback. Learner notices use the Campus language and time zone. Teacher copies go to the linked, verified teacher only and contain a sign-in link instead of learner access credentials. Sandbox messages cannot be dispatched. Campaigns and package renewal are outside automatic delivery.
+
+The hosted cron job `ashtra-dispatch-notices` runs each minute. The queue stores an expiring digest and sends one single-use request to the existing sender using pg_net. The request contains no reusable secret or recipient. A lost dispatch or explicit rate limit is retried at two-minute intervals, with three attempts at most. A claim without a definite outcome requires manual provider reconciliation before any retry. Use Check delivery in Reports for the latest Resend event. An authorised welcome was delivered once through this path. The six school-wide rules remain off.
+
 ## Assisted learner activation
 
 The default registration path remains unchanged. If a learner cannot open a verification link in their original browser, an authorised database operator can approve one code delivery for the pending address. Use the private function `ashtra_school.approve_learner_setup(address, locale)` through a secure server process. Pass its one-use delivery ticket in memory as a bearer value with prefix `setup_` to a bodyless POST to the `send-approved-email/learner-setup` function route within two minutes. Never print or persist the ticket. It cannot be used for a login or other messages. Do not use this process to reset an existing account.

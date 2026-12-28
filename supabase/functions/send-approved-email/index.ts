@@ -1,7 +1,5 @@
-// Operator-only, explicitly approved transactional email sender.
-// No auto-send: invoked manually through authorized HQ/n8n with scoped secret.
-// Needs ASHTRA_AUTOMATION_TOKEN, a hosted database credential and Resend settings.
-// Must NEVER be invoked directly from a website browser.
+// Transactional mail only. HQ and the operator may select approved messages.
+// Scheduled delivery redeems a single-use grant for one server-selected record.
 import { sendLearnerSetup } from "./learner-setup.mjs";
 import { canDeliverMessage } from "./policy.mjs";
 import { serviceKey, databaseHeaders } from "../_shared/credentials.mjs";
@@ -64,7 +62,25 @@ Deno.serve(async (request: Request) => {
     } catch { return output(503, { ok: false }); }
   }
   const incoming = (request.headers.get("Authorization") || "").replace(/^Bearer /i, "");
-  let authorized = Boolean(token && token.length >= 32 && await equal(incoming, token));
+  const scheduled = new URL(request.url).pathname.endsWith("/scheduled");
+  let scheduledId: string | null = null;
+  if (scheduled) {
+    if (origin || !/^notice_[a-f0-9]{64}$/.test(incoming))
+      return output(401, { ok: false });
+    try {
+      const hash = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(incoming.slice(7)));
+      const receipt = await fetch(PROJECT + "/rest/v1/rpc/ashtra_redeem_notice", {
+        method: "POST", headers: databaseHeaders(key), redirect: "error",
+        body: JSON.stringify({p_digest:Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("")}),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!receipt.ok) return output(503, { ok: false });
+      const approved = await receipt.json();
+      if (typeof approved !== "string" || !uuid.test(approved)) return output(401, { ok: false });
+      scheduledId = approved;
+    } catch { return output(503, { ok: false }); }
+  }
+  let authorized = Boolean(scheduledId || (token && token.length >= 32 && await equal(incoming, token)));
   if (!authorized && incoming) {
     const publicKey = (() => {
       try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}").default || Deno.env.get("SUPABASE_ANON_KEY") || ""; }
@@ -93,7 +109,7 @@ Deno.serve(async (request: Request) => {
   if (!request.headers.get("Content-Type")?.startsWith("application/json"))
     return output(415, { error: "JSON required" }, origin);
   let payload: { message_id?: unknown; action?: unknown };
-  try { payload = await request.json(); }
+  try { payload = scheduledId ? { message_id: scheduledId, action: "send" } : await request.json(); }
   catch { return output(400, { error: "Invalid JSON" }, origin); }
   const id = payload?.message_id;
   if (typeof id !== "string" || !uuid.test(id)) return output(400, { error: "Invalid message ID" }, origin);
@@ -127,7 +143,8 @@ Deno.serve(async (request: Request) => {
         return output(503, { error: "Provider event unavailable" }, origin);
       return output(200, { ok: true, message_id: id, event: event.last_event }, origin);
     }
-    if (msg?.provider_message_id || !canDeliverMessage(msg))
+    if (msg?.id !== id || msg?.provider_message_id || !canDeliverMessage(msg) ||
+        (scheduled && !["campus_welcome", "lesson_confirmation"].includes(msg.template_key)))
       return output(409, { error: "Message has not been approved for transactional delivery" }, origin);
     const subject = msg.payload?.subject, text = msg.payload?.text;
     if (typeof subject !== "string" || !subject.trim() || subject.length > 250 ||
@@ -136,9 +153,10 @@ Deno.serve(async (request: Request) => {
       return output(422, { error: "Invalid approved message contents" }, origin);
 
     if (/\r|\n/.test(subject)) return output(422, { error: "Invalid subject" }, origin);
-    const attachment = msg.template_key === "lesson_confirmation" ? calendarAttachment(msg.payload) : null;
+    const attachment = msg.template_key === "lesson_confirmation"
+      ? calendarAttachment(msg.payload,Date.parse(msg.approved_at!)) : null;
     const privateLink = /#(?:join|claim|confirm|unsubscribe)=/i.test(text)
-      || ["lesson_confirmation", "package_renewal", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
+      || ["campus_welcome", "lesson_confirmation", "package_renewal", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
 
     // Atomic compare-and-set ensures two workers cannot claim the same approved record.
     const claimed = await fetch(url + "&status=eq.approved&provider_message_id=is.null&select=id", {
@@ -166,10 +184,11 @@ Deno.serve(async (request: Request) => {
       signal: AbortSignal.timeout(12000)
     });
     if (!delivered.ok) {
-      // Leave this in manual-review FAILED state: never auto-retry a possibly accepted send.
+      // Retry a scheduled rate-limit rejection with the same payload and
+      // idempotency key. Uncertain outcomes need provider reconciliation.
       await fetch(url + "&status=eq.sending", {
         method: "PATCH", headers,
-        body: JSON.stringify({ status: "failed" }),
+        body: JSON.stringify({ status: scheduled && delivered.status === 429 ? "approved" : "failed" }),
         signal: AbortSignal.timeout(8000)
       });
       return output(503, { error: "Email provider did not confirm delivery" }, origin);

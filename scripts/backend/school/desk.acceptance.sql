@@ -48,6 +48,51 @@ begin
   raise exception 'A repeated registration produced a second membership';
  exception when insufficient_privilege then null; end;
 end $$;
+do $$ begin
+ begin
+   perform public.ashtra_notice_settings('welcome',true);
+   raise exception 'Learner enabled school email';
+ exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+do $$
+declare mid uuid; proof text; r text;
+begin
+ foreach r in array array['anon','authenticated','service_role'] loop
+   if has_function_privilege(r,'ashtra_school.dispatch_notices()','execute')
+      or has_function_privilege(r,'ashtra_school.issue_notice(uuid)','execute')
+      or has_function_privilege(r,'ashtra_school.approve_notice(uuid,boolean)','execute')
+      or has_function_privilege(r,'public.ashtra_redeem_notice(text)','execute')<>(r='service_role')
+   then raise exception 'Scheduled email grants'; end if;
+ end loop;
+ select id into strict mid from public.ashtra_messages where template_key='campus_welcome'
+   and status='draft' and recipient='inbox+student@example.invalid' and payload->>'locale'='pt-BR'
+   and payload->>'text' like '%/campus/?lang=pt' and payload::text not like '%IELTS%';
+ if ashtra_school.welcome_draft((select lead_id from public.ashtra_messages where id=mid)) is not null
+  or ashtra_school.approve_notice(mid,true) or ashtra_school.issue_notice(mid) is not null
+  or not ashtra_school.approve_notice(mid) then raise exception 'Welcome approval'; end if;
+ proof:=encode(sha256(convert_to(ashtra_school.issue_notice(mid),'UTF8')),'hex');
+ if ashtra_school.issue_notice(mid) is not null or public.ashtra_redeem_notice('0') is not null
+   or public.ashtra_redeem_notice(proof) is distinct from mid or public.ashtra_redeem_notice(proof) is not null
+ then raise exception 'Invalid dispatch proof handling'; end if;
+ update ashtra_private.members set enabled=false where uid='90000000-0000-4000-8000-000000000072';
+ begin
+   update public.ashtra_messages set status='sending' where id=mid;
+   raise exception 'Revoked account received mail' using errcode='22023';
+ exception when raise_exception then if sqlerrm<>'Inactive Campus notice' then raise; end if; end;
+ update ashtra_private.members set enabled=true where uid='90000000-0000-4000-8000-000000000072';
+ update ashtra_school.mail_dispatch set next_at=now(),attempts=3 where message=mid;
+ perform ashtra_school.issue_notice(mid);
+ if not exists(select from public.ashtra_messages where id=mid and status='failed') then raise exception 'Retry limit'; end if;
+end $$;
+set local role authenticated;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
+do $$ begin
+ if public.ashtra_notice_settings('day',true)#>>'{rules,day}' is distinct from 'true'
+  or public.ashtra_notice_settings('day',false)#>>'{rules,day}' is distinct from 'false'
+ then raise exception 'Invalid admin notice rules'; end if;
+end $$;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000072';
 -- First-ever purchase, without requiring an already purchased lesson.
 do $$
 declare
@@ -348,7 +393,9 @@ rollback;
 
 -- Exercise real signal storage and queue dispatch with synthetic browser peers.
 begin;
-insert into auth.users(id,email) values ('90000000-0000-4000-8000-000000000013','staff@example.invalid');
+insert into auth.users(id,email,email_confirmed_at) values ('90000000-0000-4000-8000-000000000013','staff@example.invalid',now());
+update public.ashtra_leads set data=data||'{"campus_profile":{"language":"pt-BR","timezone":"Europe/Dublin"}}'::jsonb
+ where id='20000000-0000-4000-8000-000000000011';
 insert into ashtra_private.members(uid,role,since_epoch) values ('90000000-0000-4000-8000-000000000013','staff',1);
 insert into ashtra_school.teacher_accounts(teacher_id,account)
  values ('10000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000013');
@@ -365,6 +412,15 @@ begin
  if (select count(*) from public.ashtra_messages where payload->>'school_lesson'='50000000-0011-4000-8000-000000000014'
    and payload->>'join_url' like '%'||current_setting('desk.room') and status='draft' and payload->>'test_only'='true')<>1
  then raise exception 'Not exactly one invitation draft'; end if;
+ if not exists(select from public.ashtra_messages where payload->>'school_lesson'='50000000-0011-4000-8000-000000000014'
+   and payload->>'audience'='learner' and payload->>'locale'='pt-BR' and payload->>'text' like '%Europe/Dublin%')
+ then raise exception 'Ignored learner language or time zone'; end if;
+ if (select count(*) from public.ashtra_messages where payload->>'school_lesson'='50000000-0011-4000-8000-000000000014'
+   and payload->>'audience'='teacher' and recipient='staff@example.invalid' and payload::text not like '%#join=%'
+   and payload::text not like '%#claim=%' and lead_id is null and payload->>'text' like '%America/Sao_Paulo%'
+   and payload->>'test_only'='true')<>1 then raise exception 'Teacher privacy or duplication'; end if;
+ if exists(select from public.ashtra_messages m where payload->>'school_lesson'='50000000-0011-4000-8000-000000000014'
+   and ashtra_school.approve_notice(m.id)) then raise exception 'Test emails authorised'; end if;
 end $$;
 set local role anon;
 do $$

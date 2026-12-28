@@ -1,5 +1,6 @@
 const templates = new Set([
   'lead_received',
+  'campus_welcome',
   'consultation_confirmed',
   'enrollment_invite',
   'course_notice',
@@ -18,7 +19,7 @@ export function canDeliverMessage(message) {
     message.channel === 'email' && message.category === 'transactional' &&
     templates.has(message.template_key) &&
     payload !== null && typeof payload === 'object' && !Array.isArray(payload) &&
-    (['lesson_confirmation', 'confirm_subscription'].includes(message.template_key)
+    (['campus_welcome', 'lesson_confirmation', 'confirm_subscription'].includes(message.template_key)
       ? payload.test_only === false
       : (payload.test_only === undefined || payload.test_only === false));
 }

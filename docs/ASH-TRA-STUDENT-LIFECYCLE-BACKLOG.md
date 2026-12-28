@@ -6,10 +6,10 @@ Updated 28 December 2026. This is the persistent work register for the 23-stage 
 |---:|---|---|---|---|
 | 1 | Website discovery | Implemented / acquisition unverified | Public bilingual site, sitemap, robots, social metadata and release checks | Verify search indexing and measure real acquisition channels |
 | 2 | Course exploration | Implemented | English and Brazilian Portuguese school and programme routes, outcomes and methodology | Live-content review and route-level accessibility review |
-| 3 | Teacher selection | Partial | School schedules and teacher records exist. A published timetable does not establish an authenticated teacher | Complete invitation setup and verify hours for each roster |
-| 4 | Registration | Implemented / hosted acceptance pending | Registration uses Supabase PKCE. The server returns the membership role before learner onboarding begins | Verify both role journeys and recovery privately |
-| 5 | Email verification | Partial provider evidence | Resend reported delivery of teacher invitations, a learner signup link and an authorised one-time learner code. That does not establish successful account activation or automated lesson emails | Confirm signup, expiry, resend and bounce handling |
-| 6 | Onboarding | Implemented / account acceptance pending | Learner-only goals, level, exam details, preferred language and time zone. A failed profile save can be retried without replaying registration | Verify the real teacher view and resume after interruption |
+| 3 | Teacher selection | English teacher linked | The active English teacher has a verified staff account, five weekly windows and four programmes | Confirm real calendar capacity and the Portuguese roster |
+| 4 | Registration | Controlled hosted accounts passed | Supabase recorded separate learner and invited English teacher memberships and subsequent password sign-ins | Test recovery and independent public signup on a new device |
+| 5 | Email verification | Controlled delivery and verification passed | Both accounts completed Supabase email verification after Resend delivered one-time codes | Confirm public PKCE link completion, expiry, resend and bounce handling |
+| 6 | Onboarding | Hosted profile saved | The learner granted privacy consent and saved a profile, preferred language and time zone. Resend confirmed delivery of one scheduled welcome | Verify teacher access after an assigned lesson and learner resume |
 | 7 | Package selection | Test-only | An onboarded learner can request a first order for 1, 5, 10, 15 or 20 lessons at USD 25 each with a verified active teacher. Teacher recommendations still apply after lessons | Confirm the first product and approve pricing and policies |
 | 8 | Real payment | Missing live implementation | The Edge Function and hosted database restrict Checkout sessions to test mode | Implement isolated live settlement, obtain approval and verify the complete delivery path |
 | 9 | Payment verification | Sandbox code only | Signature verification, fresh provider lookup, duplicate protection and exception recording exist | Verify the correct event destination, two sandbox payments, partial refunds and disputes |
@@ -17,8 +17,8 @@ Updated 28 December 2026. This is the persistent work register for the 23-stage 
 | 11 | Availability selection | Partial | Weekly hours and school conflicts; teachers can manage their weekly windows; public fallback is labelled as a preference | Founder completes Google OAuth consent; verify free/busy, token refresh and Portuguese roster |
 | 12 | Lesson booking | Test-only / email request available | Protected hold, collision prevention, expiry and sandbox booking path | Verify confirmed production calendar booking and cancellation with authorised test accounts |
 | 13 | Calendar synchronisation | Partial | Single-calendar integration implemented. Owner consent and Google event delivery remain unverified | Verify calendar association and real reconciliation on create, move and cancellation |
-| 14 | Confirmation | Drafts only | The scheduler prepares revision-aware learner messages | Verify teacher and learner notifications through the protected sender |
-| 15 | Automated reminders | Partial | The hosted cron prepares drafts. Successful cron runs do not prove dispatch | Verify approval, automated dispatch, retries, preferences and provider delivery |
+| 14 | Confirmation | Controlled sender verified | Learner and teacher notices are separate, revision-aware and restricted to current recipients | Verify both real booking notifications after calendar confirmation |
+| 15 | Automated reminders | Dispatch operational, rules off | Hosted cron and the protected sender delivered one approved welcome. Reminder deadlines and suppression are checked separately | Approve the intended rules and prove delivery for a real booking at each interval |
 | 16 | Live classroom | Synthetic media verified | Signed-in learner and guest paths tested with a teacher, two browser contexts and active session renewal | Validate real devices, mobile, separate networks, relay and fallback |
 | 17 | Lesson completion | Implemented | Assigned teacher records attendance and completion in Campus | Verify with a mapped teacher and reconcile the lesson and package balance |
 | 18 | Feedback | Implemented | Private teacher assessment and published learner feedback | Verify learner/teacher isolation and delivery on an authorised account |
@@ -28,9 +28,15 @@ Updated 28 December 2026. This is the persistent work register for the 23-stage 
 | 22 | Repeat purchase | Test-only / connected acceptance pending | Repeat package order, signed settlement and idempotent credit grant pass synthetic tests; server quotes now preserve $25 per lesson | Complete two connected sandbox purchases and repeat bookings with one controlled learner |
 | 23 | Continued education | Not accepted end-to-end | The components above exist in parts, with schedule/communications/payment gates still open | Run the entire guest-to-follow-up-to-repeat-purchase journey with connected integrations |
 
+## Release 32 on 28 December 2026
+
+The controlled learner completed email verification, consent, profile setup and a subsequent sign-in. The invited English teacher verified a separate account, signed in and linked to the existing English teaching record. The learner has no staff or administrator role. The teacher has staff access without administrator permissions. The Portuguese record remains inactive.
+
+The scheduler dispatched one manually approved welcome to the authorised learner. The message ledger recorded one attempt and Resend reported delivery. All six automatic email categories remain off. No booking notification, reminder, sale or live lesson was verified by this welcome.
+
 ## Release 31 on 28 December 2026
 
-Resend reported delivery of a real, operator-approved setup email. Its code was generated by Supabase Auth and sent only to the authorised learner address. This proves delivery to the receiving mail server. The learner must still verify the code and create their own password before the membership and learning profile can be checked.
+At release 31 the controlled registration email had been delivered. Verification and a subsequent password sign-in were confirmed during release 32.
 
 The new authenticated Campus order route checks the learner’s own verified account and completed profile. It requires a linked, verified teacher with a schedule, programmes and the published USD rate. The checkout service rechecks ownership, the server price and Google availability before requesting a Stripe test session. The previous browser permission for checkout omitted headers used by Campus. The production probe now tests that preflight. The portal checks order status on return and requires a matching grant before displaying a credited status. Expired and failed sessions close their own orders. All purchases, balances and redemptions on this route remain isolated tests.
 
@@ -46,7 +52,7 @@ Release 28 on Cloudflare was built from `360d9d96`. The generated review copy is
 
 ### Before accepting a student payment
 
-1. Complete verification in the same browser that requested the Campus link. Test an authorised learner, an invited teacher and the founder separately. Confirm the correct assigned teacher sees the saved profile after a lesson is linked. Keep the Portuguese roster closed until there is an approved teacher and a real schedule.
+1. Verify public PKCE registration from the browser that requested the link and test recovery. Confirm that the assigned teacher sees the saved profile only after a confirmed lesson. Keep Portuguese sales closed pending a real roster and schedule.
 2. Rotate the previously exposed OAuth credential before use. In School Administration choose Google Calendar, then Connect calendar. Verify free/busy, token refresh and create, move and cancel on the target calendar. The current connection model has one calendar. Define the calendar mapping before adding independently scheduled teachers.
 3. Reconcile the earlier CLI webhook report with the intended Stripe sandbox. The latest provider inventory did not establish the required school destination. Use the six events in INTEGRATIONS.md, signed requests and a dedicated sandbox key. A provider session without a matching school handle and ledger entry cannot prove fulfilment.
 4. Validate the first-purchase path in release 31 with the approved products and commercial terms. Keep all test sales isolated. Add a separately authorised production payment path, production ledger constraints, real credit redemption, cancellations, refunds and reconciliation. Replacing a key cannot do this.

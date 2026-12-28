@@ -87,3 +87,61 @@ test('captured school mail claims an approved row once and never copies private 
   assert.equal(sent[0].attachments[0].filename,'ash-tra.ics');
   assert.ok(!atob(sent[0].attachments[0].content).includes('#join'));
 });
+
+test('scheduled notices use a single server-selected message and reject other roles, test data and replay', async t=>{
+  const previous=globalThis.fetch;
+  const deno=globalThis.Deno;
+  t.after(()=>{globalThis.fetch=previous;if (deno) globalThis.Deno=deno; else delete globalThis.Deno;});
+  const env={SUPABASE_SERVICE_ROLE_KEY:'eyJfixture',RESEND_API_KEY:'fixture',ASHTRA_RESEND_FROM:'mail@example.invalid'};
+  let handler,valid=true, claims=0, rateLimited=true;
+  globalThis.Deno={env:{get:name=>env[name]},serve:fn=>handler=fn};
+  const id=crypto.randomUUID(), provider=crypto.randomUUID(), messages=[];
+  const mail={...approved,id,recipient:'learner@example.invalid',template_key:'campus_welcome',
+    payload:{subject:'Welcome',text:'Open Campus\nhttps://ash-tra.com/campus/',test_only:false}};
+  const ticket='a'.repeat(64);
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ticket));
+  globalThis.fetch=async(url,options)=>{
+    if(url.endsWith('/rpc/ashtra_redeem_notice')){
+      claims++;
+      assert.deepEqual(JSON.parse(options.body),{p_digest:Buffer.from(digest).toString('hex')});
+      const authorized=valid;
+      valid=false;
+      return Response.json(authorized?id:null);
+    }
+    if(url==='https://api.resend.com/emails'){
+      assert.equal(options.headers['Idempotency-Key'],'ashtra-message-'+id);
+      messages.push(JSON.parse(options.body));
+      return rateLimited?new Response(null,{status:429}):Response.json({id:provider});
+    }
+    assert.ok(url.includes('ashtra_messages?id=eq.'+id));
+    if(!options.method)return Response.json([mail]);
+    const change=JSON.parse(options.body);
+    assert.ok(url.includes('status=eq.'+mail.status));
+    Object.assign(mail,change);
+    return Response.json([{id}]);
+  };
+  await import('../../../supabase/functions/send-approved-email/index.ts?notice-fixture');
+  const invoke=(headers={})=>handler(new Request('https://example.invalid/send-approved-email/scheduled',{
+    method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer notice_'+ticket,...headers},
+    body:JSON.stringify({message_id:crypto.randomUUID(),recipient:'elsewhere@example.invalid',action:'delivery'})}));
+  assert.equal((await invoke({Origin:'https://ash-tra.com'})).status,401);
+  assert.equal((await invoke({Authorization:'Bearer operator'})).status,401);
+  assert.equal(claims,0);
+  assert.equal((await invoke()).status,503);
+  assert.equal(mail.status,'approved');
+  assert.equal((await invoke()).status,401);
+  valid=true;
+  mail.payload.test_only=true;
+  assert.equal((await invoke()).status,409);
+  valid=true;
+  mail.payload.test_only=false;
+  rateLimited=false;
+  assert.equal((await invoke()).status,200);
+  assert.equal(mail.status,'sent');
+  assert.equal(mail.provider_message_id,provider);
+  assert.equal(messages.length,2);
+  assert.deepEqual(messages[1],messages[0]);
+  assert.deepEqual(messages[0].to,[mail.recipient]);
+  assert.equal(messages[0].bcc,undefined);
+  assert.ok(messages[0].html.includes('href="https://ash-tra.com/campus/"'));
+});

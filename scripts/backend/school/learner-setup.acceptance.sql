@@ -44,3 +44,29 @@ begin
  then raise exception 'Account verified without Auth'; end if;
 end $$;
 rollback;
+
+begin;
+insert into auth.users(id,email) values(gen_random_uuid(),'invited-code@example.invalid');
+insert into ashtra_school.teacher_invites(teacher_id,email)
+ values('10000000-0000-4000-8000-000000000001','invited-code@example.invalid');
+do $$
+declare proof text; r text;
+begin
+ foreach r in array array['anon','authenticated','service_role'] loop
+   if has_function_privilege(r,'ashtra_school.approve_teacher_setup(text,text)','execute')
+      or has_function_privilege(r,'ashtra_school.pending_teacher(text)','execute')
+   then raise exception 'Unexpected teacher approval grant'; end if;
+ end loop;
+ if ashtra_school.pending_learner('invited-code@example.invalid') is not null
+   or ashtra_school.pending_teacher('pending@example.invalid') is not null
+ then raise exception 'Mixed learner and staff'; end if;
+ proof:=encode(sha256(convert_to(ashtra_school.approve_teacher_setup('invited-code@example.invalid','en'),'UTF8')),'hex');
+ update ashtra_school.teacher_invites set expires_at=now()-interval '1 second' where email='invited-code@example.invalid';
+ if public.ashtra_claim_learner_setup(proof) is not null then raise exception 'Expired teacher invite'; end if;
+ update ashtra_school.teacher_invites set expires_at=now()+interval '1 day' where email='invited-code@example.invalid';
+ if public.ashtra_claim_learner_setup(proof)->>'recipient' is distinct from 'invited-code@example.invalid'
+    or public.ashtra_claim_learner_setup(proof) is not null
+    or exists(select from ashtra_private.members m join auth.users u on u.id=m.uid where u.email='invited-code@example.invalid')
+ then raise exception 'Invalid teacher delivery or role grant'; end if;
+end $$;
+rollback;

@@ -40,6 +40,9 @@ export function brandedHtml(subject, text, metadata = {}) {
 // Reject arbitrary URLs in message text. Only entire, known first-party action
 // lines may turn into buttons. The plain text part keeps the original links.
 function actionLine(line, lang, brand) {
+  if (line==='https://ash-tra.com/campus/' || line==='https://ash-tra.com/campus/?lang=pt')
+    return '<a style="color:'+brand.night+'" href="'+escapeHtml(line)+'">'+
+      (lang==='pt-BR'?'Entrar no Campus':'Sign in to Campus')+'</a>';
   if (line==='https://ash-tra.com/campus/?setup=code' || line==='https://ash-tra.com/campus/?setup=code&lang=pt')
     return '<a style="color:'+brand.night+'" href="'+escapeHtml(line)+'">'+
       (lang==='pt-BR'?'Confirmar e-mail no Campus':'Verify email in Campus')+'</a>';

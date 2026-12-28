@@ -847,6 +847,45 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         ),
       );
     });
+    const delivery = stack();
+    const deliveryLabels = {
+      welcome: t('Welcome after profile setup','Boas-vindas após o cadastro'),
+      booking: t('Lesson confirmations, changes and cancellations','Confirmações, mudanças e cancelamentos de aula'),
+      day: t('24-hour reminder','Lembrete de 24 horas'),
+      hour: t('One-hour reminder','Lembrete de uma hora'),
+      ten: t('Ten-minute reminder','Lembrete de dez minutos'),
+      feedback: t('Published feedback','Feedback publicado'),
+    };
+    const mailSettings = (options={}) => post('/rest/v1/rpc/ashtra_notice_settings', options);
+    function renderDelivery(config) {
+      const enabled = t('Enabled','Ativado'), disabled = t('Off','Desativado');
+      const controls = Object.entries(deliveryLabels).map(([kind,label]) => {
+        const on = config.rules[kind] === true;
+        return disclosure(label+' · '+(on ? enabled : disabled),
+          paragraph(on ? t('Stop new automatic sends for this category.','Interromper novos envios automáticos desta categoria.')
+            : t('Sends future messages to eligible accounts. Older drafts and sandbox lessons are excluded.',
+                'Envia novas mensagens para contas elegíveis. Rascunhos anteriores e aulas de teste ficam de fora.')),
+          btn(on ? t('Disable','Desativar') : t('Enable automatic email','Ativar e-mails automáticos'),async()=>{
+            const saved = await mailSettings({p_kind:kind,p_enabled:!on});
+            if (!available()) return;
+            renderDelivery(saved);
+            status.textContent=label+' · '+(saved.rules[kind] ? enabled : disabled);
+          },true));
+      });
+      const receipts = config.recent.map(item => {
+        const result=paragraph(item.status);
+        result.setAttribute('role','status');
+        return row(node('strong',deliveryLabels[item.kind]),paragraph(date(item.created_at)),result,
+          item.status==='sent' ? btn(t('Check delivery','Conferir entrega'),async()=>{
+            const receipt = await post('/functions/v1/send-approved-email',{action:'delivery',message_id:item.id});
+            result.textContent='Resend · '+receipt.event;
+          },true) : tag(t('Attempts','Tentativas')+' · '+item.attempts));
+      });
+      delivery.replaceChildren(...controls,...receipts);
+    }
+    try { renderDelivery(await mailSettings()); }
+    catch { delivery.replaceChildren(paragraph(t('Could not load email settings.','Não foi possível carregar as configurações de e-mail.'))); }
+    if (!available()) return;
     const schedule = stack();
     for (const s of metrics.schedules) {
       schedule.append(
@@ -900,6 +939,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             node('strong', money(item.amount) + t(' · refunded ', ' · reembolso ') + money(item.refunded)),
           ))
         : [paragraph(t('No exceptions recorded.', 'Nenhuma ocorrência registrada.'))]),
+      node('h3',t('Automatic email','E-mails automáticos')),
+      paragraph(t('Lesson notices go to the learner and assigned teacher. Feedback goes only to the learner.',
+                  'Os avisos de aula vão para o aluno e o professor responsável. Apenas o aluno recebe o aviso de feedback.')),
+      delivery,
       node('h3', t('Delivery review', 'Revisão de envios')),
       ...metrics.delivery.map((item) =>
         row(

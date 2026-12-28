@@ -79,6 +79,10 @@ for (const [path, marker, endpoint] of pages) {
     const policy = result.headers.get('content-security-policy') || '';
     const connect = policy.match(/\bconnect-src\s+([^;]+)/)?.[1].split(/\s+/) || [];
     requireCheck(connect.includes(endpoint), 'required connection is missing from browser policy');
+    if (path.endsWith('/school-admin/')) {
+      requireCheck(connect.includes(api+'/rest/v1/rpc/ashtra_notice_settings') &&
+        connect.includes(api+'/functions/v1/send-approved-email'), 'administrator email controls blocked');
+    }
     if (path.startsWith('/campus/')) {
       const media = result.headers.get('permissions-policy') || '';
       for (const device of ['camera','microphone','display-capture']) {
@@ -100,6 +104,16 @@ check('Teacher-owned schedule policy', async () => {
       'learner profile RPC is missing from ' + path);
   }
   return 'Campus pages allow authenticated weekly-hours and learner-profile RPCs';
+});
+
+check('Administrator email settings', async () => {
+  const response = await fetch(api + '/rest/v1/rpc/ashtra_notice_settings', {
+    method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
+    headers: { Origin: site, apikey: publishableKey, 'Content-Type': 'application/json' },
+    body: '{}', signal: AbortSignal.timeout(12000),
+  });
+  requireCheck([401,403].includes(response.status), 'anonymous mail settings were not denied');
+  return 'anonymous mail settings read denied';
 });
 
 check('Learner profile access policy', async () => {

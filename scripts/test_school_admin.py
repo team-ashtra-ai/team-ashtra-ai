@@ -128,9 +128,20 @@ def dispatch(route):
         return
     if url.path == "/functions/v1/send-approved-email":
         assert request.headers.get("authorization") == "Bearer synthetic-admin-token"
+        if request.post_data_json == {"message_id": INVITE_MESSAGE_ID, "action": "delivery"}:
+            route.fulfill(json={"ok": True, "event": "delivered"}, headers=cors)
+            return
         assert request.post_data_json == {"message_id": INVITE_MESSAGE_ID, "action": "send"}
         calls.append(("invite_delivery", copy_data(request.post_data_json)))
         route.fulfill(json={"ok": True, "message_id": INVITE_MESSAGE_ID, "status": "sent"}, headers=cors)
+        return
+    if url.path == "/rest/v1/rpc/ashtra_notice_settings":
+        assert request.headers.get("authorization") == "Bearer synthetic-admin-token"
+        data = request.post_data_json
+        assert data in ({}, {"p_kind":"welcome","p_enabled":True})
+        route.fulfill(json={"rules":{"welcome":bool(data)},"recent":[
+            {"kind":"welcome","id":INVITE_MESSAGE_ID,"status":"sent","created_at":"2026-12-26T12:00:00Z"}
+        ]}, headers=cors)
         return
     if url.path == "/rest/v1/rpc/ashtra_school_metrics":
         data = ({"eligible":3} if request.post_data_json["p_action"] == "audience" else
@@ -236,6 +247,11 @@ def run():
         page.get_by_text("Count recipients", exact=True).click()
         page.get_by_text("3 eligible addresses", exact=True).wait_for()
         page.get_by_text("Partial refund", exact=True).wait_for()
+        page.get_by_text("Welcome after profile setup · Off", exact=True).click()
+        page.get_by_role("button", name="Enable automatic email", exact=True).click()
+        page.locator("summary",has_text="Welcome after profile setup · Enabled").wait_for()
+        page.get_by_role("button",name="Check delivery",exact=True).click()
+        page.get_by_text("Resend · delivered",exact=True).wait_for()
         page.get_by_text("Check provider settings", exact=True).click()
         page.get_by_text("Set", exact=True).wait_for()
         for width in WIDTHS:
