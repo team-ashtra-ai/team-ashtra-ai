@@ -35,6 +35,8 @@ teacher = {
 teachers = [deepcopy(teacher)]
 calls = []
 deny_admin = False
+fail_next_activation = False
+expected_activation_rejection = False
 
 
 def copy_data(value):
@@ -84,7 +86,7 @@ def fulfil_local(route, url):
 
 
 def dispatch(route):
-    global teachers
+    global teachers, fail_next_activation
     request = route.request
     url = urlsplit(request.url)
     if url.hostname == "ash-tra.com":
@@ -172,6 +174,14 @@ def dispatch(route):
             route.fulfill(json={"teachers": copy_data(teachers)}, headers=cors)
             return
         if action == "save_teacher":
+            if fail_next_activation and data.get("active"):
+                fail_next_activation = False
+                route.fulfill(
+                    status=400,
+                    json={"code": "22023", "message": "Teacher activation prerequisites are not met"},
+                    headers=cors,
+                )
+                return
             saved = copy_data(data)
             saved["exceptions"] = []
             if saved.get("id"):
@@ -217,7 +227,7 @@ def sign_in(page, language="en"):
 
 
 def run():
-    global deny_admin
+    global deny_admin, fail_next_activation, expected_activation_rejection
     chrome = os.environ.get("CHROMIUM_BIN") or shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
         raise RuntimeError("Set CHROMIUM_BIN to an installed Chromium or Chrome executable")
@@ -229,11 +239,22 @@ def run():
         page = context.new_page()
         page.set_default_timeout(5000)
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on("console", lambda message: errors.append("console: " + message.text) if message.type == "error" else None)
+        page.on(
+            "console",
+            lambda message: errors.append("console: " + message.text)
+            if message.type == "error"
+            and not (expected_activation_rejection and "400 (Bad Request)" in message.text)
+            else None,
+        )
         page.on(
             "requestfailed",
             lambda request: errors.append("request: " + request.url)
-            if "/auth/v1/logout" not in request.url else None,
+            if "/auth/v1/logout" not in request.url
+            and not (
+                expected_activation_rejection
+                and "/rest/v1/rpc/ashtra_school_admin" in request.url
+            )
+            else None,
         )
         page.goto("https://ash-tra.com/school-admin/", wait_until="networkidle")
         assert page.locator("#admin-gate").is_visible()
@@ -304,6 +325,20 @@ def run():
         created = [data for action, data in calls if action == "save_teacher" and not data.get("id")]
         assert created and created[-1]["active"] is False
         assert page.locator("#teacher-list .school-admin-teacher-card").count() == 2
+        page.locator("#teacher-list .school-admin-teacher-card").nth(1).get_by_role(
+            "button", name="Edit teacher"
+        ).click()
+        page.locator("#teacher-active").check()
+        fail_next_activation = True
+        expected_activation_rejection = True
+        page.locator("#teacher-form").get_by_role("button", name="Save changes").click()
+        page.get_by_text(
+            "Could not publish this teacher. Link an enabled, verified staff account and ask the teacher to sign in to Campus after linking. Confirm their real teaching coverage before trying again.",
+            exact=True,
+        ).wait_for()
+        page.wait_for_timeout(100)
+        expected_activation_rejection = False
+        assert page.locator("#admin-desk").is_visible()
         assert page.evaluate("localStorage.length") == 0
 
         page.get_by_role("button", name="Sign out").click()

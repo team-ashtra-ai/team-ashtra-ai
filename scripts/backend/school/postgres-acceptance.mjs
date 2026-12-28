@@ -266,6 +266,16 @@ try {
       UPDATE auth.users SET last_sign_in_at=clock_timestamp() WHERE id=uid;
     END
     $teacher_signin$;
+    INSERT INTO auth.users (id, email, email_confirmed_at, last_sign_in_at)
+    VALUES ('92000000-0000-4000-8000-000000000004', 'synthetic-cross-school@example.invalid',
+      clock_timestamp(), clock_timestamp() - interval '1 day');
+    INSERT INTO ashtra_private.members (uid, role)
+    VALUES ('92000000-0000-4000-8000-000000000004', 'staff');
+    INSERT INTO ashtra_school.teacher_accounts (teacher_id, account)
+    VALUES ('10000000-0000-4000-8000-000000000003', '92000000-0000-4000-8000-000000000004');
+    UPDATE auth.users
+       SET last_sign_in_at = clock_timestamp()
+     WHERE id = '92000000-0000-4000-8000-000000000004';
     UPDATE ashtra_school.teachers
        SET active = true
      WHERE id = '10000000-0000-4000-8000-000000000003';

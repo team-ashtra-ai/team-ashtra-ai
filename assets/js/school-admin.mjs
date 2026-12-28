@@ -451,6 +451,7 @@ el('teacher-slug').addEventListener('input', () => { el('teacher-slug').dataset.
 el('teacher-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = el('teacher-save');
+  const activating = el('teacher-active').checked && !currentTeacher?.active;
   button.disabled = true;
   setNotice('');
   try {
@@ -475,8 +476,11 @@ el('teacher-form').addEventListener('submit', async (event) => {
     if (input.id) showEditor(currentTeacher);
     else el('teacher-editor').hidden = true;
     setNotice(text('Teacher settings saved.', 'Configurações do professor salvas.'), true);
-  } catch {
-    setNotice(text(
+  } catch (error) {
+    setNotice(error?.status === 400 && activating ? text(
+      'Could not publish this teacher. Link an enabled, verified staff account and ask the teacher to sign in to Campus after linking. Confirm their real teaching coverage before trying again.',
+      'Não foi possível publicar este professor. Vincule uma conta de equipe ativa e verificada e peça ao professor que entre no Campus após a vinculação. Confirme a disponibilidade real para as aulas antes de tentar novamente.',
+    ) : text(
       'Could not save these settings. Check the slug, price, programme keys and non-overlapping hours.',
       'Não foi possível salvar. Confira o slug, o valor, as chaves de programa e os horários sem sobreposição.',
     ), true);

@@ -1,5 +1,110 @@
 -- Disposable database only. After production-model.acceptance.sql.
 -- Synthetic identities have no connection to the hosted Auth service.
+-- A teacher must have current, verified staff access and sign in after linking.
+begin;
+select set_config('request.jwt.claims',
+  jsonb_build_object('sub','90000000-0000-4000-8000-000000000001','iat',1000)::text,true);
+set local role authenticated;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
+do $teacher_activation$
+declare
+ teacher constant uuid:='10000000-0000-4000-8000-000000000003';
+ teacher_account constant uuid:='92000000-0000-4000-8000-000000000003';
+ profile jsonb:=jsonb_build_object(
+   'id',teacher,'school','portuguese','slug','portuguese-1',
+   'display_name','Synthetic Portuguese Record','active',true,
+   'rate_currency','USD','rate_cents',2500,
+   'programmes',jsonb_build_array('everyday','professional','study','celpe'),
+   'weekly',(select jsonb_agg(jsonb_build_object('weekday',day.weekday,'opens','07:00','closes','17:00') order by day.weekday)
+               from generate_series(1,5) as day(weekday))
+ );
+ caught boolean;
+begin
+ caught:=false;
+ begin
+   perform public.ashtra_school_admin('save_teacher',profile);
+ exception when sqlstate '22023' then caught:=true;
+ end;
+ if not caught or (select active from ashtra_school.teachers where id=teacher) then
+   raise exception 'An unlinked teacher was published';
+ end if;
+ caught:=false;
+ begin
+   perform public.ashtra_school_admin(
+     'save_teacher',
+     (profile-'id')||jsonb_build_object('slug','synthetic-unlinked-active','display_name','Synthetic Unlinked Teacher')
+   );
+ exception when sqlstate '22023' then caught:=true;
+ end;
+ if not caught or exists(select from ashtra_school.teachers where slug='synthetic-unlinked-active') then
+   raise exception 'A new unlinked teacher was published';
+ end if;
+end $teacher_activation$;
+reset role;
+insert into auth.users(id,email,email_confirmed_at,last_sign_in_at)
+ values('92000000-0000-4000-8000-000000000003','synthetic-activation@example.invalid',
+        clock_timestamp()-interval '2 days',clock_timestamp()-interval '1 day');
+insert into ashtra_private.members(uid,role) values('92000000-0000-4000-8000-000000000003','staff');
+insert into ashtra_school.teacher_accounts(teacher_id,account)
+ values('10000000-0000-4000-8000-000000000003','92000000-0000-4000-8000-000000000003');
+set local role authenticated;
+do $stale_teacher_activation$
+declare caught boolean:=false;
+begin
+ begin
+   perform public.ashtra_school_admin('save_teacher',jsonb_build_object(
+     'id','10000000-0000-4000-8000-000000000003','school','portuguese','slug','portuguese-1',
+     'display_name','Synthetic Portuguese Record','active',true,'rate_currency','USD','rate_cents',2500,
+     'programmes',jsonb_build_array('everyday','professional','study','celpe'),
+     'weekly',(select jsonb_agg(jsonb_build_object('weekday',day.weekday,'opens','07:00','closes','17:00') order by day.weekday)
+                 from generate_series(1,5) as day(weekday))
+   ));
+ exception when sqlstate '22023' then caught:=true;
+ end;
+ if not caught then raise exception 'A teacher with only a pre-link sign-in was published'; end if;
+end $stale_teacher_activation$;
+reset role;
+update auth.users set last_sign_in_at=clock_timestamp()
+ where id='92000000-0000-4000-8000-000000000003';
+update ashtra_private.members set enabled=false
+ where uid='92000000-0000-4000-8000-000000000003';
+set local role authenticated;
+do $disabled_teacher_activation$
+declare caught boolean:=false;
+begin
+ begin
+   perform public.ashtra_school_admin('save_teacher',jsonb_build_object(
+     'id','10000000-0000-4000-8000-000000000003','school','portuguese','slug','portuguese-1',
+     'display_name','Synthetic Portuguese Record','active',true,'rate_currency','USD','rate_cents',2500,
+     'programmes',jsonb_build_array('everyday','professional','study','celpe'),
+     'weekly',(select jsonb_agg(jsonb_build_object('weekday',day.weekday,'opens','07:00','closes','17:00') order by day.weekday)
+                 from generate_series(1,5) as day(weekday))
+   ));
+ exception when sqlstate '22023' then caught:=true;
+ end;
+ if not caught then raise exception 'A teacher without enabled staff access was published'; end if;
+end $disabled_teacher_activation$;
+reset role;
+update ashtra_private.members set enabled=true
+ where uid='92000000-0000-4000-8000-000000000003';
+update auth.users set last_sign_in_at=clock_timestamp()
+ where id='92000000-0000-4000-8000-000000000003';
+set local role authenticated;
+do $ready_teacher_activation$
+begin
+ perform public.ashtra_school_admin('save_teacher',jsonb_build_object(
+   'id','10000000-0000-4000-8000-000000000003','school','portuguese','slug','portuguese-1',
+   'display_name','Synthetic Portuguese Record','active',true,'rate_currency','USD','rate_cents',2500,
+   'programmes',jsonb_build_array('everyday','professional','study','celpe'),
+   'weekly',(select jsonb_agg(jsonb_build_object('weekday',day.weekday,'opens','07:00','closes','17:00') order by day.weekday)
+               from generate_series(1,5) as day(weekday))
+ ));
+ if not (select active from ashtra_school.teachers where id='10000000-0000-4000-8000-000000000003') then
+   raise exception 'A verified teacher with a post-link sign-in could not be published';
+ end if;
+end $ready_teacher_activation$;
+reset role;
+rollback;
 -- A password reset alone does not grant teaching access. Admin recovery must
 -- consume exactly one matching invitation and preserve the unpublished state.
 begin;
