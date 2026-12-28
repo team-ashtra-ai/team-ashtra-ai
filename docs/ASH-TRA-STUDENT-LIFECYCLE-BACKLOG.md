@@ -63,14 +63,14 @@ The scheduler dispatched one manually approved welcome to the authorised learner
 3. Obtain the Portuguese teacher's real, founder-approved identity, qualifications, contact address and availability through the secure administration workflow. Repository and migration history contain no approved Portuguese schedule; do not invent one.
 4. Confirm the lesson and package prices, duration, cancellation/refund terms and tax/invoicing policy for each school. Live payment activation remains blocked until those terms and separate explicit financial authorisation are confirmed.
 
-## Sandbox isolation and webhook gate correction · 28 December 2026
+## Release 39 · sandbox isolation and webhook gate correction · 28 December 2026
 
 - Created a private `ASH-TRA Sandbox` Google Calendar owned by the existing ASH-TRA Google account, with the `America/Sao_Paulo` time zone and public sharing disabled.
 - Implemented test-only calendar routing locally. Sandbox events have a distinct stable ID prefix, explicit test-only labeling, no attendees and `sendUpdates=none`; create, reschedule and cancellation target only the sandbox calendar. A missing sandbox ID or an event ID from the other environment fails closed. Production events continue to use the configured school calendar and attendee notifications.
 - The current Stripe account is the `ASH-TRA school testing` sandbox. Its enabled destination points to the production `lesson-checkout` function, is `livemode=false`, and subscribes to exactly the six required events. The configured test signing-secret name exists in Supabase, but its value was neither read nor exposed.
 - A Stripe-generated `checkout.session.expired` test event reached the hosted function. Supabase recorded HTTP 503 because `ASHTRA_STRIPE_TEST_BOOKING_ENABLED=false` also disabled webhook handling. Changed the local handler so the flag gates only new public test checkouts; configured, signed test webhooks remain processable while checkout stays closed. Added regression tests for this split.
 - Focused calendar and checkout tests pass (31 cases); the complete school test suite passes (73 cases), and `npm test` passes. No sandbox payment, credit grant, customer email or calendar event has been created.
-- Hosted configuration and deployment are pending the Supabase CLI's required production-mutation confirmation. The attempted secret update made no change. No migration is needed for this calendar-ID configuration.
+- Supabase configuration and Edge Function deployment are pending the CLI's required production-mutation confirmation. The attempted secret update made no change. No migration is needed for this calendar-ID configuration.
 
 ## Release 31 on 28 December 2026
 
