@@ -264,6 +264,25 @@ begin
  perform public.ashtra_school_desk('cancel',jsonb_build_object('id',id,'reason','Synthetic refund to balance','revision',1));
  if public.ashtra_school_desk('overview')#>>'{packages,0,balance}' is distinct from '1'
  then raise exception 'Initial credit not restored'; end if;
+ perform set_config('desk.calendar',id::text,true);
+end $$;
+reset role;
+set local request.jwt.claim.role='service_role';
+do $$
+declare target uuid:=current_setting('desk.calendar')::uuid; ticket text; digest text;
+begin
+ if has_function_privilege('authenticated','public.ashtra_claim_calendar_job(text)','execute')
+   or has_function_privilege('anon','public.ashtra_finish_calendar_job(uuid,int)','execute')
+ then raise exception 'Calendar ticket exposed'; end if;
+ ticket:=ashtra_school.issue_calendar_job(target);
+ digest:=encode(sha256(convert_to(ticket,'UTF8')),'hex');
+ if ticket is null or ashtra_school.issue_calendar_job(target) is not null
+    or public.ashtra_claim_calendar_job(digest)->>'revision' is distinct from '2'
+ then raise exception 'Missing or duplicate calendar job'; end if;
+ if public.ashtra_claim_calendar_job(digest)<>'{}'::jsonb
+    or public.ashtra_finish_calendar_job(target,1)
+    or not public.ashtra_finish_calendar_job(target,2)
+ then raise exception 'Calendar replay or stale finish'; end if;
 end $$;
 rollback;
 

@@ -70,16 +70,22 @@ async function syncLesson(input: Record<string, unknown>) {
   const lesson = await rpc('ashtra_google_calendar_private', { p_action: 'lesson_get', p_input: input });
   if (!lesson.lesson_id) return { synced: false, reason: 'lesson_not_found' };
   if (typeof lesson.test_only !== 'boolean') throw new Error('Lesson environment is unavailable');
+  if (input.revision !== undefined && input.revision !== lesson.revision)
+    return { synced: false, reason: 'changed' };
   const testOnly = lesson.test_only;
   if (testOnly && !env.sandboxCalendarId) throw new Error('Sandbox calendar is not configured');
   if (lesson.provider_event_id && lesson.provider_event_id !== lessonEventId(lesson.lesson_id, testOnly))
     throw new Error('Calendar event mapping mismatch');
   const access = await liveAccessToken();
   const calendarId = testOnly ? env.sandboxCalendarId : access.calendarId;
+  if (testOnly && (calendarId.trim().toLowerCase() === 'primary' ||
+      [access.calendarId,env.ownerEmail,env.calendarId].some(id => id?.toLowerCase()===calendarId.trim().toLowerCase())))
+    throw new Error('Sandbox needs a separate calendar');
   if (lesson.cancelled || lesson.status === 'cancelled') {
-    if (lesson.provider_event_id) {
-      try { await deleteLessonEvent({ accessToken: access.token, calendarId, eventId: lesson.provider_event_id, testOnly }); }
-      catch (error) { if ((error as { status?: number }).status !== 404) throw error; }
+    // Google may have created the event just before a mapping write failed.
+    if (lesson.provider_event_id || input.revision !== undefined) {
+      try { await deleteLessonEvent({ accessToken: access.token, calendarId, eventId: lesson.provider_event_id || lessonEventId(lesson.lesson_id, testOnly), testOnly }); }
+      catch (error) { if (![404,410].includes((error as { status?: number }).status || 0)) throw error; }
     }
     await rpc('ashtra_google_calendar_private', { p_action: 'event_delete', p_input: { lesson_id: lesson.lesson_id } });
     return { synced: true, cancelled: true };
@@ -204,6 +210,18 @@ Deno.serve(async (request) => {
       const user = await userFrom(request);
       if (!user) return response({ error: 'Administrator access required' }, 403, origin);
       return response(await rpc('ashtra_google_calendar_private', { p_action: 'status', p_input: {} }), 200, origin);
+    }
+    if (action === 'scheduled') {
+      const ticket = request.headers.get('authorization')?.match(/^Bearer calendar_([a-f0-9]{64})$/)?.[1];
+      if (!ticket) return response({ synced:false },403,origin);
+      const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ticket))),
+        byte => byte.toString(16).padStart(2,'0')).join('');
+      const job = await rpc('ashtra_claim_calendar_job',{ p_digest:digest });
+      if (!job?.lesson_id || !Number.isInteger(job.revision)) return response({ synced:false },403,origin);
+      const saved = await syncLesson({lesson_id:job.lesson_id,revision:job.revision});
+      const done = saved.synced && await rpc('ashtra_finish_calendar_job',
+        { p_lesson:job.lesson_id,p_revision:job.revision });
+      return response({synced:done===true},done===true?200:409,origin);
     }
     if (action === 'sync') {
       const internal = request.headers.get('authorization') === `Bearer ${env.key}`;

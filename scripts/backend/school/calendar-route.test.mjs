@@ -270,3 +270,22 @@ test('test-only event mapping cannot be used to touch the production calendar', 
   assert.equal(result.status, 502);
   assert.equal(googleRequests, 0);
 });
+
+test('a scheduled calendar write needs a one-use ticket and the latest credit booking revision', async t => {
+  let claimed=false;
+  const request=await calendarFixture(t, (url,opts)=>{
+    if(url.pathname.endsWith('/ashtra_claim_calendar_job')){
+      assert.match(JSON.parse(opts.body).p_digest,/^[a-f0-9]{64}$/);
+      if(claimed)return Response.json({});
+      claimed=true;return Response.json({lesson_id:'db-lesson',revision:1});
+    }
+    assert.equal(JSON.parse(opts.body).p_input.lesson_id,'db-lesson');
+    return Response.json({lesson_id:'db-lesson',revision:2,test_only:true});
+  });
+  const run=token=>request('?action=scheduled',{method:'POST',headers:{Authorization:'Bearer '+token},
+    body:JSON.stringify({lesson_id:'untrusted-selection'})});
+  assert.equal((await run('improper')).status,403);
+  const ticket='calendar_'+'e'.repeat(64);
+  assert.equal((await run(ticket)).status,409);
+  assert.equal((await run(ticket)).status,403);
+});
