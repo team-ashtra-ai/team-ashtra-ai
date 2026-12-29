@@ -1744,7 +1744,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             item.test === true ? tag(testLabel) : null,
             renew ? stack(paragraph(t('Credits left with this teacher · ','Créditos restantes com este docente · ') + balance),
               catalogue(item)) : null,
-            closedTestRefund(item) ? paragraph(t('No credits remain on this refunded order.', 'Não há créditos restantes neste pedido reembolsado.')) : paragraph(
+            closedTestRefund(item) ? paragraph(t('No credits remain on this refunded order.', 'Não há créditos restantes neste pedido reembolsado.')) :
+            pt ? paragraph('Aulas compradas: ' + item.quantity +
+              (item.paymentReview ? ' · Créditos bloqueados: ' : ' · Créditos disponíveis: ') + item.balance +
+              ' · Reservas: ' + item.reserved) : paragraph(
               item.quantity +
                 t(' purchased · ', ' compradas · ') +
                 item.balance +

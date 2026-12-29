@@ -4,6 +4,24 @@ Updated 29 December 2026. Use this file for operational handover. The Project 00
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
+## Release 57 · 29 December 2026
+
+**Sales closed.** Release 56 (`4744c00`) passed 114 school tests. After a reproducible HTTP 503 on remembered sign-in, the Pages session and relay handlers now reject redirects explicitly. The production learner session survived two consecutive reloads, including the language switch. Sign-out followed by reload returned to sign-in. Both languages showed the refunded order and cancelled booking. The private file list was empty. Progress showed zero completed lessons and no invented milestones. Release 57 corrects Portuguese credit counts.
+
+| Stage | Verified | Outstanding |
+| --- | --- | --- |
+| 1–3 Discovery, courses, teachers | Bilingual production release, both teachers signed in after linking, four programmes per school, both catalogues visible | Acquisition and indexing measurement is optional for enrolment |
+| 4–6 Registration, email verification, onboarding | Controlled hosted verification, welcome delivery, learner profile, sign-in, session rotation and logout | Independent signup and recovery on a fresh device |
+| 7–10 Packages, payment, verification, credits | Same learner, two matched USD 25 sandbox purchases, signed events, one grant each. English partial and final refunds matched | Approve commercial terms before activation. Verify live signing, credit isolation and settlement |
+| 11–13 Availability, booking, calendar | English and Portuguese test bookings. Portuguese move and cancellation synced. One credit restored. No remaining test window | Live calendar write and invitation delivery |
+| 14–15 Confirmation and reminders | Delivered learner setup, teacher setup and welcome. Both sets of reminders cancelled after changes. Test notices withheld | Prove delivery for both recipients, reminders, payment, refund, homework and renewal. Four rules remain disabled |
+| 16 Classroom | Synthetic coverage and sandbox relay configuration only | Teacher and learner on different networks, real audio, video, sharing, reconnect, closure and relay. Extend relay scope only after verification |
+| 17–20 Completion, feedback, homework, progress | Automated teaching and versioned homework tests. Authenticated learner empty states verified. Private storage configured | Genuine attendance, teacher publication, private file sharing, second-learner denial, submission review and progress |
+| 21–23 Renewal, repeat purchase, continuation | Second school purchase and booking despite pending report. Restored credit and renewal controls visible | Complete the teaching cycle with a real lesson and verify continuing progress |
+| School operations | Five scheduled jobs ran. Admin-only reconciliation implemented. No live offers enabled | Administrator acceptance, dispute recovery, bank payout reconciliation, receipts and remaining mail delivery |
+
+Earlier entries below are historical. This table supersedes their acceptance status.
+
 ## Release 54 · 29 December 2026
 
 **Connected acceptance.** A returning learner with a prior English order and no teaching report used the supervised Portuguese offer in Campus. Stripe school testing confirmed a second USD 25 checkout and delivered the completion event. The order, event and learner matched in the hosted database. The returned learner saw one available credit and booked Everyday Portuguese for 5 January 2027 at 10:00 São Paulo. The first calendar revision synced. Moving the lesson to 11:00 cancelled the first reminder set, created the three replacement reminders and synced the second revision. Campus confirmed the change. The learner then cancelled. The cancellation synced on attempt one and the calendar event mapping was removed. Both reminder sets were cancelled and the account showed one credit available and none reserved. One grant, one reservation and one restoration were recorded. No second charge, attendance or teaching outcome was required. The two test-only cancellation drafts are not delivery evidence.

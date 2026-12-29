@@ -403,3 +403,11 @@ test('only a reconciled zero-balance test refund allows a new quote without reus
   assert.ok(host.find('Payment under review'));
   assert.ok(!host.find('Renew with Tutor'));
 });
+
+test('Portuguese credit summary distinguishes restored balance from reservations', async t=>{
+  const host=fixture(t,'?view=credits');
+  const item={test:true,balance:1,teacherId:'t',teacher:'Tutor',quantity:1,reserved:0};
+  await attachDesk(host,async()=>({role:'learner',now,lessons:[],packages:[item]}),true);
+  assert.ok(host.find('Aulas compradas: 1 · Créditos disponíveis: 1 · Reservas: 0'));
+  assert.ok(host.find('Agendar com crédito'));
+});
