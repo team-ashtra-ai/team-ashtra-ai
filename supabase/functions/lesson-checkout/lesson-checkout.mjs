@@ -45,6 +45,26 @@ function safeFailureDetails(error) {
   return details;
 }
 
+// This is the original charge's processor balance entry, never a bank payout.
+// Refunded amounts use presentment currency; refund balance entries are separate.
+export function chargeFinanceFacts(charge, balance) {
+  const integer = Number.isSafeInteger;
+  if (!/^ch_[A-Za-z0-9]+$/.test(charge?.id || '') ||
+      !/^txn_[A-Za-z0-9]+$/.test(balance?.id || '') ||
+      (typeof balance.source === 'string' ? balance.source : balance.source?.id) !== charge.id ||
+      !['charge','payment'].includes(balance.type) ||
+      !/^[a-z]{3}$/.test(balance.currency || '') ||
+      !['pending','available'].includes(balance.status) ||
+      ![balance.amount,balance.fee,balance.net,balance.available_on,charge.amount_refunded].every(integer) ||
+      balance.amount <= 0 || balance.fee < 0 || balance.amount - balance.fee !== balance.net ||
+      balance.available_on <= 0 || charge.amount_refunded < 0 ||
+      charge.amount_refunded > charge.amount_captured || typeof charge.disputed !== 'boolean' ||
+      (balance.exchange_rate != null && (!Number.isFinite(balance.exchange_rate) || balance.exchange_rate <= 0))) return null;
+  return {charge:charge.id,balance_transaction:balance.id,gross:balance.amount,fee:balance.fee,
+    net:balance.net,currency:balance.currency,status:balance.status,available_on:balance.available_on,
+    refunded:charge.amount_refunded,disputed:charge.disputed,exchange_rate:balance.exchange_rate ?? null};
+}
+
 export function createLessonCheckoutHandler({
   stripe,
   liveMode = false,
@@ -381,13 +401,23 @@ export function createLessonCheckoutHandler({
     try {
       const session=await stripe.checkout.sessions.retrieve(q.session,{expand:['payment_intent.latest_charge']});
       const intent=session?.payment_intent, charge=intent?.latest_charge;
-      payment=q.valid===true && session?.id===q.session && validSession(session,q.order,q.amount,'complete') &&
+      const identityMatched=session?.id===q.session && validSession(session,q.order,q.amount,'complete') &&
         session.payment_status==='paid' && session.metadata.ashtra_product==='pack' &&
         intent?.status==='succeeded' && intent.livemode===liveMode && intent.amount_received===q.amount &&
         intent.currency==='usd' && intent.metadata?.ashtra_product==='pack' &&
         intent.metadata.ashtra_lesson_handle===q.order && charge?.paid===true && charge.livemode===liveMode &&
-        charge.amount_captured===q.amount && charge.currency==='usd' && charge.amount_refunded===0 &&
+        charge.amount_captured===q.amount && charge.currency==='usd';
+      payment=q.valid===true && identityMatched && charge.amount_refunded===0 &&
         charge.disputed===false ? 'matched':'review';
+      if (identityMatched && charge.balance_transaction) {
+        try {
+          const balance = typeof charge.balance_transaction === 'string'
+            ? await stripe.balanceTransactions.retrieve(charge.balance_transaction)
+            : charge.balance_transaction;
+          const facts=chargeFinanceFacts(charge,balance);
+          if (facts) await rpc('ashtra_record_purchase_finance',{p_attempt:q.attempt,p_facts:facts});
+        } catch { /* A restricted key or unavailable processor balance must not invalidate the payment check. */ }
+      }
     } catch { /* Keep unavailable separate from a returned mismatch. */ }
     if (q.booking) {
       try {
