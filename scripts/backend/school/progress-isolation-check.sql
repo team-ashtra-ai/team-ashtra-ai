@@ -11,7 +11,7 @@ insert into fake_lessons select case when i=3 then 2 else 1 end,i,i,now()-interv
 insert into fake_reports select i,now(),'public-'||i,'question','answer','private-'||i,'notes','completed' from generate_series(1,3) i;
 insert into fake_answers values(1,1,now()),(1,2,null),(2,1,now());
 do $$
-declare s text:=(select prosrc from pg_proc where oid='public.ashtra_campus_progress(jsonb)'::regprocedure);
+declare s text:=(select prosrc from pg_proc where oid='ashtra_rpc_private.ashtra_campus_progress(jsonb)'::regprocedure);
  result jsonb;
 begin
  s:=replace(s,'auth.uid()','''00000000-0000-4000-8000-000000000001''::uuid');
