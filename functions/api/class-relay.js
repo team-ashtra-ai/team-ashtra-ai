@@ -22,7 +22,7 @@ export async function onRequestPost({request,env}) {
     const {ticket} = JSON.parse(raw);
     if (typeof ticket !== 'string' || !/^[a-f0-9]{64}$/.test(ticket)) return reply(403);
     if (!configured(env)) return reply(503);
-    const options = {method:'POST',redirect:'error',signal:AbortSignal.timeout(4000)};
+    const options = {method:'POST',redirect:'manual',signal:AbortSignal.timeout(4000)};
     const access = await fetch(service,{...options,headers:{apikey,'Content-Type':'application/json'},
       body:JSON.stringify({p_ticket:ticket})});
     if (!access.ok) return reply(403);

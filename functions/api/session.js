@@ -31,10 +31,12 @@ export async function onRequestPost({request}) {
   if (data.action === 'check') return reply(200, {present:true});
   try {
     const response = await fetch(api, {
-      method:'POST', redirect:'error', signal:AbortSignal.timeout(10000),
+      method:'POST', redirect:'manual', signal:AbortSignal.timeout(10000),
       headers:{apikey,'Content-Type':'application/json'},
       body:JSON.stringify({refresh_token:refresh}),
     });
+    // Never follow a redirect or pass it back to the browser.
+    if (response.status >= 300 && response.status < 400) return reply(502);
     if (!response.ok) {
       if ([400,401].includes(response.status)) set('',0);
       return reply(response.status);

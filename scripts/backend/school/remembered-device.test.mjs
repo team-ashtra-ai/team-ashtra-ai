@@ -23,3 +23,21 @@ test('remembered session check is area specific and never returns the refresh cr
   for(const malformed of ['fixture;path=/','fixture\r\ninvalid','fixture,invalid','A'.repeat(2049)])
     assert.equal((await run('save',malformed)).status,400);
 });
+
+test('resume rotates the cookie without following redirects or returning refresh tokens',async t=>{
+  const cookie='__Host-ashtra-campus=fixture_previous';
+  let redirected=true;
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.equal(options.redirect,'manual');
+    assert.equal(JSON.parse(options.body).refresh_token,'fixture_previous');
+    if(redirected)return new Response(null,{status:307,headers:{Location:'https://example.org/'}});
+    return Response.json({access_token:'fixture_access',refresh_token:'fixture_next',expires_in:3600});
+  });
+  const failure=await run('resume',null,cookie);
+  assert.equal(failure.status,502);
+  assert.equal(failure.headers.get('location'),null);
+  redirected=false;
+  const success=await run('resume',null,cookie);
+  assert.deepEqual(await success.json(),{access_token:'fixture_access',expires_in:3600});
+  assert.match(success.headers.get('set-cookie'),/^__Host-ashtra-campus=fixture_next;/);
+});
