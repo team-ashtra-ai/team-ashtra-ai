@@ -746,7 +746,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
                 'decision',
                 [
                   ['review', t('School review', 'Revisão pela escola')],
-                  ['continue', t('Continue · enable packages', 'Continuar · liberar pacotes')],
+                  ['continue', t('Continue with this programme', 'Continuar neste curso')],
                   ['alternative', t('Alternative programme', 'Outro programa')],
                 ],
                 l.decision,
@@ -1420,6 +1420,141 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     history.replaceState(snapshot,'',current);
     return state;
   }
+  // HQ only. The Edge Function rechecks the signed-in administrator on each
+  // call. The server supplies fixtures and chooses the proof recipient.
+  async function emailCentre() {
+    if (!hq || data.role !== 'admin') return;
+    const api = body => post('/functions/v1/send-approved-email',body);
+    const {templates,families,rules,pending,recent} = await api({action:'catalogue'});
+    if (!available() || !templates?.length) throw Error('Email centre unavailable');
+    const pick = (label,options,value)=>{
+      const control=field(label,'choice',options,value);
+      const select=control.querySelector('select');
+      select.style.maxWidth='100%';
+      return {control,select};
+    };
+    const family=pick(t('Collection','Coleção'),[['all',t('All messages','Todas as mensagens')],
+      ...Object.entries(families).map(([key,name])=>[key,name[pt?1:0]])],'all');
+    const locale=pick(t('Email language','Idioma do e-mail'),[['en','English'],['pt-BR','Português do Brasil']],pt?'pt-BR':'en');
+    const brand=pick(t('Identity','Identidade'),[['parent','ASH-TRA'],['english',t('English School','Escola de Inglês')],
+      ['portuguese',t('Portuguese School','Escola de Português')]],'parent');
+    const template=pick(t('Message','Mensagem'),[],'');
+    const search=line(t('Find a subject','Buscar assunto'),'subject','search','');
+    const panel=stack(),preview=stack(),info=stack(),actions=row(),confirm=stack();
+    let current, sample, sequence=0;
+    const word=(en,br)=>locale.select.value==='pt-BR'?br:en;
+    const mask=entry=>entry.subject[locale.select.value==='pt-BR'?1:0];
+    const states={
+      library:t('Editorial draft · no automatic send','Rascunho editorial · sem envio automático'),
+      auth:t('Supabase Auth · provider configuration required','Supabase Auth · depende da configuração do provedor'),
+      draft:t('Request recorded · draft for review','Solicitação recebida · rascunho para revisão'),
+      invite:t('Teacher invitation approved in HQ','Convite docente aprovado na gestão'),
+      code:t('Account verification · one-use operator ticket','Verificação de conta · autorização de uso único'),
+    };
+    const triggers={
+      booking:t('Current booking revision','Versão atual do agendamento'), welcome:t('First saved profile','Primeiro cadastro de perfil'),
+      day:t('24 hours before class','24 horas antes da aula'),hour:t('One hour before class','Uma hora antes da aula'),
+      ten:t('10 minutes before class','10 minutos antes da aula'), feedback:t('Feedback published','Publicação de feedback'),
+      submission:t('First answer · teacher opt-in','Primeira entrega · adesão docente'),balance:t('Low balance · learner opt-in','Saldo baixo · adesão do aluno'),
+      payment:t('Payment and credit grant recorded','Pagamento e créditos registrados'),refund:t('Refund recorded','Reembolso registrado'),
+    };
+    function render(mode) {
+      const surface=node('div');
+      surface.style.cssText='width:100%;max-width:'+(mode==='phone'?360:680)+'px;margin:auto;overflow:auto';
+      preview.replaceChildren(surface);
+      if(mode==='text'){
+        surface.style.whiteSpace='pre-wrap';surface.style.overflowWrap='anywhere';surface.textContent=sample.text;return;
+      }
+      // Do not relax the site CSP for email HTML. Rebuild a non-interactive
+      // subset with no href, event handlers, form fields or external pixels.
+      const parsed=new DOMParser().parseFromString(sample.html,'text/html');
+      const safe=n=>{
+        if(n.nodeType===3)return document.createTextNode(n.textContent);
+        if(!['TABLE','TBODY','TR','TD','DIV','H1','STRONG','P','BR','A','IMG'].includes(n.nodeName))return null;
+        const child=node(n.nodeName==='A'?'span':n.nodeName.toLowerCase());
+        if(!/url\s*\(|@import/i.test(n.style.cssText))child.style.cssText=n.style.cssText;
+        for(const key of ['width','height','valign','align','role','alt','cellpadding','cellspacing'])
+          if(n.hasAttribute(key))child.setAttribute(key,n.getAttribute(key));
+        if(n.nodeName==='IMG'){
+          const path=new URL(n.src);
+          if(path.origin!==location.origin && path.origin!=='https://ash-tra.com')return null;
+          if(!['/assets/brand/masthead.webp','/media/edition/moher-m.webp','/media/features/paraty-m.webp'].includes(path.pathname))return null;
+          child.src=path.pathname;
+        }
+        for(const el of n.childNodes){const item=safe(el);if(item)child.append(item);}
+        return child;
+      };
+      const shadow=surface.attachShadow({mode:'closed'});
+      for(const el of parsed.body.childNodes){const item=safe(el);if(item)shadow.append(item);}
+    }
+    async function show(){
+      const n=++sequence;
+      preview.replaceChildren(); info.replaceChildren(); actions.replaceChildren();confirm.replaceChildren();
+      const entry=templates.find(x=>x.id===template.select.value);
+      if(!entry){info.append(paragraph(t('No matching subject.','Nenhum assunto encontrado.')));return;}
+      const choice={template:entry.id,school:brand.select.value,locale:locale.select.value};
+      const controls=formBox.querySelectorAll('input,select');
+      controls.forEach(control=>control.disabled=true);
+      let result;
+      try { result=await api({action:'preview',...choice}); }
+      finally { controls.forEach(control=>control.disabled=false); }
+      if(n!==sequence||!available())return;
+      current=choice;sample=result;
+      const automation=states[entry.rule] || triggers[entry.rule]+' · '+(rules[entry.rule]===true?
+        t('Automatic for eligible accounts','Automático para contas elegíveis'):t('Automation off','Automação desativada'));
+      info.append(tag(automation),node('strong',sample.subject),paragraph(sample.preheader));
+      const ask=btn(t('Send myself a sample','Enviar uma amostra para mim'),()=>{
+        const frozen=current;
+        confirm.replaceChildren(paragraph(t('Send this fictitious example only to your verified administrator inbox? One sample per minute.',
+          'Enviar este exemplo fictício apenas ao e-mail verificado da sua conta de administração? Uma amostra por minuto.')),
+          row(btn(t('Confirm sample','Confirmar amostra'),async()=>{
+            if(frozen!==current||frozen.template!==template.select.value||
+               frozen.school!==brand.select.value||frozen.locale!==locale.select.value)return;
+            confirm.replaceChildren();
+            const sent=await api({action:'proof',...frozen,confirm:true});
+            if(sent.accepted===true)status.textContent=t('Sample accepted by Resend. Check your inbox.','Amostra aceita pela Resend. Confira sua caixa de entrada.');
+          }),btn(t('Cancel','Cancelar'),()=>confirm.replaceChildren(),true)));
+      },true);
+      actions.append(btn('Desktop',()=>render('desktop'),true),btn(t('Mobile','Celular'),()=>render('phone'),true),
+        btn(t('Plain text','Texto simples'),()=>render('text'),true),ask);
+      render('desktop');
+    }
+    function filter(){
+      const needle=search.querySelector('input').value.toLowerCase().trim();
+      const previous=template.select.value||'invitation';
+      template.select.replaceChildren();
+      const matching=templates.filter(e=>(family.select.value==='all'||family.select.value===e.family)&&
+        (mask(e)+' '+e.id).toLowerCase().includes(needle)).sort((a,b)=>Number(a.rule==='library')-Number(b.rule==='library'));
+      for(const e of matching)template.select.add(new Option(mask(e)+(e.id.startsWith('teacher_')?word(' · Teacher',' · Docente'):''),e.id));
+      if(matching.some(e=>e.id===previous))template.select.value=previous;
+    }
+    const formBox=stack(row(family.control,locale.control,brand.control),search,template.control);
+    for(const control of [family.select,locale.select,search.querySelector('input')])control.onchange=()=>{filter();task(show);};
+    for(const control of [template.select,brand.select])control.onchange=()=>task(show);
+    const diary=stack();
+    for(const j of pending)diary.append(row(tag(j.test_only?t('Sandbox','Teste'):j.school),
+      paragraph((triggers[j.kind]||j.kind)+' · '+date(j.due))));
+    if(!pending.length)diary.append(paragraph(t('No scheduled lesson notices.','Nenhum aviso de aula agendado.')));
+    const ledger=stack();
+    for(const item of recent){
+      const event=paragraph(item.observed?'Resend · '+item.observed:item.status==='sent'?
+        t('Accepted by provider','Aceito pelo provedor'):(words[item.status]||item.status));
+      ledger.append(row(node('strong',[item.template_key,item.kind,item.audience].filter(Boolean).join(' · ')),
+        tag(item.sandbox?t('Sandbox','Teste'):date(item.created_at)),event,
+        item.status==='sent'&&!item.sandbox?btn(t('Check delivery','Conferir entrega'),async()=>{
+          const receipt=await api({action:'delivery',message_id:item.id});
+          if(receipt.message_id===item.id&&receipt.ok)event.textContent='Resend · '+receipt.event;
+        },true):null));
+    }
+    panel.append(node('h3',t('Email centre','Central de e-mails')),
+      paragraph(templates.length+t(' messages · Examples use fictitious details. Preview links are inactive.',
+        ' mensagens · As amostras usam dados fictícios. Os links da prévia ficam inativos.')),
+      formBox,info,actions,confirm,preview,disclosure(t('Scheduled notices','Avisos agendados'),diary),
+      disclosure(t('Latest 50 messages','Últimas 50 mensagens'),ledger),
+      btn(t('Manage email rules in Reports','Gerenciar regras em Relatórios'),()=>{view='insights';return draw();},true));
+    content.replaceChildren(panel);
+    filter();await show();
+  }
   async function draw() {
     if (!available()) return;
     const names = {
@@ -1430,6 +1565,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       staff: t('Staff access', 'Equipe'),
       operations: t('Operations', 'Operações'),
       insights: t('Reports', 'Relatórios'),
+      email: t('Email centre','Central de e-mails'),
     };
     if (!hq) names.progress = t('Progress', 'Progresso');
     title.textContent = hq
@@ -1461,6 +1597,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (view === 'staff') return staff();
     if (view === 'operations') return operations();
     if (view === 'insights') return insights();
+    if (view === 'email') return emailCentre();
     if (view === 'packages') {
       if (checkOrder) {
         showRecovery();

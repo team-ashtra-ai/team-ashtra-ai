@@ -588,10 +588,15 @@ do $$ begin
   perform public.ashtra_campus_profile('save','{"goals":"Prepare for study","language":"en","timezone":"UTC"}');
   raise exception 'Missing profile choices accepted';
  exception when invalid_parameter_value then null; end;
+ -- A completed, settled time slot permits another quote even before the teacher writes.
+ -- Roll back the fixture quote to leave the remaining package scenarios independent.
  begin
-  perform public.ashtra_school_desk('order','{"id":"50000000-0011-4000-8000-000000000011","quantity":10}');
-  raise exception 'Premature sale';
- exception when insufficient_privilege then null; end;
+  if (public.ashtra_school_desk('order',jsonb_build_object('id','50000000-0011-4000-8000-000000000011',
+        'key',gen_random_uuid(),'quantity',10))->>'total')::int is distinct from 25000 then
+   raise exception 'Missing report blocked a package quote';
+  end if;
+  raise sqlstate 'ZZ001';
+ exception when sqlstate 'ZZ001' then null; end;
 end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';
 do $$ begin

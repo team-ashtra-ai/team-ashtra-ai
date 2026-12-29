@@ -3,7 +3,8 @@
 import { sendLearnerSetup } from "./learner-setup.mjs";
 import { canDeliverMessage, meetForNotice } from "./policy.mjs";
 import { serviceKey, databaseHeaders } from "../_shared/credentials.mjs";
-import { brandedHtml, calendarAttachment } from "./template.mjs";
+import { catalogue, families } from "./catalogue.mjs";
+import { forDelivery, sample, calendarAttachment } from "./template.mjs";
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (req: Request) => Promise<Response>): void };
 
 const PROJECT = "https://girhytnjqizlklfpynkk.supabase.co";
@@ -45,8 +46,7 @@ Deno.serve(async (request: Request) => {
   const resend = Deno.env.get("RESEND_API_KEY");
   const sender = Deno.env.get("ASHTRA_RESEND_FROM");
   const replyTo = Deno.env.get("ASHTRA_REPLY_TO") || "ashtra.hq@gmail.com";
-  const schoolInbox = Deno.env.get("ASHTRA_NOTIFICATION_TO") || "ashtra.hq@gmail.com";
-  if (![replyTo, schoolInbox].every(value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)))
+  if (![replyTo].every(value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)))
     return output(503, { error: "School inbox is not configured correctly" }, origin);
   if (!key || !resend || !sender) {
     console.warn("Sender unavailable", { missingAutomation: !token || token.length < 32,
@@ -81,6 +81,7 @@ Deno.serve(async (request: Request) => {
     } catch { return output(503, { ok: false }); }
   }
   let authorized = Boolean(scheduledId || (token && token.length >= 32 && await equal(incoming, token)));
+  let adminHeaders: Record<string,string> | null = null;
   if (!authorized && incoming) {
     const publicKey = (() => {
       try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}").default || Deno.env.get("SUPABASE_ANON_KEY") || ""; }
@@ -100,6 +101,7 @@ Deno.serve(async (request: Request) => {
               body: "{}", signal: AbortSignal.timeout(8000),
             });
             authorized = admin.ok && await admin.json() === true;
+            if(authorized)adminHeaders={apikey:publicKey,Authorization:'Bearer '+incoming,'Content-Type':'application/json'};
           }
         }
       } catch { authorized = false; }
@@ -108,9 +110,47 @@ Deno.serve(async (request: Request) => {
   if (!authorized) return output(401, { error: "Not authorized" }, origin);
   if (!request.headers.get("Content-Type")?.startsWith("application/json"))
     return output(415, { error: "JSON required" }, origin);
-  let payload: { message_id?: unknown; action?: unknown };
+  let payload: { message_id?: unknown; action?: unknown; template?: string; school?: string; locale?: string; confirm?: boolean };
   try { payload = scheduledId ? { message_id: scheduledId, action: "send" } : await request.json(); }
   catch { return output(400, { error: "Invalid JSON" }, origin); }
+  if (!payload || typeof payload !== "object") return output(400,{ok:false},origin);
+  if (typeof payload.action==="string" && ["catalogue","preview","proof"].includes(payload.action)) {
+    // Neither service tokens nor the scheduler can access the proof sender.
+    if (!adminHeaders || !origin) return output(403,{ok:false},origin);
+    try {
+      const {action,locale,school,template}=payload;
+      if(action!=="catalogue" && (typeof template!=="string" || !catalogue.has(template) ||
+         typeof locale!=="string" || typeof school!=="string" || !["en","pt-BR"].includes(locale) || !["parent","english","portuguese"].includes(school)))
+        return output(400,{ok:false},origin);
+      if(action==="preview")return output(200,sample(template!,locale!,school!),origin);
+      if(action==="proof" && (payload.confirm!==true ||
+         Object.keys(payload).some(k=>!["action","locale","school","template","confirm"].includes(k))))
+        return output(400,{ok:false},origin);
+      const centre=await fetch(PROJECT+"/rest/v1/rpc/ashtra_email_centre",{
+        method:"POST",headers:adminHeaders,redirect:"error",signal:AbortSignal.timeout(6000),
+        body:JSON.stringify({p_proof:action==="proof"}),
+      });
+      if(!centre.ok)return output(503,{ok:false},origin);
+      const info=await centre.json();
+      if(action==="catalogue")return output(200,{...info,families,
+        templates:Array.from(catalogue.values(),({id,family,rule,subject})=>({id,family,rule,subject}))},origin);
+      if(!info?.recipient)return output(429,{ok:false},origin);
+      const example=sample(template!,locale!,school!);
+      const notice=locale==="pt-BR"?"PRÉVIA · Dados fictícios. Nenhuma ação necessária.":"PREVIEW · Sample data. No action needed.";
+      const proof=await fetch("https://api.resend.com/emails",{
+        method:"POST",redirect:"error",headers:{Authorization:"Bearer "+resend,"Content-Type":"application/json",
+          "Idempotency-Key":"proof-"+crypto.randomUUID()},
+        body:JSON.stringify({from:sender,to:[info.recipient],reply_to:replyTo,
+          subject:(locale==="pt-BR"?"[PRÉVIA] ":"[PREVIEW] ")+example.subject,
+          text:notice+"\n\n"+example.text.replace(/https:\/\/ash-tra\.com\/\S*#\S+/g,"[demo]"),
+          html:example.html.replace(/href="[^"]*#[^"]*"/g,'aria-disabled="true"')
+            .replace(/<body[^>]*>/,tag=>tag+"<p align=\"center\"><strong>"+notice+"</strong></p>")}),
+        signal:AbortSignal.timeout(8000),
+      });
+      if(!proof.ok || !uuid.test((await proof.json())?.id||""))return output(503,{ok:false},origin);
+      return output(200,{accepted:true},origin);
+    } catch {return output(503,{ok:false},origin);}
+  }
   const id = payload?.message_id;
   if (typeof id !== "string" || !uuid.test(id)) return output(400, { error: "Invalid message ID" }, origin);
   if (payload.action !== undefined && payload.action !== "send" && payload.action !== "delivery")
@@ -141,6 +181,11 @@ Deno.serve(async (request: Request) => {
       const event = await receipt.json() as { id?: string; last_event?: string };
       if (event.id !== providerId || !/^[a-z_]{2,32}$/.test(event.last_event || ""))
         return output(503, { error: "Provider event unavailable" }, origin);
+      const saved = await fetch(PROJECT+'/rest/v1/rpc/ashtra_email_observed',{
+        method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(4500),
+        body:JSON.stringify({p_id:id,p_provider:providerId,p_event:event.last_event}),
+      });
+      if (!saved.ok || await saved.json() !== true) return output(503,{error:'Could not record observation'},origin);
       return output(200, { ok: true, message_id: id, event: event.last_event }, origin);
     }
     if (msg?.id !== id || msg?.provider_message_id || !canDeliverMessage(msg) ||
@@ -154,18 +199,16 @@ Deno.serve(async (request: Request) => {
       return output(422, { error: "Invalid approved message contents" }, origin);
 
     if (/\r|\n/.test(subject)) return output(422, { error: "Invalid subject" }, origin);
-    text += await meetForNotice(msg, async (input: object) => {
+    const meet = await meetForNotice(msg, async (input: object) => {
       const event = await fetch(PROJECT + "/functions/v1/google-calendar?action=verify-event", {
         method: "POST", redirect: "error", headers: { ...headers, Authorization: "Bearer " + key },
         body: JSON.stringify(input), signal: AbortSignal.timeout(6000),
       });
       return event.ok ? event.json() : null;
     });
+    const rendered=forDelivery(msg.template_key,msg.payload,meet.trim().split('\n').at(-1));
     const attachment = msg.template_key === "lesson_confirmation"
       ? calendarAttachment(msg.payload,Date.parse(msg.approved_at!)) : null;
-    const privateLink = /#(?:join|claim|confirm|unsubscribe)=/i.test(text)
-      || ["campus_welcome", "lesson_confirmation", "package_payment", "package_refund", "package_renewal", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
-
     // Atomic compare-and-set ensures two workers cannot claim the same approved record.
     const claimed = await fetch(url + "&status=eq.approved&provider_message_id=is.null&select=id", {
       method: "PATCH", headers: { ...headers, Prefer: "return=representation" },
@@ -186,8 +229,7 @@ Deno.serve(async (request: Request) => {
       body: JSON.stringify({
         from: sender, to: [msg.recipient], reply_to: replyTo,
         ...(attachment ? { attachments: [attachment] } : {}),
-        ...(!privateLink && msg.recipient.toLowerCase() !== schoolInbox.toLowerCase() ? { bcc: [schoolInbox] } : {}),
-        subject, text, html: brandedHtml(subject, text, msg.payload)
+        subject:rendered.subject,text:rendered.text,html:rendered.html
       }),
       signal: AbortSignal.timeout(12000)
     });

@@ -5,7 +5,7 @@ from pathlib import Path
 from html import escape
 from catalog import LANGS, tr, PROVIDER
 from communications_layout import BRAND, identity, layout, masthead, footer
-from correspondence import render, DOCS
+from correspondence import render, review_mail, DOCS
 
 ROOT=Path(__file__).resolve().parents[2]
 from press import social, stationery
@@ -40,8 +40,10 @@ def export(out):
                 (d/(name+'.html')).write_text(html,encoding='utf-8')
             signature=f'''<table role="presentation" style="font:14px/1.5 Arial;color:{b['ink']};border-left:3px solid {b['accent']}"><tr><td style="padding:12px;background:{b['night']}"><img src="{logo}" width="64" alt="ASH-TRA"></td><td style="padding:12px;background:#fff"><strong style="font:20px Georgia">{escape(b['name'])}</strong><br>{escape(BRAND['tagline'][lang])}<br><a href="mailto:{BRAND['email']}">{BRAND['email']}</a> · <a href="{site}">ash-tra.com</a><br><a href="{saved}">{tr('Save contact|Salvar contato',lang)}</a></td></tr></table>'''
             save('email-signature',f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{b["name"]}</title><body>{signature}</body></html>')
-            save('newsletter',layout(tr('Notes from ASH-TRA|Notas da ASH-TRA',lang),lang,school,
-                f'<p>{description}</p><h2 contenteditable="true">{tr("From the classroom|Da sala de aula",lang)}</h2><p contenteditable="true">{tr("Choose a place you know well. Describe it to someone who has never been there, starting with a sound. Which word was hardest to find?|Escolha um lugar que você conhece bem. Descreva-o para alguém que nunca esteve lá, começando por um som. Que palavra foi mais difícil encontrar?",lang)}</p><p>{tr("Send only to opted-in readers. Insert the verified unsubscribe link before sending.|Envie apenas para leitores que autorizaram. Insira o link de descadastro validado antes de enviar.",lang)}</p>'))
+            save('newsletter',review_mail('newsletter',tr('Notes from ASH-TRA|Notas da ASH-TRA',lang),[
+                tr("Choose a place you know well. Describe it to someone who has never been there, starting with a sound. Which word was hardest to find?|Escolha um lugar que você conhece bem. Descreva-o para alguém que nunca esteve lá, começando por um som. Que palavra foi mais difícil encontrar?",lang),
+                tr("Review only. Check consent and insert the verified unsubscribe link before sending.|Apenas para revisão. Confira o consentimento e insira o link de descadastro validado antes de enviar.",lang)
+            ],school,lang,[]))
             for kind,name in [('letterhead','letterhead'),('certificate','certificate-review'),('journal','student-worksheet')]:
                 save(name,stationery(school,lang,kind).replace('<meta charset',f'<base href="{BRAND["site"]}/"><meta charset'))
             for num,name in [(25,'invoice-review'),(26,'receipt-review'),(41,'lesson-summary')]:

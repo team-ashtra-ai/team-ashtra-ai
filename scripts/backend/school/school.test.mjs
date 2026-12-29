@@ -119,7 +119,7 @@ test('only enrolled actors and one invitation can enter at the correct time',asy
   assert.equal((await api.access(sid,o.id)).room,(await api.join(pass)).room);
   at(start+hour);await assert.rejects(api.join(pass));
 });
-test('private assessment gates package and credits, notes stay private',async()=>{
+test('packages are independent of reports and private notes stay private',async()=>{
   const {api,order,pay,at,sid}=await setup();
   const o=await order();await pay(o);
   const pack={key:'pack',start:null,count:10};
@@ -127,6 +127,7 @@ test('private assessment gates package and credits, notes stay private',async()=
   const report={attendance:'completed',result:'continue',notes:'PRIVATE',feedback:'Great'};
   await assert.rejects(api.report('ashlyn',o.id,report));
   at(start+hour);
+  assert.equal((await api.offer(sid,'ashlyn')).prices.length,5);
   await assert.rejects(api.report('english1',o.id,report));
   await api.report('ashlyn',o.id,report);
   await api.share('ashlyn',o.id,'Vocabulary','Notes');

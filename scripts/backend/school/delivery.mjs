@@ -1,6 +1,6 @@
 // Capture email locally or pass a server-only approved-message adapter.
 // The sender must deduplicate the delivery key across worker restarts.
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+import {brandedHtml} from '../../../supabase/functions/send-approved-email/template.mjs';
 const stamp=n=>new Date(n).toISOString().replace(/[-:]/g,'').replace('.000','');
 export const mailTypes=['invitation','moved','cancelled','receipt','reminder','feedback','refunded','opt-in','payment-failed','checkout-expired'];
 export function calendar(l,now){
@@ -47,14 +47,13 @@ export function renderEmail(tx,j,now,base){
   const link=active?base+'/join/#'+tx.get('passes',l.access).token:c?base+'/confirm/#'+c.code:o?base+'/availability/':base+'/campus/';
   const action=active?t('Join your lesson','Entrar na aula'):c?t('Confirm subscription','Confirmar inscrição'):o?t('Choose another lesson time','Escolher outro horário'):t('Open Campus','Abrir o Campus');
   const greeting=t('Hello, ','Olá, ')+s.name+'.';
-  const html='<div style="max-width:540px;margin:auto;background:#faf6ec;padding:32px;color:#123831;font:17px/1.6 Georgia">'+
-    '<strong style="letter-spacing:4px">ASH-TRA</strong><hr style="border:1px solid #b69452"><h1 style="line-height:1.2">'+esc(subject)+
-    '</h1><p>'+esc(greeting)+'</p><p>'+esc(detail)+'</p>'+(statusNote?'<p>'+esc(statusNote)+'</p>':'')+
-    '<a style="display:inline-block;background:#123831;color:white;padding:14px 22px" href="'+esc(link)+'">'+action+'</a></div>';
+  const text=[greeting,subject,statusNote,detail,action,link].filter(Boolean).join('\n');
+  const html=brandedHtml(subject,text,{locale:s.locale,school:o?.school,
+    family:l?'booking':r||o?'money':'personal'});
   const attachments=[];
   if(['invitation','moved','cancelled'].includes(j.type))attachments.push({name:'lesson.ics',content:calendar(l,now)});
   if(['invitation','receipt'].includes(j.type)&&r)attachments.push({name:'receipt.txt',content:receiptText(r)});
-  return {key:j.id,to:s.email,subject,text:[greeting,subject,statusNote,detail,action,link].filter(Boolean).join('\n'),html,attachments};
+  return {key:j.id,to:s.email,subject,text,html,attachments};
 }
 export async function deliver(store,clock,sendApproved,base){
   const now=clock();

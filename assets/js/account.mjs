@@ -91,7 +91,7 @@ async function send(register) {
   try {
     await auth('/auth/v1/'+(register?'otp':'recover')+'?redirect_to='+encodeURIComponent(destination),{
       email:email.value.trim(),code_challenge:challenge,code_challenge_method:'s256',
-      ...(register ? {create_user:true} : {}),
+      ...(register ? {create_user:true,data:{locale:document.documentElement.lang.startsWith('pt')?'pt-BR':'en'}} : {}),
     });
   } catch (error) {
     if (localStorage.getItem(key)===attempt) {

@@ -35,7 +35,8 @@ export function school(store,clock=Date.now){
      check(s,'Student unavailable');return s;
    };
    const balance=(tid,sid)=>list('ledger').filter(x=>match(x,tid,sid)).reduce((n,x)=>n+x.delta,0);
-   const eligible=(tid,sid)=>list('reports').some(r=>match(r,tid,sid)&&r.result==='continue'&&get('lessons',r.id)?.state==='completed');
+   const eligible=(tid,sid)=>list('lessons').some(l=>match(l,tid,sid)&&
+     ['confirmed','completed','absent'].includes(l.state)&&l.start+hour<=now&&get('orders',l.id)?.state==='paid');
    const ledger=(id,tid,sid,delta)=>{check(!get('ledger',id),'Existing adjustment');put('ledger',{id,teacher:tid,student:sid,delta,at:now})};
    const invalidate=l=>{
      for(const j of list('jobs').filter(j=>j.ref===l.id&&['ready','leased'].includes(j.state)&&['reminder','invitation','moved'].includes(j.type)))
@@ -115,7 +116,7 @@ export function school(store,clock=Date.now){
     const prior=get('orders',id);
     const request=JSON.stringify([tid,programme,start??null,count,credit]);
     if(prior){check(request===prior.request,'Request changed');return prior}
-    check(count===1||(!credit&&start==null&&eligible(tid,sid)),'First lesson and review required');
+    check(count===1||(!credit&&start==null&&eligible(tid,sid)),'A settled first lesson must have ended');
     const price=quote(t.rate,count);
     const o={id,request,student:sid,teacher:tid,school:t.school,programme,price,start,created:now,until:now+30*60000,state:credit?'credit':'held'};
     if(count===1){

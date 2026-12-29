@@ -65,6 +65,10 @@ test('captured school mail claims an approved row once and never copies private 
       sent.push(JSON.parse(opts.body));
       return Response.json({id:providerId});
     }
+    if(url.endsWith('/rpc/ashtra_email_observed')){
+      assert.deepEqual(JSON.parse(opts.body),{p_id:id,p_provider:providerId,p_event:'delivered'});
+      return Response.json(true);
+    }
     if(!opts.method)return Response.json([msg]);
     if(url.includes('status=eq.approved')){
       if(claimed)return Response.json([]);
