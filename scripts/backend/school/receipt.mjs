@@ -3,8 +3,8 @@ import {receiptText} from './delivery.mjs';
 export function pdf(r){
   const safe=s=>s.replace(/[^\u0020-\u00ff]/g,'?').replace(/[()\\]/g,c=>'\\'+c);
   const lines=receiptText(r).split('\n');
-  const stream='0.07 0.22 0.20 rg 0 710 595 132 re f\nBT /F 24 Tf 1 1 1 rg 48 766 Td ('+
-    safe(lines.shift())+') Tj 0.07 0.22 0.20 rg /F 16 Tf 0 -90 Td '+
+  const stream='0.314 0.239 0.302 rg 0 710 595 132 re f\nBT /F 24 Tf 1 1 1 rg 48 766 Td ('+
+    safe(lines.shift())+') Tj 0.090 0.078 0.110 rg /F 16 Tf 0 -90 Td '+
     lines.map(line=>'0 -34 Td ('+safe(line)+') Tj').join('\n')+' ET\n';
   const objects=[
     '<< /Type /Catalog /Pages 2 0 R >>',

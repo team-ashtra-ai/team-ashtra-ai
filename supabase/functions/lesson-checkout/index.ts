@@ -10,6 +10,10 @@ declare const Deno: {
 };
 
 const env = {
+  STRIPE_TEST_BRAND_LOGO_ID: Deno.env.get("STRIPE_TEST_BRAND_LOGO_ID"),
+  STRIPE_TEST_BRAND_ICON_ID: Deno.env.get("STRIPE_TEST_BRAND_ICON_ID"),
+  STRIPE_LIVE_BRAND_LOGO_ID: Deno.env.get("STRIPE_LIVE_BRAND_LOGO_ID"),
+  STRIPE_LIVE_BRAND_ICON_ID: Deno.env.get("STRIPE_LIVE_BRAND_ICON_ID"),
   INTAKE_VERIFICATION_SET: Deno.env.get("ASHTRA_STRIPE_TEST_BOOKING_ENABLED") === "true" &&
     await verificationConfigured(Deno.env.get("SUPABASE_URL"), Deno.env.get("TURNSTILE_SECRET_KEY")) ? "true" : "false",
   SUPABASE_URL: Deno.env.get("SUPABASE_URL"),

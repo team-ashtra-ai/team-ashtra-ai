@@ -145,6 +145,7 @@ export function createLessonCheckoutHandler({
     const amount = details.price_cents;
     const returnPath = language === 'pt-BR' ? '/pt-br/book/' : '/book/';
     const sessionOptions = {
+      branding_settings: ashtraCheckoutBranding(env, liveMode),
       mode: 'payment',
       adaptive_pricing: { enabled: false },
       allowed_payment_method_types: ['card'],
@@ -220,6 +221,7 @@ export function createLessonCheckoutHandler({
     const back = origin + '/campus/?' + (language === 'pt-BR' ? 'lang=pt&' : '');
     const session = purchase.session ? await stripe.checkout.sessions.retrieve(purchase.session)
       : await stripe.checkout.sessions.create({
+        branding_settings: ashtraCheckoutBranding(env, liveMode),
         mode: 'payment', adaptive_pricing: { enabled: false }, allowed_payment_method_types: ['card'], client_reference_id: order,
         customer_email: purchase.email, metadata, payment_intent_data: { metadata },
         expires_at: purchase.expires, success_url: back + 'pack=returned&order='+order, cancel_url: back + 'pack=cancelled&order='+order,
@@ -489,5 +491,28 @@ export function createLessonCheckoutHandler({
       });
       return reply(503, { ok: false }, origin);
     }
+  };
+}
+
+
+// Shared ASH-TRA Checkout branding.
+// Colours follow the official parent organisation design tokens.
+// Stripe file references are isolated between sandbox and live mode.
+function ashtraCheckoutBranding(env, liveMode) {
+  const logo = liveMode
+    ? env.STRIPE_LIVE_BRAND_LOGO_ID
+    : env.STRIPE_TEST_BRAND_LOGO_ID;
+
+  const icon = liveMode
+    ? env.STRIPE_LIVE_BRAND_ICON_ID
+    : env.STRIPE_TEST_BRAND_ICON_ID;
+
+  return {
+    display_name: 'ASH-TRA',
+    background_color: '#F2EDE4',
+    button_color: '#503D4D',
+    border_style: 'rectangular',
+    ...(logo ? { logo: { type: 'file', file: logo } } : {}),
+    ...(icon ? { icon: { type: 'file', file: icon } } : {}),
   };
 }
