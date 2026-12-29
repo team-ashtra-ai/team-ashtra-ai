@@ -321,6 +321,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       node('h2', 'ASH-TRA'),
       item.test ? tag(testLabel) : null,
       node('h3', t('Payment receipt', 'Comprovante de pagamento')),
+      paragraph('Ashlyn A Merrigan Cursos · CNPJ 46.304.161/0001-70'),
+      paragraph('Native Ielts · Londrina/PR, Brasil · ashtra.hq@gmail.com'),
       paragraph(item.name),
       paragraph(item.teacher),
       paragraph(date(item.paid) + ' · ' + zone),
@@ -331,7 +333,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           money((item.total || item.amount) / (item.quantity || 1), item.currency),
       ),
       node('strong', money(item.total || item.amount, item.currency)),
-      paragraph(t('Payment acknowledgement only.', 'Este comprovante não é uma nota fiscal.')),
+      paragraph(t('Payment acknowledgement only; not a fiscal invoice.', 'Este comprovante não é uma nota fiscal.')),
     );
     panel.classList.add('sd-receipt');
     document.body.append(panel);
@@ -1280,6 +1282,25 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         async v => save('extend_package', {id:item.purchase,key,until:v.until,reason:v.reason.trim()}))));
   }
   function packageLedger() {
+    const downloadFinance = orders => {
+      const columns=['order_id','mode','created_at','paid_at','presentment_currency','total_minor','refund_minor','review','disputed',
+        'charge_id','balance_transaction_id','settlement_currency','original_gross_minor','original_fee_minor','original_net_minor',
+        'exchange_rate','balance_status','available_on_utc','provider_checked_at','payout_status'];
+      const cell = value => {
+        let s=String(value ?? '');
+        if (/^[=+@\-\t\r\n]/.test(s) && typeof value !== 'number') s="'"+s;
+        return '"'+s.replaceAll('"','""')+'"';
+      };
+      const rows=orders.map(o=>{
+        const f=o.finance || {};
+        return [o.id,o.test_only?'sandbox':'live',o.created,o.paid_at,o.currency,o.total,o.refunded,o.review,o.disputed,
+          f.charge,f.balance_transaction,f.currency,f.gross,f.fee,f.net,f.exchange_rate,f.status,
+          f.available_on?new Date(f.available_on*1000).toISOString():'',f.checked_at,'not_verified'];
+      });
+      const url=URL.createObjectURL(new Blob([[columns,...rows].map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+      const a=node('a'); a.href=url; a.download='ash-tra-finance-'+new Date().toISOString().slice(0,10)+'.csv';
+      document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    };
     const list = stack();
     async function show(page) {
       const {offers,orders} = await rpc('package_ledger',{page});
@@ -1295,10 +1316,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       };
       list.replaceChildren(
         disclosure(t('Package offers','Ofertas de pacotes'), ...offers.map(o=>row(
-          node('strong',o.display_name+' · '+o.school),tag(o.quantity+' × '+money(o.total/o.quantity)),
+          node('strong',(o.teacher || o.display_name)+' · '+o.school),tag(o.quantity+' × '+money(o.total/o.quantity)),
           tag(o.enabled?t('Enabled','Ativa'):t('Disabled','Desativada')),paragraph(o.terms)))),
         paragraph(t('Match the order ID to Stripe before adjusting credits. Balances include reservations and restorations. Bank payouts are separate.',
           'Confira o ID do pedido na Stripe antes de ajustar créditos. O saldo inclui reservas e devoluções de créditos. Os repasses bancários são separados.')),
+        orders.length ? btn(t('Export this page (CSV)','Exportar esta página (CSV)'),()=>downloadFinance(orders),true) : null,
+        paragraph(t('Settlement figures are for the original charge, not refund adjustments or a bank payout. Missing values mean unverified.',
+          'Os valores da liquidação são da cobrança original, não dos ajustes de reembolso ou do repasse bancário. Campos vazios não foram verificados.')),
         ...orders.map(o=>stack(
           row(tag(o.test_only?testLabel:t('Live','Produção')),node('strong',state(o)),
             o.review?tag(t('Review required','Revisão necessária')):
@@ -1306,6 +1330,11 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           paragraph(date(o.created)+' · '+o.display_name+' · '+o.school),
           paragraph(t('Order ','Pedido ')+o.id),
           paragraph(money(o.total)+t(' · refunded ',' · reembolso ')+money(o.refunded)),
+          o.finance ? paragraph(t('Original charge: gross / fee / net (minor units) ','Cobrança original: bruto / taxa / líquido (unidades mínimas) ')+
+            [o.finance.gross,o.finance.fee,o.finance.net].join(' / ')+' '+o.finance.currency.toUpperCase()+
+            ' · '+t('FX: ','Câmbio: ')+(o.finance.exchange_rate ?? '—')+' · '+date(o.finance.checked_at)) :
+            paragraph(t('Processor settlement not verified','Liquidação do processador não verificada')),
+          o.paid_at ? checkPurchase({purchase:o.id}) : null,
           paragraph(t('Lessons ordered / credits granted / balance: ','Aulas pedidas / créditos concedidos / saldo: ')+
             [o.quantity,o.granted,o.balance].join(' / ')))),
         ...(!orders.length?[paragraph(t('No more orders.','Não há mais pedidos.'))]:[]),
