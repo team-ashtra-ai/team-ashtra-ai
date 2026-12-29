@@ -1582,7 +1582,23 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           t(' active teachers without a login', ' docentes ativos sem vínculo'),
       ),
     );
+    if (Number.isInteger(data.liveEnabled)) {
+      content.append(node('h3',t('Live package sales','Venda de pacotes em produção')),
+        paragraph(t('Enabled offers · ','Ofertas ativas · ')+data.liveEnabled),
+        paragraph(t('Unresolved checkout sessions · ','Sessões de pagamento pendentes · ')+data.openSessions),
+        paragraph(t('Pausing stops new package purchases. Existing checkout sessions can still settle. Check outstanding payments in Stripe and keep webhooks running.',
+          'A pausa impede novas compras de pacotes. Pagamentos já iniciados ainda podem ser concluídos. Confira as pendências na Stripe e mantenha os webhooks ativos.')));
+      if (data.liveEnabled>0) content.append(btn(t('Pause all live package sales','Pausar todas as vendas de pacotes'),async ()=>{
+        if (!window.confirm(t('Pause new live package purchases for both schools?',
+          'Pausar novas compras de pacotes nas duas escolas?'))) return;
+        const paused=await rpc('pause_live_offers',{confirmed:true});
+        await refresh();
+        if (paused?.enabled!==0 || data.liveEnabled!==0) throw Error('Check live offers');
+        status.textContent=t('All live package offers are disabled.','Todas as ofertas de pacotes estão desativadas.');
+      },true));
+    }
     for (const [label, counts] of [
+      ['Google Calendar',data.calendarJobs || {}],
       [t('Scheduled work', 'Tarefas agendadas'), data.jobs],
       [t('Correspondence', 'Correspondências'), data.messages],
     ]) {
