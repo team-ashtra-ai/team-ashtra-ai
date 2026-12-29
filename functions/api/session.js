@@ -13,7 +13,10 @@ export async function onRequestPost({request}) {
   const name = '__Host-ashtra-' + data.area;
   const set = (value, age) => headers.set('Set-Cookie',
     name + '=' + value + '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + age);
-  const valid = value => typeof value === 'string' && /^[a-zA-Z0-9._~-]{8,2048}$/.test(value);
+  // Accept both URL-safe and padded base64. Reject cookie separators,
+  // whitespace and control characters on both write and read.
+  const valid = value => typeof value === 'string' && value.length <= 2048 &&
+    /^[a-zA-Z0-9._~+/-]{8,}={0,2}$/.test(value);
   if (data.action === 'clear') {
     set('', 0);
     return reply(200);
@@ -22,9 +25,10 @@ export async function onRequestPost({request}) {
     set(data.refresh, 604800);
     return reply(200);
   }
-  if (data.action !== 'resume') return reply(400);
+  if (!['resume','check'].includes(data.action)) return reply(400);
   const refresh = request.headers.get('Cookie')?.split(/;\s*/).find(c => c.startsWith(name+'='))?.slice(name.length+1);
   if (!valid(refresh)) return reply(401);
+  if (data.action === 'check') return reply(200, {present:true});
   try {
     const response = await fetch(api, {
       method:'POST', redirect:'error', signal:AbortSignal.timeout(10000),

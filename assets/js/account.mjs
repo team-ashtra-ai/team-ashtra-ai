@@ -25,7 +25,7 @@ async function session(action,refresh) {
     headers:{'Content-Type':'application/json'}, body:JSON.stringify({area,action,refresh}),
     signal:AbortSignal.timeout(15000),keepalive:action==='clear',
   });
-  if (!result.ok) throw Error('session');
+  if (!result.ok) throw Object.assign(Error('session'), {status: result.status});
   return result.json();
 }
 export async function forget() {
@@ -36,15 +36,29 @@ export async function forget() {
   } catch { notice(translate('Could not clear this device. Clear site cookies.','Limpe os cookies deste site para sair neste dispositivo.')); }
 }
 export async function persist(auth) {
+  const previous = byId('session-warning');
+  if (previous) previous.remove();
   if (!byId('remember-device')?.checked) return forget();
+  let step = 'device';
   try {
     localStorage.setItem(marker,'1');
+    step = 'save';
     await session('save',auth.refresh_token);
+    step = 'cookie';
+    if (!(await session('check'))?.present) throw Error('cookie');
     return true;
-  } catch {
+  } catch (error) {
     await forget();
     byId('remember-device').checked=false;
     byId('device-label').textContent=translate('This session only','Somente nesta sessão');
+    const warning = document.createElement('p');
+    warning.id='session-warning';
+    warning.setAttribute('role','status');
+    warning.textContent=translate(
+      'This device could not save your sign-in. Please sign in again after checkout or refresh.',
+      'Não foi possível manter sua sessão. Entre novamente após o pagamento ou ao atualizar a página.'
+    ) + ' (' + step + (error.status ? ' ' + error.status : '') + ')';
+    byId(prefix+'desk')?.prepend(warning);
   }
 }
 export async function resume() {
@@ -54,7 +68,12 @@ export async function resume() {
     const auth = await session('resume');
     byId('remember-device').checked=true;
     return auth;
-  } catch { return null; }
+  } catch (error) {
+    notice(translate('Your saved session could not be restored. Please sign in again.',
+      'Não foi possível recuperar a sessão salva. Entre novamente.') +
+      (error.status ? ' (' + error.status + ')' : ''));
+    return null;
+  }
 }
 // Only called while the participant is in an active classroom. The server
 // rotates the HttpOnly cookie. A second tab may have switched accounts, so
