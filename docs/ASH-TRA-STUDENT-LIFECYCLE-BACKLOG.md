@@ -1,6 +1,8 @@
 # ASH-TRA student lifecycle delivery register
 
-**Founder update, 29 December 2026.** Registered activities cover teaching in both schools. Remove independent CNAE verification and the CNPJ certificate upload from the project checklist. No individual code has been verified. Simples Nacional and manual NFS-e issuance by the accountant remain in effect.
+**Release 65 · 29 December 2026.** [Current implementation evidence](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md#release-65-and-subsequent-backend-changes) supersedes the older status below. Live booking and bilingual registration summaries verified. Accounting references, reviewed calendar retries, per-teacher progress isolation, latest-answer review status, sender v59, restricted RPC entry points and scheduled controlled-offer closure deployed. Fourteen focused Node tests passed. Ten offers closed, no live payment or genuine teaching acceptance. See the execution register for the remaining release conditions.
+
+**Founder update, 29 December 2026.** Registered activities cover teaching in both schools. Independent CNAE verification and the CNPJ certificate upload are off the project checklist. No individual code has been verified. Simples Nacional and manual NFS-e issuance by the accountant remain in effect.
 
 **29 December 2026 · Release 61 · Commercial enrolment closed.** [Execution evidence and operator steps](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md#release-61) supersede earlier status notes. Founder confirms Simples Nacional and manual NFS-e by the accountant. The founder confirms coverage of both schools. Service address approval remains separate. Both teachers have signed in since linking, neither has confirmed the current schedule. English and Portuguese booking links retain preferences into registration. Fresh verification through booking remains unobserved. All ten offers are closed, zero live orders. Conditional founder approval is recorded. Do not open sales on this evidence.
 

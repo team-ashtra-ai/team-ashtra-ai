@@ -1,6 +1,24 @@
 # ASH-TRA commercial execution missions
 
-**Founder update, 29 December 2026.** Registered activities cover teaching in both schools. Remove independent CNAE verification and the CNPJ certificate upload from the project checklist. No individual code has been verified. Simples Nacional and manual NFS-e issuance by the accountant remain in effect.
+## Release 65 and subsequent backend changes
+
+29 December 2026. This update supersedes the Release 61 engineering status. Commercial enrolment remains closed. The founder confirmed registered coverage for both schools. No CNPJ certificate or independent CNAE lookup is requested.
+
+| Area | Implemented on main and deployed | Verification |
+| --- | --- | --- |
+| Finance | fc3718c3 · 20261229181852. Paid live orders accept audited accounting references and page-level reference exports. | Temporary records tested role, currency, sandbox, duplicate and mismatch handling. Zero real records. See [accounting workflow](ASH-TRA-FINANCE-OPERATIONS.md). |
+| Calendar | 916af717 · 20261229182103. Operations lists live review jobs. Check the provider event and connection before confirming a retry. The existing worker handles the latest revision only. | Isolated tests rejected stale, duplicate, wrong-operation, non-admin and sandbox retries. Both existing jobs synced. No calendar changes or invitations made. |
+| Teaching | abf97b9f · 20261229182252. Progress now scopes each completed lesson to the assigned teacher. Previously a shared learner could bring another teacher's notes into scope. No lesson reports existed at inspection. The latest answer determines review status. | Temporary two-school learner test showed one lesson to the teacher, both to the learner and no private notes to the learner. Repeated after privilege migration. |
+| Onboarding | 86787174 · Lesson summary and cross-device registration link. Request a fresh verification email on the destination device. Recovery and resend preserve the preference. | Canonical release 65 and English IELTS and Portuguese CELPE-Bras summaries observed. Portuguese transfer link contained only public selection and language. Email verification through actual first booking remains to be observed. |
+| Email | 315de3fe · Protected sender v59. Bilingual payment and refund emails identify the supplier, explain separate NFS-e handling and link to Credits. | All eight hosted source files matched main. No real mail sent and no unverified automations enabled. |
+| Access | 5e4bb5b7 · 20261229182826. Eleven exposed routines now use invoker entry points and private implementations. Retired superseded availability grants. | Role checks, public schedules for both schools and progress isolation passed. Zero public definer routines callable by anonymous or authenticated roles. The remaining advisor warning concerns [leaked-password protection](https://supabase.com/docs/guides/auth/password-security), unavailable on the current Free plan. Billing unchanged. |
+| Acceptance | b7da90b9 · 20261229183026. Paid controlled windows lose eligibility immediately. The scheduled task disables paid or expired controlled offers and records the reason. | Temporary cases covered paid, expired, sandbox, public and repeat execution. First scheduled run succeeded. No offer opened. Always check outstanding Stripe sessions separately. |
+
+Fourteen focused Node tests passed along with module syntax and Pages output policy. Full local npm test remains unavailable because the connector checkout lacks the complete shell and page tree. Browser observations cover public routes only. The SQL fixture scripts under scripts/backend/school use temporary data with rollback. They do not establish actual customer, staff, bank or provider acceptance.
+
+**Remaining evidence.** No current teacher confirmations, live orders or classroom activity. Both teachers must confirm their own schedules. Complete the supervised exercise below, controlled inbox and provider delivery checks, live-key and signed webhook checks, real receipt, settlement and bank reconciliation, service address and applicable privacy/accounting review, authenticated operations, account recovery and isolated restore. Keep restricted sales closed until prerequisites pass.
+
+**Founder update, 29 December 2026.** Registered activities cover teaching in both schools. Independent CNAE verification and the CNPJ certificate upload are off the project checklist. No individual code has been verified. Simples Nacional and manual NFS-e issuance by the accountant remain in effect.
 
 29 December 2026 — operational continuation of [launch roadmap](ASH-TRA-LAUNCH-MISSION-ROADMAP.md) and [student lifecycle register](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
