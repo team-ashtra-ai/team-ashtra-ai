@@ -1,0 +1,163 @@
+# ASH-TRA launch mission roadmap
+
+**Roadmap date:** 29 December 2026  
+**Mission:** Open a reliable, bilingual adult language school with a complete and auditable path from discovery and enrolment through payment, teaching, feedback, continued learning and support.
+
+This roadmap turns the founder-approved policies and the final commercial launch checklist into an ordered delivery plan. It is a coordination document, not evidence that a provider action, legal review, real lesson or live payment has happened.
+
+## Outcome
+
+ASH-TRA is ready to accept students when both schools can provide the same clear and enforceable commercial journey, authorised staff can operate it, students can complete the full learning lifecycle, and the production payment and support paths have passed controlled acceptance.
+
+The release register is the current source for verified evidence and live state: [ASH-TRA implementation status](ASH-TRA-IMPLEMENTATION-STATUS.md). The detailed 23-stage evidence and acceptance list is the [student lifecycle delivery register](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md). The approved policy text is [Commercial Policy 2026-12-29](COMMERCIAL-POLICY-20261229.md).
+
+## Current position
+
+As recorded in Release 57, the public site is live, both school catalogues and linked teacher accounts exist, and controlled sandbox purchase, booking, rescheduling, cancellation and credit restoration have been exercised. Sales are closed. All ten production package offers remain disabled. Real teaching acceptance, several email deliveries, live calendar writes, classroom exercise, finance reconciliation and live activation remain outstanding.
+
+The roadmap treats the founder's 29 December policy approval as complete. It does not treat that approval as customer acceptance, professional legal or accounting review, a verified teacher's acceptance of their availability, or separate authorisation to activate live payments.
+
+## Delivery principles
+
+- Keep student sales closed until the production readiness gates below are evidenced.
+- Keep Stripe in test mode until live provider activation is explicitly authorised. A controlled real purchase also requires its own explicit authorisation.
+- Use only controlled accounts and synthetic records for rehearsal. Keep credentials, private student data and teaching materials out of the repository.
+- Record evidence and exceptions in the implementation status and lifecycle register. Do not mark a step complete from code coverage, a successful HTTP response or a draft notification alone.
+- Apply approved policy consistently in both languages and in the backend and database as well as the interface.
+- Keep migrations additive and reviewed; never replay historical SQL against production as part of website publishing.
+
+## Mission phases and gates
+
+### Phase 0 — Establish the commercial and operating contract
+
+**Goal:** Turn the founder-approved decisions into the actual terms and configuration that every customer sees and accepts.
+
+- [ ] Prepare final English and Brazilian Portuguese commercial terms from policy version `school-20261229`; verify substantive equivalence and version control.
+- [ ] Obtain qualified review of applicable consumer and privacy requirements, including withdrawal rights and the contracting entity for the markets served.
+- [ ] Have the accountant confirm tax treatment, currency conversion, fiscal classification and invoice versus payment receipt procedures.
+- [ ] Confirm approved public teacher names, biographies, qualifications and actual availability with each teacher.
+- [ ] Verify that the five approved package sizes (1, 5, 10, 15 and 20 lessons) show correct prices, taxes/fees where applicable, 12-month validity and the correct policy version.
+- [ ] Implement explicit, unchecked acceptance and durable purchase-time records for the terms version, timestamp, package, purchase and applicable policy configuration.
+- [ ] Remove or resolve any visible legacy language that conflicts with approved policies.
+
+**Exit evidence:** Both language versions are accessible before enrolment, booking and checkout; the terms and package configurations match the approved policy; accounting and required legal review findings are recorded; acceptance cannot be silently overwritten.
+
+**Depends on:** Founder-approved policies (complete); professional legal/accounting input and teacher confirmations (outstanding).
+
+### Phase 1 — Prove the sandbox service end to end
+
+**Goal:** Complete the student journey with isolated test data before enabling production offers.
+
+- [ ] Complete fresh-device student registration, verification, onboarding, sign-in and recovery.
+- [ ] Recheck server-authoritative package price, accepted terms, signed webhook, exactly-once credit allocation and separation of test from live records.
+- [ ] Verify payment failure, expiry, duplicate events, refund/dispute handling and reconciliation without changing prior verified test orders.
+- [ ] Verify booking, cross-school conflict prevention, timezone display, calendar create/move/cancel and recovery.
+- [ ] Verify all required English and Brazilian Portuguese transactional messages through controlled inboxes, including payment, booking, cancellation, refund, reminders, homework and low-credit notices; confirm bounce and uncertain-delivery handling.
+- [ ] Verify no-show, late arrival, teacher cancellation, technical interruption, exceptional credit and package expiry behavior against the approved rules.
+
+**Exit evidence:** A traceable test order through credit, booking, change/cancellation and reconciliation, with matching provider/database evidence; required mail observed in controlled inboxes; production data and gates unchanged.
+
+**Depends on:** Phase 0 policy configuration; controlled account access; provider sandbox access.
+
+### Phase 2 — Accept teachers, classroom and learning operations
+
+**Goal:** Demonstrate that a student and teacher can teach and continue learning safely.
+
+- [ ] Each teacher signs in on a fresh session and confirms assigned programmes, actual availability, upcoming lessons and learner access.
+- [ ] Confirm Portuguese teacher coverage before activating or publishing Portuguese times.
+- [ ] Conduct a genuine two-participant lesson on separate devices and networks; verify audio, video, device switching, sharing, chat, reconnect, access denial, opening/closing and attendance evidence.
+- [ ] Enable relay for approved live lessons only after the network exercise passes.
+- [ ] Record real attendance and completion; test correction, no-show and technical-interruption records.
+- [ ] Create, edit and publish teacher feedback; confirm private notes remain inaccessible to students.
+- [ ] Assign and submit homework, share authorised material, review a submission, publish feedback and verify one learner cannot access another learner's files.
+- [ ] Verify progress, lesson history, objectives, milestones, repeat purchase and renewal only from genuine completed learning records.
+
+**Exit evidence:** Teacher and learner acceptance recorded; a real controlled lesson and its complete learning record are visible to the right roles; cross-learner and private-note access checks pass; no synthetic outcome is presented as real.
+
+**Depends on:** Teacher participation and controlled teacher/learner sessions; Phase 1 stable sandbox journey.
+
+### Phase 3 — Accept administration, security and continuity
+
+**Goal:** Ensure routine work and incidents can be handled by authorised staff with auditability.
+
+- [ ] Founder or authorised administrator accepts School Administration workflows for people, admissions, programmes, availability, bookings, payments, credits, refunds, calendar failures, classroom, attendance, reports, materials, progress and email delivery.
+- [ ] Verify role boundaries, MFA, account recovery, student and teacher isolation, protected endpoints and suspension controls.
+- [ ] Review backup and restoration evidence, secret handling, failure alerts, incident response, retention/deletion and rollback procedures.
+- [ ] Rehearse payment discrepancy, dispute, failed communication, calendar sync failure and emergency sales suspension.
+- [ ] Confirm every financial and access-changing administrative action is auditable and exceptions require appropriate authority.
+
+**Exit evidence:** An authorised operator completes the acceptance checklist; security and recovery checks are documented; support and escalation ownership are clear.
+
+**Depends on:** Administrator participation and provider/database access.
+
+### Phase 4 — Prepare production finance and customer journey
+
+**Goal:** Remove operational blockers while keeping public sales closed.
+
+- [ ] Verify live Stripe credentials and webhook signing configuration privately in School Administration; never copy secrets into source or chat.
+- [ ] Confirm settlement bank details privately with the founder and complete dispute, chargeback, discrepancy, receipt and payout procedures.
+- [ ] Verify payment descriptions, customer receipt details, fiscal document process and live/test separation with the accountant.
+- [ ] Verify the ten approved offers are correctly configured but leave them disabled until the activation gate.
+- [ ] Verify English and Portuguese discovery-to-checkout journeys, policy access, support channels, mobile purchasing, success/failure return states and fresh-device registration.
+- [ ] Remove production-facing sandbox language and quote-only friction where direct purchase is approved.
+- [ ] Confirm all customer-facing email templates and support instructions.
+
+**Exit evidence:** Production configuration has been inspected without exposing credentials; bank/accounting and dispute operations are ready; both language journeys are accepted; offers remain closed pending explicit activation.
+
+**Depends on:** Phases 0–3; founder and accountant participation; verified provider access.
+
+### Phase 5 — Explicit activation and controlled live acceptance
+
+**Goal:** Make the first production transaction deliberate, observable and reversible.
+
+- [ ] Obtain explicit founder authorisation to activate live payments and open the controlled production purchase.
+- [ ] Enable approved live payment configuration and offers only for the controlled acceptance window.
+- [ ] Complete one authorised genuine customer journey: register, accept terms, purchase, verify signed webhook, confirm exactly one credit, receive notices, book, sync calendar, attend a lesson, record attendance, publish feedback, assign/submit homework, verify progress and reconcile the transaction.
+- [ ] Confirm settlement and payout with the founder; document actual provider and bank evidence outside public repository data.
+- [ ] Close or adjust the controlled window and resolve any discrepancy before public enrolment.
+- [ ] Obtain explicit founder go-live decision, then open unrestricted public enrolment and verify production content against `release.json`.
+
+**Exit evidence:** Complete acceptance record with no unresolved payment, access, delivery, teaching or reconciliation issue; confirmed settlement; explicit go-live decision; live website matches the intended release.
+
+**Depends on:** All previous phase gates and explicit founder authorisation. Do not infer live activation approval from the policy implementation authorisation.
+
+### Phase 6 — Operate, learn and grow
+
+**Goal:** Maintain service quality after enrolment opens and add acquisition work without weakening core operations.
+
+- [ ] Review bookings, delivery, refunds, disputes, lesson balance exceptions, teacher reliability, classroom quality and support cases on an assigned cadence.
+- [ ] Review privacy requests, access changes, retention/deletion and security incidents.
+- [ ] Track acquisition and conversion only with approved privacy controls.
+- [ ] Add analytics, search tools, abandoned checkout, newsletter, referrals and additional payment methods as separately reviewed work.
+- [ ] Review policy and package changes with versioning; never retroactively overwrite a customer's accepted terms.
+
+**Exit evidence:** Named operational owners, regular review records, incident paths and a prioritised improvement backlog.
+
+## Founder and provider actions
+
+These are the current actions that require direct participation or private provider access; the implementation team can continue independent code and documentation work around them.
+
+1. Ask each teacher to confirm their public identity, qualifications, actual schedule and fresh Campus sign-in. Confirm Portuguese coverage before publishing times.
+2. Participate in the two-device classroom exercise with the teacher and learner accounts.
+3. Arrange qualified review of commercial/privacy terms and confirm tax, invoices, currency and accounting treatment with the accountant.
+4. Verify settlement bank details, payment descriptions and live provider configuration in the protected administration environment.
+5. When the gates are evidenced, explicitly authorise live activation and the controlled genuine purchase; later confirm the first payout and decide whether to open unrestricted enrolment.
+
+Never place account credentials, customer records, bank details or provider secrets in this roadmap or any public repository file.
+
+## Launch decision checklist
+
+Public enrolment stays closed until all required statements below are true:
+
+- [ ] Approved bilingual terms, privacy documentation, package configuration and recorded acceptance are live and consistent.
+- [ ] Both schools have verified teacher coverage and no unpublished or placeholder identity is presented as ready availability.
+- [ ] Sandbox transaction, booking, email, classroom and educational lifecycle acceptance has passed with evidence.
+- [ ] Administration, access control, incident response, reconciliation and recovery are accepted.
+- [ ] Accounting and applicable legal review blockers are resolved.
+- [ ] Production payment/webhook, settlement, receipt and dispute operations are verified privately.
+- [ ] Founder has explicitly authorised live activation and the controlled real purchase.
+- [ ] Controlled live journey and payout reconciliation pass; founder explicitly authorises unrestricted enrolment.
+
+## Updating this roadmap
+
+Update this summary when a gate changes, then put detailed release evidence in [implementation status](ASH-TRA-IMPLEMENTATION-STATUS.md) and stage-level acceptance in the [student lifecycle register](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md). Keep checkboxes open until the evidence exists. Record blockers as a concrete missing action, owner or provider dependency rather than projecting a completion date without a confirmed schedule.
