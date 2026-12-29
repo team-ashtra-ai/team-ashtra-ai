@@ -390,3 +390,16 @@ test('Portuguese learner sees teacher feedback without review controls',async t=
   assert.ok(host.find('Bom trabalho'));
   assert.ok(!host.find('Publicar feedback para esta resposta'));
 });
+
+test('only a reconciled zero-balance test refund allows a new quote without reusing credits', async t=>{
+  const host=fixture(t,'?view=credits');
+  const item={test:true,testRefundClosed:true,paymentReview:true,balance:0,teacherId:'t',teacher:'Tutor',quantity:1,reserved:1};
+  await attachDesk(host,async()=>({role:'learner',now,lessons:[],packages:[item]}),false);
+  assert.ok(host.find('Test payment fully refunded'));
+  assert.ok(host.find('Renew with Tutor'));
+  assert.ok(!host.find('Book with a credit'));
+  item.test=false;
+  await host.find('Refresh').click();
+  assert.ok(host.find('Payment under review'));
+  assert.ok(!host.find('Renew with Tutor'));
+});

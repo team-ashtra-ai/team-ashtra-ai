@@ -1,5 +1,13 @@
 # ASH-TRA student lifecycle delivery register
 
+## Release 54 · 29 December 2026
+
+**Connected acceptance.** A returning learner with a prior English order and no teaching report used the supervised Portuguese offer in Campus. Stripe school testing confirmed a second USD 25 checkout and delivered the completion event. The order, event and learner matched in the hosted database. The returned learner saw one available credit and booked Everyday Portuguese for 5 January 2027 at 10:00 São Paulo. The first calendar revision synced. Moving the lesson to 11:00 cancelled the first reminder set, created the three replacement reminders and synced the second revision. Campus confirmed the change. The learner then cancelled. The cancellation synced on attempt one and the calendar event mapping was removed. Both reminder sets were cancelled and the account showed one credit available and none reserved. One grant, one reservation and one restoration were recorded. No second charge, attendance or teaching outcome was required. The two test-only cancellation drafts are not delivery evidence.
+
+**Changes.** Migration `20261229121115` exposes the reconciled test refund state only on already-visible rows. The original order stays frozen. English and Portuguese sign-in prompts now explain checkout returns without inferring payment from a redirect. Campus distinguishes refunded test purchases from open payment reviews. Nineteen focused tests passed.
+
+**Still open.** No live charge or settlement. The second checkout was a cross-school repeat, not a completed learning cycle. Still need teacher and learner media acceptance, authenticated teaching, published reports, assignments, material isolation, progress, reminder and receipt delivery, dispute recovery and bank settlement. No production offer was enabled.
+
 ## Release 53 · 29 December 2026
 
 The reconnected **ASH-TRA school testing** account matched the hosted English test order, Stripe Checkout session, charge, metadata and payment event. This supersedes the earlier sandbox mismatch below. Two approved Stripe refunds succeeded for USD 5 and USD 20. Both charge.refunded events matched separate database rows, first USD 5 and then USD 25 cumulative. No live payment or refund occurred.

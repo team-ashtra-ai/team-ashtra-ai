@@ -2323,6 +2323,14 @@
         ],
       ]);
       if (notices.has(requestedView)) el('intro').textContent = notices.get(requestedView);
+      const checkout = new URLSearchParams(location.search);
+      if (!entry && checkout.has('order') && ['returned','cancelled'].includes(checkout.get('pack'))) {
+        el('intro').textContent = checkout.get('pack') === 'returned'
+          ? t('Sign in with the same account to check your payment and lesson credits. Please check before paying again.',
+              'Entre com a mesma conta para conferir o pagamento e os créditos de aula antes de pagar novamente.')
+          : t('You left checkout. Sign in with the same account to check your order or resume payment.',
+              'Você saiu do pagamento. Entre com a mesma conta para conferir o pedido ou retomar o pagamento.');
+      }
       if (entryText && !pt) {
         el('title').textContent = entryText.title;
         el('intro').textContent = entryText.intro;

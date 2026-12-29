@@ -297,6 +297,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     cancel: t('Lesson cancelled', 'Aula cancelada'),
   };
   const choices = (keys) => keys.map((k) => [k, words[k] || k]);
+  const closedTestRefund = item => item.test === true && item.testRefundClosed === true;
+  const reviewTag = item => tag(closedTestRefund(item)
+    ? t('Test payment fully refunded', 'Pagamento de teste reembolsado integralmente')
+    : t('Payment under review', 'Pagamento em análise'));
   const testLabel = t('Test only · No real charge', 'Teste · Sem cobrança real');
   const tag = (s) => node('span', s, 'sd-tag');
   function printReceipt(item) {
@@ -678,7 +682,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       node('article', null, 'sd-card'),
       row(tag(l.calendarState==='pending' && l.status==='confirmed' ? words.pending : words[l.outcome || l.status]),
         l.test ? tag(testLabel) : null,
-        l.calendarState==='pending' ? tag(t('Calendar update pending','Atualização da agenda pendente')) : null,
+        l.calendarState==='pending' ? tag(t('Calendar update pending. Refresh in two minutes.','Atualização da agenda pendente. Atualize em dois minutos.')) : null,
         l.calendarState==='review' ? tag(t('Calendar needs school review','A escola precisa verificar a agenda')) : null),
       node('h3', programmeLabel(l.subject, locale)),
       paragraph(date(l.start) + ' · ' + zone),
@@ -689,7 +693,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     const follow = lessonFollowUp(l, data.now, hq);
     if (follow) box.append(tag(followLabels[follow]));
     if (typeof l.published === 'string' && Number.isFinite(Date.parse(l.published))) box.append(paragraph(t('Feedback published · ', 'Feedback publicado · ') + date(l.published)));
-    if (l.paymentReview) box.append(tag(t('Payment under review', 'Pagamento em análise')));
+    if (l.paymentReview) box.append(reviewTag(l));
     if (l.amount && l.paid && !l.paymentReview) box.append(row(node('strong', money(l.amount, l.currency)), receipt(l)));
     if (l.pack) box.append(paragraph(t('Paid with a lesson credit', 'Pago com crédito de aula')));
     if (l.status==='cancelled' || (l.status==='confirmed' && (!l.calendarState || l.calendarState==='synced'))) box.append(calendar(l));
@@ -1728,7 +1732,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         const balance = group.reduce((sum, p) => sum + p.balance, 0);
         const renew = !hq && !checkOrder && returnOrder?.state !== 'review' && data.role === 'learner' && item.teacherId &&
           typeof item.test === 'boolean' && !renewals.has(item.teacherId + '/' + item.test) &&
-          group.every(p => !p.paymentReview && Number.isSafeInteger(p.balance)) && balance <= 2;
+          group.every(p => (!p.paymentReview || (closedTestRefund(p) && p.balance === 0)) && Number.isSafeInteger(p.balance)) && balance <= 2;
         if (renew) renewals.add(item.teacherId + '/' + item.test);
         content.append(
           stack(
@@ -1740,7 +1744,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             item.test === true ? tag(testLabel) : null,
             renew ? stack(paragraph(t('Credits left with this teacher · ','Créditos restantes com este docente · ') + balance),
               catalogue(item)) : null,
-            paragraph(
+            closedTestRefund(item) ? paragraph(t('No credits remain on this refunded order.', 'Não há créditos restantes neste pedido reembolsado.')) : paragraph(
               item.quantity +
                 t(' purchased · ', ' compradas · ') +
                 item.balance +
@@ -1748,7 +1752,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
                 item.reserved +
                 t(' reserved', ' reservadas'),
             ),
-            item.paymentReview ? tag(t('Payment under review', 'Pagamento em análise')) : receipt(item),
+            item.paymentReview ? reviewTag(item) : receipt(item),
             hq && item.purchase ? checkPurchase(item) : null,
             !hq && typeof item.test === 'boolean' && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
           ),
