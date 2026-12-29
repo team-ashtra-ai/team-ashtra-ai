@@ -1,5 +1,8 @@
 # ASH-TRA launch mission roadmap
 
+**Mission 1 continuation (29 December 2026):** See [current execution register](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md) and [policy review](ASH-TRA-COMMERCIAL-POLICY-REVIEW.md). Founder has accepted internal review and policy implementation; this is not independent professional certification. Production now freezes accepted bilingual contracts, enforces 12-month validity, supports audited extensions and assigned-teacher future cancellation, and provides authorised retrieval of the accepted contract. Corresponding Campus source and aligned adult-only privacy notices are on main; full deployment and authenticated acceptance remain unverified. Scheduled outbound expiry notices, withdrawal tracking and verified legal entity/retention/transfer details remain open. All live offers remain disabled and there are zero live orders. This continuation supersedes older statements that the snapshot, expiry and approved offer version are missing.
+
+
 ## Commercial continuation · 29 December 2026
 
 See [Commercial execution missions](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md) for the seven executable goals and founder's conditional authorisation. Hosted configuration was inspected and corrected: all ten disabled live offers now reference `school-20261229` (previously `draft-20261229`), at USD 25 per lesson, with the five approved quantities for each school. Read-back verified all ten approved references, zero enabled offers and zero live orders. Actual terms acceptance and policy snapshot, real participant and provider acceptance, accounting/legal findings and settlement still require evidence. The existing live order RPC explicitly requires acceptance and stores its timestamp and version. No sale was opened or payment initiated.
