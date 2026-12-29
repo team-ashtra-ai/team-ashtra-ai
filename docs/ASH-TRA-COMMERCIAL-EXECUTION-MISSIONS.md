@@ -1,5 +1,9 @@
 # ASH-TRA commercial execution missions
 
+## Release 68 · Campus asset versions · 29 December 2026
+
+Production review of release 67 confirmed direct sign-in at /portal/payments/, a usable test credit, Portuguese availability without redemption, the integrated course office and readable booking action. During rollout the browser retained an earlier entry script while loading the new desk. Switching language removed the office. Release 68 stamps all 35 private HTML entries and their module imports with a shared content version at build time. The deployment probe checks the versioned assets against the expected build. Local staged validation passed with the GitHub media inventory and 142 school tests passed. No live sale, booking or reminder change was made.
+
 ## Release 67 · Learner workspace follow-up · 29 December 2026
 
 Cloudflare deployed d36529ec and the canonical domain served release 66. The controlled learner opened the live lesson diary, credits, progress, reminders, profile and course office. Switching to Portuguese retained the course office. The public registration, recovery and admin sign-in controls loaded. No settings, bookings or payments were submitted during this review.

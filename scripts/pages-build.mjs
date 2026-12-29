@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {copyFileSync,existsSync,lstatSync,mkdirSync,mkdtempSync,renameSync,rmSync,writeFileSync,readFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import assert from 'node:assert/strict';
+import {publishPrivateAssets} from './private-assets.mjs';
 import {publishSocialMetadata} from './pages-social.mjs';
 
 const root = new Set(['index.html','404.html','_redirects','_headers','_routes.json','release.json','robots.txt',
@@ -44,6 +45,7 @@ if(process.argv.includes('--self-test')){
       copyFileSync(p,join(stage,p));
     }
     publishSocialMetadata(stage,paths);
+    publishPrivateAssets(stage,paths);
     // Run the actual site validator against the exported files alone.
     execFileSync(process.execPath,[join(process.cwd(),'scripts/check.mjs')],{cwd:stage,stdio:'inherit'});
     writeFileSync(join(stage,'.ashtra-output'),'generated');

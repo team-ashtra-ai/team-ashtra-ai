@@ -51,3 +51,25 @@ test('lesson highlight follows server time and skips unresolved, finished and ca
   assert.equal(upcomingOnPage(list,now),item);
   assert.equal(list[0],later);
 });
+
+import {privateAssets,privateVersion,versionSource,versionPage} from '../../private-assets.mjs';
+test('private HTML, stylesheet and every module import change cache key together',()=>{
+  const source=file=>readFileSync(new URL('../../../'+file,import.meta.url),'utf8');
+  const key=privateVersion(source);
+  for(const file of privateAssets){
+    const changed=privateVersion(name=>source(name)+(file===name?'/*changed*/':''));
+    assert.notEqual(key,changed);
+    const result=versionSource(source(file),key);
+    assert.equal(versionSource(result,key),result);
+    for(const [,specifier] of result.matchAll(/(?:import\(\s*|from\s+)['"]([^'"]+\.mjs[^'"]*)['"]/g))
+      assert.ok(specifier.endsWith(key),specifier);
+  }
+  for(const route of ['campus','portal/register','portal/payments','campus/room','campus/preferences',
+    'school-admin','pt-br/school-admin']){
+    const page=versionPage(source(route+'/index.html'),key);
+    assert.equal(page.split(key).length,3,route);
+    assert.equal(versionPage(page,key),page);
+  }
+  const publicPage=source('index.html');
+  assert.equal(versionPage(publicPage,key),publicPage);
+});

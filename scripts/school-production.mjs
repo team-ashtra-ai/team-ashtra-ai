@@ -1,6 +1,8 @@
 // Explicit, read-only probes of the deployed student journey. No credentials,
 // submissions, payments, Google writes, room joins or email deliveries.
 import { readFile } from 'node:fs/promises';
+import {privateAssets,privateVersion,versionSource} from './private-assets.mjs';
+import {readFileSync} from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const site = 'https://ash-tra.com';
@@ -34,12 +36,14 @@ check('Pages release', async () => {
   return source.release;
 });
 
-for (const file of ['site.js','account.mjs','lesson-availability.mjs','school-admin.mjs','school-desk.mjs','lesson-room.mjs']) {
+const privateKey=privateVersion(file=>readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+for (const file of privateAssets) {
   check(file, async () => {
-    const path = '/assets/js/' + file;
-    const published = hash(await (await probe(site + path)).text());
-    requireCheck(published === hash(await local(path)), 'served asset differs from this checkout');
-    return 'matches source ' + published.slice(0,12);
+    const path = '/' + file;
+    const published = hash(await (await probe(site + path + privateKey)).text());
+    requireCheck(published === hash(versionSource(await local(path),privateKey)),
+      'served asset differs from the current Pages build');
+    return 'matches build ' + published.slice(0,12);
   });
 }
 
@@ -83,6 +87,10 @@ for (const [path, marker, endpoint] of pages) {
     const policy = result.headers.get('content-security-policy') || '';
     const connect = policy.match(/\bconnect-src\s+([^;]+)/)?.[1].split(/\s+/) || [];
     requireCheck(connect.includes(endpoint), 'required connection is missing from browser policy');
+    if (html.includes('data-campus') || path.endsWith('/school-admin/') || path==='/campus/room/') {
+      for (const file of ['assets/js/site.js','assets/css/site.css'])
+        requireCheck(html.includes('/'+file+privateKey+'"'), 'private page asset version mismatch');
+    }
     if (path.endsWith('/school-admin/')) {
       const campus = path.startsWith('/pt-br/') ? '/campus/?lang=pt' : '/campus/';
       requireCheck(html.includes('class="school-admin-campus" href="'+campus+'"') &&

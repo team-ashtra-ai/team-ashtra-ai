@@ -61,7 +61,11 @@ with sync_playwright() as w:
     payload=download.value.path().read_text()
     assert 'DTSTART:20990108T130000Z' in payload and 'DTEND:20990108T140000Z' in payload
     assert 'private title' not in payload and 'example.invalid' not in payload
-   assert p.locator('#tabs button').count()==(6 if role=='staff' else 5)
+   for _ in range(2):
+    p.click('#language')
+    p.wait_for_selector('#school-workspace[data-section=office] .sd-pane #course-office')
+    assert p.locator('#tabs button').count()==(6 if role=='staff' else 5)
+    assert p.locator('#course-office').count()==1 and p.locator('#view h2').is_visible()
    for button in p.locator('#tabs button').all()[:-1]:
     button.click()
     if p.query_selector('#billing'):
