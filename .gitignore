@@ -42,3 +42,4 @@ assets/profile-pictures/*.png
 supabase/.temp/
 
 .secrets/
+.aider*
