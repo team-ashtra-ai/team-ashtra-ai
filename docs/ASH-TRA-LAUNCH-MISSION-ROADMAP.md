@@ -1,5 +1,10 @@
 # ASH-TRA launch mission roadmap
 
+## Commercial continuation · 29 December 2026
+
+See [Commercial execution missions](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md) for the seven executable goals and founder's conditional authorisation. Hosted configuration was inspected and corrected: all ten disabled live offers now reference `school-20261229` (previously `draft-20261229`), at USD 25 per lesson, with the five approved quantities for each school. Read-back verified all ten approved references, zero enabled offers and zero live orders. Actual terms acceptance and policy snapshot, real participant and provider acceptance, accounting/legal findings and settlement still require evidence. The existing live order RPC explicitly requires acceptance and stores its timestamp and version. No sale was opened or payment initiated.
+
+
 **Roadmap date:** 29 December 2026  
 **Mission:** Open a reliable, bilingual adult language school with a complete and auditable path from discovery and enrolment through payment, teaching, feedback, continued learning and support.
 
@@ -66,7 +71,7 @@ The founder approved the 29 December policy version. The bilingual terms and reg
 **Goal:** Demonstrate that a student and teacher can teach and continue learning safely.
 
 - [ ] Each teacher signs in on a fresh session and confirms assigned programmes, actual availability, upcoming lessons and learner access.
-- [ ] Confirm Portuguese teacher coverage before activating or publishing Portuguese times.
+- [ ] Confirm actual Portuguese teacher coverage; the linked teacher and published schedule are already operational.
 - [ ] Conduct a genuine two-participant lesson on separate devices and networks; verify audio, video, device switching, sharing, chat, reconnect, access denial, opening/closing and attendance evidence.
 - [ ] Enable relay for approved live lessons only after the network exercise passes.
 - [ ] Record real attendance and completion; test correction, no-show and technical-interruption records.
@@ -139,7 +144,7 @@ The founder approved the 29 December policy version. The bilingual terms and reg
 
 These are the current actions that require direct participation or private provider access; the implementation team can continue independent code and documentation work around them.
 
-1. Ask each teacher to confirm their public identity, qualifications, actual schedule and fresh Campus sign-in. Confirm Portuguese coverage before publishing times.
+1. Ask each teacher to confirm their public identity, qualifications, actual schedule and fresh Campus sign-in. Confirm actual Portuguese teaching coverage; the schedule is already published.
 2. Participate in the two-device classroom exercise with the teacher and learner accounts.
 3. Arrange qualified review of commercial/privacy terms and confirm tax, invoices, currency and accounting treatment with the accountant.
 4. Verify settlement bank details, payment descriptions and live provider configuration in the protected administration environment.
