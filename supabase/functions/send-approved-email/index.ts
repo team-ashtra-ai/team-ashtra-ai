@@ -1,7 +1,7 @@
 // Transactional mail only. HQ and the operator may select approved messages.
 // Scheduled delivery redeems a single-use grant for one server-selected record.
 import { sendLearnerSetup } from "./learner-setup.mjs";
-import { canDeliverMessage } from "./policy.mjs";
+import { canDeliverMessage, meetForNotice } from "./policy.mjs";
 import { serviceKey, databaseHeaders } from "../_shared/credentials.mjs";
 import { brandedHtml, calendarAttachment } from "./template.mjs";
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (req: Request) => Promise<Response>): void };
@@ -144,19 +144,27 @@ Deno.serve(async (request: Request) => {
       return output(200, { ok: true, message_id: id, event: event.last_event }, origin);
     }
     if (msg?.id !== id || msg?.provider_message_id || !canDeliverMessage(msg) ||
-        (scheduled && !["campus_welcome", "lesson_confirmation"].includes(msg.template_key)))
+        (scheduled && !["campus_welcome", "lesson_confirmation", "package_payment", "package_refund", "package_renewal"].includes(msg.template_key)))
       return output(409, { error: "Message has not been approved for transactional delivery" }, origin);
-    const subject = msg.payload?.subject, text = msg.payload?.text;
+    const subject = msg.payload?.subject;
+    let text = msg.payload?.text;
     if (typeof subject !== "string" || !subject.trim() || subject.length > 250 ||
         typeof text !== "string" || !text.trim() || text.length > 12000 ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(msg.recipient))
       return output(422, { error: "Invalid approved message contents" }, origin);
 
     if (/\r|\n/.test(subject)) return output(422, { error: "Invalid subject" }, origin);
+    text += await meetForNotice(msg, async (input: object) => {
+      const event = await fetch(PROJECT + "/functions/v1/google-calendar?action=verify-event", {
+        method: "POST", redirect: "error", headers: { ...headers, Authorization: "Bearer " + key },
+        body: JSON.stringify(input), signal: AbortSignal.timeout(6000),
+      });
+      return event.ok ? event.json() : null;
+    });
     const attachment = msg.template_key === "lesson_confirmation"
       ? calendarAttachment(msg.payload,Date.parse(msg.approved_at!)) : null;
     const privateLink = /#(?:join|claim|confirm|unsubscribe)=/i.test(text)
-      || ["campus_welcome", "lesson_confirmation", "package_renewal", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
+      || ["campus_welcome", "lesson_confirmation", "package_payment", "package_refund", "package_renewal", "confirm_subscription", "document_ready", "enrollment_invite"].includes(msg.template_key);
 
     // Atomic compare-and-set ensures two workers cannot claim the same approved record.
     const claimed = await fetch(url + "&status=eq.approved&provider_message_id=is.null&select=id", {

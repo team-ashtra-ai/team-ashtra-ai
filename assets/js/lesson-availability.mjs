@@ -445,7 +445,18 @@ async function init(root) {
         note.className = 'lesson-availability-note';
         note.textContent = copy.payment;
         sandbox.append(summary, note, action);
-        card.append(heading, details, price, request, help, email);
+        const campus = document.createElement('a');
+        campus.className = 'destination';
+        const choice = new URLSearchParams({view:'credits',teacher:match.teacher_id,
+          programme:match.programme_key,start:new Date(match.starts_at).toISOString()});
+        if (locale === 'pt-BR') choice.set('lang','pt');
+        campus.href = '/campus/?' + choice;
+        campus.textContent = locale === 'pt-BR' ? 'Já tenho créditos · Abrir Campus' : 'Already have credits? Open Campus';
+        const register = document.createElement('a');
+        register.className = 'destination';
+        register.href = locale === 'pt-BR' ? '/portal/register/?lang=pt' : '/portal/register/';
+        register.textContent = locale === 'pt-BR' ? 'Criar conta de aluno' : 'Create a student account';
+        card.append(heading, details, price, request, help, campus, register, email);
         if (calendarChecked && params.get('checkout') === 'test') testCheckoutAvailable().then(enabled => {
           if (enabled && card.isConnected) card.append(sandbox);
         });

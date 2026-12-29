@@ -46,6 +46,10 @@ def until(page, expression):
 def api(route):
     global closed
     url = urlsplit(route.request.url)
+    if url.hostname == 'ash-tra.com' and url.path == '/api/class-relay':
+        assert len(route.request.post_data_json['ticket'])==64
+        route.fulfill(status=503,json={})
+        return
     if url.hostname == 'ash-tra.com' and url.path == '/api/session':
         assert route.request.post_data_json == {'action':'resume','area':'campus'}
         cookie_calls.append(True)
@@ -114,7 +118,7 @@ def api(route):
                 assert teacher
                 closed = True
         other = peers.get(not teacher, {})
-        data = dict(teacher=teacher, remote=other.get('peer'), ends=end, closed=closed,
+        data = dict(teacher=teacher, relayTicket='a'*64 if body['action']=='start' else None, remote=other.get('peer'), ends=end, closed=closed,
                     sdp=other.get('sdp') if other.get('to') == body['peer'] else None)
     route.fulfill(json=data, headers=cors)
 
@@ -178,6 +182,8 @@ with sync_playwright() as playwright:
           return ['audio','video'].every(kind=>stats.some(r=>r.type==='inbound-rtp' &&
             r.kind===kind && r.bytesReceived>0 && (kind==='audio' ? r.totalSamplesReceived>0 : r.framesDecoded>0)));
         }""")
+    staff.get_by_text('Audio received · Video received',exact=False).wait_for(timeout=14000)
+    student.get_by_text('Áudio recebido · Vídeo recebido',exact=False).wait_for(timeout=14000)
     staff.evaluate('() => window.renewLesson()')
     assert len(cookie_calls)==2 and staff.locator('dialog[open]').count()==1
     if signed_in:

@@ -1,4 +1,6 @@
-# School intake, administration, availability and test checkout migrations
+# School intake, administration, availability and test checkout migrations (historical)
+
+> Historical implementation notes retained for migration context. The current release status, hosted acceptance evidence and commercial gates are tracked in [launch-register.md](launch-register.md). Statements below describe the original implementation, not the current live state.
 
 All eleven additive school migrations are applied to the connected ASH-TRA project:
 

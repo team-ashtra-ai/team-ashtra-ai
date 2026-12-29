@@ -22,6 +22,7 @@ const packageEnv = {
 };
 
 function createHarness({
+  liveMode = false,
   confirmed = 'confirmed',
   env: configuredEnv = env,
   syncCalendar = async () => {},
@@ -50,8 +51,8 @@ function createHarness({
         db.calls.push(['stripe.create', options, requestOptions]);
         session = {
           ...options,
-          id: 'cs_test_fixture123',
-          livemode: false,
+          id: liveMode ? 'cs_live_fixture123' : 'cs_test_fixture123',
+          livemode: liveMode,
           url: 'https://checkout.stripe.com/c/pay/cs_test_fixture123',
           status: 'open',
           amount_total: options.line_items[0].price_data.unit_amount,
@@ -75,7 +76,7 @@ function createHarness({
       return { id: 're_test_fixture123', livemode: false, amount: options.amount, status: 'succeeded' };
     } },
     webhooks: { constructEventAsync: async (raw, signature, secret) => {
-      if (signature !== 'signature-fixture' || secret !== env.ASHTRA_STRIPE_TEST_SIGNING_SECRET)
+      if (signature !== 'signature-fixture' || secret !== (liveMode ? configuredEnv.ASHTRA_STRIPE_LIVE_SIGNING_SECRET : env.ASHTRA_STRIPE_TEST_SIGNING_SECRET))
         throw new Error('signature');
       return JSON.parse(raw);
     } },
@@ -95,14 +96,15 @@ function createHarness({
           (params.p_order!==null && params.p_order!==handle)) return Response.json({});
       return Response.json({quantity:1,teacher:handle,expires:db.rehearsal});
     }
+    if (functionName==='ashtra_sales_ready') return Response.json(db.approved===true);
     if (functionName==='ashtra_school_desk') {
       assert.equal(options.headers.apikey,env.ASHTRA_BROWSER_KEY);
       assert.deepEqual(params,{p_action:'order_status',p_input:{id:handle}});
       if (options.headers.Authorization!=='Bearer learner') return new Response(null,{status:403});
-      return Response.json({test:true,order:handle,state:db.orderState||'pending',total:db.orderTotal||25000});
+      return Response.json({test:db.overrideMode ?? !liveMode,order:handle,state:db.orderState||'pending',total:db.orderTotal||25000});
     }
     if (functionName === 'ashtra_checkout_exception') return Response.json('recorded');
-    if (functionName === 'ashtra_pack_checkout') {
+    if (functionName === (liveMode ? 'ashtra_live_pack_checkout' : 'ashtra_pack_checkout')) {
       if (params.p_action === 'details') return Response.json({ quantity: db.units||10, total: 2500*(db.units||10),
         teacher:handle,school:'english',
         expires: now / 1000 + 3600, email: 'test@example.invalid' });
@@ -124,7 +126,7 @@ function createHarness({
   };
   return {
     db, stripe, refunded,
-    handler: createLessonCheckoutHandler({ stripe, env: configuredEnv, fetchImpl, now: () => now, syncCalendar, logger }),
+    handler: createLessonCheckoutHandler({ stripe, liveMode, env: configuredEnv, fetchImpl, now: () => now, syncCalendar, logger }),
     setSession(value) { session = value; },
     getSession() { return session; },
   };
@@ -555,4 +557,100 @@ test('private checkout only admits the approved learner and order during their w
   db.rehearsal=new Date(now-1000).toISOString();
   assert.deepEqual(await ready('learner'),{enabled:false});
   assert.equal((await post(handler,{action:'package',order:handle},undefined,'Bearer learner')).status,503);
+});
+
+test('live packages require separate secrets, active terms, ownership and a matching signed capture even after pausing',async()=>{
+  const config={...packageEnv,ASHTRA_STRIPE_LIVE_KEY:'sk_live_fixture',
+    ASHTRA_STRIPE_LIVE_SIGNING_SECRET:'whsec_liveFixture',ASHTRA_STRIPE_LIVE_PACKAGES_ENABLED:'true'};
+  const open=h=>post(h,{action:'package',order:handle},undefined,'Bearer learner');
+  for (const overrides of [{ASHTRA_STRIPE_LIVE_KEY:env.ASHTRA_STRIPE_TEST_KEY},
+    {ASHTRA_STRIPE_LIVE_SIGNING_SECRET:env.ASHTRA_STRIPE_TEST_SIGNING_SECRET},
+    {ASHTRA_STRIPE_LIVE_PACKAGES_ENABLED:undefined}]) {
+    const {handler,db}=createHarness({env:{...config,...overrides},liveMode:true});
+    db.approved=true;
+    assert.equal((await open(handler)).status,503);
+  }
+  const {handler,db,getSession,refunded}=createHarness({env:config,liveMode:true});
+  assert.equal((await open(handler)).status,503);
+  db.approved=true;
+  assert.equal((await post(handler,{action:'checkout',checkout_handle:handle})).status,503);
+  db.overrideMode=true;
+  assert.equal((await open(handler)).status,409);
+  db.overrideMode=false;
+  assert.equal((await open(handler)).status,200);
+  const session=getSession();
+  const grants=()=>db.calls.filter(([name,d])=>name==='ashtra_live_pack_checkout'&&d.p_action==='settle').length;
+  assert.equal(grants(),0);
+  session.status='complete'; session.payment_status='paid';
+  session.payment_intent={id:'pi_pack',livemode:true,currency:'usd',status:'succeeded',amount_received:25000,
+    metadata:session.metadata,latest_charge:{amount_captured:25000,paid:true,amount_refunded:0,currency:'usd',livemode:false}};
+  const notify=(live=true,signature='signature-fixture')=>handler(new Request('https://example.invalid?mode=live',{
+    method:'POST',headers:{'stripe-signature':signature},body:JSON.stringify({id:'evt_fixture',livemode:live,
+      type:'checkout.session.completed',data:{object:session}})}));
+  config.ASHTRA_STRIPE_LIVE_PACKAGES_ENABLED='false';
+  assert.equal((await notify(true,'invalid')).status,400);
+  assert.equal((await (await notify(false)).json()).result,'ignored');
+  assert.equal((await notify()).status,503);
+  assert.equal(grants(),0);
+  session.payment_intent.latest_charge.livemode=true;
+  assert.equal((await (await notify()).json()).result,'confirmed');
+  assert.equal(grants(),1);
+  assert.equal(refunded.length,0);
+  assert.ok(!db.calls.some(([name])=>name==='ashtra_pack_checkout'));
+});
+
+test('provider check reads a single ticket-bound purchase without replaying settlement or leaking provider data',async()=>{
+  const saved=[];
+  let claimed=false;
+  const ticket='a'.repeat(64);
+  const metadata={ashtra_product:'pack',ashtra_lesson_handle:handle};
+  const stripe={checkout:{sessions:{retrieve:async id=>({
+    id,livemode:false,amount_total:2500,currency:'usd',status:'complete',payment_status:'paid',
+    mode:'payment',client_reference_id:handle,metadata,payment_intent:{
+      amount_received:2500,livemode:false,metadata,currency:'usd',status:'succeeded',latest_charge:{
+        amount_captured:2500,amount_refunded:0,paid:true,livemode:false,currency:'usd',disputed:false}}})}}};
+  const handler=createLessonCheckoutHandler({stripe,env,fetchImpl:async(url,options)=>{
+    const args=JSON.parse(options.body);
+    if(url.pathname.endsWith('/ashtra_claim_purchase_check')){
+      assert.equal(args.p_test,true);
+      assert.match(args.p_digest,/^[0-9a-f]{64}$/);
+      assert.notEqual(args.p_digest,ticket);
+      if(claimed)return Response.json({});
+      claimed=true;
+      return Response.json({order:handle,attempt:handle,valid:true,session:'cs_test_order',amount:2500,booking:{lesson_id:handle}});
+    }
+    if(url.pathname.endsWith('/google-calendar')){
+      assert.equal(url.search,'?action=verify-event');
+      return Response.json({matched:true});
+    }
+    assert.ok(url.pathname.endsWith('/ashtra_finish_purchase_check'));
+    saved.push(args);
+    return Response.json(true);
+  }});
+  const run=headers=>handler(new Request('https://school.example/?audit=1',{method:'POST',headers:{
+    authorization:'Bearer audit_'+ticket,...headers}}));
+  assert.equal((await run({Origin:'https://ash-tra.com'})).status,403);
+  assert.equal((await run({authorization:'Bearer random'})).status,403);
+  assert.deepEqual(await (await run()).json(),{ok:true});
+  assert.equal((await run()).status,403);
+  assert.deepEqual(saved,[{p_attempt:handle,p_payment:'matched',p_calendar:'matched'}]);
+});
+
+test('restricted live keys work only with a separate live secret and approved sale',async()=>{
+  const config={...packageEnv, ASHTRA_STRIPE_LIVE_SIGNING_SECRET:'whsec_liveFixture', ASHTRA_STRIPE_LIVE_PACKAGES_ENABLED:'true'};
+  for (const key of ['rk_live_fixture','rk_test_fixture','rk_live_','pk_live_fixture','rk_live_bad key']) {
+    const {handler,db}=createHarness({env:{...config,ASHTRA_STRIPE_LIVE_KEY:key},liveMode:true});
+    const open=()=>post(handler,{action:'package',order:handle},undefined,'Bearer learner');
+    assert.equal((await open()).status,503);
+    db.approved=true;
+    assert.equal((await open()).status,key==='rk_live_fixture'?200:503);
+    assert.equal(db.calls.filter(([name])=>name==='stripe.create').length,key==='rk_live_fixture'?1:0);
+  }
+});
+
+test('provider errors, unrelated data and malformed lists cannot verify live checkout access',async()=>{
+  const {liveReadAccess}=await import('../../../supabase/functions/_shared/stripe-live.mjs');
+  for (const reply of [()=>{throw Error('offline')},()=>new Response(null,{status:403}),
+    ()=>Response.json({data:[]}),()=>Response.json({object:'list',data:[{customer:'fixture'}]})])
+    assert.equal(await liveReadAccess('rk_live_fixture',reply),false);
 });

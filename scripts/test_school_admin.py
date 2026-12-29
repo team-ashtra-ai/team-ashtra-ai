@@ -113,8 +113,18 @@ def dispatch(route):
     if url.path == "/auth/v1/logout":
         route.fulfill(status=204, headers=cors)
         return
+    if url.path == "/rest/v1/rpc/ashtra_purchase_check":
+        assert request.headers.get("authorization") == "Bearer synthetic-admin-token"
+        assert request.post_data_json["p_order"]==INVITE_MESSAGE_ID
+        route.fulfill(json={"state":"pending"} if request.post_data_json["p_refresh"] else {
+            "state":"done","payment":"matched","calendar":"matched","checked":"2027-01-18T10:01Z"
+        },headers=cors)
+        return
     if url.path == "/rest/v1/rpc/ashtra_school_desk":
-        route.fulfill(json={"role":"admin","lessons":[],"packages":[],"teachers":[
+        route.fulfill(json={"role":"admin","lessons":[],"packages":[{
+            "purchase":INVITE_MESSAGE_ID,"teacher":"Teacher","name":"Student","test":True,"quantity":1,
+            "currency":"USD","total":2500,"paid":"2027-01-18T10:00Z","balance":0,"reserved":1
+        }],"teachers":[
             {"id": TEACHER_ID, "name": "Synthetic Teacher", "assigned": any(k=="linked" for k,_ in calls)}
         ]},headers=cors)
         return
@@ -139,7 +149,7 @@ def dispatch(route):
     if url.path == "/functions/v1/send-approved-email":
         assert request.headers.get("authorization") == "Bearer synthetic-admin-token"
         if request.post_data_json == {"message_id": INVITE_MESSAGE_ID, "action": "delivery"}:
-            route.fulfill(json={"ok": True, "event": "delivered"}, headers=cors)
+            route.fulfill(json={"ok": True, "message_id": INVITE_MESSAGE_ID, "event": "delivered"}, headers=cors)
             return
         assert request.post_data_json == {"message_id": INVITE_MESSAGE_ID, "action": "send"}
         calls.append(("invite_delivery", copy_data(request.post_data_json)))
@@ -273,6 +283,15 @@ def run():
             page.get_by_role("button", name="Send private invitation").click()
         assert any(action == "teacher_invite" for action, _ in calls), calls
         assert any(action == "invite_delivery" for action, _ in calls), calls
+        page.locator("#admin-desk").get_by_role("button",name="Credits",exact=True).click()
+        page.get_by_text("Check payment and booking",exact=True).click()
+        page.get_by_text("Run check",exact=True).click()
+        page.get_by_text("Checking the payment",exact=False).wait_for()
+        page.get_by_text("Refresh result",exact=True).click()
+        page.get_by_text("Stripe · Verified / Google Calendar · Verified",exact=False).wait_for()
+        for width in WIDTHS:
+            page.set_viewport_size({"width":width,"height":960})
+            check_no_overflow(page,width)
         page.get_by_text("Reports", exact=True).click()
         page.get_by_text("Count recipients", exact=True).click()
         page.get_by_text("3 eligible addresses", exact=True).wait_for()

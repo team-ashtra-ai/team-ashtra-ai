@@ -1,7 +1,7 @@
+import { liveKeyConfigured, signingConfigured } from '../_shared/stripe-live.mjs';
 import { databaseHeaders } from '../_shared/credentials.mjs';
 const ORIGINS = new Set(['https://ash-tra.com', 'https://www.ash-tra.com']);
 const HANDLE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const SESSION = /^cs_test_[A-Za-z0-9]+$/;
 const EVENT = /^evt_[A-Za-z0-9]+$/;
 const MAX_BODY = 16_000;
 const MIN_SESSION_LIFETIME = 32 * 60 * 1000;
@@ -47,6 +47,7 @@ function safeFailureDetails(error) {
 
 export function createLessonCheckoutHandler({
   stripe,
+  liveMode = false,
   env,
   fetchImpl = fetch,
   now = () => Date.now(),
@@ -56,11 +57,15 @@ export function createLessonCheckoutHandler({
 }) {
   const endpoint = env?.SUPABASE_URL || '';
   const serviceKey = env?.ASHTRA_SUPABASE_SECRET_KEY || '';
-  const apiSecret = env?.ASHTRA_STRIPE_TEST_KEY || '';
-  const signingSecret = env?.ASHTRA_STRIPE_TEST_SIGNING_SECRET || '';
+  const SESSION = liveMode ? /^cs_live_[A-Za-z0-9]+$/ : /^cs_test_[A-Za-z0-9]+$/;
+  const packRpc = liveMode ? 'ashtra_live_pack_checkout' : 'ashtra_pack_checkout';
+  const apiSecret = (liveMode ? env?.ASHTRA_STRIPE_LIVE_KEY : env?.ASHTRA_STRIPE_TEST_KEY) || '';
+  const signingSecret = (liveMode ? env?.ASHTRA_STRIPE_LIVE_SIGNING_SECRET : env?.ASHTRA_STRIPE_TEST_SIGNING_SECRET) || '';
   const webhookConfigured = Boolean(
     stripe && endpoint.startsWith('https://') && serviceKey &&
-    apiSecret.startsWith('sk_test_') && signingSecret.startsWith('whsec_'),
+    (liveMode
+      ? liveKeyConfigured(apiSecret) && signingConfigured(signingSecret, env?.ASHTRA_STRIPE_TEST_SIGNING_SECRET)
+      : apiSecret.startsWith('sk_test_') && signingSecret.startsWith('whsec_')),
   );
   function gateActive(enabled, expiresAt) {
     const current = now();
@@ -114,7 +119,7 @@ export function createLessonCheckoutHandler({
 
   function validSession(session, handle, amount, expectedStatus) {
     return Boolean(
-      session && SESSION.test(session.id || '') && session.livemode === false &&
+      session && SESSION.test(session.id || '') && session.livemode === liveMode &&
       session.mode === 'payment' && session.status === expectedStatus &&
       session.client_reference_id === handle &&
       session.metadata?.ashtra_lesson_handle === handle &&
@@ -195,9 +200,9 @@ export function createLessonCheckoutHandler({
     });
     if (!owner.ok) return reply(owner.status===401?401:404, { ok:false }, origin);
     const state=await owner.json();
-    if (state?.order!==order || state.test!==true || state.state!=='pending')
+    if (state?.order!==order || state.test !== !liveMode || state.state!=='pending')
       return reply(409, { ok:false }, origin);
-    const purchase = await rpc('ashtra_pack_checkout', { p_action: 'details', p_order: order });
+    const purchase = await rpc(packRpc, { p_action: 'details', p_order: order });
     if (![1, 5, 10, 15, 20].includes(purchase.quantity) || !Number.isSafeInteger(purchase.total) ||
         purchase.total!==state.total || !HANDLE.test(purchase.teacher) || !['english','portuguese'].includes(purchase.school) ||
         purchase.total < 50 || !Number.isSafeInteger(purchase.expires) || purchase.expires * 1000 <= now() ||
@@ -223,11 +228,11 @@ export function createLessonCheckoutHandler({
           product_data: { name: 'ASH-TRA · ' + purchase.quantity + (purchase.quantity===1
             ? (language==='pt-BR'?' aula':' lesson') : (language==='pt-BR'?' aulas':' lessons')) },
         } }],
-      }, { idempotencyKey: 'ashtra-pack-v2/' + order });
+      }, { idempotencyKey: (liveMode ? 'ashtra-live-pack-v1/' : 'ashtra-pack-v2/') + order });
     if (!validSession(session, order, purchase.total, 'open') || session.metadata.ashtra_product !== 'pack' ||
         !session.url || new URL(session.url).origin !== 'https://checkout.stripe.com')
       return reply(409, { ok: false }, origin);
-    const bound = await rpc('ashtra_pack_checkout', { p_action: 'bind', p_order: order,
+    const bound = await rpc(packRpc, { p_action: 'bind', p_order: order,
       p_session: session.id, p_amount: purchase.total });
     if (bound !== 'bound') {
       try { await stripe.checkout.sessions.expire(session.id); } catch { /* already closed */ }
@@ -245,7 +250,7 @@ export function createLessonCheckoutHandler({
   }
 
   async function exception(event, session, kind, refunded = 0) {
-    const result = await rpc('ashtra_checkout_exception', {
+    const result = await rpc(liveMode ? 'ashtra_live_exception' : 'ashtra_checkout_exception', {
       p_event: event.id, p_session: session.id, p_kind: kind,
       p_amount: session.amount_total, p_refunded: refunded,
     });
@@ -263,7 +268,7 @@ export function createLessonCheckoutHandler({
     const charge = await stripe.charges.retrieve(id);
     const handle = charge?.metadata?.ashtra_lesson_handle;
     if (!HANDLE.test(handle || '')) return 'ignored';
-    if (charge.id !== id || charge.livemode !== false || !charge.paid || charge.currency !== 'usd' ||
+    if (charge.id !== id || charge.livemode !== liveMode || !charge.paid || charge.currency !== 'usd' ||
         !Number.isSafeInteger(charge.amount_captured) || !Number.isSafeInteger(charge.amount_refunded) ||
         charge.amount_refunded < 0 || charge.amount_refunded > charge.amount_captured ||
         !/^pi_[A-Za-z0-9]+$/.test(charge.payment_intent)) throw new Error('Unverified charge');
@@ -271,6 +276,7 @@ export function createLessonCheckoutHandler({
     const session = data?.[0];
     if (data?.length !== 1 || !validSession(session, handle, charge.amount_captured, 'complete') ||
         session.payment_intent !== charge.payment_intent) throw new Error('Unverified session');
+    if (liveMode && session.metadata.ashtra_product !== 'pack') return 'ignored';
     if (dispute && charge.disputed !== true) return 'ignored';
     if (!dispute && !charge.amount_refunded) throw new Error('Refund pending');
     const kind = dispute ? 'disputed' : charge.amount_refunded === charge.amount_captured ? 'refunded' : 'partial_refund';
@@ -278,7 +284,7 @@ export function createLessonCheckoutHandler({
   }
 
   async function receive(event) {
-    if (!event || event.livemode !== false || !EVENT.test(event.id || '')) return 'ignored';
+    if (!event || event.livemode !== liveMode || !EVENT.test(event.id || '')) return 'ignored';
     if (event.type === 'charge.refunded' || event.type === 'charge.dispute.created') return reviewCharge(event);
     const supported = new Set([
       'checkout.session.async_payment_failed',
@@ -300,8 +306,9 @@ export function createLessonCheckoutHandler({
         !validSession(session, handle, session.amount_total, session.status))
       throw new Error('Stripe session verification failed');
     const pack = session.metadata.ashtra_product === 'pack';
+    if (liveMode && !pack) return 'ignored';
     if (session.status === 'expired' && session.payment_status !== 'paid') {
-      if (pack) return rpc('ashtra_pack_checkout', { p_action:'expired', p_order:handle,
+      if (pack) return rpc(packRpc, { p_action:'expired', p_order:handle,
         p_session:session.id, p_event:event.id, p_amount:session.amount_total });
       const expired = await rpc('ashtra_expire_lesson_checkout', {
         p_checkout_handle: handle, p_stripe_session_id: session.id,
@@ -310,7 +317,7 @@ export function createLessonCheckoutHandler({
     }
     if (event.type === 'checkout.session.async_payment_failed' && session.payment_status === 'unpaid') {
       await exception(event, session, 'failed');
-      if (pack) return rpc('ashtra_pack_checkout', { p_action:'failed', p_order:handle,
+      if (pack) return rpc(packRpc, { p_action:'failed', p_order:handle,
         p_session:session.id, p_event:event.id, p_amount:session.amount_total });
       await rpc('ashtra_expire_lesson_checkout', {
         p_checkout_handle: handle, p_stripe_session_id: session.id,
@@ -325,7 +332,7 @@ export function createLessonCheckoutHandler({
     const charge = typeof intent?.latest_charge === 'object' ? intent.latest_charge : null;
     if (!intent || intent.status !== 'succeeded' || intent.amount_received !== session.amount_total ||
         intent.currency !== 'usd' || intent.metadata?.ashtra_lesson_handle !== handle ||
-        intent.livemode !== false || !charge || charge.disputed || charge.livemode !== false || !charge.paid || charge.currency !== 'usd' ||
+        intent.livemode !== liveMode || !charge || charge.disputed || charge.livemode !== liveMode || !charge.paid || charge.currency !== 'usd' ||
         charge.amount_captured !== session.amount_total)
       throw new Error('Stripe payment verification failed');
 
@@ -333,7 +340,7 @@ export function createLessonCheckoutHandler({
     if (charge.amount_refunded > 0) return 'already_refunded';
     if (charge.amount_refunded !== 0) throw new Error('Missing refund status');
     if (pack !== (intent.metadata.ashtra_product === 'pack')) throw new Error('Product mismatch');
-    const result = pack ? await rpc('ashtra_pack_checkout', {
+    const result = pack ? await rpc(packRpc, {
       p_action: 'settle', p_order: handle, p_event: event.id, p_session: session.id, p_amount: session.amount_total,
     }) : await rpc('ashtra_confirm_lesson_checkout', {
       p_checkout_handle: handle,
@@ -343,6 +350,7 @@ export function createLessonCheckoutHandler({
       p_currency: 'usd',
     });
     if (result === 'expired') {
+      if (liveMode) throw new Error('Live capture needs review');
       const refund = await stripe.refunds.create({
         payment_intent: intent.id,
         amount: session.amount_total,
@@ -359,7 +367,43 @@ export function createLessonCheckoutHandler({
     return 'confirmed';
   }
 
+  async function audit(request) {
+    const ticket=request.headers.get('Authorization')?.match(/^Bearer audit_([a-f0-9]{64})$/)?.[1];
+    if (request.headers.has('Origin') || !ticket || request.method!=='POST') return reply(403,{ok:false});
+    if (!webhookConfigured) return reply(503,{ok:false});
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ticket));
+    const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+    const q=await rpc('ashtra_claim_purchase_check',{p_digest:digest,p_test:!liveMode});
+    if (!HANDLE.test(q?.attempt) || !HANDLE.test(q.order) || !SESSION.test(q.session)) return reply(403,{ok:false});
+    let payment='unavailable', calendar=q.booking?'unavailable':'none';
+    try {
+      const session=await stripe.checkout.sessions.retrieve(q.session,{expand:['payment_intent.latest_charge']});
+      const intent=session?.payment_intent, charge=intent?.latest_charge;
+      payment=q.valid===true && session?.id===q.session && validSession(session,q.order,q.amount,'complete') &&
+        session.payment_status==='paid' && session.metadata.ashtra_product==='pack' &&
+        intent?.status==='succeeded' && intent.livemode===liveMode && intent.amount_received===q.amount &&
+        intent.currency==='usd' && intent.metadata?.ashtra_product==='pack' &&
+        intent.metadata.ashtra_lesson_handle===q.order && charge?.paid===true && charge.livemode===liveMode &&
+        charge.amount_captured===q.amount && charge.currency==='usd' && charge.amount_refunded===0 &&
+        charge.disputed===false ? 'matched':'review';
+    } catch { /* Keep unavailable separate from a returned mismatch. */ }
+    if (q.booking) {
+      try {
+        const event=await fetchImpl(new URL('/functions/v1/google-calendar?action=verify-event',endpoint),{
+          method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(18000),
+          headers:{...databaseHeaders(serviceKey),Authorization:'Bearer '+serviceKey},body:JSON.stringify(q.booking),
+        });
+        if (event.ok) calendar=(await event.json()).matched===true?'matched':'review';
+      } catch { /* The payment check still counts if Calendar is offline. */ }
+    }
+    const ok=await rpc('ashtra_finish_purchase_check',{p_attempt:q.attempt,p_payment:payment,p_calendar:calendar});
+    return reply(ok===true?200:409,{ok:ok===true});
+  }
+
   return async function handle(request) {
+    if (new URL(request.url).searchParams.get('audit')==='1') {
+      try { return await audit(request); } catch { return reply(503,{ok:false}); }
+    }
     const origin = request.headers.get('Origin') || '';
     const signature = request.headers.get('stripe-signature');
     if (signature) {
@@ -397,6 +441,14 @@ export function createLessonCheckoutHandler({
       } });
     if (request.method !== 'POST') return reply(405, { ok: false }, origin);
     const requestUrl = new URL(request.url);
+    if (liveMode) {
+      const enabled = Boolean(webhookConfigured && env.ASHTRA_BROWSER_KEY &&
+        env.ASHTRA_STRIPE_LIVE_PACKAGES_ENABLED === 'true' &&
+        await rpc('ashtra_sales_ready', {}).catch(() => false) === true);
+      if (requestUrl.searchParams.get('availability') === '1')
+        return reply(200, { enabled: enabled && requestUrl.searchParams.get('scope') === 'package', live: true }, origin);
+      if (!enabled) return reply(503, { configured: false }, origin);
+    }
     // Readiness responses expose no provider configuration or key details.
     if (requestUrl.searchParams.get('availability') === '1') {
       const scope = requestUrl.searchParams.get('scope');
@@ -420,7 +472,7 @@ export function createLessonCheckoutHandler({
       body = JSON.parse(raw);
     } catch { return reply(400, { ok: false }, origin); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(400, { ok: false }, origin);
-    const gateOpen = body.action === 'package'
+    const gateOpen = liveMode ? body.action === 'package' : body.action === 'package'
       ? testPackageCheckoutConfigured() || (typeof body.order === 'string' && await rehearsal(request,body.order))
       : publicCheckoutConfigured();
     if (!gateOpen) return reply(503, { configured: false }, origin);

@@ -13,6 +13,7 @@ test('lesson confirmation requires named approval and a non-test record', () => 
   assert.equal(canDeliverMessage({ ...approved, payload: { ...approved.payload, test_only: true } }), false);
   assert.equal(canDeliverMessage({ ...approved, template_key: 'package_renewal', payload: { test_only: false } }), true);
   assert.equal(canDeliverMessage({ ...approved, template_key: 'package_renewal', payload: { test_only: true } }), false);
+  assert.equal(canDeliverMessage({ ...approved, template_key: 'package_renewal', payload: {} }), false);
   assert.equal(canDeliverMessage({ ...approved, status: 'draft' }), false);
   assert.equal(canDeliverMessage({ ...approved, approved_by: '   ' }), false);
   assert.equal(canDeliverMessage({ ...approved, category: 'marketing' }), false);
@@ -144,4 +145,30 @@ test('scheduled notices use a single server-selected message and reject other ro
   assert.deepEqual(messages[0].to,[mail.recipient]);
   assert.equal(messages[0].bcc,undefined);
   assert.ok(messages[0].html.includes('href="https://ash-tra.com/campus/"'));
+});
+
+test('receipts and refunds must have explicit production provenance and transactional approval',()=>{
+  for (const template_key of ['package_payment','package_refund']) {
+    assert.equal(canDeliverMessage({...approved,template_key}),true);
+    for (const payload of [{},{test_only:true},{test_only:'false'}])
+      assert.equal(canDeliverMessage({...approved,template_key,payload}),false);
+    assert.equal(canDeliverMessage({...approved,template_key,status:'draft'}),false);
+  }
+});
+
+test('only a current live invitation or reminder can include a verified Meet link',async()=>{
+  const {meetForNotice}=await import('../../../supabase/functions/send-approved-email/policy.mjs');
+  const event={matched:true,meet:'https://meet.google.com/abc-defg-hij'};
+  const payload={kind:'invitation',audience:'learner',test_only:false,revision:2,school_lesson:'fixture'};
+  const check=(overrides,lookup)=>meetForNotice({...approved,payload:{...payload,...overrides}},lookup);
+  for(const kind of ['invitation','day','hour','ten','moved'])
+    for(const audience of ['teacher','learner'])
+      assert.ok((await check({kind,audience},async p=>p.revision===2&&p.include_meet?event:null)).includes(event.meet));
+  let reads=0;
+  for(const change of [{test_only:true},{kind:'cancelled'},{kind:'feedback'},{kind:'submission'}])
+    assert.equal(await check(change,async()=>{reads++;return event;}),'');
+  assert.equal(reads,0);
+  for(const result of [null,{...event,matched:false},{...event,meet:event.meet+'.example.org'}])
+    assert.equal(await check({},async()=>result),'');
+  assert.equal(await check({},async()=>{throw Error('pending')}),'');
 });

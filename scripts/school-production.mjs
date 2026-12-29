@@ -8,6 +8,7 @@ const api = 'https://girhytnjqizlklfpynkk.supabase.co';
 const publishableKey = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
 const calendar = api + '/functions/v1/google-calendar';
 const checks = [];
+const expectLive = process.argv.includes('--expect-live');
 const local = path => readFile(new URL('..' + path, import.meta.url), 'utf8');
 const hash = data => createHash('sha256').update(data).digest('hex');
 const requireCheck = (ok, message) => { if (!ok) throw new Error(message); };
@@ -112,6 +113,19 @@ check('Teacher-owned schedule policy', async () => {
   return 'Campus pages allow authenticated weekly-hours, learner-profile and progress RPCs';
 });
 
+check('Purchase checks require administration', async () => {
+  const response = await fetch(api + '/rest/v1/rpc/ashtra_purchase_check', {
+    method:'POST', credentials:'omit', redirect:'error', cache:'no-store',
+    headers:{ Origin:site, apikey:publishableKey,'Content-Type':'application/json' },
+    body:JSON.stringify({p_order:null,p_refresh:false}),signal:AbortSignal.timeout(12000),
+  });
+  requireCheck([401,403].includes(response.status),'anonymous purchase check not denied');
+  for (const path of ['/school-admin/','/pt-br/school-admin/']) {
+    const policy=(await probe(site + path)).headers.get('content-security-policy') || '';
+    requireCheck(policy.includes(api+'/rest/v1/rpc/ashtra_purchase_check'),'blocked check in '+path);
+  }
+  return 'EN/PT allow HQ checks and reject anonymous reads';
+});
 check('Administrator email settings', async () => {
   const response = await fetch(api + '/rest/v1/rpc/ashtra_notice_settings', {
     method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
@@ -177,6 +191,40 @@ check('Campus checkout preflight', async () => {
   requireCheck(response.ok && response.headers.get('access-control-allow-origin')===site &&
     headers.every(h=>allowed.includes(h)), 'Campus checkout headers blocked');
   return 'signed-in Campus request headers permitted';
+});
+check('Room activity and relay RPC access', async () => {
+  const call = (rpc, body) => fetch(api + '/rest/v1/rpc/' + rpc, {
+    method:'POST', credentials:'omit', redirect:'error', cache:'no-store',
+    headers:{Origin:site,apikey:publishableKey,'Content-Type':'application/json'},
+    body:JSON.stringify(body),signal:AbortSignal.timeout(12000),
+  });
+  const activity = await call('ashtra_room_activity',{p_lesson:null});
+  requireCheck([401,403].includes(activity.status),'anonymous room activity was not denied');
+  const relay = await call('ashtra_room_relay',{p_ticket:'invalid'});
+  requireCheck(relay.ok && Object.keys(await relay.json()).length === 0,'invalid relay ticket was not rejected');
+  for (const path of ['/campus/','/school-admin/','/pt-br/school-admin/']) {
+    const policy=(await probe(site+path)).headers.get('content-security-policy') || '';
+    requireCheck(policy.includes(api+'/rest/v1/rpc/ashtra_room_activity'),'room activity blocked in '+path);
+  }
+  return 'anonymous room activity denied; invalid relay ticket cannot mint credentials';
+});
+check('Classroom relay configuration and access',async()=>{
+  const presence=await fetch(site+'/api/class-relay',{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(9000)});
+  const denied=await fetch(site+'/api/class-relay',{method:'POST',headers:{Origin:site,'Content-Type':'application/json'},
+    body:'{}',redirect:'error',signal:AbortSignal.timeout(9000)});
+  requireCheck(denied.status===403, 'relay did not reject missing ticket');
+  return presence.status===204?'binding present, empty ticket rejected, media transport unverified':'REVIEW relay binding absent';
+});
+check('Live package sales', async () => {
+  const url = api + '/functions/v1/lesson-checkout?availability=1&scope=package&mode=live';
+  const state = await (await probe(url, 200, 'POST')).json();
+  requireCheck(state.live === true && typeof state.enabled === 'boolean','live mode could not be distinguished');
+  requireCheck(state.enabled === expectLive, expectLive ? 'live sales unexpectedly disabled' : 'UNAUTHORISED live sales enabled; close sales gate before continuing');
+  return expectLive ? 'enabled as explicitly expected; settlement requires a separate check' : 'live sales intentionally disabled';
+});
+check('Slot verification requires a signed-in account', async () => {
+  await probe(calendar + '?action=check-slot', 403, 'POST');
+  return 'anonymous request denied';
 });
 check('Sandbox checkout', async () => {
   const [publicResponse, campusResponse] = await Promise.all([

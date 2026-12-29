@@ -159,6 +159,12 @@ def main() -> None:
             page.wait_for_load_state("networkidle")
             assert page.locator('[data-lesson-selected] a[href^="mailto:"]').is_visible()
             assert page.locator("[data-lesson-selected] .planner").count()==0
+            preferred = page.locator('[data-lesson-selected] a[href^="/campus/?view=credits"]').get_attribute('href')
+            assert 'programme=ielts-preparation' in preferred and 'teacher=11111111-1111-4111-8111-111111111111' in preferred
+            assert 'start=' in preferred and page.locator('[data-lesson-selected] a[href="/portal/register/"]').is_visible()
+            for width in WIDTHS:
+                page.set_viewport_size({"width": width, "height": 1000})
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
             booking_url = page.url
             request_link = page.get_by_role('link', name="Request this time")
             assert request_link.is_visible()
@@ -277,12 +283,15 @@ def main() -> None:
             assert "Preparação para o IELTS" in page.locator("[data-lesson-programme]").inner_text()
             assert page.locator("h1").inner_text() == "Agende uma aula particular"
 
-            for path in ("/availability/", "/book/", "/pt-br/availability/", "/pt-br/book/",
+            for path in ("/pricing/", "/pt-br/pricing/", "/availability/", "/book/", "/pt-br/availability/", "/pt-br/book/",
                          "/english/ielts/", "/pt-br/english/ielts/", "/packages/", "/pt-br/packages/",
                          "/book/?school=portuguese", "/pt-br/book/?school=portuguese"):
                 page.goto(base + path, wait_until="networkidle")
                 if 'school=portuguese' in path:
                     page.locator("[data-lesson-results] a.destination").wait_for()
+                elif 'pricing/' in path:
+                    assert page.locator('main a[href*="view=credits"]').is_visible()
+                    assert page.locator('main a[href^="/portal/register/"]').is_visible()
                 elif 'packages/' in path:
                     assert '/campus/' in page.locator('main .actions .destination').first.get_attribute('href')
                 elif 'ielts/' not in path:

@@ -1,3 +1,4 @@
+import { liveKeyConfigured } from '../_shared/stripe-live.mjs';
 import { verificationConfigured } from '../_shared/turnstile.mjs';
 import { serviceKey } from "../_shared/credentials.mjs";
 import Stripe from "npm:stripe@23.4.0";
@@ -24,6 +25,9 @@ const env = {
   ASHTRA_STRIPE_TEST_BOOKING_EXPIRES_AT: Deno.env.get("ASHTRA_STRIPE_TEST_BOOKING_EXPIRES_AT"),
   ASHTRA_STRIPE_TEST_PACKAGE_ENABLED: Deno.env.get("ASHTRA_STRIPE_TEST_PACKAGE_ENABLED"),
   ASHTRA_STRIPE_TEST_PACKAGE_EXPIRES_AT: Deno.env.get("ASHTRA_STRIPE_TEST_PACKAGE_EXPIRES_AT"),
+  ASHTRA_STRIPE_LIVE_PACKAGES_ENABLED: Deno.env.get("ASHTRA_STRIPE_LIVE_PACKAGES_ENABLED"),
+  ASHTRA_STRIPE_LIVE_KEY: Deno.env.get("ASHTRA_STRIPE_LIVE_KEY"),
+  ASHTRA_STRIPE_LIVE_SIGNING_SECRET: Deno.env.get("ASHTRA_STRIPE_LIVE_SIGNING_SECRET"),
   ASHTRA_STRIPE_TEST_KEY: Deno.env.get("ASHTRA_STRIPE_TEST_KEY"),
   ASHTRA_STRIPE_TEST_SIGNING_SECRET: Deno.env.get("ASHTRA_STRIPE_TEST_SIGNING_SECRET"),
 };
@@ -56,9 +60,23 @@ async function syncCalendar(input: { checkout_handle: string }) {
   if (!response.ok) throw new Error('Calendar event sync failed');
 }
 
-Deno.serve(createLessonCheckoutHandler({
+const testCheckout = createLessonCheckoutHandler({
   stripe,
   env,
   cryptoProvider: Stripe.createSubtleCryptoProvider(),
   syncCalendar,
-}));
+});
+
+// Keep clients, webhook verification and database settlement separate even
+// while creation is paused. A disabled storefront still owes paid orders.
+const liveKey = env.ASHTRA_STRIPE_LIVE_KEY || "";
+const liveCheckout = createLessonCheckoutHandler({
+  liveMode: true,
+  stripe: liveKeyConfigured(liveKey) ? new Stripe(liveKey, {
+    httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 1, timeout: 12000,
+  }) : null,
+  env,
+  cryptoProvider: Stripe.createSubtleCryptoProvider(),
+});
+Deno.serve(request => new URL(request.url).searchParams.get("mode") === "live"
+  ? liveCheckout(request) : testCheckout(request));
