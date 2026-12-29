@@ -1666,6 +1666,27 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       if (!Object.keys(counts).length)
         content.append(paragraph(t('No records yet.', 'Ainda não há registros.')));
     }
+    if (data.calendarReview?.length) {
+      content.append(node('h3',t('Google Calendar · Review required','Google Agenda · Revisão necessária')),
+        paragraph(t('Check the current event in Google Calendar and restore the connection first. A retry can notify participants. The list shows up to 50 live lessons.',
+          'Confira o evento no Google Agenda e restabeleça a conexão antes de tentar novamente. A tentativa pode notificar os participantes. A lista mostra até 50 aulas reais.')));
+      for (const job of data.calendarReview) {
+        const action=job.operation==='cancel' ? t('Retry cancellation','Tentar cancelar novamente')
+          : job.operation==='sync' ? t('Retry calendar sync','Tentar sincronizar novamente') : '';
+        const detail=[job.school==='english'?t('English','Inglês'):t('Portuguese','Português'),
+          date(job.starts_at),zone,job.id].join(' · ');
+        content.append(stack(paragraph(detail),paragraph(t('Attempts · ','Tentativas · ')+job.attempts),
+          action ? btn(action,async ()=>{
+            if(!window.confirm(action+'? '+detail)) return;
+            const result=await rpc('retry_calendar',{id:job.id,revision:job.revision,operation:job.operation,confirmed:true});
+            if(result?.pending!==true) throw Error('Refresh');
+            await refresh();
+            status.textContent=t('Queued. Refresh to check the calendar result.',
+              'Na fila. Atualize para conferir o resultado na agenda.');
+          },true):paragraph(t('Check the past lesson manually. No invitation will be sent.',
+            'Confira a aula passada manualmente. Nenhum convite será enviado.'))));
+      }
+    }
     content.append(node('h3', t('Recent staff and account activity', 'Atividade recente')));
     for (const event of data.audit)
       content.append(
