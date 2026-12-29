@@ -305,6 +305,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     move: t('Lesson moved', 'Aula remarcada'),
     cancel: t('Lesson cancelled', 'Aula cancelada'),
     extend_package: t('Package validity extended', 'Validade do pacote prorrogada'),
+    request_withdrawal: t('Withdrawal request received', 'Pedido de arrependimento recebido'),
+    handle_withdrawal: t('Withdrawal case reviewed', 'Solicitação revisada'),
   };
   const choices = (keys) => keys.map((k) => [k, words[k] || k]);
   const closedTestRefund = item => item.test === true && item.testRefundClosed === true;
@@ -346,6 +348,32 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       () => printReceipt(item),
       true,
     );
+  function withdrawal(item) {
+    if (item.test !== false || !item.purchase) return null;
+    const pending = item.withdrawal && !item.withdrawal.handledAt;
+    const acknowledged = item.withdrawal?.requestedAt
+      ? paragraph(t('Withdrawal request received: ', 'Pedido de arrependimento recebido: ')+date(item.withdrawal.requestedAt)
+        + (pending ? t(' · Awaiting school review', ' · Aguardando análise da escola')
+          : t(' · Reviewed by the school', ' · Analisado pela escola'))) : null;
+    if (hq && data.role === 'admin') {
+      if (!pending) return acknowledged;
+      const note = field(t('Handling record (no card data)', 'Registro do atendimento (sem dados de cartão)'), 'note');
+      note.querySelector('textarea').minLength=5;
+      note.querySelector('textarea').maxLength=500;
+      return stack(acknowledged,disclosure(t('Record withdrawal handling', 'Registrar atendimento do arrependimento'),
+        paragraph(t('Only close this request after communicating the outcome and completing any required remedy. This action does not issue a refund.',
+          'Encerre somente após comunicar o resultado e cumprir a medida devida. Esta ação não realiza um reembolso.')),
+        form([note], t('Record completed handling', 'Registrar atendimento concluído'),
+          v=>save('handle_withdrawal',{id:item.withdrawal.id,note:v.note.trim()}))));
+    }
+    if (data.role !== 'learner' || pending) return acknowledged;
+    const key=uuid();
+    return stack(acknowledged,disclosure(t('Request withdrawal from this purchase', 'Solicitar arrependimento desta compra'),
+      paragraph(t('This sends your request to the School Office and records when it was received. No reason is required. The school will respond and handle any required refund; this does not itself charge or refund a payment.',
+        'Este pedido é encaminhado à secretaria e registra o horário do recebimento. Não é necessário informar o motivo. A escola responderá e tratará eventual reembolso devido; esta ação não cobra nem devolve valores.')),
+      btn(t('Submit withdrawal request', 'Enviar pedido de arrependimento'),
+        ()=>save('request_withdrawal',{id:item.purchase,key}))));
+  }
   function downloadContract(item) {
     return btn(t('Download accepted contract', 'Baixar contrato aceito'), async () => {
       const contract = await rpc('package_contract', {id:item.purchase});
@@ -1824,6 +1852,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             ),
             packageValidity(item),
             item.test === false && item.purchase ? downloadContract(item) : null,
+            withdrawal(item),
             item.paymentReview ? reviewTag(item) : receipt(item),
             hq && item.purchase ? checkPurchase(item) : null,
             !hq && typeof item.test === 'boolean' && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
