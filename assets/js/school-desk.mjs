@@ -1214,14 +1214,19 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     const dateText = paragraph(t('Valid until ', 'Válido até ') + expiry + ' · America/Sao_Paulo');
     const expiredText = expired ? paragraph(t('Package expired. Unused credits: ', 'Pacote vencido. Créditos não utilizados: ') +
       (Number.isSafeInteger(item.expiredCredits) ? item.expiredCredits : 0)) : null;
-    if (!hq || data.role !== 'admin' || !item.purchase || item.paymentReview) return stack(dateText, expiredText);
+    const days = Math.ceil((Date.parse(item.expiresAt)-Date.parse(data.now))/86400000);
+    const threshold = [1,7,30,90].find(value=>days<=value);
+    const reminder = !expired && threshold && item.balance>0
+      ? paragraph(t('Use your remaining credits before expiry. Days remaining: ',
+        'Use seus créditos restantes antes do vencimento. Dias restantes: ')+days) : null;
+    if (!hq || data.role !== 'admin' || !item.purchase || item.paymentReview) return stack(dateText, expiredText, reminder);
     const until = line(t('New expiry (São Paulo time)', 'Novo vencimento (horário de São Paulo)'), 'until', 'datetime-local');
     const reason = field(t('Reason for exception', 'Motivo da exceção'), 'reason');
     const reasonInput = reason.querySelector('textarea');
     reasonInput.minLength = 5;
     reasonInput.maxLength = 500;
     const key = uuid();
-    return stack(dateText, expiredText, disclosure(t('Extend package validity', 'Prorrogar validade do pacote'),
+    return stack(dateText, expiredText, reminder, disclosure(t('Extend package validity', 'Prorrogar validade do pacote'),
       paragraph(t('A documented exception. The original payment and accepted contract are unchanged.',
         'Exceção documentada. O pagamento e o contrato aceito não são alterados.')),
       form([until, reason], t('Record extension', 'Registrar prorrogação'),
