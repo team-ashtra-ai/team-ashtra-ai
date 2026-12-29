@@ -132,6 +132,14 @@ export function packageSlotFits(item, start) {
     proposed + 60 * 60 * 1000 <= expiry;
 }
 
+export function allocationMinor(amount) {
+  if (typeof amount!=='string' || !/^[0-9]{1,9}(?:[.,][0-9]{1,2})?$/.test(amount)) throw Error('Amount');
+  const [whole,fraction='']=amount.split(/[.,]/);
+  const minor=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+  if (minor<1) throw Error('Amount');
+  return minor;
+}
+
 export function deliveryOutcome(event) {
   if (['delivered','opened','clicked'].includes(event)) return 'delivered';
   if (['bounced','complained','failed','suppressed'].includes(event)) return 'attention';
@@ -1306,7 +1314,50 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         async v => save('extend_package', {id:item.purchase,key,until:v.until,reason:v.reason.trim()}))));
   }
   function packageLedger() {
-    const downloadFinance = orders => {
+    const kinds = [
+      ['payout',t('Payout allocation','Parcela do repasse')],
+      ['bank',t('Bank receipt allocation','Parcela do crédito bancário')],
+      ['refund',t('Refund','Reembolso')],['dispute',t('Dispute','Contestação')],
+      ['nfse','NFS-e'],['nfse_cancel',t('NFS-e cancellation','Cancelamento de NFS-e')],
+      ['adjustment',t('Correction','Correção')],
+    ];
+    function evidencePanel(o,page) {
+      if (o.test_only!==false || !o.paid_at || !Array.isArray(o.evidence)) return null;
+      const key=uuid();
+      const ref=line(t('Internal document reference','Referência interna do documento'),'reference');
+      const input=ref.querySelector('input');
+      input.maxLength=80;
+      input.pattern='[A-Za-z0-9][A-Za-z0-9._\\/\\-]{1,79}';
+      const amount=line(t('Amount allocated to this order','Valor atribuído a este pedido'),'amount','number');
+      Object.assign(amount.querySelector('input'),{min:'0.01',max:'999999999.99',step:'0.01'});
+      const kind=field(t('Document type','Tipo de documento'),'kind',kinds);
+      const currency=field(t('Currency','Moeda'),'currency',[['BRL','BRL'],['USD','USD']]);
+      kind.querySelector('select').onchange=e=>{
+        if(e.target.value.startsWith('nfse')) currency.querySelector('select').value='BRL';
+      };
+      const addRecord=form([kind,ref,line(t('Document date','Data do documento'),'effective','date'),currency,amount],
+        t('Record reference','Registrar referência'),async v=>{
+          const minor=allocationMinor(v.amount);
+          if(v.kind.startsWith('nfse') && v.currency!=='BRL'){
+            status.textContent=t('Use BRL for NFS-e.','Use BRL para NFS-e.'); return;
+          }
+          const label=kinds.find(([k])=>k===v.kind)[1];
+          if (!window.confirm([label,v.reference,v.effective,money(minor,v.currency),
+            t('Record this reference permanently?','Registrar esta referência permanentemente?')].join(' · '))) return;
+          const result=await rpc('record_order_evidence',{id:o.id,key,kind:v.kind,reference:v.reference,
+            effective:v.effective,currency:v.currency,minor,confirmed:true});
+          if(result?.recorded!==true) throw Error('Evidence');
+          await show(page);
+          status.textContent=t('Reference recorded. Payment and credits unchanged.',
+            'Referência registrada. Pagamento e créditos inalterados.');
+        });
+      return disclosure(t('Accounting references','Referências contábeis')+' · '+o.evidence.length,
+        paragraph(t('Record only the order share of a documented amount. Use an internal reference without personal or bank details. Corrections require a new reference. This does not move money, issue an invoice or verify settlement.',
+          'Registre apenas a parcela documentada deste pedido. Use uma referência interna sem dados pessoais ou bancários. Correções exigem uma nova referência. Este registro não movimenta dinheiro, não emite nota nem confirma a liquidação.')),
+        ...o.evidence.map(e=>paragraph([kinds.find(([k])=>k===e.kind)?.[1],e.reference,e.effective,
+          money(e.minor,e.currency)].join(' · '))),addRecord);
+    }
+    const downloadFinance = (orders,references=false) => {
       const columns=['order_id','mode','created_at','paid_at','presentment_currency','total_minor','refund_minor','review','disputed',
         'charge_id','balance_transaction_id','settlement_currency','original_gross_minor','original_fee_minor','original_net_minor',
         'exchange_rate','balance_status','available_on_utc','provider_checked_at','payout_status'];
@@ -1321,8 +1372,11 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           f.charge,f.balance_transaction,f.currency,f.gross,f.fee,f.net,f.exchange_rate,f.status,
           f.available_on?new Date(f.available_on*1000).toISOString():'',f.checked_at,'not_verified'];
       });
-      const url=URL.createObjectURL(new Blob([[columns,...rows].map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
-      const a=node('a'); a.href=url; a.download='ash-tra-finance-'+new Date().toISOString().slice(0,10)+'.csv';
+      const table=references ? [['order_id','kind','internal_reference','document_date','currency','allocated_minor','recorded_at'],
+        ...orders.filter(o=>o.test_only===false).flatMap(o=>(o.evidence || []).map(e=>
+          [o.id,e.kind,e.reference,e.effective,e.currency,e.minor,e.recorded]))] : [columns,...rows];
+      const url=URL.createObjectURL(new Blob([table.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+      const a=node('a'); a.href=url; a.download=(references?'ash-tra-references-':'ash-tra-finance-')+new Date().toISOString().slice(0,10)+'.csv';
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     };
     const list = stack();
@@ -1345,6 +1399,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         paragraph(t('Match the order ID to Stripe before adjusting credits. Balances include reservations and restorations. Bank payouts are separate.',
           'Confira o ID do pedido na Stripe antes de ajustar créditos. O saldo inclui reservas e devoluções de créditos. Os repasses bancários são separados.')),
         orders.length ? btn(t('Export this page (CSV)','Exportar esta página (CSV)'),()=>downloadFinance(orders),true) : null,
+        orders.some(o=>o.test_only===false && o.evidence?.length) ?
+          btn(t('Export references on this page (CSV)','Exportar referências desta página (CSV)'),()=>downloadFinance(orders,true),true) : null,
         paragraph(t('Settlement figures are for the original charge, not refund adjustments or a bank payout. Missing values mean unverified.',
           'Os valores da liquidação são da cobrança original, não dos ajustes de reembolso ou do repasse bancário. Campos vazios não foram verificados.')),
         ...orders.map(o=>stack(
@@ -1359,6 +1415,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             ' · '+t('FX: ','Câmbio: ')+(o.finance.exchange_rate ?? '—')+' · '+date(o.finance.checked_at)) :
             paragraph(t('Processor settlement not verified','Liquidação do processador não verificada')),
           o.paid_at ? checkPurchase({purchase:o.id}) : null,
+          evidencePanel(o,page),
           paragraph(t('Lessons ordered / credits granted / balance: ','Aulas pedidas / créditos concedidos / saldo: ')+
             [o.quantity,o.granted,o.balance].join(' / ')))),
         ...(!orders.length?[paragraph(t('No more orders.','Não há mais pedidos.'))]:[]),

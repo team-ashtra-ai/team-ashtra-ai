@@ -39,3 +39,9 @@ Minimal factual handoff to accountant: confirm municipal registration and applic
 
 ## Build verification
 Cloudflare canonical production deployment 9493c8c8-fa2c-4082-9341-8e9852675ecd at 1b14485b completed successfully (125 school tests passed, zero failed; 493 pages checked, 1,620 public files prepared). This deployment includes the finance code and tests; later bilingual supplier page and documentation changes are committed and queued. Actual authenticated UI, final supplier-page rollout, live signed payment and bank payout remain unverified.
+
+## Release 62 · Manual reconciliation
+
+In School Administration open Reconcile packages and expand Accounting references for a paid live order. Match the external record to the order before entering its internal reference, document date and allocated amount. Use only the order share of a combined payout or bank deposit. Use BRL for NFS-e. Keep documents and personal details outside Campus. Add a correction under a new reference if needed. Export references for each page and join to the finance CSV by order ID. Count the original charge only once. The payout status remains unverified by the system. These entries cannot issue a fiscal document, refund a charge, change credits or certify settlement.
+
+Migration 20261229181852 passed an isolated SQL branch test on temporary records covering admin denial, fiscal currency, sandbox rejection, replay and conflicting retries. Hosted read-back found zero evidence rows and no direct authenticated access. Actual bank reconciliation remains pending.
