@@ -1,5 +1,13 @@
 # ASH-TRA student lifecycle delivery register
 
+## Release 53 · 29 December 2026
+
+The reconnected **ASH-TRA school testing** account matched the hosted English test order, Stripe Checkout session, charge, metadata and payment event. This supersedes the earlier sandbox mismatch below. Two approved Stripe refunds succeeded for USD 5 and USD 20. Both charge.refunded events matched separate database rows, first USD 5 and then USD 25 cumulative. No live payment or refund occurred.
+
+Hosted migration `20261229115726` reconciles a fully refunded sandbox order automatically only with a matching grant, zero balance, no unresolved exception type and all reserved lessons outside the classroom window. The original payment stays frozen. A hosted read returned new sandbox eligibility for both teachers, with no change to live eligibility. All ten offers remain disabled. The five scheduled jobs last ran successfully. Delivered observations cover learner setup, teacher setup and welcome only.
+
+Release 52 deployed from `ba82aa5` and was verified on the live domain. Use School Administration for the administrator account. Still required are controlled learner and teacher sessions, a repeat checkout and Portuguese booking, calendar changes and reminder delivery, genuine classroom and coursework acceptance, dispute and payout validation, commercial terms and live activation.
+
 ## Release 51 · 29 December 2026
 
 **Commercial launch remains closed.** Hosted migration `20261229114505` added versioned answers, teacher responses, an administrator package ledger and ten disabled offers. The listed quantities match the existing 1/5/10/15/20 catalogue at USD 25 per lesson. Replace the draft terms reference with an approved version before activation. No recurring billing.
@@ -8,7 +16,7 @@
 | --- | --- |
 | 1–3 Discovery, programmes and selection | Cloudflare served release 50 before this change. Both active teachers have signed in since assignment, with four programmes and five weekly schedule rows each. Search acquisition remains unmeasured. |
 | 4–6 Registration, verification and onboarding | Earlier controlled signups verified. Hosted eligibility passed for both teachers with the same profiled learner. Fresh public signup and recovery still need device acceptance. |
-| 7–10 Offers, payment, verification and credits | One hosted sandbox order paid, one grant, one reservation, zero balance. The connected Stripe sandbox checkout does not match the stored session. Do not refund that unrelated charge. Reconnect the school testing sandbox and match the order before replay or refund testing. No live sale or payout proven. |
+| 7–10 Offers, payment, verification and credits | One hosted sandbox order paid, one grant, one reservation, zero balance. The initial account mismatch was resolved in release 53. No live sale or payout proven. |
 | 11–13 Availability, booking and calendar | Earlier free/busy reads for both schools. One confirmed English test booking with a synced job. Its window has ended. Still need Portuguese booking, move, cancel, restoration and reminder replacement through Campus. |
 | 14–15 Confirmation and reminders | Three hosted delivered observations. Welcome, booking, day, hour, ten-minute and feedback rules enabled. Payment, refund, submission and balance rules disabled. Verify each recipient and notice type before enabling further rules. |
 | 16–18 Classroom, attendance and feedback | Automated coverage only for media and teaching workflow. Run one teacher and learner on different networks with real devices, check relay, reconnect, sharing and closure. Record only actual participation. |

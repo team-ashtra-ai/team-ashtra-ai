@@ -1183,7 +1183,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           'Confira o ID do pedido na Stripe antes de ajustar créditos. O saldo inclui reservas e devoluções de créditos. Os repasses bancários são separados.')),
         ...orders.map(o=>stack(
           row(tag(o.test_only?testLabel:t('Live','Produção')),node('strong',state(o)),
-            o.review?tag(t('Review required','Revisão necessária')):null),
+            o.review?tag(t('Review required','Revisão necessária')):
+              o.reconciled && o.test_only ? tag(t('Test refund reconciled','Reembolso de teste conciliado')) : null),
           paragraph(date(o.created)+' · '+o.display_name+' · '+o.school),
           paragraph(t('Order ','Pedido ')+o.id),
           paragraph(money(o.total)+t(' · refunded ',' · reembolso ')+money(o.refunded)),

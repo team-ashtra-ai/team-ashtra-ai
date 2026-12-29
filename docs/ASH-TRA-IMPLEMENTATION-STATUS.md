@@ -4,6 +4,14 @@ Updated 29 December 2026. Use this file for operational handover. The Project 00
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
+## Release 53 · 29 December 2026
+
+The reconnected **ASH-TRA school testing** account matched the hosted English test order, Stripe Checkout session, charge, metadata and payment event. This supersedes the earlier sandbox mismatch below. Two approved Stripe refunds succeeded for USD 5 and USD 20. Both charge.refunded events matched separate database rows, first USD 5 and then USD 25 cumulative. No live payment or refund occurred.
+
+Hosted migration `20261229115726` reconciles a fully refunded sandbox order automatically only with a matching grant, zero balance, no unresolved exception type and all reserved lessons outside the classroom window. The original payment stays frozen. A hosted read returned new sandbox eligibility for both teachers, with no change to live eligibility. All ten offers remain disabled. The five scheduled jobs last ran successfully. Delivered observations cover learner setup, teacher setup and welcome only.
+
+Release 52 deployed from `ba82aa5` and was verified on the live domain. Use School Administration for the administrator account. Still required are controlled learner and teacher sessions, a repeat checkout and Portuguese booking, calendar changes and reminder delivery, genuine classroom and coursework acceptance, dispute and payout validation, commercial terms and live activation.
+
 ## Release 52 · Administrator access
 
 Release 51 deployed from `5997355` with 111 school tests. The public release and Campus language switch were verified. A successful administrator authentication without learner or teacher membership returned a generic Campus error. Release 52 checks the administrator role after a denied Campus load and links to the separate localised administration sign-in. It does not transfer credentials or grant Campus membership. Four isolated role/language cases passed. Authenticated browser acceptance remains open.

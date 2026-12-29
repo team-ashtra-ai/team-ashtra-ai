@@ -278,7 +278,9 @@ test('HQ distinguishes live key, read permission, webhook configuration and clos
   const host=fixture(t);
   const post=async (path,body)=>{
     if(body.p_action==='package_ledger') return {offers:[],orders:[{id:order,created:now,test_only:true,
-      total:2500,quantity:1,granted:1,balance:0,refunded:500,review:true}]};
+      total:2500,quantity:1,granted:1,balance:0,refunded:500,review:true},
+      {id:'returned',created:now,test_only:true,total:2500,quantity:1,granted:1,balance:0,
+        refunded:2500,review:false,reconciled:true}]};
     if(path.endsWith('school_desk'))return {role:'admin',now,lessons:[],packages:[]};
     if(path.endsWith('school_metrics'))return {schedules:[],delivery:[],subscriptions:{},lateJobs:0,unspent:0};
     if(path.endsWith('notice_settings'))return {rules:{},recent:[]};
@@ -290,6 +292,7 @@ test('HQ distinguishes live key, read permission, webhook configuration and clos
   await host.find('Reports').click();
   await host.find('Reconcile packages').click();
   assert.ok(host.find('Partial refund'));
+  assert.ok(host.find('Test refund reconciled'));
   assert.ok(host.find('Review required'));
   await host.find('Check provider settings').click();
   for(const label of ['Recognised','Unverified','Missing or shared','None verified','Sales switch'])
