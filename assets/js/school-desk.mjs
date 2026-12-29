@@ -346,6 +346,25 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       () => printReceipt(item),
       true,
     );
+  function downloadContract(item) {
+    return btn(t('Download accepted contract', 'Baixar contrato aceito'), async () => {
+      const contract = await rpc('package_contract', {id:item.purchase});
+      if (contract?.order_id !== item.purchase || !contract.version || !contract.accepted_at ||
+          typeof contract.terms_en !== 'string' || typeof contract.terms_pt_br !== 'string') throw Error('Invalid contract');
+      const body = [
+        'ASH-TRA — '+contract.version, t('Order: ', 'Pedido: ')+contract.order_id,
+        t('Accepted: ', 'Aceito: ')+new Date(contract.accepted_at).toISOString(),
+        t('Lessons: ', 'Aulas: ')+contract.quantity,
+        t('Total: ', 'Total: ')+money(contract.total_cents,contract.currency),
+        '', 'English', contract.terms_en, '', 'Português brasileiro', contract.terms_pt_br,
+      ].join('\n');
+      const url = URL.createObjectURL(new Blob([body], {type:'text/plain;charset=utf-8'}));
+      const a = node('a');
+      a.href=url; a.download='ash-tra-contract-'+item.purchase+'.txt';
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }, true);
+  }
   function checkPurchase(item) {
     const message=paragraph('');
     message.setAttribute('role','status');
@@ -751,7 +770,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           });
         }),
       );
-    if ((l.own || hq) && (l.test || l.pack) && !l.paymentReview && l.status==='confirmed' && Date.parse(l.start) > Date.parse(data.now) + (hq ? 0 : 86400000)) {
+    if ((l.own || hq) && (l.test || l.pack) && !l.paymentReview && l.status==='confirmed' && (hq ? Date.parse(l.start)>Date.parse(data.now) : Date.parse(l.start)>=Date.parse(data.now)+86400000)) {
       box.append(
         pickTime(l),
         disclosure(
@@ -763,6 +782,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           ),
         ),
       );
+    }
+    if (l.teaching && !hq && !l.own && l.test === false && l.pack && !l.paymentReview &&
+        l.status==='confirmed' && Date.parse(l.start)>Date.parse(data.now)) {
+      box.append(disclosure(t('Cancel as teacher', 'Cancelar como docente'),
+        paragraph(t('The learner receives their reserved credit back. The school records the cancellation.',
+          'O aluno recebe de volta o crédito reservado. A escola registra o cancelamento.')),
+        form([line(t('Reason','Motivo'),'reason')],t('Confirm cancellation','Confirmar cancelamento'),
+          v=>save('cancel',{id:l.id,revision:l.revision,reason:v.reason}))));
     }
     if ((l.teaching || hq) && l.status==='confirmed') {
       const activity=stack();
@@ -1791,6 +1818,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
                 t(' reserved', ' reservadas'),
             ),
             packageValidity(item),
+            item.test === false && item.purchase ? downloadContract(item) : null,
             item.paymentReview ? reviewTag(item) : receipt(item),
             hq && item.purchase ? checkPurchase(item) : null,
             !hq && typeof item.test === 'boolean' && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
