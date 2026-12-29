@@ -4,6 +4,10 @@ Updated 29 December 2026. Use this file for operational handover. The Project 00
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
+## Founder approval · 29 December 2026
+
+[Commercial and educational policies](COMMERCIAL-POLICY-20261229.md) approved for both schools. This supersedes earlier requests for founder policy decisions. Implementation, individual student acceptance, accounting verification and live activation are separate. Keep sales closed while the remaining launch checks are outstanding.
+
 ## Release 57 · 29 December 2026
 
 **Sales closed.** Release 56 (`4744c00`) passed 114 school tests. After a reproducible HTTP 503 on remembered sign-in, the Pages session and relay handlers now reject redirects explicitly. The production learner session survived two consecutive reloads, including the language switch. Sign-out followed by reload returned to sign-in. Both languages showed the refunded order and cancelled booking. The private file list was empty. Progress showed zero completed lessons and no invented milestones. Release 57 corrects Portuguese credit counts.
@@ -12,7 +16,7 @@ The current 23-stage student journey register is [ASH-TRA Student Lifecycle Back
 | --- | --- | --- |
 | 1–3 Discovery, courses, teachers | Bilingual production release, both teachers signed in after linking, four programmes per school, both catalogues visible | Acquisition and indexing measurement is optional for enrolment |
 | 4–6 Registration, email verification, onboarding | Controlled hosted verification, welcome delivery, learner profile, sign-in, session rotation and logout | Independent signup and recovery on a fresh device |
-| 7–10 Packages, payment, verification, credits | Same learner, two matched USD 25 sandbox purchases, signed events, one grant each. English partial and final refunds matched | Approve commercial terms before activation. Verify live signing, credit isolation and settlement |
+| 7–10 Packages, payment, verification, credits | Same learner, two matched USD 25 sandbox purchases, signed events, one grant each. English partial and final refunds matched | Record versioned acceptance before activation. Verify live signing, credit isolation and settlement |
 | 11–13 Availability, booking, calendar | English and Portuguese test bookings. Portuguese move and cancellation synced. One credit restored. No remaining test window | Live calendar write and invitation delivery |
 | 14–15 Confirmation and reminders | Delivered learner setup, teacher setup and welcome. Both sets of reminders cancelled after changes. Test notices withheld | Prove delivery for both recipients, reminders, payment, refund, homework and renewal. Four rules remain disabled |
 | 16 Classroom | Synthetic coverage and sandbox relay configuration only | Teacher and learner on different networks, real audio, video, sharing, reconnect, closure and relay. Extend relay scope only after verification |
