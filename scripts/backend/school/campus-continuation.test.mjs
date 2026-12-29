@@ -8,6 +8,9 @@ class Element {
   constructor(tag) {
     Object.assign(this,{tag,style:{setProperty(key,value){this[key]=value;}},children:[],dataset:{},value:'',textContent:'',isConnected:true});
   }
+  focus() { this.focused=true; }
+  get childElementCount() { return this.children.length; }
+  get classList() { return {add:(...names)=>{this.className=[this.className,...names].filter(Boolean).join(' ');}}; }
   append(...nodes) { this.children.push(...nodes); }
   add(option) { this.append(option); }
   replaceChildren(...nodes) { this.children=nodes; }
@@ -37,7 +40,7 @@ const lesson={status:'confirmed',id:order,teaching:true,start:'2026-12-28T16:00:
 function fixture(t, search='') {
   const host = new Element('main');
   const location={href:'https://ash-tra.com/campus/'+search,assign(url){this.redirect=url;}};
-  const globals={document:{body:host,createElement:tag=>new Element(tag),querySelector:()=>null},
+  const globals={document:{body:host,getElementById:()=>null,createElement:tag=>new Element(tag),querySelector:()=>null},
     window:{addEventListener(){},removeEventListener(){}},MutationObserver:class {observe(){} disconnect(){}},
     Option:class extends Element {constructor(label,value){super('option');this.textContent=label;this.value=value;}},
     location,history:{replaceState(state,_,url){this.state=state;location.href=String(url);}}};
@@ -313,7 +316,7 @@ for(const staff of [true,false]) test('optional email settings use the signed-in
   };
   await attachDesk(host,post,false);
   assert.deepEqual(calls,[]);
-  await host.find('Email preferences').click();
+  await host.find('Reminders').click();
   const label=staff?'Homework submitted':'Low credit balance';
   assert.equal(host.find('Turn on · '+(staff?'Low credit balance':'Homework submitted')),undefined);
   await host.find('Turn on · '+label).click();
@@ -410,4 +413,53 @@ test('Portuguese credit summary distinguishes restored balance from reservations
   await attachDesk(host,async()=>({role:'learner',now,lessons:[],packages:[item]}),true);
   assert.ok(host.find('Aulas compradas: 1 · Créditos disponíveis: 1 · Reservas: 0'));
   assert.ok(host.find('Agendar com crédito'));
+});
+
+test('an unavailable overview can be retried without signing in again', async t=>{
+  const host=fixture(t);
+  let attempts=0;
+  await attachDesk(host,async()=>{
+    if(!attempts++)throw Error('unavailable');
+    return {role:'learner',now,lessons:[],packages:[]};
+  },false);
+  assert.ok(host.find('Workspace unavailable'));
+  assert.equal(host.find('Credits'),undefined);
+  await host.find('Refresh').click();
+  assert.ok(host.find('My lessons'));
+  await host.find('Book a lesson').click();
+  assert.equal(host.dataset.section,'packages');
+  assert.ok(host.find('View lesson options'));
+  assert.equal(attempts,2);
+});
+test('a portal link opens progress and a failed profile request leaves lessons usable',async t=>{
+  const host=fixture(t);
+  location.pathname='/portal/progress/';
+  const calls=[];
+  await attachDesk(host,async path=>{
+    calls.push(path.split('/').pop());
+    if(path.endsWith('school_desk'))return {role:'learner',now,lessons:[],packages:[]};
+    if(path.endsWith('campus_progress'))return {role:'learner',students:[]};
+    throw Error('profile unavailable');
+  },true);
+  assert.equal(host.dataset.section,'progress');
+  assert.deepEqual(calls,['ashtra_school_desk','ashtra_campus_progress']);
+  await host.find('Perfil').click();
+  assert.ok(host.all().some(x=>x.textContent.startsWith('Não foi possível concluir')));
+  await host.find('Aulas').click();
+  assert.ok(host.find('Agendar aula'));
+  assert.equal(calls.length,3);
+});
+test('teacher review is a read until that teacher explicitly confirms hours',async t=>{
+  const host=fixture(t,'?view=credits');
+  const calls=[];
+  await attachDesk(host,async(path,body)=>{
+    if(path.endsWith('school_desk'))return {role:'staff',now,lessons:[],packages:[]};
+    calls.push(body.p_action);
+    return [];
+  },false);
+  assert.equal(host.dataset.section,'lessons');
+  assert.equal(host.find('Book a lesson'),undefined);
+  await host.find('Review and confirm hours').click();
+  assert.equal(host.dataset.section,'hours');
+  assert.deepEqual(calls,['list']);
 });

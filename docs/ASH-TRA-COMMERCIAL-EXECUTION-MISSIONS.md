@@ -1,5 +1,13 @@
 # ASH-TRA commercial execution missions
 
+## Release 66 · Private platform · 29 December 2026
+
+Campus, the 20 portal entries and ten transactional entry pages share the authenticated workspace and browser policy. Registration and recovery ask for email first. Learners can open credits, progress, learning goals and reminders directly. The diary highlights the next eligible lesson on the loaded page. Course records appear when there is an assigned record. Teachers can review hours from the diary. HQ links to operations, teacher records and the calendar. Classroom device checks precede joining. No change to the payment gates or provider configuration.
+
+Local checks covered 493 pages and 448 sitemap entries using the GitHub tree for missing media paths, bilingual intake, Pages output policy and 140 school tests. Synthetic checks do not establish provider delivery or real attendance. The local Chromium executable was unavailable. Recheck authenticated layouts at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px with the browser tests in scripts.
+
+Production aggregates before release showed one active linked teacher per school, zero current hours confirmations, zero live offers enabled, zero live orders, zero unfinished calendar jobs and zero rooms with both roles observed. The historical sandbox booking has no report. Do not infer attendance. Each teacher can review the current schedule at /campus/?view=hours and confirm it personally. Continue with the supervised exercise and external evidence listed below. Commercial enrolment remains closed.
+
 ## Release 65 and subsequent backend changes
 
 29 December 2026. This update supersedes the Release 61 engineering status. Commercial enrolment remains closed. The founder confirmed registered coverage for both schools. No CNPJ certificate or independent CNAE lookup is requested.

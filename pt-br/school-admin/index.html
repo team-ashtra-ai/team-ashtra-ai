@@ -38,9 +38,9 @@
       <section id="admin-desk" class="school-admin-desk" hidden aria-labelledby="desk-title">
         <div class="school-admin-desk-heading">
           <div>
-            <p class="school-admin-kicker">Operações privadas</p>
-            <h1 id="desk-title">Professores e disponibilidade</h1>
-            <p>Gerencie os registros reais de professores, programas, valores e horários de Brasília.</p>
+            <p class="school-admin-kicker">ASH-TRA HQ</p>
+            <h1 id="desk-title">Gestão da escola</h1>
+            <p>Gerencie aulas, pagamentos e acesso da equipe. As agendas usam o horário de Brasília.</p>
           </div>
           <div class="school-admin-actions">
             <button id="admin-add-teacher" type="button">Adicionar professor</button>
@@ -48,20 +48,25 @@
           </div>
         </div>
         <p id="admin-desk-notice" class="school-admin-notice" role="status" aria-live="polite"></p>
-        <section class="school-admin-editor" aria-labelledby="calendar-connection-title">
+        <nav class="admin-shortcuts" aria-label="Áreas da escola">
+          <a href="#school-workspace">Gestão</a>
+          <a href="#admin-calendar">Agenda</a>
+          <a href="#teacher-list">Professores</a>
+        </nav>
+        <div id="school-workspace" tabindex="-1"></div>
+        <section class="school-admin-editor" id="admin-calendar" tabindex="-1" aria-labelledby="calendar-connection-title">
           <div class="school-admin-editor-heading">
             <div><p class="school-admin-kicker">Integração de agenda</p><h2 id="calendar-connection-title">Google Calendar</h2><p id="calendar-connection-status" role="status">Verificando conexão…</p></div>
             <button id="calendar-connect" type="button">Conectar agenda</button>
           </div>
         </section>
-        <div id="school-workspace"></div>
-        <div id="teacher-list" class="school-admin-teacher-list" aria-live="polite"></div>
+        <div id="teacher-list" tabindex="-1" class="school-admin-teacher-list" aria-live="polite"></div>
 
         <section id="teacher-editor" class="school-admin-editor" hidden aria-labelledby="teacher-editor-title">
           <div class="school-admin-editor-heading">
             <div>
               <p class="school-admin-kicker">Cadastro do professor</p>
-              <h2 id="teacher-editor-title">Adicionar professor</h2>
+              <h2 id="teacher-editor-title" tabindex="-1">Adicionar professor</h2>
               <p>Publique somente após vincular uma conta de equipe verificada, o professor entrar no Campus após a vinculação e a disponibilidade real para as aulas ser confirmada.</p>
             </div>
             <button id="teacher-editor-close" class="school-admin-secondary" type="button">Fechar</button>

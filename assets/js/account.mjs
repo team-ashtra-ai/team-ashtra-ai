@@ -362,9 +362,11 @@ function showSetup(result,state) {
     } finally { busy=button.disabled=false; }
   };
 }
-export function mount() {
+export function mount(claim = false) {
   email.name='username';
   password.name='password';
+  password.parentElement.hidden = false;
+  byId(prefix + (admin ? 'sign-in' : 'enter')).hidden = false;
   toggle(password);
   const controls=document.createElement('div');
   controls.id='account-tools';
@@ -372,32 +374,66 @@ export function mount() {
     '<button type="button" id="recover-account"></button>'+
     (admin?'':'<button type="button" id="register-account"></button>');
   form.after(controls);
+  const entry = document.documentElement.dataset.entry;
+  const requestMode = !admin && !claim && ['register','reset','verify'].includes(entry);
+  const register = entry !== 'reset';
+  const primary = byId(register && !admin ? 'register-account' : 'recover-account');
+  let requesting = requestMode;
+  let back;
+  if (requestMode) {
+    back = document.createElement('button');
+    back.type = 'button';
+    controls.append(back);
+    back.onclick = () => {
+      requesting = false;
+      notice('');
+      labels();
+      (email.value ? password : email).focus();
+    };
+    form.addEventListener('submit', event => {
+      if (!requesting) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      primary.click();
+    }, true);
+  }
   function labels() {
     byId('device-label').textContent=translate('Remember me on this private device','Manter a sessão neste dispositivo pessoal');
     byId('recover-account').textContent=translate('Set or reset password','Criar ou redefinir senha');
-    if (!admin) {
-      displayPreference(selected);
-      if (document.documentElement.dataset.entry==='register')
-        byId('title').textContent=translate('Create your Campus account','Crie sua conta no Campus');
-      byId('register-account').textContent=translate('Register or resend verification','Cadastrar ou reenviar verificação');
-      byId('assist').textContent=translate('Use the latest link on this device. Never forward it.','Use o último link neste dispositivo. Não o encaminhe.');
-      if (['register','reset','verify'].includes(document.documentElement.dataset.entry))
-        byId('intro').textContent=document.documentElement.dataset.entry==='reset'?
-          translate('Enter your email and choose Set or reset password.','Digite seu e-mail e selecione Criar ou redefinir senha.'):
-          translate('Enter your email and choose Register or resend verification.','Digite seu e-mail e selecione Cadastrar ou reenviar verificação.');
-    }
+    if (admin) return;
+    displayPreference(selected);
+    byId('register-account').textContent=translate('Register or resend verification','Cadastrar ou reenviar verificação');
+    byId('assist').textContent=translate('Use the latest link on this device. Never forward it.','Use o último link neste dispositivo. Não o encaminhe.');
+    if (!requestMode) return;
+    form.querySelector('.account-field').hidden = password.disabled = requesting;
+    byId('enter').hidden = controls.querySelector('.account-check').hidden = requesting;
+    byId(register ? 'recover-account' : 'register-account').hidden = requesting;
+    back.hidden = !requesting;
+    back.textContent = translate('Back to sign in','Voltar para o login');
+    primary.classList.toggle('account-request', requesting);
+    byId('title').textContent = !requesting ? translate('Welcome back','Boas-vindas') :
+      register ? translate('Create your Campus account','Crie sua conta no Campus') :
+      translate('Reset your password','Redefina sua senha');
+    byId('intro').textContent = !requesting ? translate('Sign in with your email and password.','Entre com seu e-mail e senha.') :
+      register ? translate('Enter your email. Open the verification link in this browser to finish setting up your account.',
+        'Digite seu e-mail. Abra o link de confirmação neste navegador para concluir seu cadastro.') :
+      translate('Use the email on your account. Open the reset link in this browser.',
+        'Use o e-mail da sua conta. Abra o link de recuperação neste navegador.');
+    if (requesting) primary.textContent = register ? translate('Send verification email','Enviar e-mail de confirmação')
+      : translate('Send reset link','Enviar link de recuperação');
   }
   labels();
   document.addEventListener('campus-language',labels);
-  controls.onclick=async event=>{
+  controls.addEventListener('click',async event=>{
     const button=event.target.closest('button');
-    if (!button) return;
+    if (!button || button===back || !email.reportValidity()) return;
     const buttons=controls.querySelectorAll('button');
     buttons.forEach(b=>b.disabled=true);
+    notice(translate('Sending…','Enviando…'));
     try { await send(button.id==='register-account'); }
     catch { notice(translate('Email request failed. Wait a minute and retry.','Falha ao solicitar e-mail. Aguarde um minuto e tente novamente.')); }
     finally { buttons.forEach(b=>b.disabled=false); }
-  };
+  });
   const expired=()=>{
     if (!admin) {
       try {

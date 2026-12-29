@@ -35,7 +35,11 @@ function clearSession() {
   el('teacher-editor').hidden = true;
   el('school-workspace').replaceChildren();
   el('admin-login').reset();
-  el('teacher-list').replaceChildren();
+  el('session-warning')?.remove();
+  el('teacher-form').reset();
+  el('exception-form').reset();
+  for (const id of ['teacher-list','weekly-editor','exception-list','admin-desk-notice','calendar-connection-status'])
+    el(id).replaceChildren();
 }
 
 async function request(path, body, bearer = accessToken) {
@@ -377,11 +381,24 @@ async function signIn(restored) {
     el('admin-gate').hidden = true;
     el('admin-desk').hidden = false;
     await refreshCalendarStatus();
-    // A staged deployment may have the previous database revision.
     const active = requestEpoch;
-    import('./school-desk.mjs').then(({ attachDesk }) => {
-      if (active === requestEpoch) return attachDesk(el('school-workspace'),request,pt,true);
-    }).catch(() => {});
+    const host = el('school-workspace');
+    async function loadOperations() {
+      if (active !== requestEpoch || !accessToken) return;
+      host.textContent = text('Loading school operations…','Carregando a gestão da escola…');
+      try {
+        const {attachDesk} = await import('./school-desk.mjs');
+        if (active === requestEpoch) await attachDesk(host,request,pt,true);
+      } catch {
+        if (active !== requestEpoch) return;
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = text('Reload school operations','Recarregar gestão da escola');
+        retry.onclick = loadOperations;
+        host.replaceChildren(retry);
+      }
+    }
+    loadOperations();
     setNotice('', true);
   } catch {
     clearSession();
@@ -521,11 +538,7 @@ el('exception-form').addEventListener('submit', async (event) => {
   }
 });
 
-window.addEventListener('pagehide', () => {
-  requestEpoch++;
-  clearTimeout(expiryTimer);
-  accessToken = '';
-});
+window.addEventListener('pagehide', clearSession);
 
 el('admin-sign-in').disabled = true;
 const restored = await account.resume();

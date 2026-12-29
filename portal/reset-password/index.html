@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-public data-campus lang="en" data-entry="reset" data-brief="182">
+<html data-campus lang="en" data-entry="reset" data-brief="182">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,27 +7,25 @@
     <title>Recover your account · ASH-TRA Campus</title>
     <link rel="stylesheet" href="/assets/css/site.css">
     <script defer src="/assets/js/site.js"></script>
-    <link rel="preload" href="/partials/site/" as="fetch" crossorigin="anonymous">
     <link rel="preload" as="image" fetchpriority="high" imagesrcset="/assets/brand/illustrations/frames/lock-m.webp 224w, /assets/brand/illustrations/frames/lock.webp 496w" imagesizes="(max-width: 42rem) 75vw, 320px">
-    <meta name="description" content="Contact the school from your usual address for an identity check and recovery instructions. Never forward a password, access code or private recovery link.">
+    <meta name="description" content="Use the email on your account. Open the reset link in this browser.">
     <link rel="canonical" href="https://ash-tra.com/portal/reset-password/">
     <link rel="icon" href="/assets/brand/masthead.webp">
     <meta name="theme-color" content="#17141C">
   </head>
   <body id="top"><a href="#main" id="skip-campus">Skip to content</a>
-    <!-- Basic links stay available if the shared navigation cannot load. -->
-    <header class="site-fallback"><a href="/">ASH-TRA</a><a href="/sitemap/">Sitemap</a><button type="button" id="language" class="campus-language" lang="pt-BR">Português</button><button type="button" id="logout" hidden>Sign out</button>
+    <header><a href="/" class="campus-home"><img src="/assets/brand/masthead.webp" alt="" width="48" height="48">ASH-TRA</a><span>Campus</span><button type="button" id="language" class="campus-language" lang="pt-BR">Português</button><button type="button" id="logout" hidden>Sign out</button>
     </header>
     <!-- Page content -->
     <main id="main" tabindex="-1">
-      <section id="gate">
+      <section id="gate" aria-labelledby="title">
         <div>
           <p class="kicker" id="label">Students and staff</p>
           <h1 id="title">Recover your account</h1>
-          <p id="intro">Contact the school from your usual address for an identity check and recovery instructions. Never forward a password, access code or private recovery link.</p>
+          <p id="intro">Use the email on your account. Open the reset link in this browser.</p>
           <form id="login" method="post"><label><span>Email</span><input type="email" autocomplete="username" id="email" required></label>
-            <label><span id="pass">Password</span><input type="password" id="password" autocomplete="current-password" required></label>
-            <button type="submit" disabled id="enter">Sign in</button>
+            <label hidden><span id="pass">Password</span><input type="password" id="password" autocomplete="current-password" required></label>
+            <button type="submit" hidden disabled id="enter">Sign in</button>
           </form>
           <details>
             <summary id="lost">Need help signing in?</summary>
@@ -41,12 +39,14 @@
       </section>
       <p id="notice" role="status"></p>
       <section id="desk" hidden>
-        <div id="people"></div>
-        <nav id="tabs" aria-label="Campus"></nav>
-        <div id="view"></div>
+        <div id="school-workspace"></div>
+        <section id="course-office" aria-labelledby="office-title">
+          <h2 id="office-title">Course office</h2>
+          <div id="people"></div>
+          <nav id="tabs" aria-labelledby="office-title"></nav>
+          <div id="view" tabindex="-1"></div>
+        </section>
       </section>
     </main>
-    <footer class="site-fallback"><a href="/contact/">Contact</a><a href="/legal/privacy/">Privacy</a>
-    </footer>
   </body>
 </html>

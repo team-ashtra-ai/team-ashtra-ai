@@ -1,5 +1,7 @@
 # ASH-TRA launch mission roadmap
 
+**Release 66 · 29 December 2026.** [Private platform and outstanding commercial checks](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md#release-66--private-platform--29-december-2026). Shared Campus navigation, registration, teacher access to schedule confirmation, HQ shortcuts and classroom device flow updated. Both teachers still need to confirm their schedules. Live sales remain closed.
+
 **Release 65 · 29 December 2026.** [Current implementation evidence](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md#release-65-and-subsequent-backend-changes) supersedes the older status below. Live booking and bilingual registration summaries verified. Accounting references, reviewed calendar retries, per-teacher progress isolation, latest-answer review status, sender v59, restricted RPC entry points and scheduled controlled-offer closure deployed. Fourteen focused Node tests passed. Ten offers closed, no live payment or genuine teaching acceptance. See the execution register for the remaining release conditions.
 
 **Founder update, 29 December 2026.** Registered activities cover teaching in both schools. Independent CNAE verification and the CNPJ certificate upload are off the project checklist. No individual code has been verified. Simples Nacional and manual NFS-e issuance by the accountant remain in effect.

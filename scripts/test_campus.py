@@ -53,6 +53,7 @@ with sync_playwright() as w:
    p.set_viewport_size(dict(width=width,height=900))
    p.goto('https://ash-tra.com/campus/'+('?lang=pt' if width==390 else ''))
    p.fill('#email','test@example.invalid');p.fill('#password','synthetic');p.click('#enter')
+   p.locator('[data-view=office]').click()
    p.wait_for_selector('#view h2')
    if not role=='staff' and width==390:
     with p.expect_download() as download:

@@ -236,6 +236,7 @@ with sync_playwright() as pw:
         else:
             assert calls.index(('campus-access', 'activate')) < calls.index(('ashtra_school_desk', 'claim'))
             assert p.locator('input[type=file]').count() == 0
+            p.locator('[data-view=profile]').click()
             profile_panel = p.locator('#school-workspace details.sd-disclosure').filter(has_text='Learning profile')
             if not profile_panel.evaluate('(el) => el.open'):
                 profile_panel.locator('summary').click()
@@ -246,6 +247,8 @@ with sync_playwright() as pw:
             p.get_by_role('button', name='Save learning profile').click()
             p.locator('#school-workspace .sd-status').get_by_text('Learning profile saved.', exact=True).wait_for()
             assert profile['exam_goal'] == 'Academic IELTS next year'
+            p.locator('[data-view=lessons]').click()
+            p.get_by_text('Lesson materials', exact=True).click()
             p.get_by_text('Show files', exact=True).click()
             with p.expect_download() as saved:
                 p.get_by_text('Vocabulary · TXT', exact=True).click()

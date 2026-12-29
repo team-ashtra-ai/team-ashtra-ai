@@ -417,6 +417,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
     relayStatus.textContent = '';
     automaticRetries = 0;
     delete dialog.dataset.active;
+    delete dialog.dataset.preview;
     resetPeer();
     stop(stream);
     stream = null;
@@ -477,6 +478,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
         return;
       }
       stream = media;
+      dialog.dataset.preview = video ? 'video' : 'audio';
       local.srcObject = stream;
       join.disabled = false;
       say(video ? t('Ready to join. Check the preview and adjust your controls.',
@@ -684,14 +686,27 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
     : null;
   if (end) end.disabled = true;
   inactive();
-  const toolbar = row(preview, audioOnly, join, mic, camera, screen, play, button(t('Leave', 'Sair'), close), end);
+  const devices = row(preview, audioOnly);
+  devices.className = 'sd-row sd-devices';
+  const toolbar = row(join, mic, camera, screen, play, end);
+  toolbar.className = 'sd-row sd-controls';
+  const leave = button(t('Leave', 'Sair'), close);
+  leave.className = 'sd-secondary';
+  const heading = row(title, countdown, leave);
+  heading.className = 'sd-row sd-class-heading';
+  const welcome = el('p', t('Check your camera and microphone, or choose audio only.',
+    'Teste a câmera e o microfone ou escolha usar só o áudio.'), 'sd-device-help');
+  hint.className = 'sd-privacy';
+  screen.className = 'sd-share';
+  if (end) end.className = 'sd-end';
+  camera.className = 'sd-camera';
   const support = el('a', t('Need help? Contact the school', 'Precisa de ajuda? Fale com a escola'));
   support.href = 'mailto:ashtra.hq@gmail.com';
   add(
     dialog,
-    row(title, countdown),
+    heading,
     progress,
-    add(el('div', '', 'sd-stage'), add(el('section'), videos, toolbar, mediaStatus, relayStatus, hint, support), tools.panel),
+    add(el('div', '', 'sd-stage'), add(el('section'), welcome, devices, videos, toolbar, mediaStatus, relayStatus, hint, support), tools.panel),
   );
   document.body.append(dialog);
   dialog.oncancel = (e) => {

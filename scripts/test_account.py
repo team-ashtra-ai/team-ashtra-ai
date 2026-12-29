@@ -85,12 +85,19 @@ with sync_playwright() as w:
         for width in [320,390,768,1024,1440,1920,2560,3440]:
             page.set_viewport_size(dict(width=width,height=920))
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(start,width)
-        page.locator('.account-eye').click()
-        assert page.locator('[autocomplete=current-password]').get_attribute('type')=='text'
+        if 'portal/' in start:
+            assert not page.is_visible('.account-eye') and page.is_disabled('[autocomplete=current-password]')
+            assert not page.is_visible('#enter')
+        else:
+            page.locator('.account-eye').click()
+            assert page.locator('[autocomplete=current-password]').get_attribute('type')=='text'
         page.locator('input[autocomplete=username]').fill('example@example.invalid')
         registering='register' in start
         with page.expect_response('**/auth/v1/*'):
-            page.click('#register-account' if registering else '#recover-account')
+            if 'portal/' in start:
+                page.press('input[autocomplete=username]', 'Enter')
+            else:
+                page.click('#recover-account')
         page.goto(origin+target+'?code=synthetic')
         page.wait_for_selector('input[autocomplete=new-password]')
         assert 'code=' not in page.url

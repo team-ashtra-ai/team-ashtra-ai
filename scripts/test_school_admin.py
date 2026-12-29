@@ -233,7 +233,7 @@ def sign_in(page, language="en"):
                      "Calendar is not connected yet.", exact=True).wait_for()
     assert page.locator("#teacher-list .school-admin-teacher-card").count() >= 1
     if language == "pt":
-        assert page.locator("#desk-title").inner_text() == "Professores e disponibilidade"
+        assert page.locator("#desk-title").inner_text() == "Gestão da escola"
 
 
 def run():

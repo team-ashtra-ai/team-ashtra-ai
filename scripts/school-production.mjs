@@ -56,6 +56,8 @@ for (const [from, to] of [['/pt-br/campus/', '/campus/?lang=pt'], ['/portal/logi
 const pages = [
   ['/portal/register/', 'data-entry="register"', api + '/auth/v1/'],
   ['/portal/reset-password/', 'data-entry="reset"', api + '/auth/v1/'],
+  ...['/portal/progress/','/portal/settings/','/portal/payments/','/payment/success/'].map(path=>
+    [path, 'id="school-workspace"', api + '/rest/v1/rpc/ashtra_school_desk']),
   ['/campus/', 'id="login"', calendar],
   ['/campus/room/', 'data-lesson-room', api + '/rest/v1/rpc/ashtra_lesson_room'],
 ];
@@ -88,7 +90,12 @@ for (const [path, marker, endpoint] of pages) {
       requireCheck(connect.includes(api+'/rest/v1/rpc/ashtra_notice_settings') &&
         connect.includes(api+'/functions/v1/send-approved-email'), 'administrator email controls blocked');
     }
-    if (path.startsWith('/campus/')) {
+    if (html.includes('data-campus')) {
+      requireCheck(html.includes('id="school-workspace"') && !html.includes('site-fallback'), 'private workspace missing');
+      for (const name of ['school_desk','mail_preferences','campus_profile','campus_progress'])
+        requireCheck(connect.includes(api + '/rest/v1/rpc/ashtra_'+name),'blocked Campus service '+name);
+    }
+    if (path.startsWith('/campus/') || html.includes('data-campus')) {
       const media = result.headers.get('permissions-policy') || '';
       for (const device of ['camera','microphone','display-capture']) {
         requireCheck(media.includes(device + '=(self)') && !media.includes(device + '=()'), 'check ' + device);

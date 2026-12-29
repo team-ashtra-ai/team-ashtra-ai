@@ -154,21 +154,52 @@ export function verifiedReturn(order, id) {
   return order;
 }
 
-export async function attachDesk(host, post, pt, hq = false, fileRequest) {
+// Routes choose a view only within the server-confirmed role. Never carry an
+// order, lesson ID or personal data in navigation state.
+export function workspaceViews(role, hq, office) {
+  if (hq) return ['lessons', 'hours', 'staff', 'contacts', 'packages', 'operations', 'insights', 'email'];
+  const views = role === 'staff' ? ['lessons','hours','progress','settings']
+    : ['lessons','packages','progress','profile','settings'];
+  if (office) views.push('office');
+  return views;
+}
+export function workspaceStart(views, path, requested, previous, payment) {
+  if (payment && views.includes('packages')) return 'packages';
+  if (views.includes(previous)) return previous;
+  if (requested === 'credits' && views.includes('packages')) return 'packages';
+  if (views.includes(requested)) return requested;
+  if (/^\/(payment\/(success|failed)|checkout)\/?$/.test(path) && views.includes('packages')) return 'packages';
+  if (/^\/(application|submission|enrolment)\/confirmation\/?$/.test(path) && views.includes('office')) return 'office';
+  const portal = /^\/portal\/([a-z-]+)\/?$/.exec(path)?.[1];
+  const page = {
+    progress:'progress', payments:'packages', invoices:'packages', profile:'profile', settings:'settings',
+    courses:'office', schedule:'office', records:'office', attendance:'office', certificates:'office',
+    documents:'office', messages:'office', teachers:'office', assessments:'office', assignments:'office',
+  }[portal];
+  return views.includes(page) ? page : 'lessons';
+}
+export function upcomingOnPage(lessons, now) {
+  return lessons.filter(l => l.status === 'confirmed' && !l.outcome && !l.paymentReview &&
+    (!l.calendarState || l.calendarState === 'synced') && Date.parse(l.end) > Date.parse(now) &&
+    Number.isFinite(Date.parse(l.start)))
+    .sort((a,b) => Date.parse(a.start) - Date.parse(b.start))[0];
+}
+export async function attachDesk(host, post, pt, hq = false, fileRequest, previous) {
   const t = (en, br) => (pt ? br : en);
-  const root = disclosure(
-    hq
-      ? t('ASH-TRA HQ · School operations', 'ASH-TRA HQ · Gestão da escola')
-      : t('Lessons, feedback and credits', 'Aulas, feedback e créditos'),
-  );
-  root.className = 'sd-workspace';
-  // Keep existing Campus and teacher controls fully usable on the older schema.
+  const root = node('section', null, 'sd-workspace');
   root.hidden = true;
   host.replaceChildren(root);
   const title = node('h2'),
-    tabs = row(),
+    tabs = node('nav', null, 'sd-navigation'),
     content = stack(),
     status = node('p', null, 'sd-status');
+  title.id = 'sd-heading';
+  title.tabIndex = -1;
+  root.setAttribute('aria-labelledby', title.id);
+  tabs.setAttribute('aria-label', hq ? 'ASH-TRA HQ' : 'Campus');
+  content.classList.add('sd-content');
+  const office = !hq && document.getElementById('course-office');
+  const permitted = role => workspaceViews(role, hq, office && !office.hidden);
   status.setAttribute('role', 'status');
   const locale = pt ? 'pt-BR' : 'en-GB';
   let zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
@@ -183,7 +214,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
   let data,
     page = 0,
     busy = false,
-    view = hq && new URL(location.href).searchParams.get('view') === 'staff' ? 'staff' : 'lessons',
+    view = 'lessons',
     run = 0;
   const entry = new URL(location.href).searchParams;
   const creditsEntry = !hq && entry.get('view') === 'credits';
@@ -960,7 +991,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       box.append(offers(l));
     return box;
   }
-  function mailPreferences() {
+  async function mailPreferences() {
     const panel = stack();
     const labels = {
       day:t('24-hour reminder','Lembrete de 24 horas'),
@@ -996,7 +1027,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         panel.querySelectorAll('button')[keys.indexOf(kind)]?.focus?.();
       }
     }
-    panel.append(btn(t('Email preferences','Preferências de e-mail'),()=>load(),true));
+    await load();
     return panel;
   }
   async function learnerProfile() {
@@ -1013,7 +1044,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       });
       status.textContent = t('Learning profile saved.', 'Perfil de aprendizagem salvo.');
     }));
-    if (!profile.goals) section.open = true;
+    section.open = true;
     return section;
   }
   async function campusProgress() {
@@ -1196,6 +1227,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           await teacherHours();
         },
       ));
+      section.classList.add('sd-card','sd-hours');
       const coverage=teacher.coverage;
       if (coverage?.confirmedAt) {
         section.append(paragraph(t('Hours confirmed on ', 'Horários confirmados em ')+date(coverage.confirmedAt)+' · '+zone));
@@ -1203,7 +1235,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         const check=node('input');
         check.type='checkbox';
         check.required=true;
-        section.append(paragraph(coverage.programmes.map(key=>programmeLabel(key,locale)).join(' · ')),
+        section.append(node('h3',t('Confirm your teaching schedule','Confirme sua agenda de aulas')),
+          paragraph(coverage.programmes.map(key=>programmeLabel(key,locale)).join(' · ')),
           form([add(node('label',null,'account-check'),check,document.createTextNode(t(
             'I can teach these programmes during the weekly hours above. I will keep my hours current and notify the school of exceptions.',
             'Posso ministrar esses cursos nos horários semanais acima. Manterei os horários atualizados e avisarei a escola sobre exceções.')))],
@@ -1957,30 +1990,48 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       insights: t('Reports', 'Relatórios'),
       email: t('Email centre','Central de e-mails'),
     };
-    if (!hq) names.progress = t('Progress', 'Progresso');
-    title.textContent = hq
-      ? 'ASH-TRA HQ'
-      : data.role === 'staff'
-        ? t('Teaching diary', 'Agenda docente')
-        : t('My lessons', 'Minhas aulas');
+    names.progress = t('Progress', 'Progresso');
+    names.profile = t('Profile', 'Perfil');
+    names.settings = t('Reminders', 'Lembretes');
+    names.office = t('Course office', 'Secretaria');
+    const views = permitted(data.role);
+    if (!views.includes(view)) view = 'lessons';
+    host.dataset.section = view;
+    title.textContent = view === 'lessons'
+      ? hq ? t('Lesson overview', 'Visão geral das aulas')
+        : data.role === 'staff' ? t('Teaching diary', 'Agenda docente') : t('My lessons', 'Minhas aulas')
+      : ({
+          packages: hq ? t('Payments and credits','Pagamentos e créditos') : t('Credits and booking','Créditos e reservas'),
+          settings: t('Email preferences','Preferências de e-mail'),
+          profile: t('My learning goals','Meus objetivos'),
+          progress: t('Learning progress','Progresso de aprendizagem'),
+          office: t('Course records and support','Registros e suporte'),
+          hours: t('Teaching availability','Disponibilidade para aulas'),
+          insights: t('School reports','Relatórios da escola'),
+        }[view] || names[view]);
     tabs.replaceChildren();
-    for (const key of hq
-      ? Object.keys(names)
-      : data.role === 'staff'
-        ? ['lessons', 'hours', 'progress']
-        : ['lessons', 'packages', 'progress']) {
-      const b = btn(
-        names[key],
-        () => {
+    for (const key of views) {
+      const control = btn(names[key], async () => {
+        if (view !== key || (!content.childElementCount && key !== 'office')) {
           view = key;
-          return draw();
-        },
-        view !== key,
-      );
-      b.setAttribute('aria-pressed', String(view === key));
-      tabs.append(b);
+          await draw();
+        }
+        title.focus();
+      }, view !== key);
+      control.dataset.view = key;
+      control.setAttribute('aria-pressed', String(view === key));
+      tabs.append(control);
     }
     content.replaceChildren();
+    if (view === 'office') return;
+    if (view === 'profile') {
+      content.append(await learnerProfile());
+      return;
+    }
+    if (view === 'settings') {
+      content.append(await mailPreferences());
+      return;
+    }
     if (view === 'progress') return campusProgress();
     if (view === 'contacts') return contacts();
     if (view === 'hours') return teacherHours();
@@ -2014,8 +2065,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           typeof item.test === 'boolean' && !renewals.has(item.teacherId + '/' + item.test) &&
           group.every(p => (!p.paymentReview || (closedTestRefund(p) && p.balance === 0)) && Number.isSafeInteger(p.balance)) && balance <= 2;
         if (renew) renewals.add(item.teacherId + '/' + item.test);
-        content.append(
-          stack(
+        const creditCard = stack(
             node('h3', item.teacher),
             preferred && preferred.teacher===item.teacherId && Number.isFinite(preferred.start)
               ? paragraph(t('Preferred time · ','Horário preferido · ')+date(preferred.start)+' · '+zone+
@@ -2041,8 +2091,9 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             item.paymentReview ? reviewTag(item) : receipt(item),
             hq && item.purchase ? checkPurchase(item) : null,
             !hq && typeof item.test === 'boolean' && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
-          ),
-        );
+          );
+        creditCard.classList.add('sd-card','sd-credit');
+        content.append(creditCard);
       }
       if (!data.packages.length)
         content.append(paragraph(t('No prepaid lessons yet.', 'Ainda não há aulas pré-pagas.')));
@@ -2091,12 +2142,49 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       }
     }
     filterLessons(followFilter);
-    if (!data.lessons.length)
-      grid.append(paragraph(t('No lessons on this page.', 'Não há aulas nesta página.')));
-    if (!hq && data.role === 'learner') content.append(await learnerProfile());
+    const next = upcomingOnPage(data.lessons, data.now);
+    const spotlight = node('div', null, 'sd-spotlight');
+    const learner = !hq && data.role === 'learner';
+    if (next) {
+      const card = cards[data.lessons.indexOf(next)];
+      const when = node('time', date(next.start) + ' · ' + zone);
+      when.dateTime = new Date(next.start).toISOString();
+      add(spotlight,
+        stack(node('span', next.open ? t('Classroom open','Sala aberta') :
+          t('Next on this page','Próxima nesta página'), 'sd-eyebrow'),
+          node('h3', programmeLabel(next.subject, locale)), when,
+          paragraph(next.own ? next.teacher : next.name + ' · ' + next.teacher),
+          next.test ? tag(testLabel) : null),
+        btn(t('View lesson','Ver aula'), () => {
+          filterLessons('');
+          card.tabIndex = -1;
+          card.focus();
+          card.scrollIntoView({block:'start'});
+        }));
+    } else if (!data.lessons.length) {
+      add(spotlight, paragraph(page ? t('No lessons on this page.', 'Não há aulas nesta página.') :
+        learner ? t('Choose a teacher and lesson time to get started.', 'Escolha um docente e um horário para começar.') :
+          t('No lessons scheduled yet.', 'Nenhuma aula agendada ainda.')));
+    }
+    if (!hq && data.role === 'staff') {
+      spotlight.append(btn(t('Review and confirm hours','Revisar e confirmar horários'), async () => {
+        view = 'hours';
+        await draw();
+        title.focus();
+      }));
+    }
+    if (learner) {
+      const book = btn(t('Book a lesson', 'Agendar aula'), async () => {
+        view = 'packages';
+        await draw();
+        title.focus();
+      });
+      spotlight.append(book);
+    }
+    zoneField.classList.add('sd-zone');
     add(content,
-      zoneField,
-      !hq ? mailPreferences() : null,
+      spotlight.childElementCount ? spotlight : null,
+      data.lessons.length ? zoneField : null,
       keys.length ? filters : null,
       grid,
       pager(page, data.lessons.length === 80, (n) => {
@@ -2118,8 +2206,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       } else checkOrder=false;
     }
     if (!available() || id !== run) return;
-    if (!next?.lessons || !next?.packages) throw Error('Invalid response');
-    if (!data && creditsEntry && next.role==='learner') view='packages';
+    if (!Array.isArray(next?.lessons) || !Array.isArray(next.packages)) throw Error('Invalid response');
+    if (!data) view = workspaceStart(permitted(next.role), location.pathname, entry.get('view'), previous, returned);
     data = next;
     await draw();
     if (nextStep && available() && view === 'lessons') {
@@ -2134,11 +2222,16 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     }
     nextStep = null;
   }
-  add(root, row(title, btn(t('Refresh', 'Atualizar'), refresh, true)), tabs, status, content);
-  await refresh();
+  const head = add(node('div', null, 'sd-heading'), title, btn(t('Refresh', 'Atualizar'), refresh, true));
+  add(root, tabs, add(node('div', null, 'sd-pane'), head, status, content));
+  await task(refresh);
   if (available()) {
     root.hidden = false;
-    root.open = true;
+    if (!data) {
+      title.textContent = t('Workspace unavailable','Espaço indisponível');
+      status.textContent = t('Could not load your workspace. Use Refresh to try again.',
+        'Não foi possível carregar seu espaço. Clique em Atualizar para tentar novamente.');
+    }
     if ((hq && view === 'staff') || (creditsEntry && view === 'packages')) root.scrollIntoView({ block: 'start' });
   }
 }

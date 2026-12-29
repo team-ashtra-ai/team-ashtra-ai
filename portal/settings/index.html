@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/assets/css/site.css">
     <script defer src="/assets/js/site.js"></script>
     <link rel="preload" as="image" fetchpriority="high" imagesrcset="/assets/brand/illustrations/frames/lock-m.webp 224w, /assets/brand/illustrations/frames/lock.webp 496w" imagesizes="(max-width: 42rem) 75vw, 320px">
-    <meta name="description" content="Use private support to request changes to your account information. We may need to check your identity before updating the record.">
+    <meta name="description" content="Choose which reminders and lesson updates you receive by email. Contact the school for changes to your account details.">
     <link rel="canonical" href="https://ash-tra.com/portal/settings/">
     <link rel="icon" href="/assets/brand/masthead.webp">
     <meta name="theme-color" content="#17141C">
@@ -18,11 +18,11 @@
     </header>
     <!-- Page content -->
     <main id="main" tabindex="-1">
-      <section id="gate">
+      <section id="gate" aria-labelledby="title">
         <div>
           <p class="kicker" id="label">Students and staff</p>
           <h1 id="title">Account settings</h1>
-          <p id="intro">Use private support to request changes to your account information. We may need to check your identity before updating the record.</p>
+          <p id="intro">Choose which reminders and lesson updates you receive by email. Contact the school for changes to your account details.</p>
           <form id="login" method="post"><label><span>Email</span><input type="email" autocomplete="username" id="email" required></label>
             <label><span id="pass">Password</span><input type="password" id="password" autocomplete="current-password" required></label>
             <button type="submit" disabled id="enter">Sign in</button>
@@ -39,9 +39,13 @@
       </section>
       <p id="notice" role="status"></p>
       <section id="desk" hidden>
-        <div id="people"></div>
-        <nav id="tabs" aria-label="Campus"></nav>
-        <div id="view"></div>
+        <div id="school-workspace"></div>
+        <section id="course-office" aria-labelledby="office-title">
+          <h2 id="office-title">Course office</h2>
+          <div id="people"></div>
+          <nav id="tabs" aria-labelledby="office-title"></nav>
+          <div id="view" tabindex="-1"></div>
+        </section>
       </section>
     </main>
   </body>

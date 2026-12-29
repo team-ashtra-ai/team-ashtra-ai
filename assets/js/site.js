@@ -72,11 +72,11 @@
   if (campus || isPublic) {
     const seen = new WeakSet();
     const touched = new WeakSet();
-    const br = root.lang.toLowerCase().startsWith('pt');
-    const copy = br
-      ? { valid: 'Tudo certo.', required: 'Preencha este campo.', bad: 'Confira este campo.' }
-      : { valid: 'Looks good.', required: 'Please complete this field.', bad: 'Check this field.' };
     const messageFor = (field) => {
+      const br = root.lang.toLowerCase().startsWith('pt');
+      const copy = br
+        ? { required: 'Preencha este campo.', bad: 'Confira este campo.' }
+        : { required: 'Please complete this field.', bad: 'Check this field.' };
       const v = field.validity;
       if (v.valueMissing) return copy.required;
       if (v.typeMismatch) return br ? 'Informe um endereço de e-mail válido.' : 'Enter a valid email address.';
@@ -109,7 +109,7 @@
       field.setAttribute('aria-invalid', String(!valid));
       field.classList.toggle('is-valid', valid && value);
       note.dataset.state = valid ? (value ? 'valid' : '') : 'invalid';
-      note.textContent = valid ? (value ? copy.valid : '') : messageFor(field);
+      note.textContent = valid ? (value && !campus ? (portuguese ? 'Tudo certo.' : 'Looks good.') : '') : messageFor(field);
     };
     const setup = (form) => {
       if (seen.has(form) || form.matches('#login, .account-setup, #study-request')) return;
@@ -235,17 +235,8 @@
           .then((r) => r.json())
           .catch(() => null)
       : null;
-  const shellReady = campus && isPublic
-    ? local('/partials/site/').then((r) => r.text()).catch(() => null)
-    : null;
-  // Optional translations never hold up page content or independent controls.
   let labels = null;
-  labelsReady?.then((data) => {
-    labels = data;
-    const head = document.querySelector('.at-head');
-    const foot = document.querySelector('.at-foot');
-    if (campus && portuguese && head && foot) bilingual([head, foot])(true);
-  });
+  labelsReady?.then(data => { labels = data; });
 
   // Keep the original strings so that changing language never resets a session or draft.
   function bilingual(nodes) {
@@ -287,28 +278,7 @@
     return (pt) => changes.forEach((change) => change(pt));
   }
 
-  function installCampusNavigation(markup) {
-    if (!markup) return false;
-    const template = document.createElement('template');
-    template.innerHTML = markup;
-    const header = template.content.querySelector('header.at-head');
-    const footer = template.content.querySelector('footer.at-foot');
-    const picker = header?.querySelector('.read-language');
-    const account = header?.querySelector('.at-account>div');
-    const previous = document.querySelector('header.site-fallback');
-    const bottom = document.querySelector('footer.site-fallback');
-    const language = previous?.querySelector('#language');
-    const logout = previous?.querySelector('#logout');
-    if (!header || !footer || !picker || !account || !language || !logout || !bottom) return false;
-    picker.replaceWith(language);
-    account.append(logout);
-    previous.replaceWith(header);
-    bottom.replaceWith(footer);
-    if (portuguese && labels) bilingual([header, footer])(true);
-    return true;
-  }
-  if (campus && isPublic) shellReady.then((markup) => installCampusNavigation(markup) && initNavigation());
-  else if (isPublic) initNavigation();
+  if (isPublic && !campus) initNavigation();
   if (campus) runCampus(await import('/assets/js/account.mjs'));
   if (!isPublic) return;
 
@@ -2224,11 +2194,12 @@
           : 'schedule';
     function translate() {
       document.documentElement.lang = pt ? 'pt-BR' : 'en';
+      if (el('office-title')) el('office-title').textContent = t('Course office', 'Secretaria');
       el('skip-campus').textContent = t('Skip to content', 'Ir para o conteúdo');
       const copy = {
         label: ['Students and staff', 'Alunos e equipe'],
         title: ['Welcome back', 'Boas-vindas'],
-        intro: ['Sign in or use your email to create an account.', 'Entre ou use seu e-mail para criar uma conta.'],
+        intro: ['Sign in to see your lessons, book a time or check your progress.', 'Entre para ver suas aulas, agendar um horário ou conferir seu progresso.'],
         pass: ['Password', 'Senha'],
         enter: ['Sign in', 'Entrar'],
         logout: ['Sign out', 'Sair'],
@@ -2322,7 +2293,25 @@
           ),
         ],
       ]);
+      const portalTitles = {
+        lessons:'Minhas aulas', progress:'Meu progresso', profile:'Meu perfil', settings:'Preferências',
+        payments:'Pagamentos', invoices:'Comprovantes', attendance:'Frequência', assignments:'Atividades',
+        assessments:'Avaliações', certificates:'Certificados', documents:'Documentos', courses:'Cursos',
+        teachers:'Professores', materials:'Materiais das aulas', schedule:'Minha agenda', messages:'Mensagens',
+      };
+      const route = location.pathname.split('/')[2];
+      if (pt && location.pathname.startsWith('/portal/') && Object.hasOwn(portalTitles, route))
+        el('title').textContent = portalTitles[route];
       if (notices.has(requestedView)) el('intro').textContent = notices.get(requestedView);
+      if (pt && location.pathname.startsWith('/portal/')) {
+        const intros = {
+          progress:'Veja suas aulas concluídas, metas, tarefas e comentários do professor.',
+          profile:'Atualize seu nível, seus objetivos e o idioma de preferência.',
+          settings:'Escolha quais lembretes e avisos deseja receber por e-mail.',
+          materials:'Abra uma aula para consultar os materiais compartilhados pelo professor.',
+        };
+        if (Object.hasOwn(intros,route)) el('intro').textContent = intros[route];
+      }
       const checkout = new URLSearchParams(location.search);
       if (!entry && checkout.has('order') && ['returned','cancelled'].includes(checkout.get('pack'))) {
         el('intro').textContent = checkout.get('pack') === 'returned'
@@ -2335,7 +2324,7 @@
         el('title').textContent = entryText.title;
         el('intro').textContent = entryText.intro;
       }
-      if (['register', 'reset', 'verify', 'subscription', 'unsubscribe'].includes(requestedView))
+      if (['subscription', 'unsubscribe'].includes(requestedView))
         el('lost').parentElement.open = true;
       const home = document.querySelector('header .at-logo, header .campus-home');
       if (home) home.href = pt ? '/pt-br/' : '/';
@@ -2348,6 +2337,9 @@
       record = roster = null;
       for (const id of ['people', 'tabs', 'view', 'school-workspace']) el(id)?.replaceChildren();
       el('desk').hidden = el('logout').hidden = true;
+      if (el('school-workspace')) delete el('school-workspace').dataset.section;
+      el('session-warning')?.remove();
+      el('gate').firstElementChild.append(el('notice'));
       const mast = el('campus-identity');
       if (mast) mast.remove();
       el('gate').hidden = false;
@@ -2406,13 +2398,13 @@
       el('tabs').replaceChildren();
       el('view').replaceChildren();
       if (!id) {
-        say(t('No assigned cases.', 'Nenhum caso atribuído.'));
+        say('');
         return;
       }
       const data = await rpc('read', id);
       if (id !== caseId) return;
       record = data;
-      tab = record.staff ? 'case' : initialPane();
+      tab = record.staff && !['tasks','records','schedule','help'].includes(requestedView) ? 'case' : initialPane();
       say('');
       render();
     }
@@ -2427,6 +2419,8 @@
       select.onchange = () => openCase(select.value).catch(failure);
       label.append(select);
       el('people').replaceChildren(label);
+      el('people').hidden = roster.people.length < 2;
+      if (el('course-office')) el('course-office').hidden = !roster.people.length;
     }
     async function refresh() {
       const id = caseId;
@@ -2454,10 +2448,22 @@
       const active = epoch, language = pt;
       const host = el('school-workspace');
       if (!host || !token) return;
-      host.replaceChildren();
+      const previous = host.dataset.section;
+      const loading = document.createElement('p');
+      loading.setAttribute('role', 'status');
+      loading.textContent = t('Loading your workspace…', 'Carregando seu espaço…');
+      host.replaceChildren(loading);
       import('/assets/js/school-desk.mjs').then(({ attachDesk }) => {
-        if (active === epoch && language === pt) return attachDesk(host, post, pt, false, materialFile);
-      }).catch(() => {});
+        if (active === epoch && language === pt) return attachDesk(host, post, pt, false, materialFile, previous);
+      }).catch(() => {
+        if (active !== epoch || language !== pt) return;
+        loading.textContent = t('Your lessons could not be loaded. ', 'Não foi possível carregar suas aulas. ');
+        const retry = document.createElement('button');
+        retry.textContent = t('Try again', 'Tentar novamente');
+        retry.onclick = loadSchoolDesk;
+        loading.append(retry);
+        host.replaceChildren(loading);
+      });
     }
     // Refresh only for an active lesson. Remembered and in-memory sessions
     // must not compete to rotate the same single-use refresh token.
@@ -2546,6 +2552,7 @@
         if (active !== epoch) return;
         keepSession(remembered ? {access_token:token, expires_in:session.expires_in} : session, remembered);
         el('login').reset();
+        el('desk').before(el('notice'));
         loadSchoolDesk();
         el('gate').hidden = true;
         el('logout').hidden = el('desk').hidden = false;
@@ -3180,7 +3187,8 @@
       }
     };
     translate();
-    account.mount();
+    el('gate').firstElementChild.append(el('notice'));
+    account.mount(Boolean(claim));
     if (claim) el('enter').disabled = false;
     else account.resume().then(session => {
       if (session) signIn(session);
@@ -3239,7 +3247,7 @@
       };
       const panel = document.createElement('details');
       const title = document.createElement('summary');
-      title.textContent = 'ASH-TRA · Student directory';
+      title.textContent = t('Campus directory', 'Diretório do Campus');
       panel.append(title);
       for (const [name, entries] of Object.entries(groups)) {
         const section = document.createElement('details');
@@ -3252,9 +3260,23 @@
           a.href = url;
           if (pane)
             a.onclick = (event) => {
-              if (!token || !record || event.metaKey || event.ctrlKey || event.shiftKey) return;
+              if (!token || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               panel.open = false;
+              const host = el('school-workspace');
+              const section = {
+                Dashboard:'lessons', Lessons:'lessons', Progress:'progress', Profile:'profile',
+                Settings:'settings', Payments:'packages', Invoices:'packages', Materials:'lessons',
+              }[label];
+              const destination = host?.querySelector('[data-view="' + (section || 'office') + '"]');
+              if (destination) destination.click();
+              if (destination && section) return;
+              if (!record) {
+                say(t('No course record is linked yet. Contact the school for help.',
+                  'Ainda não há um curso vinculado. Fale com a escola para obter ajuda.'));
+                el('notice').scrollIntoView({block:'center'});
+                return;
+              }
               tab = pane;
               render();
               el('view').focus();
@@ -3275,15 +3297,18 @@
         }
         panel.append(section);
       }
+      panel.className = 'campus-directory';
       el('desk').prepend(panel);
 
-      const applyLanguage = bilingual([
-        document.querySelector('header.at'),
-        document.querySelector('footer.at'),
-        panel,
-      ]);
-      document.addEventListener('campus-language', () => applyLanguage(pt));
-      applyLanguage(pt);
+      labelsReady.then(() => {
+        const applyLanguage = bilingual([panel]);
+        const update = () => {
+          applyLanguage(pt);
+          title.textContent = t('Campus directory', 'Diretório do Campus');
+        };
+        document.addEventListener('campus-language', update);
+        update();
+      });
     })();
   }
 
