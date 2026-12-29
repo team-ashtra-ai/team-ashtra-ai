@@ -1,8 +1,13 @@
 # ASH-TRA student lifecycle delivery register
 
+## Commercial continuation · 29 December 2026
+
+See [Commercial execution missions](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md) for the seven executable goals and founder's conditional authorisation. Hosted configuration was inspected and corrected: all ten disabled live offers now reference `school-20261229` (previously `draft-20261229`), at USD 25 per lesson, with the five approved quantities for each school. Read-back verified all ten approved references, zero enabled offers and zero live orders. Actual terms acceptance and policy snapshot, real participant and provider acceptance, accounting/legal findings and settlement still require evidence. The existing live order RPC explicitly requires acceptance and stores its timestamp and version. No sale was opened or payment initiated.
+
+
 ## Release 59 · 29 December 2026
 
-Campus registration now requires an explicit, unchecked-by-default confirmation that the registrant is at least 18, in both languages. The enrolment RPC enforces the assertion and retains a timestamp on the new learner record. The production migration is applied; an anonymous RPC probe was denied with HTTP 401. The frontend release is pending. Local website checks passed. The current environment could not complete database acceptance: Node 22 cannot load 17 existing TypeScript test imports and PostgreSQL 17 binaries are unavailable.
+Campus registration now requires an explicit, unchecked-by-default confirmation that the registrant is at least 18, in both languages. The enrolment RPC enforces the assertion and retains a timestamp on the new learner record. The production migration is applied; an anonymous RPC probe was denied with HTTP 401. Release 59 is live: the founder's Node 24 production run returned 46 probes, zero failures and zero review items; the implementation status records all 115 school tests and the isolated Pages build passing. A genuine lesson, real payment and delivery acceptance remain unverified.
 
 ## Founder approval · 29 December 2026
 
