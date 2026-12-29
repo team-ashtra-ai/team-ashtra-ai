@@ -1,6 +1,6 @@
 // Shared by School Administration and every Campus login. Only a PKCE verifier
 // and UI preferences live in web storage. Passwords go directly to Supabase.
-import { lessonPreference } from './lesson-availability.mjs';
+import { lessonPreference, programmeLabel, registrationPath } from './lesson-availability.mjs';
 const api = 'https://girhytnjqizlklfpynkk.supabase.co';
 const apikey = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
 const byId = id => document.getElementById(id);
@@ -98,6 +98,35 @@ async function auth(path,body,token,method='POST') {
 }
 const base64 = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const pending = 'ashtra.setup.';
+let selected=admin?'':lessonPreference(callback.search);
+function displayPreference(choice) {
+  if(admin) return;
+  selected=lessonPreference(choice);
+  byId('registration-choice')?.remove();
+  if(!selected) return;
+  const params=new URLSearchParams(selected);
+  const box=document.createElement('div');
+  box.id='registration-choice';
+  const summary=document.createElement('p');
+  const locale=translate('en-GB','pt-BR');
+  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const when=new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:zone})
+    .format(new Date(params.get('start')));
+  summary.textContent=programmeLabel(params.get('programme'),locale)+' · '+when+' · '+zone+' · '+
+    translate('Preferred time only. Confirm availability in Campus.','Horário de preferência. Confirme a disponibilidade no Campus.');
+  const transfer=document.createElement('details');
+  const title=document.createElement('summary');
+  title.textContent=translate('Register on another device','Cadastrar em outro dispositivo');
+  const help=document.createElement('p');
+  help.textContent=translate('Copy this lesson link to your other device. Request a fresh verification email there and open it on that device. Never forward the verification email.',
+    'Copie este link da aula para o outro dispositivo. Solicite e abra um novo e-mail de verificação nele. Nunca encaminhe o e-mail de verificação.');
+  const link=document.createElement('a');
+  link.href=registrationPath(selected,locale==='pt-BR');
+  link.textContent=translate('Registration link with this lesson','Link de cadastro com esta aula');
+  transfer.append(title,help,link);
+  box.append(summary,transfer);
+  form.before(box);
+}
 async function send(register) {
   if (!email.reportValidity()) return;
   const verifier = base64(crypto.getRandomValues(new Uint8Array(32)));
@@ -106,7 +135,7 @@ async function send(register) {
   const key = pending+area;
   // A failed resend must not invalidate the last working verification link.
   const earlier=localStorage.getItem(key);
-  const choice=register && !admin ? lessonPreference(callback.search) : '';
+  const choice=admin ? '' : lessonPreference(selected);
   const binding=choice ? await mailboxBinding(verifier,email.value) : '';
   const attempt=JSON.stringify({verifier,register,at:Date.now(),lang:document.documentElement.lang,choice,binding});
   localStorage.setItem(key,attempt);
@@ -156,7 +185,7 @@ async function finish() {
   const state=JSON.parse(localStorage.getItem(key));
   if (!state || Date.now()-state.at>3600000 || (admin && state.register)) throw Error('expired');
   const result=await auth('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:state.verifier});
-  localStorage.removeItem(key);
+  if (localStorage.getItem(key)===JSON.stringify(state)) localStorage.removeItem(key);
   if (!result.access_token || !result.user?.email) throw Error('expired');
   if (state.lang==='pt-BR' && document.documentElement.lang!=='pt-BR') byId('language')?.click();
   showSetup(result,state);
@@ -181,7 +210,7 @@ function enterSignupCode() {
     byId('code-label').textContent=translate('One-time code','Código de uso único');
     submit.textContent=translate('Verify code','Confirmar código');
     byId('request-link').textContent=translate('Request a new email link','Solicitar um novo link por e-mail');
-    byId('request-link').href='/portal/register/'+translate('','?lang=pt');
+    byId('request-link').href=registrationPath(selected,translate(false,true));
     byId('assist').textContent=translate('Keep the code private. Only enter it here.',
       'Mantenha o código em segredo. Digite-o apenas aqui.');
   };
@@ -230,6 +259,7 @@ function enterSignupCode() {
 
 function showSetup(result,state) {
   const t=translate;
+  displayPreference(state.choice);
   const setup=document.createElement('form');
   setup.className='account-setup school-admin-form';
   setup.innerHTML='<label>Email<input name="username" autocomplete="username" readonly></label>'+
@@ -285,7 +315,12 @@ function showSetup(result,state) {
         field.disabled=true;
         field.closest('.account-field').hidden=true;
       }
-      if (!state.register) return await complete();
+      if (!state.register) {
+        const choice=lessonPreference(state.choice);
+        if (!admin && choice && location.pathname==='/campus/')
+          history.replaceState(null,'','/campus/?'+choice+t('','&lang=pt'));
+        return await complete();
+      }
       // The server consumes the invitation and determines the role. Do not
       // collect learner data from staff, or repeat the join on a failed save.
       if (!role) {
@@ -294,7 +329,7 @@ function showSetup(result,state) {
           p_timezone:tZone,p_consent:true,p_adult_eligible:setup.elements.adultEligible.checked,
         },result.access_token);
       }
-      if (role === 'staff') return await complete();
+      if (role === 'staff') { displayPreference(''); return await complete(); }
       if (role !== 'learner') throw Error('membership');
       const choice=lessonPreference(state.choice);
       if (choice && location.pathname==='/campus/')
@@ -341,6 +376,7 @@ export function mount() {
     byId('device-label').textContent=translate('Remember me on this private device','Manter a sessão neste dispositivo pessoal');
     byId('recover-account').textContent=translate('Set or reset password','Criar ou redefinir senha');
     if (!admin) {
+      displayPreference(selected);
       if (document.documentElement.dataset.entry==='register')
         byId('title').textContent=translate('Create your Campus account','Crie sua conta no Campus');
       byId('register-account').textContent=translate('Register or resend verification','Cadastrar ou reenviar verificação');
@@ -362,8 +398,17 @@ export function mount() {
     catch { notice(translate('Email request failed. Wait a minute and retry.','Falha ao solicitar e-mail. Aguarde um minuto e tente novamente.')); }
     finally { buttons.forEach(b=>b.disabled=false); }
   };
-  const expired=()=>notice(translate('Link expired or opened in another browser. Request a new link here.',
+  const expired=()=>{
+    if (!admin) {
+      try {
+        const state=JSON.parse(localStorage.getItem(pending+area));
+        if(state?.register && state.choice && Date.now()-state.at<=3600000)
+          displayPreference(state.choice);
+      } catch { /* A new device may have no local state. */ }
+    }
+    notice(translate('Link expired or opened in another browser. Request a new link here.',
     'Link expirado ou aberto em outro navegador. Solicite um novo link aqui.'));
+  };
   if (failed) expired();
   else if (code) finish().catch(expired);
   else if (codeSetup && !location.hash) enterSignupCode();

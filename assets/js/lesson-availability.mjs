@@ -25,6 +25,12 @@ export function lessonPreference(query, now = Date.now()) {
   return new URLSearchParams({view:'credits',teacher,programme,start}).toString();
 }
 
+export function registrationPath(query,pt=false,now=Date.now()) {
+  const params=new URLSearchParams(lessonPreference(query,now));
+  if(pt) params.set('lang','pt');
+  return '/portal/register/'+(params.size?'?'+params:'');
+}
+
 export function programmeLabel(key, locale = 'en') {
   const values = PROGRAMMES[key];
   if (!Object.hasOwn(PROGRAMMES, key)) return key.replaceAll('-', ' ');

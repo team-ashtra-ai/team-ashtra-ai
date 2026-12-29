@@ -18,3 +18,11 @@ test('invalid, incomplete and expired preferences are ignored',()=>{
       {start:new Date(now).toISOString()}]) assert.equal(lessonPreference({...base,...change},now),'');
   assert.equal(lessonPreference(undefined,now),'');
 });
+
+import {registrationPath} from '../../../assets/js/lesson-availability.mjs';
+test('device handoff and resend paths drop all verification and checkout data',()=>{
+  const choice={...base,code:'secret',access_token:'private',order:'example',setup:'code',email:'student'};
+  assert.equal(registrationPath(choice,true,now),'/portal/register/?'+new URLSearchParams(base)+'&lang=pt');
+  assert.equal(registrationPath(choice,false,now+3600000),'/portal/register/');
+  assert.equal(registrationPath('redirect=https://example.invalid',true,now),'/portal/register/?lang=pt');
+});
