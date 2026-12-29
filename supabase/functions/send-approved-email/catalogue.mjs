@@ -51,6 +51,8 @@ entry('refund','money','refund','An update on your refund|Atualização do seu r
   'The amount below is the total refunded for this purchase so far. Your bank determines when it appears on your statement. Reply if your credit balance needs a review.|O valor abaixo é o total reembolsado até agora nesta compra. O prazo para aparecer no extrato depende do banco. Se precisar conferir o saldo de aulas, responda a este e-mail.');
 entry('balance','money','balance','A note about your lesson credits|Sobre seu saldo de aulas',
   'You have two or fewer credits left with this teacher. You can check your balance and upcoming lessons in Campus.|Você tem no máximo dois créditos com este professor. Consulte seu saldo e as próximas aulas no Campus.');
+entry('expiry','money','expiry','Your lesson credits have an expiry date|Seus créditos de aulas têm uma data de vencimento',
+  'Use your remaining credits before the date below. If the school prevented you from booking or you need an exception, reply to this message.|Use seus créditos restantes antes da data abaixo. Se a escola impediu o agendamento ou se precisar de uma exceção, responda a esta mensagem.');
 entry('invitation','booking','booking','Your lesson is booked|Sua aula está marcada',
   'Set aside an hour for your lesson. The Campus classroom opens ten minutes before the start. Keep your access links private.|Reserve uma hora para a aula. A sala do Campus abre dez minutos antes do início. Guarde os links de acesso só para você.');
 entry('teacher_invitation','booking','booking','A new lesson in your diary|Nova aula na sua agenda',
