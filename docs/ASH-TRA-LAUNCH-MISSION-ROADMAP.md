@@ -13,9 +13,11 @@ The release register is the current source for verified evidence and live state:
 
 ## Current position
 
-As recorded in Release 57, the public site is live, both school catalogues and linked teacher accounts exist, and controlled sandbox purchase, booking, rescheduling, cancellation and credit restoration have been exercised. Sales are closed. All ten production package offers remain disabled. Real teaching acceptance, several email deliveries, live calendar writes, classroom exercise, finance reconciliation and live activation remain outstanding.
+Release 59 is live on Cloudflare Pages from `main` and serves `ashtra-static-20261229-59` with 448 routes. Its adult-eligibility registration assertion is enforced in the hosted database. On 29 December, the hosted read-only school check passed all 46 probes, including both live schedules, route policies, anonymous access denials and closed live/test checkout gates. The migration ledger matches the repository, all six school Edge Functions are active, and the hosted inventory contains the required sandbox and live Stripe secret names. Secret values, live-key validity, webhook delivery and production transactions were not inspected.
 
-The roadmap treats the founder's 29 December policy approval as complete. It does not treat that approval as customer acceptance, professional legal or accounting review, a verified teacher's acceptance of their availability, or separate authorisation to activate live payments.
+The local Node 24 release build passed 115 school tests and prepared 1,620 public files in an isolated output directory. Website checks cover 493 pages and 448 sitemap routes. Sales remain closed and all ten production offers remain disabled. A real lesson, fresh teacher/learner acceptance, live calendar write, full message delivery, finance reconciliation and live settlement remain outstanding. These hosted probes and synthetic tests do not establish commercial readiness.
+
+The founder approved the 29 December policy version. The bilingual terms and registration controls are implemented. That approval does not establish customer acceptance, professional legal or accounting review, a verified teacher's acceptance of their availability, or separate authorisation to activate live payments.
 
 ## Delivery principles
 

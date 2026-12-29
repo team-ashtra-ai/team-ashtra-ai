@@ -6,9 +6,11 @@ The current 23-stage student journey register is [ASH-TRA Student Lifecycle Back
 
 ## Release 59 · 29 December 2026
 
-Campus registration now requires an unchecked adult-eligibility confirmation in English and Brazilian Portuguese. The enrolment RPC rejects a missing assertion and stores the confirmed eligibility and timestamp with each new learner record. Migration `20261229143000` is applied in production, and an anonymous RPC probe returned 401 rather than exposing registration. Existing registrations and teacher invitation linking are unaffected. Website checks pass. Full school tests are limited in this Node 22 environment by 17 pre-existing `.ts` loader failures; PostgreSQL 17 binaries are unavailable locally, so database acceptance remains outstanding. Sales remain closed.
+Campus registration now requires an unchecked adult-eligibility confirmation in English and Brazilian Portuguese. The enrolment RPC rejects a missing assertion and stores the confirmed eligibility and timestamp with each new learner record. Migration `20261229143000` is applied in production, and an anonymous RPC probe returned 401 rather than exposing registration. Cloudflare Pages deployed commit `2352dd4` from `main`; the live release file serves `ashtra-static-20261229-59`. The 29 December hosted read-only check passed 46 probes with no failures or review items. The production migration ledger matches local history and all six school Edge Functions are active. No live payment, customer message, classroom media or settlement was performed by these checks.
 
-The live Release 58 read-only probe passed 46 checks with zero failures or review items. Hosted secret-name checks found the dedicated Stripe test key and signing secret names; values, test transaction state, email delivery, classroom media and settlement remain unverified here. Live offers remain disabled.
+With Node 24.24.0, `npm test` and all 115 school tests passed. `PAGES_DIST=.pages-dist-launch-review npm run build:pages` passed and prepared 1,620 public files, 493 pages and 448 sitemap entries. The default `.pages-dist` is an existing unmanaged directory and was preserved. These automated tests are not live teaching or payment acceptance. Sales remain closed.
+
+The hosted read-only probe passed 46 checks with zero failures or review items. Hosted secret-name checks confirm that sandbox and live Stripe key and signing-secret names exist, as well as the mail sender configuration names. This only confirms presence of names: values, mode, provider acceptance, email delivery, classroom media and settlement remain unverified. Live offers remain disabled.
 
 ## Founder approval · 29 December 2026
 
