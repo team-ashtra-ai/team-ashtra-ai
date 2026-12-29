@@ -30,7 +30,7 @@ entry('magic','security','auth','Your private sign-in link|Seu link de acesso',
 entry('email_change','security','auth','Confirm your change of email|Confirme a troca de e-mail',
   'You requested a change to the email address on your account. Confirm only if you made this request.|Recebemos um pedido de alteração do e-mail da sua conta. Confirme apenas se foi você quem fez o pedido.');
 entry('invite','security','auth','An invitation to ASH-TRA|Um convite da ASH-TRA',
-  'Accept this invitation to set up your account with this email address.|Aceite o convite para criar sua conta com este endereço de e-mail.');
+  'Use the address shown here to register in Campus. Choose “Register or resend verification”, then open the new email in the same browser to set your password. Finish one account before starting another.|Use o e-mail indicado aqui para se cadastrar no Campus. Escolha “Cadastrar ou reenviar verificação” e abra o novo e-mail no mesmo navegador para criar a senha. Conclua uma conta antes de começar outra.');
 entry('reauthentication','security','auth','Confirm it’s you|Confirme sua identidade',
   'Enter this code in the window where you requested the change.|Digite este código na janela em que solicitou a alteração.');
 entry('password_changed','security','auth','Your password has changed|Sua senha foi alterada',

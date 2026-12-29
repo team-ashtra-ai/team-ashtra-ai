@@ -55,6 +55,10 @@ test('Auth export keeps signed links and codes in their proper template',()=>{
     assert.doesNotMatch(value,/024681|auth-preview|DEMO-/);
     if(key.includes('subjects')||key.includes('_notification'))assert.doesNotMatch(value,/\.Token|\.ConfirmationURL/);
   }
+  assert.match(config.mailer_templates_invite_content,/portal\/register\//);
+  assert.match(config.mailer_templates_invite_content,/\.Email/);
+  assert.doesNotMatch(config.mailer_templates_invite_content,/ConfirmationURL/);
+  assert.match(config.mailer_templates_email_change_content,/\.NewEmail/);
   assert.match(config.mailer_templates_reauthentication_content,/\.Token/);
   assert.match(config.mailer_templates_recovery_content,/href="{{ .ConfirmationURL }}"/);
 });

@@ -126,7 +126,7 @@ const programmes={
 };
 const authLabels={
   verify:['Verify your email','Confirmar meu e-mail'],recovery:['Choose a new password','Escolher nova senha'],
-  magic:['Sign in to Campus','Entrar no Campus'],invite:['Accept invitation','Aceitar convite'],
+  magic:['Sign in to Campus','Entrar no Campus'],invite:['Register in Campus','Fazer cadastro no Campus'],
   email_change:['Confirm change','Confirmar alteração'],
 };
 export function compose(id,p={},meet=''){
@@ -146,7 +146,14 @@ export function compose(id,p={},meet=''){
   if(!record)fallback();
   else if(record.rule==='auth'){
     paragraphs.push(lead);
-    if(id==='reauthentication'){
+    if(id==='email_change')facts.push([t('New email address','Novo endereço de e-mail'),'new@example.invalid']);
+    if(id==='invite'){
+      // This Campus integration uses the PKCE registration page, where the
+      // invited user requests a fresh, same-browser verification email.
+      facts.push([t('Registration email','E-mail de cadastro'),'invite@example.invalid']);
+      cta=local(authLabels.invite,pt);
+      links.push(site+'/portal/register/'+(pt?'?lang=pt':''));
+    }else if(id==='reauthentication'){
       if(!/^\d{6,10}$/.test(p.code))throw Error('Missing verification code');
       paragraphs.push(p.code);
     }else if(Object.hasOwn(authLabels,id)){
@@ -218,7 +225,7 @@ export function compose(id,p={},meet=''){
     if(!p.reference)fallback();
     else{paragraphs.push(lead);facts.push([t('Reference','Referência'),p.reference]);}
   }else paragraphs.push(lead);
-  const preheader=(lead||brand.tagline[pt?'pt-BR':'en']).split(/(?<=[.!?])\s/)[0].slice(0,140);
+  const preheader=(id==='invite'?t('Your invitation to set up Campus.','Seu convite para criar a conta no Campus.'):lead||brand.tagline[pt?'pt-BR':'en']).split(/(?<=[.!?])\s/)[0].slice(0,140);
   const body=[...paragraphs,...links].join('\n\n');
   const html=brandedHtml(subject,body,{family,school,locale:p.locale,preheader,facts,meet,cta,preferences:['booking','study'].includes(family)});
   const text=[subject,...facts.map(([k,v])=>k+' · '+v),body,validMeet(meet)?'Google Meet\n'+meet:'',
