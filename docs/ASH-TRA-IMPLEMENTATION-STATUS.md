@@ -4,6 +4,14 @@ Updated 29 December 2026. Use this file for operational handover. The Project 00
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
+## Commercial continuation · 29 December 2026
+
+- Direct hosted database read confirmed the ten disabled offers used the draft terms reference. Guarded configuration-only update aligned all ten with the approved `school-20261229` version. Independent read-back: 10 offers, 10 approved versions, zero enabled, USD 25 per lesson, quantities 1/5/10/15/20 and zero live orders. No checkout gates, schema, historical orders or credentials changed.
+- Hosted Campus order implementation requires explicit true acceptance of the enabled offer's version and stores the timestamp and terms version. Real purchase-path evidence and complete historical policy snapshot are still outstanding.
+- Direct Stripe live account read confirms the enabled webhook destination is the production lesson-checkout endpoint with `?mode=live`, with all six required checkout, refund and dispute events, and `livemode=true`. This does not prove the Supabase runtime key/signing secret matches, signed live delivery, real payment or payout.
+- Founder delegated conditional launch decisions; actual professional review, participant evidence and settlement are not certified by delegation. Public sales remain closed pending the defined gates.
+- The seven [commercial execution missions](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md) now define implementation and acceptance exit criteria. No application code was changed in this continuation; no full test suite was rerun.
+
 ## Release 59 · 29 December 2026
 
 Campus registration now requires an unchecked adult-eligibility confirmation in English and Brazilian Portuguese. The enrolment RPC rejects a missing assertion and stores the confirmed eligibility and timestamp with each new learner record. Migration `20261229143000` is applied in production, and an anonymous RPC probe returned 401 rather than exposing registration. Cloudflare Pages deployed commit `2352dd4` from `main`; the live release file serves `ashtra-static-20261229-59`. The 29 December hosted read-only check passed 46 probes with no failures or review items. The production migration ledger matches local history and all six school Edge Functions are active. No live payment, customer message, classroom media or settlement was performed by these checks.
