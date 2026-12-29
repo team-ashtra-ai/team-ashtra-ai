@@ -4,6 +4,10 @@ Updated 29 December 2026. Use this file for operational handover. The Project 00
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
+## Release 52 · Administrator access
+
+Release 51 deployed from `5997355` with 111 school tests. The public release and Campus language switch were verified. A successful administrator authentication without learner or teacher membership returned a generic Campus error. Release 52 checks the administrator role after a denied Campus load and links to the separate localised administration sign-in. It does not transfer credentials or grant Campus membership. Four isolated role/language cases passed. Authenticated browser acceptance remains open.
+
 ## Release 51
 
 Hosted migration 20261229114505 added homework history and per-answer teacher feedback, disabled package offers and an administrator reconciliation view. See the lifecycle register above for evidence and outstanding acceptance. Sales remain closed.

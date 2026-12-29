@@ -2515,7 +2515,25 @@
           claim = '';
           registration?.parentElement.remove();
         }
-        await refresh();
+        try {
+          await refresh();
+        } catch (error) {
+          // Campus membership and administration are independent. Only offer the
+          // separate desk after the server confirms the administrator role.
+          if (claim || ![400,403].includes(error.status)) throw error;
+          const admin = await post('/rest/v1/rpc/ashtra_school_is_admin', {}, session.access_token);
+          if (admin !== true) throw error;
+          clear();
+          await account.forget();
+          await post('/auth/v1/logout?scope=local', {}, session.access_token).catch(() => {});
+          say(t('Your sign-in worked. Use your administrator account here:',
+            'Seu login funcionou. Use sua conta de administração aqui:'));
+          const link = document.createElement('a');
+          link.href = pt ? '/pt-br/school-admin/' : '/school-admin/';
+          link.textContent = t('School Administration', 'Administração da escola');
+          el('notice').append(' ', link);
+          return;
+        }
         const remembered = Boolean(restored || await account.persist(session));
         if (active !== epoch) return;
         keepSession(remembered ? {access_token:token, expires_in:session.expires_in} : session, remembered);
