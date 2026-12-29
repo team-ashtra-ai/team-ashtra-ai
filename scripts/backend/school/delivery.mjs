@@ -1,5 +1,6 @@
 // Capture email locally or pass a server-only approved-message adapter.
 // The sender must deduplicate the delivery key across worker restarts.
+import {catalogue as letters,local} from '../../../supabase/functions/send-approved-email/catalogue.mjs';
 import {brandedHtml} from '../../../supabase/functions/send-approved-email/template.mjs';
 const stamp=n=>new Date(n).toISOString().replace(/[-:]/g,'').replace('.000','');
 export const mailTypes=['invitation','moved','cancelled','receipt','reminder','feedback','refunded','opt-in','payment-failed','checkout-expired'];
@@ -26,18 +27,9 @@ export function renderEmail(tx,j,now,base){
   const active=['invitation','moved','reminder'].includes(j.type);
   if(active&&(l.state!=='confirmed'||l.start<=now||!j.id.startsWith(l.id+'/'+l.version+'/')))return;
   if(c&&(c.state!=='pending'||c.requested+86400000<=now))return;
-  const subject={
-    invitation:t('Your lesson is booked','Sua aula está marcada'),
-    moved:t('Your lesson time has changed','O horário da sua aula mudou'),
-    reminder:t('Your lesson starts soon','Sua aula começa em breve'),
-    cancelled:t('Your lesson has been cancelled','Sua aula foi cancelada'),
-    receipt:t('Your lesson package is ready','Seu pacote de aulas está disponível'),
-    refunded:t('Your refund has been processed','Seu reembolso foi processado'),
-    feedback:t('Your lesson update is ready in Campus','Confira sua aula no Campus'),
-    'opt-in':t('Confirm your email subscription','Confirme sua inscrição'),
-    'payment-failed':t('Payment wasn’t completed','O pagamento não foi concluído'),
-    'checkout-expired':t('Your temporary lesson hold expired','Sua reserva temporária expirou')
-  }[j.type];
+  const key={receipt:'payment',refunded:'refund','opt-in':'subscription','payment-failed':'failed_payment',
+    'checkout-expired':'expired_checkout',reminder:'letter-74'}[j.type]||j.type;
+  const subject=local(letters.get(key).subject,s.locale==='pt-BR');
   const when=l?new Intl.DateTimeFormat(s.locale,{timeZone:s.zone,dateStyle:'full',timeStyle:'short'}).format(l.start)+' · '+s.zone:'';
   const orderWhen=o?.start?new Intl.DateTimeFormat(s.locale,{timeZone:s.zone,dateStyle:'full',timeStyle:'short'}).format(o.start)+' · '+s.zone:'';
   const teacherName=(id)=>tx.get('teachers',id)?.name||t('Your teacher','Seu professor');

@@ -198,7 +198,21 @@ try {
     RESET ROLE;
   `);
 
-  for (const file of files.slice(split)) apply(path.join(migrate, file));
+  for (const file of files.slice(split)) {
+    if (file.endsWith('_monitor_accepted_mail_and_staff_language.sql')) {
+      // Local PostgreSQL has neither hosted Auth metadata nor pg_cron.
+      // Record the schedule for assertions, without ever executing its job.
+      connection(`
+        ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS raw_user_meta_data jsonb;
+        CREATE SCHEMA cron;
+        CREATE TABLE cron.job(jobname text PRIMARY KEY, schedule text, command text);
+        CREATE FUNCTION cron.schedule(text,text,text) RETURNS bigint LANGUAGE sql AS $$
+          INSERT INTO cron.job VALUES ($1,$2,$3) RETURNING 1::bigint
+        $$;
+      `);
+    }
+    apply(path.join(migrate, file));
+  }
   apply(path.join(root, 'learner-setup.acceptance.sql'));
   apply(path.join(root, 'desk.acceptance.sql'));
   console.log('Replayed ' + files.length + ' migrations, including the original calendar, Campus and billing schemas.');

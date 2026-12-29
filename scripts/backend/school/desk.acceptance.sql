@@ -552,6 +552,14 @@ insert into ashtra_school.lesson_reservations
  'confirmed',now()-interval '61 hours',now()-interval '55 hours','evt_syntheticProgress',false);
 do $$
 begin
+ if has_function_privilege('anon','public.ashtra_email_centre(boolean)','execute')
+    or has_function_privilege('authenticated','public.ashtra_redeem_mail_check(text)','execute')
+    or has_function_privilege('authenticated','public.ashtra_email_observed(uuid,text,text)','execute')
+    or has_table_privilege('authenticated','ashtra_school.mail_observations','select')
+    or not exists(select from cron.job where jobname='ashtra-check-accepted-mail'
+        and command='select ashtra_school.check_accepted_mail()') then
+   raise exception 'Email monitoring permissions or schedule invalid';
+ end if;
  if has_function_privilege('anon','public.ashtra_school_desk(text,jsonb)','execute')
    or has_function_privilege('authenticated','public.ashtra_pack_checkout(text,uuid,text,integer,text)','execute')
   or has_table_privilege('authenticated','ashtra_school.lesson_reports','select')
@@ -567,6 +575,9 @@ set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
 select public.ashtra_school_desk('assign','{"id":"10000000-0000-4000-8000-000000000001","account":"90000000-0000-4000-8000-000000000013"}');
 select public.ashtra_school_desk('follow','{"id":"20000000-0000-4000-8000-000000000011","stage":"contacted","memo":"Desk test"}');
 do $$ begin
+ if not (public.ashtra_email_centre(false) ?& array['rules','pending','recent']) then
+  raise exception 'Missing HQ email information';
+ end if;
  if not (public.ashtra_school_desk('contacts','{"query":"student-11@","stage":"contacted"}')::text like '%Desk test%')
    or public.ashtra_school_desk('overview')->>'role'<>'admin' then raise exception 'Admin failed'; end if;
  begin
@@ -576,6 +587,10 @@ do $$ begin
 end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
 do $$ begin
+ begin
+  perform public.ashtra_email_centre(true);
+  raise exception 'Learner requested an administrator proof';
+ exception when insufficient_privilege then null; end;
  if public.ashtra_campus_profile('read','{}')<>'{}'::jsonb then raise exception 'New learner profile should be empty'; end if;
  perform public.ashtra_campus_profile('save','{"goals":"Prepare for study","level":"intermediate","exam":"IELTS","exam_goal":"Academic IELTS next year","language":"en","timezone":"America/Sao_Paulo"}');
  if public.ashtra_campus_profile('read','{}')->>'exam_goal'<>'Academic IELTS next year'
@@ -711,6 +726,9 @@ end $prefs$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000013';
 do $teacher_prefs$
 begin
+ if public.ashtra_mail_preferences('language_pt',true)->>'language_pt' is distinct from 'true' then
+   raise exception 'Teacher could not change email language';
+ end if;
  if public.ashtra_mail_preferences()->>'ten' is distinct from 'true'
     or public.ashtra_mail_preferences()->>'submission' is distinct from 'false'
     or public.ashtra_mail_preferences('submission',true)->>'submission' is distinct from 'true'

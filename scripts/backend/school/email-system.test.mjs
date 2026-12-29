@@ -9,7 +9,7 @@ import {authTemplates} from './auth-email.mjs';
 
 test('every brand, language and subject produces a bounded HTML and text pair',()=>{
   assert.deepEqual(brand,kit);
-  assert.ok(catalogue.size>=237);
+  assert.ok(catalogue.size>=251);
   for(const [id,record] of catalogue){
     assert.ok(Object.hasOwn(families,record.family));
     for(const pair of [record.subject,record.body]){
@@ -26,6 +26,8 @@ test('every brand, language and subject produces a bounded HTML and text pair',(
       if(record.family!=='editorial')assert.doesNotMatch(html,/\/media\//);
     }
   }
+  assert.match(sample('newsletter','pt-BR','portuguese').html,/Cancelar inscrição/);
+  assert.match(sample('partial_refund','en','parent').text,/Refunded · USD 25.00/);
   assert.throws(()=>sample('not-a-message','en','english'));
 });
 test('timing follows the account zone and copy follows language independently of school',()=>{

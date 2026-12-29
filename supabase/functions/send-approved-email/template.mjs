@@ -214,9 +214,10 @@ export function compose(id,p={},meet=''){
       if(!id.endsWith('cancelled')){
         if(id.startsWith('teacher_')){links.push(campus);cta=t('Open teaching diary','Abrir agenda docente');}
         else {
-          const join=urls.find(u=>u.includes('#join='));
+          const join=actionFor(p.join_url||'',pt)&&p.join_url.includes('#join=')?p.join_url:
+            urls.findLast(u=>u.includes('#join='));
           links.push(join||campus);
-          const claim=urls.find(u=>u.includes('#claim='));
+          const claim=urls.findLast(u=>u.includes('#claim='));
           if(claim){paragraphs.push(t('Link this lesson to your verified account within 48 hours.','Vincule a aula à sua conta verificada em até 48 horas.'));links.push(claim);}
         }
       }
@@ -224,6 +225,29 @@ export function compose(id,p={},meet=''){
   }else if(['enquiry','staff_enquiry'].includes(id)){
     if(!p.reference)fallback();
     else{paragraphs.push(lead);facts.push([t('Reference','Referência'),p.reference]);}
+  }else if(record.rule==='library'&&p.preview===true){
+    // These are synthetic review details only. Never use a catalogue number
+    // as an event or add an invented ledger entry to a live message.
+    paragraphs.push(lead);
+    const ref=[t('Example reference','Referência de exemplo'),p.reference];
+    const programme=[t('Programme','Curso'),local(programmes[p.programme],pt)];
+    if(family==='money'){
+      facts.push([t('Purchase value','Valor da compra'),t('USD 125.00','USD 125,00')],ref);
+      if(id==='partial_refund')facts.push([t('Refunded','Reembolsado'),t('USD 25.00','USD 25,00')]);
+      links.push(credits);
+    }else if(family==='booking'){
+      facts.push(programme,[t('Teacher','Docente'),p.teacher],[t('Example time','Horário de exemplo'),
+        t('15 May 2035, 12:00–13:00','15 de maio de 2035, 12h–13h')+' · '+p.zone]);
+      links.push(campus);
+    }else if(family==='study'){
+      facts.push(programme);
+      if(id==='introduction')facts.push([t('Teacher','Docente'),p.teacher]);
+      links.push(campus);
+    }else if(family==='editorial'){
+      paragraphs.push(t('You can stop receiving school letters without changing your lesson reminders.',
+        'Você pode deixar de receber as cartas da escola sem alterar os lembretes de aula.'));
+      links.push(p.unsubscribe);
+    }else if(family==='operations'||family==='personal')facts.push(ref);
   }else paragraphs.push(lead);
   const preheader=(id==='invite'?t('Your invitation to set up Campus.','Seu convite para criar a conta no Campus.'):lead||brand.tagline[pt?'pt-BR':'en']).split(/(?<=[.!?])\s/)[0].slice(0,140);
   const body=[...paragraphs,...links].join('\n\n');
@@ -240,7 +264,8 @@ export function sample(id,locale,school){
     throw Error('Invalid sample');
   const token='00000000-0000-4000-8000-000000000000';
   const base=site+'/campus/'+(id==='subscription'?'preferences/':'room/')+(locale==='pt-BR'?'?lang=pt':'');
-  return compose(id,{locale,school,code:'024681',reference:'DEMO-014',package_id:'DEMO-035',cents:12500,quantity:5,
+  return compose(id,{locale,school,preview:true,
+    unsubscribe:site+'/campus/preferences/'+(locale==='pt-BR'?'?lang=pt':'')+'#unsubscribe='+token,code:'024681',reference:'DEMO-014',package_id:'DEMO-035',cents:12500,quantity:5,
     assigned:true,programme:school==='portuguese'?'celpe':'ielts-preparation',teacher:'Alex · '+(locale==='pt-BR'?'exemplo':'example'),
     starts_at:'2035-05-15T15:00:00Z',ends_at:'2035-05-15T16:00:00Z',zone:'America/Sao_Paulo',
     text:base+(id==='subscription'?'#confirm=':'#join=')+token});

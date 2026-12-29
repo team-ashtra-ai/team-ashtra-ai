@@ -6,13 +6,13 @@ import {mailTypes} from './delivery.mjs';
 
 const subjects={
   invitation:['Your lesson is booked','Sua aula está marcada'],
-  moved:['Your lesson time has changed','O horário da sua aula mudou'],
-  cancelled:['Your lesson has been cancelled','Sua aula foi cancelada'],
-  receipt:['Your lesson package is ready','Seu pacote de aulas está disponível'],
-  reminder:['Your lesson starts soon','Sua aula começa em breve'],
-  feedback:['Your lesson update is ready in Campus','Confira sua aula no Campus'],
-  refunded:['Your refund has been processed','Seu reembolso foi processado'],
-  'opt-in':['Confirm your email subscription','Confirme sua inscrição'],
+  moved:['Your new lesson time','Novo horário da aula'],
+  cancelled:['Your lesson has been cancelled','A aula foi cancelada'],
+  receipt:['Payment received for your lessons','Recebemos o pagamento das suas aulas'],
+  reminder:['Upcoming lesson','Próxima aula'],
+  feedback:['Your teacher’s notes are ready','O feedback da aula já está disponível'],
+  refunded:['An update on your refund','Atualização do seu reembolso'],
+  'opt-in':['Would you like letters from ASH-TRA?','Quer receber as cartas da ASH-TRA?'],
   'payment-failed':['Payment wasn’t completed','O pagamento não foi concluído'],
   'checkout-expired':['Your temporary lesson hold expired','Sua reserva temporária expirou']
 };
