@@ -4,6 +4,10 @@ Updated 29 December 2026. Use this file for operational handover. The Project 00
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
+## Mission 1 · immutable accepted commercial terms · 29 December 2026
+
+Applied migration `20261229165636_freeze_approved_commercial_policy.sql` to the hosted project. The database now records the exact published bilingual terms article, policy version and approved rule parameters, teacher, package size, amount/currency, order and acceptance timestamp on each new live package order. The trigger rejects unsupported terms or price and contract mutation, while settlement fields can still change. Sandbox orders retain no live snapshot. The migration's transaction-local, synthetic fixture passed all assertions (valid snapshot, stale terms, missing consent, attempted contract/price mutation, payment update and sandbox isolation). Read-back verified ten approved disabled offers, zero live orders, zero sandbox snapshots and no direct trigger function execute grant to anon, authenticated or service_role. No real purchase, lesson or tax/legal sign-off is implied. The fuller disposable RPC acceptance suite has been updated but has not been run in this environment. Outstanding: enforce actual twelve-month expiry and expiry notices/exceptions, operational attendance/cancellation/withdrawal acceptance, and qualified legal review.
+
 ## Commercial continuation · 29 December 2026
 
 - Direct hosted database read confirmed the ten disabled offers used the draft terms reference. Guarded configuration-only update aligned all ten with the approved `school-20261229` version. Independent read-back: 10 offers, 10 approved versions, zero enabled, USD 25 per lesson, quantities 1/5/10/15/20 and zero live orders. No checkout gates, schema, historical orders or credentials changed.

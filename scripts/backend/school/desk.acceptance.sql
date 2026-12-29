@@ -440,20 +440,28 @@ do $$ begin
  then raise exception 'Open by default'; end if;
 end $$;
 reset role;
-insert into ashtra_school.live_offers values('10000000-0000-4000-8000-000000000001',1,2500,'fixture-v1',true);
+insert into ashtra_school.live_offers values('10000000-0000-4000-8000-000000000001',1,2500,'school-20261229',true);
 update auth.users set last_sign_in_at=clock_timestamp() where id='90000000-0000-4000-8000-000000000073';
 set local role authenticated;
 do $$
 declare tutor uuid:='10000000-0000-4000-8000-000000000001'; req jsonb; answer jsonb; chosen timestamptz;
 begin
- if public.ashtra_school_desk('live_catalogue')#>>'{teachers,0,prices,0,terms}' is distinct from 'fixture-v1'
+ if public.ashtra_school_desk('live_catalogue')#>>'{teachers,0,prices,0,terms}' is distinct from 'school-20261229'
  then raise exception 'Missing approved offer'; end if;
- req:=jsonb_build_object('key',gen_random_uuid(),'teacher',tutor,'quantity',1,'total',2500,'terms','fixture-v1');
+ req:=jsonb_build_object('key',gen_random_uuid(),'teacher',tutor,'quantity',1,'total',2500,'terms','school-20261229');
  begin
    perform public.ashtra_school_desk('live_order',req);
    raise exception 'Missing consent accepted';
  exception when invalid_parameter_value then null; end;
+ begin
+   perform public.ashtra_school_desk('live_order',req||'{"accepted":false}'::jsonb);
+   raise exception 'False consent accepted';
+ exception when invalid_parameter_value then null; end;
  req:=req||'{"accepted":true}'::jsonb;
+ begin
+   perform public.ashtra_school_desk('live_order',req||'{"terms":"draft-20261229"}'::jsonb);
+   raise exception 'Stale terms accepted';
+ exception when invalid_parameter_value then null; end;
  begin
    perform public.ashtra_school_desk('live_order',req||'{"total":1}'::jsonb);
    raise exception 'Invalid quote accepted';
@@ -467,9 +475,21 @@ begin
  perform set_config('desk.slot',chosen::text,true);
 end $$;
 reset role;
+do $snapshot$
+declare o uuid:=current_setting('desk.offer')::uuid;
+begin
+ if not exists(select 1 from ashtra_school.package_orders where id=o
+   and policy_snapshot->>'version'='school-20261229' and policy_snapshot->>'total_cents'='2500'
+   and policy_snapshot->>'order_id'=o::text and accepted_at is not null)
+ then raise exception 'Missing frozen commercial contract'; end if;
+ begin
+   update ashtra_school.package_orders set accepted_at=accepted_at+interval '1 day' where id=o;
+   raise exception 'Acceptance mutation allowed';
+ exception when invalid_parameter_value then null; end;
+end $snapshot$;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
-do $$
+do $
 declare o uuid:=current_setting('desk.offer')::uuid;
 begin
  begin
