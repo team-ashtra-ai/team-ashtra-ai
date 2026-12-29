@@ -49,10 +49,14 @@ with sync_playwright() as w:
   r.fulfill(json=d,headers=cors)
  p.route('**/*',route)
  for role in ['learner','staff']:
-  for width in [320,390,820,1440]:
+  for width in [320,390,768,820,1024,1440,1920,2560,3440]:
    p.set_viewport_size(dict(width=width,height=900))
    p.goto('https://ash-tra.com/campus/'+('?lang=pt' if width==390 else ''))
+   p.wait_for_selector('#enter:enabled')
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('sign in',width)
    p.fill('#email','test@example.invalid');p.fill('#password','synthetic');p.click('#enter')
+   p.wait_for_selector('#school-workspace[data-section=lessons] .sd-pane')
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('lessons',role,width)
    p.locator('[data-view=office]').click()
    p.wait_for_selector('#view h2')
    if not role=='staff' and width==390:
@@ -62,8 +66,12 @@ with sync_playwright() as w:
     assert 'DTSTART:20990108T130000Z' in payload and 'DTEND:20990108T140000Z' in payload
     assert 'private title' not in payload and 'example.invalid' not in payload
    for _ in range(2):
+    previous_language=p.locator('html').get_attribute('lang')
     p.click('#language')
     p.wait_for_selector('#school-workspace[data-section=office] .sd-pane #course-office')
+    assert p.locator('html').get_attribute('lang')==('en' if previous_language=='pt-BR' else 'pt-BR')
+    assert p.locator('[data-view=office][aria-pressed=true]').is_visible()
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('course office',role,width)
     assert p.locator('#tabs button').count()==(6 if role=='staff' else 5)
     assert p.locator('#course-office').count()==1 and p.locator('#view h2').is_visible()
    for button in p.locator('#tabs button').all()[:-1]:
@@ -83,5 +91,8 @@ with sync_playwright() as w:
       assert p.url.startswith('https://ash-tra.com/')
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
    p.click('#logout')
+   p.wait_for_selector('#gate',state='visible')
+   assert not p.locator('#school-workspace').text_content().strip()
+   assert not p.locator('#campus-identity').count()
    assert not p.inner_text('#view') and not errors,f'{role} at {width}px: {errors}'
- print('Both roles at four widths, in-memory logout and EN/PT passed')
+ print('Both roles at nine widths, in-memory logout and EN/PT passed')

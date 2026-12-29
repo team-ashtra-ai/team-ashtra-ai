@@ -2,6 +2,10 @@
 
 ## Release 68 · Campus asset versions · 29 December 2026
 
+**Production verified.** Cloudflare Pages published d516fccb from main. The canonical domain returned ashtra-static-20261229-68 and the same version (5c117910dc091a54) for the Campus script and stylesheet. The controlled learner signed in through the payments page and reached Credits and booking. Course office retained Records through English → Portuguese → English. Reminders and Lessons opened afterwards. Signing out cleared the identity and workspace. No credit was spent and no profile or reminder setting was saved.
+
+The Campus browser test now covers the eight target widths and the additional 820 px billing-disabled case. The full matrix remains unverified because local Chromium was unavailable. The live check used a desktop browser. Authenticated teacher, administrator, paired classroom, controlled inbox, restore and commercial checks remain open.
+
 Production review of release 67 confirmed direct sign-in at /portal/payments/, a usable test credit, Portuguese availability without redemption, the integrated course office and readable booking action. During rollout the browser retained an earlier entry script while loading the new desk. Switching language removed the office. Release 68 stamps all 35 private HTML entries and their module imports with a shared content version at build time. The deployment probe checks the versioned assets against the expected build. Local staged validation passed with the GitHub media inventory and 142 school tests passed. No live sale, booking or reminder change was made.
 
 ## Release 67 · Learner workspace follow-up · 29 December 2026

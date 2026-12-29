@@ -1,5 +1,7 @@
 # ASH-TRA launch mission roadmap
 
+**Release 68 · 29 December 2026.** [Live learner verification](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md#release-68--campus-asset-versions--29-december-2026) passed for direct access to credits, bilingual course records, reminders, lessons and sign-out. The full screen-size review and authenticated staff checks are pending. Both teachers still need to confirm their own hours. Live sales remain closed.
+
 **Release 66 · 29 December 2026.** [Private platform and outstanding commercial checks](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md#release-66--private-platform--29-december-2026). Shared Campus navigation, registration, teacher access to schedule confirmation, HQ shortcuts and classroom device flow updated. Both teachers still need to confirm their schedules. Live sales remain closed.
 
 **Release 65 · 29 December 2026.** [Current implementation evidence](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md#release-65-and-subsequent-backend-changes) supersedes the older status below. Live booking and bilingual registration summaries verified. Accounting references, reviewed calendar retries, per-teacher progress isolation, latest-answer review status, sender v59, restricted RPC entry points and scheduled controlled-offer closure deployed. Fourteen focused Node tests passed. Ten offers closed, no live payment or genuine teaching acceptance. See the execution register for the remaining release conditions.
