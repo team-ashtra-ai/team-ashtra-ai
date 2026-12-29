@@ -21,6 +21,42 @@ const row = (...nodes) => add(el('div', '', 'sd-row'), ...nodes);
 const detail = (text, ...nodes) => add(el('details', '', 'sd-disclosure'), el('summary', text), ...nodes);
 const stop = (stream) => stream?.getTracks().forEach((track) => track.stop());
 
+// Each picker belongs to one peer connection. A late picker result must never
+// replace a new peer's camera, even if the previous dialog was still open.
+export function screenSession(pick, preview, failed) {
+  let active;
+  async function cancel(restore=true) {
+    const session=active;
+    if (!session) return;
+    active=null;
+    stop(session.capture);
+    preview(null);
+    if (restore && session.capture) {
+      try { await session.sender.replaceTrack(session.camera); }
+      catch { if (!active) failed(); }
+    }
+  }
+  async function toggle(sender,camera) {
+    if (active) return active.capture ? cancel() : undefined;
+    const session=active={sender,camera};
+    try {
+      const capture=await pick();
+      if (active!==session) return stop(capture);
+      session.capture=capture;
+      const track=capture.getVideoTracks()[0];
+      if (!track || track.readyState==='ended') throw Error('Capture ended');
+      track.onended=()=>{ if (active===session) void cancel(); };
+      await sender.replaceTrack(track);
+      if (active===session) preview(capture);
+    } catch {
+      if (active!==session) return;
+      await cancel();
+      if (!active) failed();
+    }
+  }
+  return {toggle,cancel};
+}
+
 export function guestRoom(api, guest) {
   const pt = new URLSearchParams(location.search).get('lang') === 'pt';
   const t = (en, br) => (pt ? br : en);
@@ -284,7 +320,6 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
     ),
   );
   let stream,
-    share,
     pc,
     channel,
     remoteId,
@@ -358,7 +393,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
       if (channel === data) tools.receive(e.data);
     };
     data.onclose = () => {
-      if (channel === data) inactive();
+      if (channel === data) { inactive(); sharing.cancel(); }
     };
   }
   function resetPeer() {
@@ -368,8 +403,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
     old?.close();
     mediaStatus.textContent='';
     remote.srcObject = null;
-    stop(share);
-    share = null;
+    void sharing.cancel(false);
     screen.textContent = shareLabel;
     local.srcObject = stream || null;
     inactive();
@@ -462,37 +496,18 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
   const preview = button(t('Check devices', 'Testar dispositivos'), () => checkDevices(true));
   const audioOnly = button(t('Use audio only', 'Usar só o áudio'), () => checkDevices(false));
   const shareLabel = t('Share screen', 'Compartilhar tela');
-  const screen = button(shareLabel, async () => {
-    const current = pc;
-    const sender = current?.getSenders().find((s) => s.track?.kind === 'video');
-    if (!sender) return;
-    try {
-      if (share) {
-        await sender.replaceTrack(stream.getVideoTracks()[0]);
-        stop(share);
-        share = null;
-        local.srcObject = stream;
-        screen.textContent = shareLabel;
-      } else {
-        const capture = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-        if (current !== pc) {
-          stop(capture);
-          return;
-        }
-        share = capture;
-        const track = share.getVideoTracks()[0];
-        await sender.replaceTrack(track);
-        track.onended = () => {
-          if (share === capture) screen.click();
-        };
-        local.srcObject = capture;
-        screen.textContent = t('Stop sharing', 'Parar de compartilhar');
-      }
-    } catch {
-      stop(share);
-      share = null;
-      say(t('Screen sharing stopped.', 'Compartilhamento encerrado.'));
-    }
+  const sharing = screenSession(
+    () => navigator.mediaDevices.getDisplayMedia({video:true,audio:false}),
+    capture => {
+      local.srcObject = capture || stream || null;
+      screen.textContent = capture ? t('Stop sharing','Parar de compartilhar') : shareLabel;
+    },
+    () => say(t('Screen sharing stopped. Check your camera or reconnect.',
+      'Compartilhamento encerrado. Confira a câmera ou reconecte.')),
+  );
+  const screen = button(shareLabel, () => {
+    const sender = pc?.getSenders().find(s => s.track?.kind === 'video');
+    if (sender && stream) return sharing.toggle(sender,stream.getVideoTracks()[0]);
   });
   const play = button(t('Play audio', 'Ouvir áudio'), () =>
     remote
