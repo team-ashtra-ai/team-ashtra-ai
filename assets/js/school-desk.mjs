@@ -123,6 +123,15 @@ export function lessonFollowUp(l, now, hq = false) {
   return null;
 }
 
+// Use the server's effective expiry; a lesson must finish by that instant.
+export function packageSlotFits(item, start) {
+  if (item.test !== false || !item.expiresAt) return true;
+  const proposed = Date.parse(start);
+  const expiry = Date.parse(item.expiresAt);
+  return Number.isFinite(proposed) && Number.isFinite(expiry) &&
+    proposed + 60 * 60 * 1000 <= expiry;
+}
+
 export function deliveryOutcome(event) {
   if (['delivered','opened','clicked'].includes(event)) return 'delivered';
   if (['bounced','complained','failed','suppressed'].includes(event)) return 'attention';
@@ -295,6 +304,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     redeem: t('Credit used', 'Crédito usado'),
     move: t('Lesson moved', 'Aula remarcada'),
     cancel: t('Lesson cancelled', 'Aula cancelada'),
+    extend_package: t('Package validity extended', 'Validade do pacote prorrogada'),
   };
   const choices = (keys) => keys.map((k) => [k, words[k] || k]);
   const closedTestRefund = item => item.test === true && item.testRefundClosed === true;
@@ -389,6 +399,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           (r) =>
             r.teacher_id === item.teacherId &&
             (credit || r.programme_key === item.subject) &&
+            (!credit || packageSlotFits(item, r.starts_at)) &&
             Date.parse(r.starts_at) !== Date.parse(item.start) &&
             !data.lessons.some(
               (l) =>
@@ -412,7 +423,9 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
             paragraph(schedules.some(s=>!s.checked)
               ? t('Calendar checks are unavailable. Your lesson and credit balance are unchanged.',
                   'A agenda não pôde ser verificada. Sua aula e seu saldo permanecem iguais.')
-              : t('No other times available.', 'Não há outros horários disponíveis.')),
+              : credit && item.test === false && item.expiresAt
+                ? t('No available times before this package expires.', 'Não há horários disponíveis antes do vencimento deste pacote.')
+                : t('No other times available.', 'Não há outros horários disponíveis.')),
           );
           return;
         }
@@ -1165,6 +1178,28 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         ),
       );
   }
+  function packageValidity(item) {
+    if (item.test !== false || !Number.isFinite(Date.parse(item.expiresAt))) return null;
+    const expiry = new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Sao_Paulo',
+    }).format(new Date(item.expiresAt));
+    const expired = Date.parse(item.expiresAt) <= Date.parse(data.now);
+    const dateText = paragraph(t('Valid until ', 'Válido até ') + expiry + ' · America/Sao_Paulo');
+    const expiredText = expired ? paragraph(t('Package expired. Unused credits: ', 'Pacote vencido. Créditos não utilizados: ') +
+      (Number.isSafeInteger(item.expiredCredits) ? item.expiredCredits : 0)) : null;
+    if (!hq || data.role !== 'admin' || !item.purchase || item.paymentReview) return stack(dateText, expiredText);
+    const until = line(t('New expiry (São Paulo time)', 'Novo vencimento (horário de São Paulo)'), 'until', 'datetime-local');
+    const reason = field(t('Reason for exception', 'Motivo da exceção'), 'reason');
+    const reasonInput = reason.querySelector('textarea');
+    reasonInput.minLength = 5;
+    reasonInput.maxLength = 500;
+    const key = uuid();
+    return stack(dateText, expiredText, disclosure(t('Extend package validity', 'Prorrogar validade do pacote'),
+      paragraph(t('A documented exception. The original payment and accepted contract are unchanged.',
+        'Exceção documentada. O pagamento e o contrato aceito não são alterados.')),
+      form([until, reason], t('Record extension', 'Registrar prorrogação'),
+        async v => save('extend_package', {id:item.purchase,key,until:v.until,reason:v.reason.trim()}))));
+  }
   function packageLedger() {
     const list = stack();
     async function show(page) {
@@ -1755,6 +1790,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
                 item.reserved +
                 t(' reserved', ' reservadas'),
             ),
+            packageValidity(item),
             item.paymentReview ? reviewTag(item) : receipt(item),
             hq && item.purchase ? checkPurchase(item) : null,
             !hq && typeof item.test === 'boolean' && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
