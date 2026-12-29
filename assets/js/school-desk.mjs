@@ -1351,6 +1351,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       feedback: t('Published feedback','Feedback publicado'),
       submission: t('Homework received by teacher · opt-in','Tarefa entregue ao professor · opcional'),
       balance: t('Low credit balance · opt-in','Saldo baixo de créditos · opcional'),
+      expiry: t('Package expiry · 90, 30, 7 and 1 day','Vencimento do pacote · 90, 30, 7 e 1 dia'),
     };
     const mailSettings = (options={}) => post('/rest/v1/rpc/ashtra_notice_settings', options);
     function renderDelivery(config) {
@@ -1639,6 +1640,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       day:t('24 hours before class','24 horas antes da aula'),hour:t('One hour before class','Uma hora antes da aula'),
       ten:t('10 minutes before class','10 minutos antes da aula'), feedback:t('Feedback published','Publicação de feedback'),
       submission:t('First answer · teacher opt-in','Primeira entrega · adesão docente'),balance:t('Low balance · learner opt-in','Saldo baixo · adesão do aluno'),
+      expiry:t('Package expiry','Vencimento do pacote'),
       payment:t('Payment and credit grant recorded','Pagamento e créditos registrados'),refund:t('Refund recorded','Reembolso registrado'),
     };
     function render(mode) {
