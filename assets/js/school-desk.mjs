@@ -307,6 +307,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     extend_package: t('Package validity extended', 'Validade do pacote prorrogada'),
     request_withdrawal: t('Withdrawal request received', 'Pedido de arrependimento recebido'),
     handle_withdrawal: t('Withdrawal case reviewed', 'Solicitação revisada'),
+    restore_service_credit: t('Lesson credit restored', 'Crédito de aula restituído'),
   };
   const choices = (keys) => keys.map((k) => [k, words[k] || k]);
   const closedTestRefund = item => item.test === true && item.testRefundClosed === true;
@@ -756,6 +757,24 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (l.paymentReview) box.append(reviewTag(l));
     if (l.amount && l.paid && !l.paymentReview) box.append(row(node('strong', money(l.amount, l.currency)), receipt(l)));
     if (l.pack) box.append(paragraph(t('Paid with a lesson credit', 'Pago com crédito de aula')));
+    if (l.serviceCreditRestored) box.append(tag(t('Credit restored after service issue','Crédito restituído após falha no serviço')));
+    if (hq && data.role==='admin' && l.test===false && l.pack && !l.paymentReview &&
+        !l.serviceCreditRestored && l.status==='confirmed' && Date.parse(l.end)<=Date.parse(data.now)) {
+      const cause=field(t('Service issue','Falha no serviço'),'cause',[
+        ['teacher_absence',t('Teacher absence','Falta do docente')],
+        ['school_failure',t('School service failure','Falha do serviço da escola')],
+        ['wider_outage',t('Wider outage','Interrupção geral')],
+      ]);
+      const reason=field(t('Decision and evidence (no sensitive information)','Decisão e justificativa (sem dados sensíveis)'),'reason');
+      reason.querySelector('textarea').minLength=5;
+      reason.querySelector('textarea').maxLength=500;
+      const key=uuid();
+      box.append(disclosure(t('Restore a credit for a service issue','Restituir crédito por falha no serviço'),
+        paragraph(t('Restores one reserved credit. The payment, class record and original expiry stay unchanged. Use the package extension control if an exception is required.',
+          'Restitui um crédito reservado. O pagamento, o registro da aula e a validade original permanecem inalterados. Use a prorrogação do pacote se uma exceção for necessária.')),
+        form([cause,reason],t('Record credit restoration','Registrar restituição de crédito'),
+          v=>save('restore_service_credit',{id:l.id,key,cause:v.cause,reason:v.reason.trim()}))));
+    }
     if (l.status==='cancelled' || (l.status==='confirmed' && (!l.calendarState || l.calendarState==='synced'))) box.append(calendar(l));
     if (l.status === 'cancelled') return box;
     if (l.teaching) {
