@@ -196,10 +196,28 @@
   #gate figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin-top: .75rem; }
   #notice:empty { display: none; }
   #desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  #desk:has(.sd-navigation [data-view="office"]) #school-workspace:not([data-section="office"]) ~ #course-office { display:none; }
+  #desk > #course-office { display:none; }
+  #desk > #school-workspace:has(.sd-status:not(:empty)):not(:has([data-view])) ~ #course-office,
+  #desk > #school-workspace:has(> p > button) ~ #course-office { display:block; }
+  #school-workspace:not([data-section="office"]) #course-office { display:none; }
+  .sd-pane #course-office { background:transparent; padding:0; }
+  .sd-pane #office-title { display:none; }
+  .sd-pane #view form { background:#eee9df; padding:1rem; }
+  .sd-pane #view form label { margin: .5rem 0; }
+  .sd-pane #tabs { margin-bottom:1rem; border-color:#d6cdbb; gap:.4rem; }
+  .sd-pane #tabs button:not([aria-pressed=true]) { background:transparent; color:var(--pine); }
+  .sd-pane #tabs button:hover {background:#245e55; color:white;}
+  .sd-pane #view summary { color:var(--pine); }
+  .sd-pane #view :is(article,details) { border-color:#d6cdbb; }
   #course-office { padding: clamp(.8rem,2vw,2rem); background: var(--panel); }
   #office-title { margin-top: 0; }
   .campus-directory { margin: 0; padding: 0; border: 0; }
+  @media(min-width: 47rem) {
+    #desk { grid-template-columns:minmax(0,1fr) auto; gap:.75rem 1.5rem; }
+    #desk > * { grid-column:1/-1; }
+    #desk:has(.campus-directory:not([open])) #campus-identity {grid-column:1;grid-row:1}
+    #desk:has(#campus-identity) .campus-directory:not([open]) {grid-row:1;grid-column:2;align-self:center}
+  }
   .campus-directory > summary { font: 600 1rem/1.6 source-sans-3,sans-serif; padding: .55rem 0; }
   .campus-directory[open] { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .5rem 1.5rem; }
   .campus-directory > summary { grid-column: 1/-1; }
@@ -385,11 +403,10 @@
   }
 
   #campus-identity {
-    background: var(--panel);
-    border-top: 3px solid var(--metal);
+    background: transparent;
     display: flex;
     gap: 1rem;
-    padding: 1rem 1.5rem;
+    padding: .25rem 0;
     align-items: center;
   }
   .campus-identity-mark {
@@ -399,8 +416,8 @@
     min-width: 0;
   }
   .campus-identity-mark img {
-    width: 68px;
-    height: 68px;
+    width: 54px;
+    height: 54px;
     object-fit: contain;
   }
   .campus-identity-mark span {
@@ -8018,7 +8035,7 @@ body.portuguese {
 @media screen {
   /* Primary, secondary, and editorial text actions. */
   main :is(.actions .invitation, .finish .destination, .button, .planner),
-  body :is(main, dialog) button:not(.month-days button),
+  body :is(main, dialog) button:not(.month-days button):not(:where(.sd-workspace *, .sd-room *)),
   .at-head #at-menu > :is(.quick-contact, .at-action),
   .edbot-panel button {
     display: inline-flex;
@@ -8044,7 +8061,7 @@ body.portuguese {
     cursor: pointer;
   }
   main :is(.actions .invitation, .finish .destination, .button, .planner),
-  body main :is(button[type="submit"], #confirm-request, #enter, button[aria-selected="true"]),
+  body main :is(button[type="submit"], #confirm-request, #enter, button[aria-selected="true"]):not(:where(.sd-workspace *, .sd-room *)),
   .at-head #at-menu > .at-action {
     background: var(--ui-metal);
     color: var(--ui-ink);
@@ -8386,7 +8403,7 @@ body.portuguese {
       input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="submit"]),
       select,
       textarea
-    ) {
+    ):not(:where(.sd-workspace *, .sd-room *)) {
     color-scheme: dark;
     background-color: var(--ui-panel);
     color: var(--ui-ivory);
@@ -8503,7 +8520,7 @@ body.portuguese {
   }
   body
     :is(main, dialog)
-    :is(button, [role="tab"]):is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) {
+    :is(button, [role="tab"]):is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]):not(:where(.sd-workspace *, .sd-room *)) {
     background: var(--ui-metal);
     color: var(--ui-ink);
   }
@@ -12515,7 +12532,19 @@ html[data-public] .lesson-selected-card p { overflow-wrap: anywhere; }
 :is(.sd-workspace,.sd-room) p{color:#45414a;margin:0;white-space:pre-wrap;font:inherit;line-height:1.5}
 :is(.sd-workspace,.sd-room) a {color:#73511f;text-underline-offset:.22em;text-decoration:underline}
 :is(.sd-workspace,.sd-room) .sd-row{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-block:.25rem}
-.sd-row:empty,.sd-status:empty{display:none}
+.sd-row:empty,.sd-status:empty,.sd-workspace .field-feedback:empty{display:none}
+.sd-workspace .field-feedback[data-state=invalid]{color:#972e22}
+.sd-workspace :is(input,textarea)::placeholder {color:#61596a;opacity:1}
+.sd-workspace :is(select,input,textarea)[aria-invalid=true] {border:2px solid #972e22}
+.sd-workspace .sd-reminder{justify-content:space-between;padding:.6rem 0;border-bottom:1px solid #d6cdbb}
+.sd-workspace .sd-reminder button{flex:0 1 14rem}
+.sd-workspace .sd-reminder strong{flex:1 1 13rem}
+.sd-workspace .sd-navigation button[data-view] {justify-content:flex-start}
+.sd-workspace .sd-credits {display:grid;gap:1rem;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
+.sd-workspace .sd-credit:has(select[name=slot]) {grid-column:1/-1}
+.sd-hours > .sd-row {justify-content:space-between;border-bottom:1px solid #d6cdbb;padding-bottom:.5rem}
+.sd-hours > form:has([name=weekday]) {display:flex;flex-wrap:wrap;align-items:flex-end}
+.sd-hours > form:has([name=weekday]) label {flex:1 1 8rem}
 .sd-stack, .sd-card {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:.85rem}
 .sd-card{border:1px solid #d8d4c9;background:white;padding:clamp(.85rem,1.5vw,1.5rem);border-radius:4px;margin:0}
 .sd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem;align-items:start}
@@ -12539,7 +12568,7 @@ html[data-public] .lesson-selected-card p { overflow-wrap: anywhere; }
 @media(max-width:58rem){
   .sd-workspace{grid-template-columns:minmax(0,1fr)}
   .sd-workspace .sd-navigation{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.4rem),1fr));padding:.6rem}
-  .sd-workspace .sd-navigation button[data-view]{text-align:center;padding:.6rem .3rem}
+  .sd-workspace .sd-navigation button[data-view]{justify-content:center;text-align:center;padding:.6rem .3rem}
 }
 @media(max-width:30rem){
   .sd-workspace .sd-navigation{grid-template-columns:repeat(2,minmax(0,1fr))}

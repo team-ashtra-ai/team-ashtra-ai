@@ -1,5 +1,11 @@
 # ASH-TRA commercial execution missions
 
+## Release 67 · Learner workspace follow-up · 29 December 2026
+
+Cloudflare deployed d36529ec and the canonical domain served release 66. The controlled learner opened the live lesson diary, credits, progress, reminders, profile and course office. Switching to Portuguese retained the course office. The public registration, recovery and admin sign-in controls loaded. No settings, bookings or payments were submitted during this review.
+
+The production review identified inherited public control colours and a blank area before the course office. Release 67 isolates the light controls, places the original office inside the workspace pane, condenses the identity area, puts booking before renewal and groups credits by purchase. The authenticated teacher, HQ, full viewport matrix and supervised commercial checks remain open.
+
 ## Release 66 · Private platform · 29 December 2026
 
 Campus, the 20 portal entries and ten transactional entry pages share the authenticated workspace and browser policy. Registration and recovery ask for email first. Learners can open credits, progress, learning goals and reminders directly. The diary highlights the next eligible lesson on the loaded page. Course records appear when there is an assigned record. Teachers can review hours from the diary. HQ links to operations, teacher records and the calendar. Classroom device checks precede joining. No change to the payment gates or provider configuration.

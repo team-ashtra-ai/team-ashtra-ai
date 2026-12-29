@@ -22,7 +22,7 @@ class Element {
     tags===x.tag+'.'+x.className); }
   querySelector(tag) { return this.all().find(x => x.tag===tag || (x.name && tag==='[name="'+x.name+'"]')); }
   closest() { return null; }
-  find(text) { return this.all().find(x=>x.textContent===text); }
+  find(text) { return this.all().find(x=>x.textContent===text || x['aria-label']===text); }
   click() { assert.ok(!this.disabled); return this.onclick(); }
   setCustomValidity() {}
   getContext() { return {}; }
@@ -462,4 +462,23 @@ test('teacher review is a read until that teacher explicitly confirms hours',asy
   await host.find('Review and confirm hours').click();
   assert.equal(host.dataset.section,'hours');
   assert.deepEqual(calls,['list']);
+});
+
+test('course office keeps its controls across diary refresh and navigation',async t=>{
+  const host=fixture(t);
+  const office=new Element('section');
+  const control=new Element('input');
+  control.value='Current draft';
+  office.append(control);
+  document.getElementById=id=>id==='course-office'?office:null;
+  location.pathname='/portal/documents/';
+  await attachDesk(host,async()=>({role:'learner',now,lessons:[],packages:[]}),false);
+  assert.equal(host.dataset.section,'office');
+  assert.ok(host.all().find(x=>x.className==='sd-pane').contains(office));
+  await host.find('Lessons').click();
+  await host.find('Refresh').click();
+  await host.find('Course office').click();
+  assert.equal(host.dataset.section,'office');
+  assert.equal(host.all().filter(x=>x===office).length,1);
+  assert.equal(control.value,'Current draft');
 });

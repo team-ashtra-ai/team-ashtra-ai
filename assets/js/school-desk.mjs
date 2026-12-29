@@ -560,7 +560,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           ),
         );
       },
-      true,
+      !credit,
     );
     return stack(open, area);
   }
@@ -1011,9 +1011,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       panel.replaceChildren(
         paragraph(t('Choose which optional emails you want when the school offers them. Booking changes and payment records are separate.',
           'Escolha quais e-mails opcionais deseja receber quando disponíveis. Alterações de agendamento e comprovantes são independentes.')),
-        ...keys.map(key=>row(node('strong',labels[key]),
-          btn((values[key] ? t('Turn off','Desativar') : t('Turn on','Ativar'))+' · '+labels[key],
-            ()=>load(key,!values[key]),true))),
+        ...keys.map(key=>{
+          const action = values[key] ? t('Turn off','Desativar') : t('Turn on','Ativar');
+          const control = btn(action, ()=>load(key,!values[key]),true);
+          control.setAttribute('aria-label', action+' · '+labels[key]);
+          const setting = row(node('strong',labels[key]),tag(values[key] ? t('On','Ativado') : t('Off','Desativado')),control);
+          setting.classList.add('sd-reminder');
+          return setting;
+        }),
       );
       if (data.role==='staff' && typeof values.language_pt==='boolean') {
         panel.append(row(node('strong',t('Teaching emails','E-mails docentes')+' · '+(values.language_pt?'Português do Brasil':'English')),
@@ -2023,6 +2028,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       tabs.append(control);
     }
     content.replaceChildren();
+    head.querySelector('button').hidden = view === 'office';
     if (view === 'office') return;
     if (view === 'profile') {
       content.append(await learnerProfile());
@@ -2058,6 +2064,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           ),
         );
       const renewals = new Set();
+      const credits = node('div',null,'sd-credits');
+      if (data.packages.length) content.append(credits);
       for (const item of data.packages) {
         const group = data.packages.filter(p => p.teacherId === item.teacherId && p.test === item.test);
         const balance = group.reduce((sum, p) => sum + p.balance, 0);
@@ -2072,8 +2080,6 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
                 t(' · Check again before booking.',' · Confira antes de agendar.')) : null,
             paragraph(item.name),
             item.test === true ? tag(testLabel) : null,
-            renew ? stack(paragraph(t('Credits left with this teacher · ','Créditos restantes com este docente · ') + balance),
-              catalogue(item)) : null,
             closedTestRefund(item) ? paragraph(t('No credits remain on this refunded order.', 'Não há créditos restantes neste pedido reembolsado.')) :
             pt ? paragraph('Aulas compradas: ' + item.quantity +
               (item.paymentReview ? ' · Créditos bloqueados: ' : ' · Créditos disponíveis: ') + item.balance +
@@ -2086,14 +2092,16 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
                 t(' reserved', ' reservadas'),
             ),
             packageValidity(item),
+            !hq && typeof item.test === 'boolean' && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
             item.test === false && item.purchase ? downloadContract(item) : null,
             withdrawal(item),
             item.paymentReview ? reviewTag(item) : receipt(item),
             hq && item.purchase ? checkPurchase(item) : null,
-            !hq && typeof item.test === 'boolean' && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
+            renew ? stack(paragraph(t('Credits left with this teacher · ','Créditos restantes com este docente · ') + balance),
+              catalogue(item)) : null,
           );
         creditCard.classList.add('sd-card','sd-credit');
-        content.append(creditCard);
+        credits.append(creditCard);
       }
       if (!data.packages.length)
         content.append(paragraph(t('No prepaid lessons yet.', 'Ainda não há aulas pré-pagas.')));
@@ -2166,6 +2174,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         learner ? t('Choose a teacher and lesson time to get started.', 'Escolha um docente e um horário para começar.') :
           t('No lessons scheduled yet.', 'Nenhuma aula agendada ainda.')));
     }
+    if (!next && data.lessons.length && !hq) {
+      spotlight.append(paragraph(t('No upcoming confirmed lesson on this page.',
+        'Não há próximas aulas confirmadas nesta página.')));
+    }
     if (!hq && data.role === 'staff') {
       spotlight.append(btn(t('Review and confirm hours','Revisar e confirmar horários'), async () => {
         view = 'hours';
@@ -2209,6 +2221,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (!Array.isArray(next?.lessons) || !Array.isArray(next.packages)) throw Error('Invalid response');
     if (!data) view = workspaceStart(permitted(next.role), location.pathname, entry.get('view'), previous, returned);
     data = next;
+    if (office && !pane.contains(office)) pane.append(office);
     await draw();
     if (nextStep && available() && view === 'lessons') {
       const card = [...root.querySelectorAll('article.sd-card')].find(el => el.dataset.lesson === nextStep.lesson);
@@ -2223,7 +2236,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     nextStep = null;
   }
   const head = add(node('div', null, 'sd-heading'), title, btn(t('Refresh', 'Atualizar'), refresh, true));
-  add(root, tabs, add(node('div', null, 'sd-pane'), head, status, content));
+  const pane = add(node('div', null, 'sd-pane'), head, status, content);
+  add(root, tabs, pane);
   await task(refresh);
   if (available()) {
     root.hidden = false;

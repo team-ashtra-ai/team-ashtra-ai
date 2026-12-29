@@ -2330,7 +2330,13 @@
       if (home) home.href = pt ? '/pt-br/' : '/';
       document.dispatchEvent(new Event('campus-language'));
     }
+    function releaseOffice() {
+      // Keep the current course record and its event handlers across desk reloads.
+      const office = el('course-office');
+      if (office && el('school-workspace')?.contains(office)) el('desk').append(office);
+    }
     function clear() {
+      releaseOffice();
       epoch++;
       clearTimeout(timer);
       token = caseId = tab = '';
@@ -2339,6 +2345,8 @@
       el('desk').hidden = el('logout').hidden = true;
       if (el('school-workspace')) delete el('school-workspace').dataset.section;
       el('session-warning')?.remove();
+      for (const panel of document.querySelectorAll('.campus-directory[open], .campus-directory details[open]'))
+        panel.open = false;
       el('gate').firstElementChild.append(el('notice'));
       const mast = el('campus-identity');
       if (mast) mast.remove();
@@ -2448,6 +2456,7 @@
       const active = epoch, language = pt;
       const host = el('school-workspace');
       if (!host || !token) return;
+      releaseOffice();
       const previous = host.dataset.section;
       const loading = document.createElement('p');
       loading.setAttribute('role', 'status');
@@ -2457,6 +2466,7 @@
         if (active === epoch && language === pt) return attachDesk(host, post, pt, false, materialFile, previous);
       }).catch(() => {
         if (active !== epoch || language !== pt) return;
+        releaseOffice();
         loading.textContent = t('Your lessons could not be loaded. ', 'Não foi possível carregar suas aulas. ');
         const retry = document.createElement('button');
         retry.textContent = t('Try again', 'Tentar novamente');
@@ -3043,13 +3053,11 @@
       mast.innerHTML =
         '<div class="campus-identity-mark"><img src="/assets/brand/symbols/' +
         seal +
-        '-seal-gold.svg" alt=""><span>ASH-TRA · Campus</span></div><div><p class="kicker">' +
+        '-seal-gold.svg" alt=""></div><div><p class="kicker">' +
         esc(school) +
         '</p><h2>' +
         esc(current?.name || t('Your learning space', 'Seu espaço de aprendizagem')) +
-        '</h2><p>' +
-        t('Private educational environment', 'Ambiente educacional privado') +
-        '</p></div>';
+        '</h2></div>';
       const nav = el('tabs');
       nav.replaceChildren();
       const opts = options();
