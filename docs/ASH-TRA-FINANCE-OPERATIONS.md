@@ -30,3 +30,6 @@ Minimal factual handoff to accountant: verify CNPJ certificate/municipal registr
 - Actual controlled payment, signed settlement, receipt delivery and bank payout reconciliation follow participant and safety prerequisites in Mission 7. No public sales yet.
 - Founder supplies current business service address and official registration/Simples fiscal facts; obtain qualified accountant confirmation where needed. Internal review does not impersonate an accountant.
 - Finance export covers original charge; refunds, disputes and final payouts use provider exports and bank statement. This is deliberately a small operational workflow rather than automatic fiscal or payout system. Actual end-to-end production settlement remains unverified.
+
+## Build verification
+Cloudflare canonical production deployment 9493c8c8-fa2c-4082-9341-8e9852675ecd at 1b14485b completed successfully (125 school tests passed, zero failed; 493 pages checked, 1,620 public files prepared). This deployment includes the finance code and tests; later bilingual supplier page and documentation changes are committed and queued. Actual authenticated UI, final supplier-page rollout, live signed payment and bank payout remain unverified.
