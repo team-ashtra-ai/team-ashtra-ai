@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {chargeFinanceFacts} from '../../../supabase/functions/lesson-checkout/lesson-checkout.mjs';
+const c={id:'ch_example',amount_refunded:0,amount_captured:2500,disputed:false};const b={id:'txn_example',source:'ch_example',type:'charge',currency:'brl',status:'available',amount:13500,fee:650,net:12850,available_on:1900000000,exchange_rate:5.4};
+test('original charge net',()=>assert.equal(chargeFinanceFacts(c,b).net,12850));
+test('inconsistent balance rejected',()=>assert.equal(chargeFinanceFacts(c,{...b,net:12}),null));
+test('different charge rejected',()=>assert.equal(chargeFinanceFacts(c,{...b,source:'ch_other'}),null));
+test('partial refund separate',()=>assert.equal(chargeFinanceFacts({...c,amount_refunded:1000},b).refunded,1000));
+test('excess refund rejected',()=>assert.equal(chargeFinanceFacts({...c,amount_refunded:3000},b),null));
+test('unknown exchange rate preserved',()=>assert.equal(chargeFinanceFacts(c,{...b,exchange_rate:null}).exchange_rate,null));
