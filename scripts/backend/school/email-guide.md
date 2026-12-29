@@ -17,3 +17,7 @@ Check **Scheduled notices** for upcoming lesson jobs. **Latest 50 messages** sho
 ## Delivery boundaries
 
 Supabase owns Auth tokens and the timing of security messages. The school sender creates its own text alternative. Supabase controls its MIME parts. Google Calendar invitations and Stripe-hosted receipts use provider layouts. A Meet link is included only for an eligible live lesson after checking the matching provider event. A missing link leaves Campus access available. Sandbox drafts stay isolated. The catalogue does not enable marketing, payments or automatic renewal.
+
+The delivery monitor checks up to two recent records every five minutes. It looks back 14 days, limits automated checks to seven per record and uses a short-lived read-only grant. A failed observation does not requeue an email. The latest 50 entries in HQ include a separate list of delivery problems. A manual check can refresh a record after automation stops.
+
+Teachers select English or Brazilian Portuguese in Email preferences. Learners use their profile language. The choice affects new school drafts. Auth mail uses registration metadata with English fallback. Keep the custom invitation route through Campus registration and the same-browser verification step when editing the Auth export.

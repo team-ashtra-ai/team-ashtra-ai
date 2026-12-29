@@ -99,3 +99,38 @@ test('only a verified administrator can send a synthetic proof to their own appr
   assert.match(sent[0].subject,/PRÉVIA/);
   assert.doesNotMatch(sent[0].html+sent[0].text,/#join=|#claim=/);
 });
+
+test('an observation grant can only read its accepted message, even with a malicious send body',async t=>{
+  const before=globalThis.fetch;
+  t.after(()=>{globalThis.fetch=before;delete globalThis.Deno;});
+  const env={SUPABASE_SERVICE_ROLE_KEY:'eyJfixture',RESEND_API_KEY:'fixture',ASHTRA_RESEND_FROM:'mail@example.invalid'};
+  let handle,redeemed=false,checks=0;
+  const id=crypto.randomUUID(),provider=crypto.randomUUID(),ticket='1'.repeat(64);
+  globalThis.Deno={env:{get:k=>env[k]},serve:fn=>handle=fn};
+  globalThis.fetch=async(url,opts)=>{
+    if(url.endsWith('/rpc/ashtra_redeem_mail_check')){
+      const result=redeemed?null:id;
+      redeemed=true;return Response.json(result);
+    }
+    if(url.includes('ashtra_messages?id=eq.'+id)){
+      assert.equal(opts.method,undefined);
+      return Response.json([{id,provider_message_id:provider,status:'sent',payload:{test_only:false}}]);
+    }
+    if(url.endsWith('/rpc/ashtra_email_observed')){
+      assert.deepEqual(JSON.parse(opts.body),{p_id:id,p_provider:provider,p_event:'bounced'});
+      checks++;return Response.json(true);
+    }
+    assert.equal(url,'https://api.resend.com/emails/'+provider);
+    assert.equal(opts.method,undefined);
+    return Response.json({id:provider,last_event:'bounced'});
+  };
+  await import('../../../supabase/functions/send-approved-email/index.ts?observe');
+  const call=(route,prefix)=>handle(new Request('https://example.invalid/'+route,{method:'POST',
+    headers:{Authorization:'Bearer '+prefix+ticket,'Content-Type':'application/json'},
+    body:JSON.stringify({action:'send',message_id:crypto.randomUUID()})}));
+  assert.equal((await call('scheduled','observe_')).status,401);
+  assert.equal((await call('observe','notice_')).status,401);
+  assert.equal((await call('observe','observe_')).status,200);
+  assert.equal((await call('observe','observe_')).status,401);
+  assert.equal(checks,1);
+});

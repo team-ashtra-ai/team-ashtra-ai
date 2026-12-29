@@ -63,13 +63,16 @@ Deno.serve(async (request: Request) => {
   }
   const incoming = (request.headers.get("Authorization") || "").replace(/^Bearer /i, "");
   const scheduled = new URL(request.url).pathname.endsWith("/scheduled");
+  // The observation grant can read the delivery state of one accepted
+  // message. It is never exchangeable for the normal scheduler grant.
+  const observing = new URL(request.url).pathname.endsWith("/observe");
   let scheduledId: string | null = null;
-  if (scheduled) {
-    if (origin || !/^notice_[a-f0-9]{64}$/.test(incoming))
+  if (scheduled || observing) {
+    if (origin || !(observing ? /^observe_[a-f0-9]{64}$/ : /^notice_[a-f0-9]{64}$/).test(incoming))
       return output(401, { ok: false });
     try {
-      const hash = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(incoming.slice(7)));
-      const receipt = await fetch(PROJECT + "/rest/v1/rpc/ashtra_redeem_notice", {
+      const hash = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(incoming.slice(observing?8:7)));
+      const receipt = await fetch(PROJECT + "/rest/v1/rpc/" + (observing?"ashtra_redeem_mail_check":"ashtra_redeem_notice"), {
         method: "POST", headers: databaseHeaders(key), redirect: "error",
         body: JSON.stringify({p_digest:Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("")}),
         signal: AbortSignal.timeout(8000),
@@ -111,7 +114,7 @@ Deno.serve(async (request: Request) => {
   if (!request.headers.get("Content-Type")?.startsWith("application/json"))
     return output(415, { error: "JSON required" }, origin);
   let payload: { message_id?: unknown; action?: unknown; template?: string; school?: string; locale?: string; confirm?: boolean };
-  try { payload = scheduledId ? { message_id: scheduledId, action: "send" } : await request.json(); }
+  try { payload = scheduledId ? { message_id: scheduledId, action: observing?"delivery":"send" } : await request.json(); }
   catch { return output(400, { error: "Invalid JSON" }, origin); }
   if (!payload || typeof payload !== "object") return output(400,{ok:false},origin);
   if (typeof payload.action==="string" && ["catalogue","preview","proof"].includes(payload.action)) {
@@ -172,7 +175,7 @@ Deno.serve(async (request: Request) => {
     // acceptance only. Return the last recorded event without exposing mail.
     if (payload.action === "delivery") {
       const providerId = msg?.provider_message_id;
-      if (msg?.status !== "sent" || !providerId || !uuid.test(providerId))
+      if (msg?.id!==id || msg?.status !== "sent" || msg.payload?.test_only===true || !providerId || !uuid.test(providerId))
         return output(409, { error: "No accepted delivery to check" }, origin);
       const receipt = await fetch("https://api.resend.com/emails/" + providerId, {
         headers: { Authorization: "Bearer " + resend }, redirect: "error", signal: AbortSignal.timeout(8000)

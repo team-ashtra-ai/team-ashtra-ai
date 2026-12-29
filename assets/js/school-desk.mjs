@@ -831,7 +831,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           btn((values[key] ? t('Turn off','Desativar') : t('Turn on','Ativar'))+' · '+labels[key],
             ()=>load(key,!values[key]),true))),
       );
-      if (kind) {
+      if (data.role==='staff' && typeof values.language_pt==='boolean') {
+        panel.append(row(node('strong',t('Teaching emails','E-mails docentes')+' · '+(values.language_pt?'Português do Brasil':'English')),
+          btn(values.language_pt?t('Use English','Usar inglês'):t('Use Brazilian Portuguese','Usar português do Brasil'),
+            ()=>load('language_pt',!values.language_pt),true)));
+      }
+      if (kind==='language_pt') {
+        status.textContent=t('Email language saved.','Idioma dos e-mails salvo.');
+      } else if (kind) {
         status.textContent=labels[kind]+' · '+(enabled ? t('On','Ativado') : t('Off','Desativado'));
         panel.querySelectorAll('button')[keys.indexOf(kind)]?.focus?.();
       }
@@ -1446,7 +1453,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     const mask=entry=>entry.subject[locale.select.value==='pt-BR'?1:0];
     const states={
       library:t('Editorial draft · no automatic send','Rascunho editorial · sem envio automático'),
-      auth:t('Supabase Auth · provider configuration required','Supabase Auth · depende da configuração do provedor'),
+      auth:t('Supabase Auth · managed in Authentication → Emails','Supabase Auth · configurações em Authentication → Emails'),
       draft:t('Request recorded · draft for review','Solicitação recebida · rascunho para revisão'),
       invite:t('Teacher invitation approved in HQ','Convite docente aprovado na gestão'),
       code:t('Account verification · one-use operator ticket','Verificação de conta · autorização de uso único'),
@@ -1535,20 +1542,37 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     for(const j of pending)diary.append(row(tag(j.test_only?t('Sandbox','Teste'):j.school),
       paragraph((triggers[j.kind]||j.kind)+' · '+date(j.due))));
     if(!pending.length)diary.append(paragraph(t('No scheduled lesson notices.','Nenhum aviso de aula agendado.')));
-    const ledger=stack();
+    const ledger=stack(),attention=stack();
+    const observedLabel=event=>({
+      delivered:t('Delivered','Entregue'),opened:t('Opened','Aberto'),clicked:t('Link followed','Link acessado'),
+      failed:t('Delivery failed','Falha na entrega'),bounced:t('Bounced','Devolvido'),complained:t('Spam complaint','Denúncia de spam'),
+      suppressed:t('Suppressed','Envio bloqueado'),sent:t('Accepted by provider','Aceito pelo provedor'),
+      queued:t('Queued','Na fila'),scheduled:t('Scheduled','Agendado'),delivery_delayed:t('Delayed','Entrega atrasada'),
+    })[event]||t('Unverified','Sem confirmação');
+    let issues=0;
     for(const item of recent){
-      const event=paragraph(item.observed?'Resend · '+item.observed:item.status==='sent'?
+      const event=paragraph(item.observed?'Resend · '+observedLabel(item.observed):item.status==='sent'?
         t('Accepted by provider','Aceito pelo provedor'):(words[item.status]||item.status));
-      ledger.append(row(node('strong',[item.template_key,item.kind,item.audience].filter(Boolean).join(' · ')),
+      const description=[item.template_key,item.kind,item.audience].filter(Boolean).join(' · ');
+      if(!item.sandbox&&(item.status==='failed'||deliveryOutcome(item.observed)==='attention'||
+          (item.status==='sending'&&Date.parse(item.created_at)<Date.now()-3600000))){
+        issues++;
+        attention.append(row(node('strong',description),paragraph(date(item.created_at)),
+          paragraph(event.textContent),paragraph(t('Queue reference','Referência na fila')+' · '+item.id)));
+      }
+      ledger.append(row(node('strong',description),
         tag(item.sandbox?t('Sandbox','Teste'):date(item.created_at)),event,
         item.status==='sent'&&!item.sandbox?btn(t('Check delivery','Conferir entrega'),async()=>{
           const receipt=await api({action:'delivery',message_id:item.id});
-          if(receipt.message_id===item.id&&receipt.ok)event.textContent='Resend · '+receipt.event;
+          if(receipt.message_id===item.id&&receipt.ok)event.textContent='Resend · '+observedLabel(receipt.event);
         },true):null));
     }
-    panel.append(node('h3',t('Email centre','Central de e-mails')),
+    add(panel,node('h3',t('Email centre','Central de e-mails')),
       paragraph(templates.length+t(' messages · Examples use fictitious details. Preview links are inactive.',
         ' mensagens · As amostras usam dados fictícios. Os links da prévia ficam inativos.')),
+      issues?disclosure(t('Check these messages','Conferir mensagens')+' · '+issues,
+        paragraph(t('Check the provider record before retrying. Never resend a private invitation from a previous booking.',
+        'Consulte o registro do provedor antes de tentar outra vez. Nunca reenvie um convite privado de um agendamento anterior.')),attention):null,
       formBox,info,actions,confirm,preview,disclosure(t('Scheduled notices','Avisos agendados'),diary),
       disclosure(t('Latest 50 messages','Últimas 50 mensagens'),ledger),
       btn(t('Manage email rules in Reports','Gerenciar regras em Relatórios'),()=>{view='insights';return draw();},true));

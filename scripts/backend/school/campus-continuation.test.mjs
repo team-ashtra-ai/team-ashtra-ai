@@ -6,7 +6,7 @@ import {startClass} from '../../../assets/js/lesson-room.mjs';
 // Exercise the shipped handlers with no network, credentials, browser or media.
 class Element {
   constructor(tag) {
-    Object.assign(this,{tag,children:[],dataset:{},value:'',textContent:'',isConnected:true});
+    Object.assign(this,{tag,style:{},children:[],dataset:{},value:'',textContent:'',isConnected:true});
   }
   append(...nodes) { this.children.push(...nodes); }
   add(option) { this.append(option); }
@@ -23,6 +23,7 @@ class Element {
   click() { assert.ok(!this.disabled); return this.onclick(); }
   setCustomValidity() {}
   getContext() { return {}; }
+  attachShadow() { return new Element('shadow'); }
   showModal() {}
   scrollIntoView() {}
   close() {}
@@ -292,7 +293,7 @@ test('HQ distinguishes live key, read permission, webhook configuration and clos
 
 for(const staff of [true,false]) test('optional email settings use the signed-in '+(staff?'teacher':'learner')+' only',async t=>{
   const host=fixture(t);
-  const values={day:true,hour:true,ten:true,...(staff?{submission:false}:{balance:false,feedback:true})};
+  const values={day:true,hour:true,ten:true,...(staff?{submission:false,language_pt:false}:{balance:false,feedback:true})};
   const calls=[];
   const post=async(path,body)=>{
     if(path.endsWith('school_desk'))return {role:staff?'staff':'learner',now,lessons:[],packages:[]};
@@ -309,6 +310,39 @@ for(const staff of [true,false]) test('optional email settings use the signed-in
   assert.equal(host.find('Turn on · '+(staff?'Low credit balance':'Homework submitted')),undefined);
   await host.find('Turn on · '+label).click();
   assert.ok(host.find('Turn off · '+label));
+  if(staff){
+    await host.find('Use Brazilian Portuguese').click();
+    assert.ok(host.find('Use English'));
+    assert.deepEqual(calls.pop(),{p_kind:'language_pt',p_enabled:true});
+  } else assert.equal(host.find('Use Brazilian Portuguese'),undefined);
   await host.find('Turn off · 24-hour reminder').click();
   assert.deepEqual(calls,[{},{p_kind:staff?'submission':'balance',p_enabled:true},{p_kind:'day',p_enabled:false}]);
+});
+
+test('HQ previews use a fixture, flag bounced mail and require a separate self-proof confirmation',async t=>{
+  const host=fixture(t);
+  const restore=Object.getOwnPropertyDescriptor(globalThis,'DOMParser');
+  globalThis.DOMParser=class {parseFromString(){return {body:{childNodes:[]}}}};
+  t.after(()=>restore?Object.defineProperty(globalThis,'DOMParser',restore):delete globalThis.DOMParser);
+  const calls=[];
+  await attachDesk(host,async(path,body)=>{
+    if(path.endsWith('school_desk'))return {role:'admin',now,lessons:[],packages:[]};
+    assert.ok(path.endsWith('send-approved-email'));
+    calls.push(body);
+    if(body.action==='catalogue')return {templates:[{id:'invitation',family:'booking',rule:'booking',subject:['Lesson','Aula']}],
+      families:{booking:['Diary','Agenda']},rules:{booking:true},pending:[],
+      recent:[{status:'sent',id:order,created_at:now,observed:'bounced',template_key:'lesson_confirmation'}]};
+    if(body.action==='preview')return {subject:'Synthetic lesson',preheader:'Sample only',text:'Demo letter',html:'<p>Fixture</p>'};
+    return {accepted:true};
+  },false,true);
+  await host.find('Email centre').click();
+  assert.ok(host.find('Check these messages · 1'));
+  assert.ok(host.find('Synthetic lesson'));
+  await host.find('Mobile').click();
+  await host.find('Plain text').click();
+  assert.ok(host.find('Demo letter'));
+  await host.find('Send myself a sample').click();
+  assert.equal(calls.length,2);
+  await host.find('Confirm sample').click();
+  assert.deepEqual(calls[2],{action:'proof',locale:'en',school:'parent',template:'invitation',confirm:true});
 });
