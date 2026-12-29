@@ -119,7 +119,7 @@ export function lessonFollowUp(l, now, hq = false) {
   if (!(l.teaching || hq) || !(Date.parse(l.end) <= Date.parse(now))) return null;
   if (!l.reported && !l.outcome) return 'report';
   if (l.outcome === 'completed' && !l.published) return 'publish';
-  if (l.teaching && l.published && l.answer) return 'submitted';
+  if (l.teaching && l.published && l.answer && !l.answerReview?.reviewedAt) return 'submitted';
   return null;
 }
 
@@ -738,6 +738,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
               drafts.delete([l.id,l.revision,key].join('/'));
               // Keep other drafts and the current page in place after publishing.
               card.lastElementChild.replaceWith(node('strong', t('Published', 'Publicado')), paragraph(feedback));
+              if (l.answerReview?.version===v.version) {
+                // Refresh timestamps and filters from the server. Drafts remain in this desk.
+                await refresh();
+              }
               status.textContent = t('Feedback published in Campus.', 'Feedback publicado no Campus.');
             }));
         } else card.append(paragraph(t('Awaiting review', 'Aguardando avaliação')));
@@ -932,6 +936,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (l.homework) {
       box.append(node('strong', t('Homework', 'Tarefa')), paragraph(l.homework));
       if (l.own && l.answer) box.append(tag(words.answer));
+      if ((l.own || l.teaching) && l.answerReview) box.append(paragraph(
+        l.answerReview.reviewedAt
+          ? t('Latest answer reviewed · ','Última resposta avaliada · ')+date(l.answerReview.reviewedAt)
+          : t('Latest answer awaiting review','Última resposta aguardando avaliação')));
       if (l.own)
         box.append(
           lessonForm(l, 'answer',
@@ -1043,6 +1051,9 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         paragraph(t('Homework: ', 'Tarefas: ') +
           format(student.homeworkAssigned) + t(' assigned · ', ' atribuídas · ') +
           format(student.homeworkSubmitted) + t(' submitted', ' entregues')),
+        ...(Number.isSafeInteger(student.homeworkReviewed) ? [paragraph(
+          format(student.homeworkReviewed)+t(' reviewed · ',' avaliadas · ')+
+          format(student.homeworkSubmitted-student.homeworkReviewed)+t(' awaiting review',' aguardando avaliação'))] : []),
         node('h4', t('Milestones', 'Conquistas')),
       );
       const milestones = row();
@@ -1066,7 +1077,9 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           lesson.feedback ? paragraph(t('Shared feedback: ', 'Feedback compartilhado: ') + lesson.feedback) : null,
           lesson.homework ? paragraph(t('Homework: ', 'Tarefa: ') + lesson.homework) : null,
           lesson.homework
-            ? paragraph(lesson.homeworkSubmitted
+            ? paragraph(lesson.reviewedAt
+              ? t('Latest answer reviewed · ','Última resposta avaliada · ')+date(lesson.reviewedAt)
+              : lesson.homeworkSubmitted
               ? t('Homework submitted.', 'Tarefa entregue.')
               : t('Homework not submitted yet.', 'Tarefa ainda não entregue.'))
             : null,
