@@ -6,7 +6,7 @@ import {startClass} from '../../../assets/js/lesson-room.mjs';
 // Exercise the shipped handlers with no network, credentials, browser or media.
 class Element {
   constructor(tag) {
-    Object.assign(this,{tag,style:{},children:[],dataset:{},value:'',textContent:'',isConnected:true});
+    Object.assign(this,{tag,style:{setProperty(key,value){this[key]=value;}},children:[],dataset:{},value:'',textContent:'',isConnected:true});
   }
   append(...nodes) { this.children.push(...nodes); }
   add(option) { this.append(option); }
@@ -23,7 +23,7 @@ class Element {
   click() { assert.ok(!this.disabled); return this.onclick(); }
   setCustomValidity() {}
   getContext() { return {}; }
-  attachShadow() { return new Element('shadow'); }
+  attachShadow() { return this.shadow=new Element('shadow'); }
   showModal() {}
   scrollIntoView() {}
   close() {}
@@ -322,7 +322,9 @@ for(const staff of [true,false]) test('optional email settings use the signed-in
 test('HQ previews use a fixture, flag bounced mail and require a separate self-proof confirmation',async t=>{
   const host=fixture(t);
   const restore=Object.getOwnPropertyDescriptor(globalThis,'DOMParser');
-  globalThis.DOMParser=class {parseFromString(){return {body:{childNodes:[]}}}};
+  const emailNode={nodeName:'TD',childNodes:[],hasAttribute:()=>false,
+    getAttribute:key=>key==='style'?"background-color:#17141C;font:normal 22px/27px 'Bodoni Moda',Georgia,serif;display:block;border:url(https://example.invalid);position:fixed":null};
+  globalThis.DOMParser=class {parseFromString(){return {body:{childNodes:[emailNode]}}}};
   t.after(()=>restore?Object.defineProperty(globalThis,'DOMParser',restore):delete globalThis.DOMParser);
   const calls=[];
   await attachDesk(host,async(path,body)=>{
@@ -339,6 +341,11 @@ test('HQ previews use a fixture, flag bounced mail and require a separate self-p
   assert.ok(host.find('Check these messages · 1'));
   assert.ok(host.find('Synthetic lesson'));
   await host.find('Mobile').click();
+  const style=host.all().find(n=>n.shadow).shadow.children[0].style;
+  assert.equal(style['background-color'],'#17141C');
+  assert.match(style.font,/Bodoni Moda/);
+  assert.equal(style.position,undefined);
+  assert.equal(style.border,undefined);
   await host.find('Plain text').click();
   assert.ok(host.find('Demo letter'));
   await host.find('Send myself a sample').click();

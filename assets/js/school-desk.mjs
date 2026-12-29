@@ -1479,7 +1479,16 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         if(n.nodeType===3)return document.createTextNode(n.textContent);
         if(!['TABLE','TBODY','TR','TD','DIV','H1','STRONG','P','BR','A','IMG'].includes(n.nodeName))return null;
         const child=node(n.nodeName==='A'?'span':n.nodeName.toLowerCase());
-        if(!/url\s*\(|@import/i.test(n.style.cssText))child.style.cssText=n.style.cssText;
+        // DOMParser under the HQ content policy preserves source attributes
+        // but can leave the parsed CSS declaration empty. Copy only inert
+        // presentation properties from the renderer, never a URL or a rule.
+        for(const declaration of (n.getAttribute('style')||'').split(';')){
+          const index=declaration.indexOf(':');
+          if(index<1)continue;
+          const key=declaration.slice(0,index).trim(),value=declaration.slice(index+1).trim();
+          if(!/^(?:color|background-color|display|width|height|max-width|max-height|overflow|overflow-wrap|word-break|font|letter-spacing|text-align|text-decoration|text-transform|border|border-collapse|border-top|border-bottom|padding|padding-left|margin|table-layout)$/.test(key))continue;
+          if(/^[a-zA-Z0-9#%.,' /-]+$/.test(value))child.style.setProperty(key,value);
+        }
         for(const key of ['width','height','valign','align','role','alt','cellpadding','cellspacing'])
           if(n.hasAttribute(key))child.setAttribute(key,n.getAttribute(key));
         if(n.nodeName==='IMG'){
