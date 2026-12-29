@@ -78,7 +78,7 @@ export function brandedHtml(subject,text,metadata={}) {
   const meet=validMeet(metadata.meet)?'<p style="'+copy+'">'+link(metadata.meet,t('Join with Google Meet','Entrar pelo Google Meet'),ink)+'</p>':'';
   const signature=quiet?'':'<p style="font:italic 17px/26px Georgia,serif;margin:20px 0 0;color:'+ink+'">'+esc(t('With best wishes,','Um abraço,'))+'<br>'+esc(name)+'</p>';
   rows+=cell(paragraphs+meet+signature,'padding:12px 6% 28px;'+copy);
-  const support=t('Questions? Reply to this email or write to ','Ficou com alguma dúvida? Responda a este e-mail ou escreva para ');
+  const support=family==='security'?t('For help, write to ','Se precisar de ajuda, escreva para '):t('Questions? Reply to this email or write to ','Ficou com alguma dúvida? Responda a este e-mail ou escreva para ');
   rows+=cell((school==='parent'?'':esc(brand.tagline[lang])+'<br>')+support+link('mailto:'+brand.email,brand.email,ink)+'.<br>'+
     link(site+(pt?'/pt-br/':'') ,'ash-tra.com',ink)+' &nbsp;·&nbsp; '+link(site+(pt?'/pt-br':'')+'/legal/privacy/',t('Privacy','Privacidade'),ink)+
     (metadata.preferences?' &nbsp;·&nbsp; '+link(site+'/campus/'+(pt?'?lang=pt':''),t('Email preferences in Lessons','Preferências de e-mail em Aulas'),ink):'')+
@@ -149,13 +149,13 @@ export function compose(id,p={},meet=''){
     if(id==='reauthentication'){
       if(!/^\d{6,10}$/.test(p.code))throw Error('Missing verification code');
       paragraphs.push(p.code);
-    }else if(id!=='password_changed'){
+    }else if(Object.hasOwn(authLabels,id)){
       // This link is inert in proofs. The Auth exporter replaces only this
       // reserved fragment with the provider's signed confirmation URL.
       cta=local(authLabels[id],pt);
       links.push(site+'/campus/#auth-preview');
     }
-    if(id!=='password_changed')paragraphs.push(t('If you weren’t expecting this, ignore this email. Never forward it.',
+    if(id==='reauthentication'||Object.hasOwn(authLabels,id))paragraphs.push(t('If you weren’t expecting this, ignore this email. Never forward it.',
       'Se não esperava esta mensagem, ignore o e-mail. Não o encaminhe a ninguém.'));
   }else if(id==='setup'){
     if(!/^\d{6,10}$/.test(p.code))throw Error('Missing verification code');

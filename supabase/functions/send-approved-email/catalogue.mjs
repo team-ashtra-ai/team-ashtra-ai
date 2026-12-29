@@ -88,3 +88,16 @@ for (const [id,family,title,body] of [
  ['unsubscribed','personal','School news is switched off|O envio de novidades foi desativado','Your lessons and account messages are unchanged. You can still contact us by replying here.|Os avisos de aulas e da conta continuam os mesmos. Se precisar de ajuda, responda a este e-mail.'],
  ['newsletter','editorial','The words we use for home|As palavras que usamos para falar de casa','Imagine giving directions to the place where you grew up. Which landmark would you mention first? Write three lines without a street name and ask someone to draw the route.|Imagine explicar o caminho até a casa onde você cresceu. Qual ponto de referência viria primeiro? Escreva três linhas sem citar ruas e peça a alguém que desenhe o trajeto.'],
 ]) entry(id,family,'library',title,body);
+// Supabase sends security notices only when enabled separately in Auth.
+for (const [id,subject,what] of [
+  ['email_changed','Your sign-in email has changed|Seu e-mail de acesso mudou','Your account now uses a different email address.|Sua conta passou a usar outro endereço de e-mail.'],
+  ['phone_changed','Your account phone number has changed|Seu telefone foi alterado','The phone number on your account has been updated.|O número de telefone da sua conta foi atualizado.'],
+  ['identity_linked','A new way to sign in|Novo acesso à sua conta','Another sign-in method has been linked to your account.|Uma nova forma de acesso foi vinculada à sua conta.'],
+  ['identity_unlinked','A sign-in method was removed|Uma forma de acesso foi removida','A sign-in method has been disconnected from your account.|Uma das formas de entrar na sua conta foi desvinculada.'],
+  ['mfa_factor_enrolled','New verification method|Novo método de verificação','Another verification method is now available for your account.|Agora sua conta tem mais uma opção de verificação.'],
+  ['mfa_factor_unenrolled','A verification method was removed|Um método de verificação foi removido','One of your account verification methods is no longer active.|Um dos métodos de verificação da sua conta foi desativado.'],
+]) {
+  const [en,pt]=what.split('|');
+  entry(id,'security','auth',subject,en+' If you didn’t make this change, contact the school immediately. Keep your codes private.|'+
+    pt+' Se não foi você, avise a escola imediatamente. Não compartilhe seus códigos.');
+}

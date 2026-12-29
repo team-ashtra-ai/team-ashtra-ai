@@ -3,7 +3,10 @@
 import {sample} from '../../../supabase/functions/send-approved-email/template.mjs';
 import {pathToFileURL} from 'node:url';
 const types={confirmation:'verify',recovery:'recovery',magic_link:'magic',invite:'invite',
-  email_change:'email_change',reauthentication:'reauthentication',password_changed_notification:'password_changed'};
+  email_change:'email_change',reauthentication:'reauthentication',password_changed_notification:'password_changed',
+  email_changed_notification:'email_changed',phone_changed_notification:'phone_changed',
+  identity_linked_notification:'identity_linked',identity_unlinked_notification:'identity_unlinked',
+  mfa_factor_enrolled_notification:'mfa_factor_enrolled',mfa_factor_unenrolled_notification:'mfa_factor_unenrolled'};
 export function authTemplates(){
   const fields={};
   for(const [key,id] of Object.entries(types)){
@@ -12,7 +15,7 @@ export function authTemplates(){
     fields['mailer_subjects_'+key]=bilingual('subject');
     const html=bilingual('html').replaceAll('https://ash-tra.com/campus/#auth-preview','{{ .ConfirmationURL }}')
       .replaceAll('024681','{{ .Token }}');
-    if(id!=='password_changed'&&html.split(id==='reauthentication'?'{{ .Token }}':'{{ .ConfirmationURL }}').length!==3)
+    if(!key.endsWith('_notification')&&html.split(id==='reauthentication'?'{{ .Token }}':'{{ .ConfirmationURL }}').length!==3)
       throw Error('Missing Auth action for '+id);
     fields['mailer_templates_'+key+'_content']=html;
   }

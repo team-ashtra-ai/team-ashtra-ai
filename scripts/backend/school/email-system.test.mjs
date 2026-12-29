@@ -4,11 +4,12 @@ import {catalogue,families} from '../../../supabase/functions/send-approved-emai
 import brand from '../../../supabase/functions/send-approved-email/brand.json' with {type:'json'};
 import kit from '../../brand/communications_brand.json' with {type:'json'};
 import {sample,compose,forDelivery} from '../../../supabase/functions/send-approved-email/template.mjs';
+import {readFileSync} from 'node:fs';
 import {authTemplates} from './auth-email.mjs';
 
 test('every brand, language and subject produces a bounded HTML and text pair',()=>{
   assert.deepEqual(brand,kit);
-  assert.ok(catalogue.size>=231);
+  assert.ok(catalogue.size>=237);
   for(const [id,record] of catalogue){
     assert.ok(Object.hasOwn(families,record.family));
     for(const pair of [record.subject,record.body]){
@@ -47,11 +48,12 @@ test('timing follows the account zone and copy follows language independently of
 });
 test('Auth export keeps signed links and codes in their proper template',()=>{
   const config=authTemplates();
-  assert.equal(Object.keys(config).length,14);
+  assert.equal(Object.keys(config).length,26);
+  assert.deepEqual(config,JSON.parse(readFileSync(new URL('../../../assets/brand/email/auth-templates.json',import.meta.url),'utf8')));
   for(const [key,value] of Object.entries(config)){
     assert.match(value,/\.Data.locale/);
     assert.doesNotMatch(value,/024681|auth-preview|DEMO-/);
-    if(key.includes('subjects')||key.includes('password_changed'))assert.doesNotMatch(value,/\.Token|\.ConfirmationURL/);
+    if(key.includes('subjects')||key.includes('_notification'))assert.doesNotMatch(value,/\.Token|\.ConfirmationURL/);
   }
   assert.match(config.mailer_templates_reauthentication_content,/\.Token/);
   assert.match(config.mailer_templates_recovery_content,/href="{{ .ConfirmationURL }}"/);
