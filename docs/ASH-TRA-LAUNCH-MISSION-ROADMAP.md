@@ -160,4 +160,4 @@ Public enrolment stays closed until all required statements below are true:
 
 ## Updating this roadmap
 
-Update this summary when a gate changes, then put detailed release evidence in [implementation status](ASH-TRA-IMPLEMENTATION-STATUS.md) and stage-level acceptance in the [student lifecycle register](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md). Keep checkboxes open until the evidence exists. Record blockers as a concrete missing action, owner or provider dependency rather than projecting a completion date without a confirmed schedule.
+Update this summary when a gate changes, then put detailed release evidence in [implementation status](ASH-TRA-IMPLEMENTATION-STATUS.md) and stage-level acceptance in the [student lifecycle register](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md). Keep checkboxes open until the evidence exists. Record blockers as a concrete missing action, owner or provider dependency rather than projecting a completion date without a confirmed schedule
