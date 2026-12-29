@@ -15,7 +15,9 @@ export function receiptText(r){
   const pt=r.locale==='pt-BR';
   return ['ASH-TRA',pt?'Comprovante de pagamento':'Payment receipt',r.reference,
     new Date(r.at).toISOString(),r.teacher,
-    r.price.count+' × USD '+(r.price.unit/100).toFixed(2),'Total USD '+(r.price.total/100).toFixed(2)].join('\n');
+    r.price.count+' × USD '+(r.price.unit/100).toFixed(2),'Total USD '+(r.price.total/100).toFixed(2),
+    'Ashlyn A Merrigan Cursos · CNPJ 46.304.161/0001-70',
+    'Londrina/PR, Brasil · ashtra.hq@gmail.com',pt?'Este comprovante não é uma nota fiscal.':'Payment acknowledgement only; not a fiscal invoice.'].join('\n');
 }
 export function renderEmail(tx,j,now,base){
   const l=tx.get('lessons',j.ref), r=tx.get('receipts',j.ref), c=tx.get('consent',j.ref), o=tx.get('orders',j.ref);
