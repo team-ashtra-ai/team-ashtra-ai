@@ -388,6 +388,13 @@ begin
     or public.ashtra_finish_calendar_job(target,1)
     or not public.ashtra_finish_calendar_job(target,2)
  then raise exception 'Calendar replay or stale finish'; end if;
+ insert into ashtra_school.google_calendar_events(lesson_id,provider_event_id,synced_revision)
+ values(target,'t'||replace(target::text,'-',''),2);
+ begin
+   insert into ashtra_school.google_calendar_events(lesson_id,provider_event_id,synced_revision)
+   values(target,'a'||replace(target::text,'-',''),2);
+   raise exception 'Production event ID accepted for sandbox lesson';
+ exception when check_violation then null; end;
 end $$;
 rollback;
 
