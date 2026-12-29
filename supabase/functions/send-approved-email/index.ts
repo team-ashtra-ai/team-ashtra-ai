@@ -192,7 +192,7 @@ Deno.serve(async (request: Request) => {
       return output(200, { ok: true, message_id: id, event: event.last_event }, origin);
     }
     if (msg?.id !== id || msg?.provider_message_id || !canDeliverMessage(msg) ||
-        (scheduled && !["campus_welcome", "lesson_confirmation", "package_payment", "package_refund", "package_renewal"].includes(msg.template_key)))
+        (scheduled && !["campus_welcome", "lesson_confirmation", "package_payment", "package_refund", "package_renewal", "package_expiry"].includes(msg.template_key)))
       return output(409, { error: "Message has not been approved for transactional delivery" }, origin);
     const subject = msg.payload?.subject;
     let text = msg.payload?.text;
