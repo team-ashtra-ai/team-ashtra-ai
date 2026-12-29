@@ -1,5 +1,7 @@
 # Mission 1 — Commercial and privacy review record
 
+**Mission 2 continuation (29 December 2026):** See [finance operations and accountant handoff](ASH-TRA-FINANCE-OPERATIONS.md). Founder supplied Ashlyn A Merrigan Cursos (ME), Native Ielts, active, Londrina/PR, opened 07/05/2022; Stripe live account corroborates name and municipality. Public bilingual supplier disclosure and receipt source updated without replacing the frozen contract. Stripe charges/payouts enabled and six-event live endpoint configured; no live transaction or settlement verified. Hosted migration 20261229173049 and lesson-checkout v53 capture protected original-charge balance evidence; existing sandbox audit matched payment and returned a pending BRL balance entry. Campus current-page finance CSV and focused regression tests on main. Live runtime key and signed delivery, actual refund/dispute adjustments, payout/bank reconciliation, current official certificate/service address and fiscal regime/classification remain evidence gates. Zero live orders and zero enabled offers at check. No new charge/refund/payout, fiscal invoice or gate activation.
+
 Review date: 29 December 2026. Scope: Brazilian online adult-language teaching, with international customers subject to applicable mandatory rights. Founder expressly accepts the business policy and authorises AI-assisted review and implementation. This record is an internal technical and policy review, not the opinion or certification of a Brazilian lawyer, accountant, regulator or other independent professional.
 
 ## Decisions and findings
