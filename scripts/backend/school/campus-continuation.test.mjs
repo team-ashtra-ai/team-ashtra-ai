@@ -277,6 +277,8 @@ test('renewal calculates the combined balance per teacher and mode and omits rev
 test('HQ distinguishes live key, read permission, webhook configuration and closed sales',async t=>{
   const host=fixture(t);
   const post=async (path,body)=>{
+    if(body.p_action==='package_ledger') return {offers:[],orders:[{id:order,created:now,test_only:true,
+      total:2500,quantity:1,granted:1,balance:0,refunded:500,review:true}]};
     if(path.endsWith('school_desk'))return {role:'admin',now,lessons:[],packages:[]};
     if(path.endsWith('school_metrics'))return {schedules:[],delivery:[],subscriptions:{},lateJobs:0,unspent:0};
     if(path.endsWith('notice_settings'))return {rules:{},recent:[]};
@@ -286,6 +288,9 @@ test('HQ distinguishes live key, read permission, webhook configuration and clos
   };
   await attachDesk(host,post,false,true);
   await host.find('Reports').click();
+  await host.find('Reconcile packages').click();
+  assert.ok(host.find('Partial refund'));
+  assert.ok(host.find('Review required'));
   await host.find('Check provider settings').click();
   for(const label of ['Recognised','Unverified','Missing or shared','None verified','Sales switch'])
     assert.ok(host.find(label),label);
@@ -352,4 +357,33 @@ test('HQ previews use a fixture, flag bounced mail and require a separate self-p
   assert.equal(calls.length,2);
   await host.find('Confirm sample').click();
   assert.deepEqual(calls[2],{action:'proof',locale:'en',school:'parent',template:'invitation',confirm:true});
+});
+
+test('submission history is on demand, scoped to the lesson and reviewed per version', async t=>{
+  const host=fixture(t);
+  const item={...lesson,outcome:'completed',reported:true,homework:'Write',answer:'Second',published:now};
+  const calls=[];
+  await attachDesk(host,async(_,body)=>{
+    calls.push(body);
+    if(body.p_action==='history') return [
+      {version:2,answer:'Second',submitted_at:now},
+      {version:1,answer:'First draft',feedback:'Check tense',reviewed_at:now}];
+    return {role:'staff',now,packages:[],lessons:[item]};
+  },false);
+  assert.ok(!host.find('First draft'));
+  await host.find('Submission history and feedback').click();
+  assert.equal(calls.at(-1).p_input.id,lesson.id);
+  assert.ok(host.find('First draft'));
+  assert.ok(host.find('Check tense'));
+  assert.equal(host.all().filter(x=>x.textContent==='Publish feedback for this answer').length,1);
+});
+test('Portuguese learner sees teacher feedback without review controls',async t=>{
+  const host=fixture(t);
+  const item={...lesson,teaching:false,own:true,homework:'Escreva',answer:'Resposta',published:now};
+  await attachDesk(host,async(_,body)=>body.p_action==='history'
+    ? [{version:1,answer:'Resposta',feedback:'Bom trabalho',reviewed_at:now}]
+    : {role:'learner',now,packages:[],lessons:[item]},true);
+  await host.find('Histórico de entregas e feedback').click();
+  assert.ok(host.find('Bom trabalho'));
+  assert.ok(!host.find('Publicar feedback para esta resposta'));
 });

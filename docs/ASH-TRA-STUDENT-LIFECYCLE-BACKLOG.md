@@ -1,6 +1,24 @@
 # ASH-TRA student lifecycle delivery register
 
-Updated 28 December 2026 after the first connected sandbox purchase, credit redemption and calendar repair. The public Pages release is 44; production migration `20261228161735` is also applied. This is the persistent work register for the 23-stage commercial student journey. “Implemented” describes repository and infrastructure capability; it does not imply a genuine production transaction or delivery. Close each external acceptance with provider evidence and synthetic or expressly authorised accounts only.
+## Release 51 · 29 December 2026
+
+**Commercial launch remains closed.** Hosted migration `20261229114505` added versioned answers, teacher responses, an administrator package ledger and ten disabled offers. The listed quantities match the existing 1/5/10/15/20 catalogue at USD 25 per lesson. Replace the draft terms reference with an approved version before activation. No recurring billing.
+
+| Stages | Evidence and outstanding acceptance |
+| --- | --- |
+| 1–3 Discovery, programmes and selection | Cloudflare served release 50 before this change. Both active teachers have signed in since assignment, with four programmes and five weekly schedule rows each. Search acquisition remains unmeasured. |
+| 4–6 Registration, verification and onboarding | Earlier controlled signups verified. Hosted eligibility passed for both teachers with the same profiled learner. Fresh public signup and recovery still need device acceptance. |
+| 7–10 Offers, payment, verification and credits | One hosted sandbox order paid, one grant, one reservation, zero balance. The connected Stripe sandbox checkout does not match the stored session. Do not refund that unrelated charge. Reconnect the school testing sandbox and match the order before replay or refund testing. No live sale or payout proven. |
+| 11–13 Availability, booking and calendar | Earlier free/busy reads for both schools. One confirmed English test booking with a synced job. Its window has ended. Still need Portuguese booking, move, cancel, restoration and reminder replacement through Campus. |
+| 14–15 Confirmation and reminders | Three hosted delivered observations. Welcome, booking, day, hour, ten-minute and feedback rules enabled. Payment, refund, submission and balance rules disabled. Verify each recipient and notice type before enabling further rules. |
+| 16–18 Classroom, attendance and feedback | Automated coverage only for media and teaching workflow. Run one teacher and learner on different networks with real devices, check relay, reconnect, sharing and closure. Record only actual participation. |
+| 19–20 Homework, materials and progress | New submissions retain each changed answer. Owners and assigned teachers can read five versions per page, teachers can publish a response per version. Direct table reads denied. 18 focused tests passed including both languages. Still require authenticated cross-learner denial, file retrieval and genuine progress acceptance. |
+| 21–23 Renewal, repeat booking and continuation | Purchasing eligibility independent of teaching reports. Same learner still needs a second connected payment and booking. No synthetic lesson outcomes entered. |
+| Administration and finance | Reports → Reconcile packages shows disabled offers, payment state, cumulative refunds, disputes, credit grants and balance. Compare the order ID with Stripe. Verify partial/full refunds, disputes and payout reconciliation separately. The ledger does not establish bank settlement. |
+
+The following release history is retained for evidence. Current observations above take precedence.
+
+### Earlier 23-stage register
 
 | # | Stage | State | Current implementation and evidence | Remaining acceptance |
 |---:|---|---|---|---|

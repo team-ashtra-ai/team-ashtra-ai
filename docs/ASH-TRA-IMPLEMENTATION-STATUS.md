@@ -1,10 +1,14 @@
 # ASH-TRA implementation status
 
-Updated 28 December 2026. Use this file for operational handover. The Project 002 roadmap is historical. The static HTML files, deployed migrations and provider checks take precedence over older setup notes. Keep identifiers for individual learners and all credentials out of this public repository.
+Updated 29 December 2026. Use this file for operational handover. The Project 002 roadmap is historical. The static HTML files, deployed migrations and provider checks take precedence over older setup notes. Keep identifiers for individual learners and all credentials out of this public repository.
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
-## Current production state · Release 43 recheck
+## Release 51
+
+Hosted migration 20261229114505 added homework history and per-answer teacher feedback, disabled package offers and an administrator reconciliation view. See the lifecycle register above for evidence and outstanding acceptance. Sales remain closed.
+
+## Historical production state · Release 43 recheck
 
 - Commit `a08d1a5929e0310a110829beec41cff837a609e9` is on `main`. Cloudflare Pages deployment `55770240-dd04-4c73-8560-3beb4a0acab5` succeeded from that commit and `https://ash-tra.com/release.json` serves `ashtra-static-20261228-43` with 448 routes in English and Brazilian Portuguese.
 - The hosted migration ledger matches the 38 repository migrations. All six school Edge Functions are active. Their deployed versions do not prove source-hash parity.

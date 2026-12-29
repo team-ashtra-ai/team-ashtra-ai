@@ -23,7 +23,7 @@ function field(title, name, choices = null, value = '', required = true) {
   if (choices) for (const [id, label] of choices) input.add(new Option(label, id));
   else {
     input.rows = 3;
-    input.maxLength = 4000;
+    input.maxLength = name === 'answer' ? 8000 : 4000;
   }
   input.name = name;
   input.required = required;
@@ -633,6 +633,46 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     submitted: t('Homework submitted', 'Tarefa entregue'),
   };
   let followFilter = '';
+  function submissionHistory(l) {
+    const entries = stack();
+    const controls = row();
+    async function fetchPage(before) {
+      const versions = await rpc('history', { id: l.id, before });
+      if (!Array.isArray(versions)) throw Error('Invalid homework history');
+      if (!before) entries.replaceChildren();
+      controls.replaceChildren();
+      for (const v of versions) {
+        const card = stack(
+          node('strong', t('Submission ', 'Entrega ') + v.version),
+          v.submitted_at ? paragraph(date(v.submitted_at)) : null,
+          paragraph(v.answer),
+        );
+        if (v.feedback) {
+          card.append(node('strong', t('Teacher feedback', 'Feedback docente')),
+            paragraph(v.feedback), paragraph(date(v.reviewed_at)));
+        } else if (l.teaching) {
+          const key = 'review_answer/' + v.version;
+          card.append(lessonForm(l, key,
+            [field(t('Feedback visible to the student', 'Feedback visível para o aluno'), 'feedback')],
+            t('Publish feedback for this answer', 'Publicar feedback para esta resposta'),
+            async ({feedback}) => {
+              await rpc('review_answer', { id:l.id, version:v.version, feedback });
+              drafts.delete([l.id,l.revision,key].join('/'));
+              // Keep other drafts and the current page in place after publishing.
+              card.lastElementChild.replaceWith(node('strong', t('Published', 'Publicado')), paragraph(feedback));
+              status.textContent = t('Feedback published in Campus.', 'Feedback publicado no Campus.');
+            }));
+        } else card.append(paragraph(t('Awaiting review', 'Aguardando avaliação')));
+        entries.append(card);
+      }
+      if (versions.length === 5 && versions.at(-1).version > 1)
+        controls.append(btn(t('Earlier answers', 'Respostas anteriores'),
+          () => fetchPage(versions.at(-1).version), true));
+    }
+    controls.append(btn(t('Submission history and feedback', 'Histórico de entregas e feedback'),
+      () => fetchPage(), true));
+    return stack(entries, controls);
+  }
   function lesson(l) {
     const box = add(
       node('article', null, 'sd-card'),
@@ -797,6 +837,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           ),
         );
       else if (l.teaching && l.answer) box.append(paragraph(l.answer));
+      if ((l.teaching || l.own) && l.published && l.answer) box.append(submissionHistory(l));
     }
     if (
       !checkOrder && returnOrder?.state !== 'review' && l.test && l.packPrices?.length &&
@@ -1120,6 +1161,40 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         ),
       );
   }
+  function packageLedger() {
+    const list = stack();
+    async function show(page) {
+      const {offers,orders} = await rpc('package_ledger',{page});
+      const state = o => {
+        if (o.disputed) return t('Disputed','Contestado');
+        if (o.late_capture) return t('Late payment','Pagamento tardio');
+        if (o.refunded > 0) return o.refunded === o.total
+          ? t('Refunded','Reembolsado') : t('Partial refund','Reembolso parcial');
+        if (o.paid_at) return t('Payment confirmed','Pagamento confirmado');
+        if (o.closed_reason) return o.closed_reason === 'expired'
+          ? t('Expired','Expirado') : t('Closed','Encerrado');
+        return o.checkout ? t('Payment pending','Pagamento pendente') : t('Order created','Pedido criado');
+      };
+      list.replaceChildren(
+        disclosure(t('Package offers','Ofertas de pacotes'), ...offers.map(o=>row(
+          node('strong',o.display_name+' · '+o.school),tag(o.quantity+' × '+money(o.total/o.quantity)),
+          tag(o.enabled?t('Enabled','Ativa'):t('Disabled','Desativada')),paragraph(o.terms)))),
+        paragraph(t('Match the order ID to Stripe before adjusting credits. Balances include reservations and restorations. Bank payouts are separate.',
+          'Confira o ID do pedido na Stripe antes de ajustar créditos. O saldo inclui reservas e devoluções de créditos. Os repasses bancários são separados.')),
+        ...orders.map(o=>stack(
+          row(tag(o.test_only?testLabel:t('Live','Produção')),node('strong',state(o)),
+            o.review?tag(t('Review required','Revisão necessária')):null),
+          paragraph(date(o.created)+' · '+o.display_name+' · '+o.school),
+          paragraph(t('Order ','Pedido ')+o.id),
+          paragraph(money(o.total)+t(' · refunded ',' · reembolso ')+money(o.refunded)),
+          paragraph(t('Lessons ordered / credits granted / balance: ','Aulas pedidas / créditos concedidos / saldo: ')+
+            [o.quantity,o.granted,o.balance].join(' / ')))),
+        ...(!orders.length?[paragraph(t('No more orders.','Não há mais pedidos.'))]:[]),
+        row(page?btn(t('Newer orders','Pedidos mais recentes'),()=>show(page-1),true):null,
+          orders.length===25?btn(t('Older orders','Pedidos anteriores'),()=>show(page+1),true):null));
+    }
+    return stack(btn(t('Reconcile packages','Conferir pacotes'),()=>show(0),true),list);
+  }
   async function insights() {
     const query = (action, input = {}) =>
       post('/rest/v1/rpc/ashtra_school_metrics', { p_action: action, p_input: input });
@@ -1286,6 +1361,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         },
       ),
       results,
+      packageLedger(),
       node('h3', t('Payments needing review', 'Pagamentos em análise')),
       ...(metrics.paymentExceptions?.length
         ? metrics.paymentExceptions.map((item) => row(
