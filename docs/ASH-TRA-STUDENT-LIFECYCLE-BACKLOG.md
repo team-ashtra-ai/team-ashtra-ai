@@ -1,5 +1,9 @@
 # ASH-TRA student lifecycle delivery register
 
+## Release 59 · 29 December 2026
+
+Campus registration now requires an explicit, unchecked-by-default confirmation that the registrant is at least 18, in both languages. The enrolment RPC enforces the assertion and retains a timestamp on the new learner record. The production migration is applied; an anonymous RPC probe was denied with HTTP 401. The frontend release is pending. Local website checks passed. The current environment could not complete database acceptance: Node 22 cannot load 17 existing TypeScript test imports and PostgreSQL 17 binaries are unavailable.
+
 ## Founder approval · 29 December 2026
 
 [Commercial and educational policies](COMMERCIAL-POLICY-20261229.md) approved for both schools. This supersedes earlier requests for founder policy decisions. Implementation, individual student acceptance, accounting verification and live activation are separate. Keep sales closed while the remaining launch checks are outstanding.

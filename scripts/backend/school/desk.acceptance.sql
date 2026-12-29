@@ -199,12 +199,12 @@ set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000071';
 do $$
 begin
  begin
-  perform public.ashtra_join_campus('Invited teacher','en','UTC',true);
+  perform public.ashtra_join_campus('Invited teacher','en','UTC',true,true);
   raise exception 'Teacher invitation consumed without OTP proof';
  exception when insufficient_privilege then null; end;
  perform set_config('request.jwt.claims',jsonb_build_object('iat',floor(extract(epoch from now())),
    'amr',jsonb_build_array(jsonb_build_object('method','otp','timestamp',floor(extract(epoch from now())))))::text,true);
- if public.ashtra_join_campus('Invited teacher','en','UTC',true) is distinct from 'staff'
+ if public.ashtra_join_campus('Invited teacher','en','UTC',true,true) is distinct from 'staff'
  then raise exception 'Teacher link failed'; end if;
  if public.ashtra_campus('list')->>'role' is distinct from 'staff'
    or public.ashtra_teacher_hours('list')->0->>'id' is distinct from '10000000-0000-4000-8000-000000000003'
@@ -217,8 +217,15 @@ end $$;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000072';
 do $$
 begin
- if public.ashtra_join_campus('New learner','pt-BR','America/Sao_Paulo',true) is distinct from 'learner'
+ begin
+  perform public.ashtra_join_campus('New learner','pt-BR','America/Sao_Paulo',true,false);
+  raise exception 'Registration accepted without adult eligibility';
+ exception when insufficient_privilege then null; end;
+ if public.ashtra_join_campus('New learner','pt-BR','America/Sao_Paulo',true,true) is distinct from 'learner'
  then raise exception 'Learner link failed'; end if;
+ if not exists(select from public.ashtra_leads l join ashtra_private.members m on m.learner=l.id
+    where m.uid=auth.uid() and l.adult_eligible is true and l.adult_eligibility_confirmed_at is not null)
+ then raise exception 'Adult eligibility was not retained with the learner record'; end if;
  if public.ashtra_campus('list')->>'role' is distinct from 'learner'
     or jsonb_array_length(public.ashtra_campus('list')->'people') is distinct from 1
     or public.ashtra_school_is_admin() then raise exception 'Incorrect learner access'; end if;
@@ -230,7 +237,7 @@ begin
   raise exception 'Learner accessed teacher tools';
  exception when insufficient_privilege then null; end;
  begin
-  perform public.ashtra_join_campus('Duplicate','en','UTC',true);
+  perform public.ashtra_join_campus('Duplicate','en','UTC',true,true);
   raise exception 'A repeated registration produced a second membership';
  exception when insufficient_privilege then null; end;
 end $$;

@@ -4,6 +4,12 @@ Updated 29 December 2026. Use this file for operational handover. The Project 00
 
 The current 23-stage student journey register is [ASH-TRA Student Lifecycle Backlog](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md).
 
+## Release 59 · 29 December 2026
+
+Campus registration now requires an unchecked adult-eligibility confirmation in English and Brazilian Portuguese. The enrolment RPC rejects a missing assertion and stores the confirmed eligibility and timestamp with each new learner record. Migration `20261229143000` is applied in production, and an anonymous RPC probe returned 401 rather than exposing registration. Existing registrations and teacher invitation linking are unaffected. Website checks pass. Full school tests are limited in this Node 22 environment by 17 pre-existing `.ts` loader failures; PostgreSQL 17 binaries are unavailable locally, so database acceptance remains outstanding. Sales remain closed.
+
+The live Release 58 read-only probe passed 46 checks with zero failures or review items. Hosted secret-name checks found the dedicated Stripe test key and signing secret names; values, test transaction state, email delivery, classroom media and settlement remain unverified here. Live offers remain disabled.
+
 ## Founder approval · 29 December 2026
 
 [Commercial and educational policies](COMMERCIAL-POLICY-20261229.md) approved for both schools. This supersedes earlier requests for founder policy decisions. Implementation, individual student acceptance, accounting verification and live activation are separate. Keep sales closed while the remaining launch checks are outstanding.

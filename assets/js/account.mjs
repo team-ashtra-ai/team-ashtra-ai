@@ -217,6 +217,7 @@ function showSetup(result,state) {
   setup.className='account-setup school-admin-form';
   setup.innerHTML='<label>Email<input name="username" autocomplete="username" readonly></label>'+
     (state.register ? '<label>'+t('Full name','Nome completo')+'<input required name="fullName" autocomplete="name" minlength="2" maxlength="100"></label>'+
+    '<label class="account-check"><input name="adultEligible" type="checkbox" required> '+t('I confirm that I am 18 years old or older.','Confirmo que tenho 18 anos ou mais.')+'</label>'+
     '<label class="account-check"><input type="checkbox" required> '+t('I agree to the','Concordo com a')+' <a target="_blank" rel="noopener" href="'+t('/legal/privacy/','/pt-br/legal/privacy/')+'">'+t('privacy policy','política de privacidade')+'</a></label>' : '')+
     '<label>'+t('New password (12 or more characters)','Nova senha (mínimo de 12 caracteres)')+'<input name="password" autocomplete="new-password" type="password" required minlength="12"></label>'+
     '<button type="submit">'+t('Save password','Salvar senha')+'</button>';
@@ -273,7 +274,7 @@ function showSetup(result,state) {
       if (!role) {
         role = await auth('/rest/v1/rpc/ashtra_join_campus',{
           p_name:name.value.trim(),p_language:document.documentElement.lang,
-          p_timezone:tZone,p_consent:true,
+          p_timezone:tZone,p_consent:true,p_adult_eligible:setup.elements.adultEligible.checked,
         },result.access_token);
       }
       if (role === 'staff') return await complete();
