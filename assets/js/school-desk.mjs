@@ -1,6 +1,6 @@
 // UI for authenticated school operations. No token or learner data in local storage.
 // The existing sign-in handlers provide a session-bound request function.
-import { programmeLabel, readSchedule, getZones } from './lesson-availability.mjs';
+import { lessonPreference, programmeLabel, readSchedule, getZones } from './lesson-availability.mjs';
 
 const node = (tag, value, cls) => {
   const n = document.createElement(tag);
@@ -179,7 +179,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     run = 0;
   const entry = new URL(location.href).searchParams;
   const creditsEntry = !hq && entry.get('view') === 'credits';
-  const preferred = creditsEntry && entry.has('teacher') && entry.has('start')
+  const preferred = creditsEntry && lessonPreference(entry)
     ? { teacher:entry.get('teacher'), programme:entry.get('programme'), start:Date.parse(entry.get('start')) } : null;
   const available = () => host.contains(root);
   async function task(fn) {
@@ -559,10 +559,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
         return;
       }
       area.replaceChildren();
+      if (preferred) teachers.sort((a,b)=>Number(b.teacherId===preferred.teacher)-Number(a.teacherId===preferred.teacher));
       for (const teacher of teachers) {
         const choices=stack(node('h3',teacher.teacher+' · '+(teacher.school==='english'
           ? t('English','Inglês') : t('Portuguese','Português'))),
           paragraph(teacher.programmes.map(p=>programmeLabel(p,locale)).join(' · ')));
+        if (preferred?.teacher===teacher.teacherId)
+          choices.append(tag(t('Your selected teacher','Docente selecionado')));
         area.append(choices);
         const schedule=ready?.enabled===true ? await readSchedule(teacher.school).catch(()=>null) : null;
         const checked=schedule?.checked && schedule.slots.some(s=>s.teacher_id===teacher.teacherId);
@@ -1172,6 +1175,24 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
           await teacherHours();
         },
       ));
+      const coverage=teacher.coverage;
+      if (coverage?.confirmedAt) {
+        section.append(paragraph(t('Hours confirmed on ', 'Horários confirmados em ')+date(coverage.confirmedAt)+' · '+zone));
+      } else if (teacher.active && weekly.length && coverage?.revision && coverage.programmes?.length) {
+        const check=node('input');
+        check.type='checkbox';
+        check.required=true;
+        section.append(paragraph(coverage.programmes.map(key=>programmeLabel(key,locale)).join(' · ')),
+          form([add(node('label',null,'account-check'),check,document.createTextNode(t(
+            'I can teach these programmes during the weekly hours above. I will keep my hours current and notify the school of exceptions.',
+            'Posso ministrar esses cursos nos horários semanais acima. Manterei os horários atualizados e avisarei a escola sobre exceções.')))],
+            t('Confirm my hours','Confirmar meus horários'),async ()=>{
+              if (!check.checked) return;
+              await post('/rest/v1/rpc/ashtra_teacher_hours',{p_action:'confirm',
+                p_input:{teacher:teacher.id,revision:coverage.revision,accepted:true}});
+              await teacherHours();
+            }));
+      }
       panel.append(section);
     }
     content.replaceChildren(panel);
@@ -1197,6 +1218,9 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
       content.append(
         disclosure(
           teacher.name + ' · ' + (teacher.assigned ? t('Linked', 'Vinculado') : t('Unlinked', 'Sem vínculo')),
+          teacher.assigned ? paragraph(teacher.coverage?.confirmedAt
+            ? t('Weekly hours confirmed on ','Horários semanais confirmados em ')+date(teacher.coverage.confirmedAt)+' · '+zone
+            : t('Weekly hours awaiting teacher confirmation','Aguardando confirmação dos horários pelo docente')) : null,
           !teacher.assigned ? stack(
             paragraph(t(
               'Already verified the invitation email? Link that account to this teacher. This grants teaching access and keeps the current timetable visibility.',
@@ -1858,6 +1882,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest) {
     if (view === 'insights') return insights();
     if (view === 'email') return emailCentre();
     if (view === 'packages') {
+      if (preferred && data.role==='learner') content.append(paragraph(
+        programmeLabel(preferred.programme,locale)+' · '+date(preferred.start)+' · '+zone+
+        t(' · Preferred time only. Confirm availability before booking.',
+          ' · Horário de preferência. Confira a disponibilidade antes de agendar.')));
       if (checkOrder) {
         showRecovery();
         content.append(recovery);

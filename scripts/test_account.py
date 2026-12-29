@@ -51,7 +51,7 @@ def intercept(route):
         if url.path == '/auth/v1/user':
             assert req.method == 'PUT' and list(data)==['password']
         elif url.path.endswith('ashtra_join_campus'):
-            assert data['p_consent'] and 'role' not in data
+            assert data['p_adult_eligible'] and data['p_consent'] and 'role' not in data
             result = role
         elif url.path.endswith('ashtra_campus_profile'):
             assert role=='learner'
@@ -79,7 +79,8 @@ with sync_playwright() as w:
                               ('/portal/register/?lang=pt','/campus/','staff')]:
 
         calls.clear()
-        page.goto(origin+start)
+        choice='view=credits&teacher=11111111-1111-4111-8111-111111111111&programme=celpe&start=2099-01-01T12%3A00%3A00.000Z'
+        page.goto(origin+start+('?'+choice if role=='learner' else ''))
         page.wait_for_selector('#account-tools')
         for width in [320,390,768,1024,1440,1920,2560,3440]:
             page.set_viewport_size(dict(width=width,height=920))
@@ -96,7 +97,7 @@ with sync_playwright() as w:
         if registering:
             page.fill('[name=fullName]','Invited Teacher' if role=='staff' else 'New Student')
             assert not page.locator('[name=goals]').count()
-            page.check('.account-setup input[type=checkbox]')
+            for box in page.locator('.account-setup input[type=checkbox]').all(): box.check()
         page.fill('input[autocomplete=new-password]','only-synthetic-password')
         page.click('.account-setup button[type=submit]')
         if role=='learner':
@@ -117,6 +118,7 @@ with sync_playwright() as w:
             assert page.input_value('[name=goals]')=='Prepare for study'
             page.click('.account-setup button[type=submit]')
         page.wait_for_selector('#account-tools')
+        if role=='learner': assert urlsplit(page.url).query==choice
         assert calls.count('/auth/v1/user')==1
         assert calls.count('/rest/v1/rpc/ashtra_join_campus')==int(registering)
         assert calls.count('/rest/v1/rpc/ashtra_campus_profile')==(2 if role=='learner' else 0)
@@ -152,7 +154,7 @@ with sync_playwright() as w:
         assert '00123456' not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
         assert calls==['/auth/v1/verify','/auth/v1/verify']
         page.fill('[name=fullName]','Controlled learner')
-        page.check('.account-setup input[type=checkbox]')
+        for box in page.locator('.account-setup input[type=checkbox]').all(): box.check()
         page.fill('[autocomplete=new-password]','only-synthetic-password')
         page.click('.account-setup button[type=submit]')
         page.wait_for_selector('[name=goals]')

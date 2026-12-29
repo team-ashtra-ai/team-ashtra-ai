@@ -14,6 +14,17 @@ const PROGRAMMES = {
   'english-conversation': ['English conversation', 'Conversação em inglês'],
 };
 
+// Only public schedule coordinates may survive registration. Never restore a redirect or payment state.
+export function lessonPreference(query, now = Date.now()) {
+  const params = new URLSearchParams(query);
+  const teacher = params.get('teacher'), programme = params.get('programme'), start = params.get('start');
+  const time = Date.parse(start);
+  if (params.get('view') !== 'credits' || !Object.hasOwn(PROGRAMMES, programme) ||
+      !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(teacher) ||
+      !Number.isFinite(time) || time <= now || new Date(time).toISOString() !== start) return '';
+  return new URLSearchParams({view:'credits',teacher,programme,start}).toString();
+}
+
 export function programmeLabel(key, locale = 'en') {
   const values = PROGRAMMES[key];
   if (!Object.hasOwn(PROGRAMMES, key)) return key.replaceAll('-', ' ');
@@ -454,7 +465,7 @@ async function init(root) {
         campus.textContent = locale === 'pt-BR' ? 'Já tenho créditos · Abrir Campus' : 'Already have credits? Open Campus';
         const register = document.createElement('a');
         register.className = 'destination';
-        register.href = locale === 'pt-BR' ? '/portal/register/?lang=pt' : '/portal/register/';
+        register.href = '/portal/register/?' + choice;
         register.textContent = locale === 'pt-BR' ? 'Criar conta de aluno' : 'Create a student account';
         card.append(heading, details, price, request, help, campus, register, email);
         if (calendarChecked && params.get('checkout') === 'test') testCheckoutAvailable().then(enabled => {

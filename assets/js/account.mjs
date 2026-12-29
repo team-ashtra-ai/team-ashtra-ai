@@ -1,5 +1,6 @@
 // Shared by School Administration and every Campus login. Only a PKCE verifier
 // and UI preferences live in web storage. Passwords go directly to Supabase.
+import { lessonPreference } from './lesson-availability.mjs';
 const api = 'https://girhytnjqizlklfpynkk.supabase.co';
 const apikey = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
 const byId = id => document.getElementById(id);
@@ -105,7 +106,9 @@ async function send(register) {
   const key = pending+area;
   // A failed resend must not invalidate the last working verification link.
   const earlier=localStorage.getItem(key);
-  const attempt=JSON.stringify({verifier,register,at:Date.now(),lang:document.documentElement.lang});
+  const choice=register && !admin ? lessonPreference(callback.search) : '';
+  const binding=choice ? await mailboxBinding(verifier,email.value) : '';
+  const attempt=JSON.stringify({verifier,register,at:Date.now(),lang:document.documentElement.lang,choice,binding});
   localStorage.setItem(key,attempt);
   try {
     await auth('/auth/v1/'+(register?'otp':'recover')+'?redirect_to='+encodeURIComponent(destination),{
@@ -143,6 +146,11 @@ function toggle(input) {
   document.addEventListener('campus-language',update);
   update();
 }
+async function mailboxBinding(verifier,address) {
+  const value=verifier+'|'+address.trim().toLowerCase();
+  return base64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))));
+}
+
 async function finish() {
   const key=pending+area;
   const state=JSON.parse(localStorage.getItem(key));
@@ -195,10 +203,19 @@ function enterSignupCode() {
       otp.value='';
       entry.remove();
       history.replaceState(null,'',translate('/campus/','/campus/?lang=pt'));
-      try { localStorage.removeItem(pending+area); } catch { /* No device storage required. */ }
+      let choice=lessonPreference(callback.search);
+      try {
+        const raw=localStorage.getItem(pending+area);
+        const state=JSON.parse(raw);
+        if (state?.register && state.choice && Date.now()-state.at<=3600000 &&
+            state.binding===await mailboxBinding(state.verifier,mailbox)) {
+          choice ||= lessonPreference(state.choice);
+          if (localStorage.getItem(pending+area)===raw) localStorage.removeItem(pending+area);
+        }
+      } catch { /* Verification also works on a fresh device. */ }
       byId('title').textContent=translate('Create your Campus account','Crie sua conta no Campus');
       byId('intro').textContent=translate('Your email is verified.','Seu e-mail foi confirmado.');
-      showSetup(result,{register:true});
+      showSetup(result,{register:true,choice});
     } catch (error) {
       submit.disabled=address.readOnly=otp.readOnly=false;
       otp.value='';
@@ -279,6 +296,9 @@ function showSetup(result,state) {
       }
       if (role === 'staff') return await complete();
       if (role !== 'learner') throw Error('membership');
+      const choice=lessonPreference(state.choice);
+      if (choice && location.pathname==='/campus/')
+        history.replaceState(null,'','/campus/?'+choice+t('','&lang=pt'));
       if (!profileInput) {
         const {learningFields, learningInput} = await import('./school-desk.mjs');
         const fields = learningFields({},tZone,document.documentElement.lang==='pt-BR');
