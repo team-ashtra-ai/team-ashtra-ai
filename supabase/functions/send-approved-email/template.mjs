@@ -186,8 +186,16 @@ export function compose(id,p={},meet=''){
       facts.push([id==='payment'?t('Amount paid','Valor pago'):t('Total refunded','Total reembolsado'),amount]);
       if(id==='payment'&&Number.isInteger(p.quantity))facts.push([t('Credits added','Créditos adicionados'),p.quantity]);
       if(p.teacher)facts.push([t('Teacher','Docente'),p.teacher]);
-      facts.push([t('Order','Pedido'),p.package_id]);
-      paragraphs.push(lead);links.push(credits);
+      facts.push([t('Order','Pedido'),p.package_id],
+        [t('Supplier','Prestador'),'Ashlyn A Merrigan Cursos · CNPJ '+brand.cnpj]);
+      paragraphs.push(lead);
+      if(id==='payment') paragraphs.push(t(
+        'Open Credits in Campus to print or save your payment receipt as a PDF. The school’s accountant issues the NFS-e separately. Reply with your order number if you need help.',
+        'Abra Créditos no Campus para imprimir ou salvar o comprovante de pagamento em PDF. A contabilidade da escola emite a NFS-e separadamente. Se precisar de ajuda, responda com o número do pedido.'));
+      else paragraphs.push(t(
+        'For questions about the original receipt or an NFS-e correction, reply with your order number. Please leave out card and bank details.',
+        'Em caso de dúvida sobre o comprovante original ou a correção da NFS-e, responda com o número do pedido. Não envie dados bancários nem do cartão.'));
+      links.push(credits);
     }
   }else if(id==='expiry'){
     if(!Number.isSafeInteger(p.remaining_credits)||p.remaining_credits<=0||!Number.isFinite(Date.parse(p.expires_at))||!p.package_id)throw Error('Invalid expiry notice');
