@@ -113,7 +113,7 @@ export function calendarAttachment(data, now=Date.now()){
 function messageKey(key,p){
   if(key==='lesson_confirmation')return (p.audience==='teacher'&&p.kind!=='submission'?'teacher_':'')+p.kind;
   if(key==='lead_received')return p.audience==='staff'?'staff_enquiry':'enquiry';
-  return ({package_payment:'payment',package_refund:'refund',package_renewal:'balance',
+  return ({package_payment:'payment',package_refund:'refund',package_renewal:'balance',package_expiry:'expiry',
     campus_welcome:'welcome',enrollment_invite:'teacher',confirm_subscription:'subscription'})[key];
 }
 const programmes={
@@ -189,6 +189,13 @@ export function compose(id,p={},meet=''){
       facts.push([t('Order','Pedido'),p.package_id]);
       paragraphs.push(lead);links.push(credits);
     }
+  }else if(id==='expiry'){
+    if(!Number.isSafeInteger(p.remaining_credits)||p.remaining_credits<=0||!Number.isFinite(Date.parse(p.expires_at))||!p.package_id)throw Error('Invalid expiry notice');
+    const when=new Intl.DateTimeFormat(pt?'pt-BR':'en-GB',{timeZone:'America/Sao_Paulo',dateStyle:'long',timeStyle:'short'}).format(new Date(p.expires_at));
+    facts.push([t('Valid until (São Paulo time)','Válido até (horário de São Paulo)'),when],
+      [t('Unused credits when this notice was prepared','Créditos não utilizados na emissão deste aviso'),p.remaining_credits],
+      [t('Order','Pedido'),p.package_id]);
+    paragraphs.push(lead);links.push(credits);
   }else if(id==='balance'){
     if(Number.isSafeInteger(p.remaining_credits)&&p.remaining_credits>=0)
       facts.push([t('Credits remaining when this notice was prepared','Saldo de aulas na emissão deste aviso'),p.remaining_credits]);
@@ -266,7 +273,7 @@ export function sample(id,locale,school){
   const base=site+'/campus/'+(id==='subscription'?'preferences/':'room/')+(locale==='pt-BR'?'?lang=pt':'');
   return compose(id,{locale,school,preview:true,
     unsubscribe:site+'/campus/preferences/'+(locale==='pt-BR'?'?lang=pt':'')+'#unsubscribe='+token,code:'024681',reference:'DEMO-014',package_id:'DEMO-035',cents:12500,quantity:5,
-    assigned:true,programme:school==='portuguese'?'celpe':'ielts-preparation',teacher:'Alex · '+(locale==='pt-BR'?'exemplo':'example'),
+    remaining_credits:3,expires_at:'2035-05-15T15:00:00Z',assigned:true,programme:school==='portuguese'?'celpe':'ielts-preparation',teacher:'Alex · '+(locale==='pt-BR'?'exemplo':'example'),
     starts_at:'2035-05-15T15:00:00Z',ends_at:'2035-05-15T16:00:00Z',zone:'America/Sao_Paulo',
     text:base+(id==='subscription'?'#confirm=':'#join=')+token});
 }
