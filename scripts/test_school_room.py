@@ -31,6 +31,8 @@ cookie_calls = []
 memory_calls = []
 peers = {}
 closed = False
+material_entries = [dict(id='60000000-0011-4000-8000-000000000014', title='Class worksheet',
+                        file='70000000-0011-4000-8000-000000000014.pdf', published='2026-12-30T12:00:00Z')]
 headers = Path('_headers').read_text().split('/campus/*', 1)[1]
 csp = headers.split('Content-Security-Policy: ', 1)[1].splitlines()[0]
 policy = headers.split('Permissions-Policy: ', 1)[1].splitlines()[0]
@@ -76,6 +78,13 @@ def api(route):
                       headers={'Content-Security-Policy': csp, 'Permissions-Policy': policy})
         return
     assert url.hostname == 'girhytnjqizlklfpynkk.supabase.co'
+    if url.path.startswith('/storage/v1/object/') and '/school-materials/' in url.path:
+        assert route.request.headers.get('authorization', '').startswith('Bearer fixture.')
+        if route.request.method == 'POST':
+            route.fulfill(status=200, json={'Key': url.path}, headers=cors)
+        else:
+            route.fulfill(body=b'%PDF-1.4 synthetic classroom material', content_type='application/pdf', headers=cors)
+        return
     if route.request.method == 'OPTIONS':
         route.fulfill(status=204, headers=cors)
         return
@@ -99,6 +108,22 @@ def api(route):
     elif rpc == 'ashtra_campus_profile':
         assert learner and payload['p_action']=='read'
         data = {}
+    elif rpc == 'ashtra_material':
+        assert teacher or learner
+        assert payload['p_input']['lesson'] == lesson
+        if payload['p_action'] == 'list':
+            data = material_entries
+        elif payload['p_action'] == 'prepare':
+            assert teacher
+            data = dict(id='60000000-0011-4000-8000-000000000015',
+                        file='70000000-0011-4000-8000-000000000015.pdf')
+        elif payload['p_action'] == 'publish':
+            assert teacher and payload['p_input']['id'] == '60000000-0011-4000-8000-000000000015'
+            material_entries.append(dict(id='60000000-0011-4000-8000-000000000015', title='Shared notes',
+                                         file='70000000-0011-4000-8000-000000000015.pdf', published=now.isoformat()))
+            data = {'published': True}
+        else:
+            raise AssertionError(payload)
     elif os.environ.get('ASHTRA_TEST_ROOM_PG') == '1':
         body = json.dumps(dict(role=role, rpc=rpc, payload=payload)).encode()
         try:
@@ -181,7 +206,9 @@ with sync_playwright() as playwright:
                                 (student, 'Testar dispositivos', 'Entrar na aula')]:
         page.get_by_text(preview, exact=True).click()
         page.get_by_text(join, exact=True).click()
-    for page in (student, staff):
+        if page is student and not signed_in:
+            assert page.locator('dialog').get_by_text('Lesson materials', exact=True).count() == 0
+    for page in (staff, student):
         until(page, "document.querySelector('dialog video').videoWidth > 0")
         page.wait_for_selector('.sd-chat input,dialog form input')
         for width in (320, 390, 768, 1024, 1440, 1920, 2560, 3440):
@@ -197,6 +224,32 @@ with sync_playwright() as playwright:
           return ['audio','video'].every(kind=>stats.some(r=>r.type==='inbound-rtp' &&
             r.kind===kind && r.bytesReceived>0 && (kind==='audio' ? r.totalSamplesReceived>0 : r.framesDecoded>0)));
         }""")
+        if signed_in or page is staff:
+            page.locator('dialog .lr-tools').wait_for(state='visible')
+            show_label = 'Show files' if page is staff else 'Mostrar arquivos'
+            show_files = page.locator('dialog').get_by_text(show_label, exact=True)
+            assert show_files.count() == 1, page.locator('dialog').inner_text()
+            show_files.click()
+            page.locator('dialog').get_by_text('Class worksheet · PDF', exact=True).wait_for()
+            if page is staff:
+                page.locator('dialog').get_by_label('Title', exact=True).fill('Shared notes')
+                page.locator('dialog input[type=file]').set_input_files({
+                    'name':'notes.pdf', 'mimeType':'application/pdf', 'buffer':b'%PDF-1.4 synthetic teacher notes',
+                })
+                page.locator('dialog').get_by_text('Share with student', exact=True).click()
+                page.locator('dialog').get_by_text('Shared notes · PDF', exact=True).wait_for()
+            else:
+                page.locator('dialog').get_by_text('Shared notes · PDF', exact=True).wait_for()
+            with page.expect_response(lambda response: '/storage/v1/object/authenticated/school-materials/' in response.url) as material:
+                page.locator('dialog').get_by_text('Class worksheet · PDF', exact=True).click()
+            assert material.value.ok
+            for width in (320, 390, 768, 1024, 1440, 1920, 2560, 3440):
+                page.set_viewport_size(dict(width=width, height=900))
+                assert page.evaluate("""() => {
+                  const d = document.querySelector('dialog');
+                  return d.scrollWidth <= d.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth;
+                }"""), (page.url, width)
+            page.set_viewport_size(dict(width=1024, height=900))
     staff.get_by_text('Audio received · Video received',exact=False).wait_for(timeout=14000)
     student.get_by_text('Áudio recebido · Vídeo recebido',exact=False).wait_for(timeout=14000)
     staff.evaluate('() => window.renewLesson()')
@@ -241,5 +294,10 @@ with sync_playwright() as playwright:
     staff.wait_for_selector('dialog', state='detached')
     until(student, "!document.querySelector('dialog video+video').srcObject")
     assert not errors, errors
-    print('Synthetic teacher and', 'learner' if signed_in else 'guest', 'audio/video, session refresh, controls, chat, writing, board, sharing, end and eight widths passed' + (' through local coturn' if coturn_secret else ', including reconnect'))
+    material_result = ('teacher upload and learner list/download' if signed_in
+                       else 'teacher upload/download and no material access for the guest')
+    print('Synthetic teacher and', 'learner' if signed_in else 'guest',
+          'audio/video, device controls,', material_result,
+          'chat, writing, board, sharing, end and responsive layouts passed' +
+          (' through local coturn' if coturn_secret else ', including reconnect'))
     browser.close()

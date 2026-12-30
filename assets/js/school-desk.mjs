@@ -1080,6 +1080,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       const native=btn(t('Enter ASH-TRA classroom', 'Entrar na sala ASH-TRA'), async () => {
           const { startClass } = await import('./lesson-room.mjs');
           await startClass({ host: box, post, lesson: l.id, pt, teacher: l.teaching,
+            materialPanel: fileRequest ? materials(l) : null,
             onExit: () => task(async () => {
               if (!box.isConnected || !l.teaching) return;
               followFilter = '';
@@ -2734,6 +2735,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         if(next.classroomPlatform==='google_meet') { await enterMeet(next,spotlight); return; }
         const {startClass}=await import('./lesson-room.mjs');
         await startClass({host:spotlight,post,lesson:next.id,pt,teacher:next.teaching,
+          materialPanel:fileRequest ? materials(next) : null,
           onExit:()=>task(async()=>{if(!spotlight.isConnected||!next.teaching)return;followFilter='';nextStep={lesson:next.id,action:'report'};await refresh();})});
       }));
     } else if (!data.lessons.length) {

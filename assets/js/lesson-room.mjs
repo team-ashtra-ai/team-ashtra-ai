@@ -293,7 +293,7 @@ function studyTools(t, send, teacher) {
   };
 }
 
-export function startClass({ host, post, lesson, guest, pt, teacher = false, onExit }) {
+export function startClass({ host, post, lesson, guest, pt, teacher = false, materialPanel, onExit }) {
   if (!host.isConnected || document.querySelector('dialog.sd-room')) return;
   const t = (en, br) => (pt ? br : en);
   const dialog = el('dialog', '', 'sd-room');
@@ -378,6 +378,10 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
     }
   }
   const tools = studyTools(t, send, teacher);
+  if (materialPanel) {
+    materialPanel.open = true;
+    tools.panel.append(materialPanel);
+  }
   const inactive = () => {
     tools.panel.inert = true;
     tools.panel.hidden = true;
