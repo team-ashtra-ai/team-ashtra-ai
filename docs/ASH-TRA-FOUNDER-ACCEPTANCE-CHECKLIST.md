@@ -13,7 +13,8 @@ Use this once the independent engineering checks are green. It groups the live d
 
 ## Teacher schedules and school operation
 
-- [ ] Each teacher reviews and confirms their own school, programmes, timezone and recurring availability in Campus. Verify the resulting public slots and cross-school conflict handling.
+- [x] Both linked teachers personally confirmed their own programme, timezone and recurring-hours coverage in Campus on 30 December; see the Release 77 evidence in the [execution register](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md#release-77--account-and-controlled-commercial-acceptance--30-december-2026). Recheck only if either schedule changes before acceptance.
+- [ ] On the supervised learner journey, compare the confirmed public slots and cross-school conflict handling with the current teacher schedules.
 - [ ] Administrator reviews a learner, teacher, booking, credit balance and notices in School Administration. Confirm routine actions do not require direct database edits.
 - [ ] Confirm which staff inboxes receive approved notices and which inbox owns support, disputes and privacy requests. Verify one authorised controlled delivery per relevant template and provider event, then check retry and suppression behavior.
 
@@ -21,7 +22,7 @@ Use this once the independent engineering checks are green. It groups the live d
 
 - [ ] Founder chooses a lawful public supplier/service-address disclosure approach. Keep the private address out of public pages until its publication is explicitly approved and configured; obtain qualified advice if an alternative disclosure is needed.
 - [ ] Qualified Brazilian accounting/legal reviewers confirm the applicable consumer, privacy, tax, invoicing, currency-conversion, retention, transfer and international-market treatment. Record their findings; internal review is not professional sign-off.
-- [ ] Founder and accountant verify the live payment account and webhook mode using protected HQ/provider access, then approve the scope and timing of one bounded live acceptance only after all earlier launch gates pass.
+- [ ] Review the existing protected readback of the live Stripe account and webhook configuration. Before a bounded live acceptance, verify current runtime key validity and prove one signed event reaches the school handler; only proceed after every earlier launch gate passes and the authorised payer is present.
 - [ ] If approved, use one authorised controlled purchase and reconcile the actual charge, package grant, receipt, fees, refunds or disputes, payout and bank receipt with the accountant. Close the controlled window after acceptance. Do not enable public offers as a substitute for this test.
 
 ## Opening decision
@@ -31,4 +32,4 @@ Use this once the independent engineering checks are green. It groups the live d
 
 ## Current evidence boundary
 
-Synthetic Campus and classroom browser runs, local coturn relay tests, database role fixtures, anonymous production probes and hosted secret-name checks are engineering evidence only. They do not establish real authenticated role acceptance, teacher schedule confirmation, actual email delivery, real two-person media quality, payment/provider mode, financial settlement, professional review or a founder opening decision.
+Synthetic Campus and classroom browser runs, local coturn relay tests, database role fixtures, anonymous production probes and hosted secret-name checks are engineering evidence only. Real teacher schedule confirmations and four earlier production sign-ins are recorded under Release 77; they do not establish acceptance of the newer role routes and saved classroom platform, actual email delivery, real two-person media quality, current payment runtime state, financial settlement, professional review or a founder opening decision.
