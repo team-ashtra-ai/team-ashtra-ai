@@ -365,6 +365,34 @@ test('HQ previews use a fixture, flag bounced mail and require a separate self-p
   assert.deepEqual(calls[2],{action:'proof',locale:'en',school:'parent',template:'invitation',confirm:true});
 });
 
+test('HQ immediate sandbox is shown only for a linked learner with an active assigned teacher and programme',async t=>{
+  const linked=fixture(t,'?section=contacts');
+  const contact={id:'synthetic-linked-learner',name:'Synthetic Learner',email:'learner@example.invalid',
+    created:now,source:'contact',stage:'new',memo:'',sandboxLearner:true};
+  const teacher={id:'synthetic-teacher',name:'Synthetic Teacher',active:true,assigned:true,
+    programmes:['ielts-preparation']};
+  await attachDesk(linked,async(_,body)=>body.p_action==='contacts'
+    ?[contact]:{role:'admin',now,lessons:[],packages:[],teachers:[teacher]},false,true);
+  await linked.find('Contacts').click();
+  assert.ok(linked.find('Prepare an immediate sandbox lesson'));
+  assert.ok(linked.find('Start sandbox lesson'));
+  assert.ok(linked.find('ASH-TRA Classroom · default'));
+  assert.ok(linked.find('Google Meet'));
+
+  const unlinked=fixture(t,'?section=contacts');
+  await attachDesk(unlinked,async(_,body)=>body.p_action==='contacts'
+    ?[{...contact,sandboxLearner:false}]:{role:'admin',now,lessons:[],packages:[],teachers:[teacher]},false,true);
+  await unlinked.find('Contacts').click();
+  assert.equal(unlinked.find('Prepare an immediate sandbox lesson'),undefined);
+
+  const unavailable=fixture(t,'?section=contacts');
+  await attachDesk(unavailable,async(_,body)=>body.p_action==='contacts'
+    ?[contact]:{role:'admin',now,lessons:[],packages:[],teachers:[{...teacher,assigned:false}]},false,true);
+  await unavailable.find('Contacts').click();
+  assert.ok(unavailable.find('No linked active teacher and programme are available for a sandbox lesson.'));
+  assert.equal(unavailable.find('Start sandbox lesson'),undefined);
+});
+
 test('submission history is on demand, scoped to the lesson and reviewed per version', async t=>{
   const host=fixture(t);
   const item={...lesson,outcome:'completed',reported:true,homework:'Write',answer:'Second',published:now};
