@@ -97,6 +97,8 @@ test('lesson event ids are stable and event details keep the event private to at
   assert.equal(event.guestsCanSeeOtherGuests, false);
   assert.equal(event.start.timeZone, 'America/Sao_Paulo');
   assert.equal(event.description.includes(base.studentEmail), false);
+  assert.match(event.description,/Primary classroom \/ Sala principal: https:\/\/ash-tra\.com\/portal\/lessons\//);
+  assert.match(event.description,/Google Meet is an optional alternative/);
   assert.throws(() => lessonEvent({ ...base, endsAt: '2027-01-05T14:30:00Z' }), /60-minute/);
 });
 

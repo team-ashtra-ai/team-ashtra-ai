@@ -236,6 +236,37 @@ Deno.serve(async (request) => {
       });
       return response({proof}, 200, origin);
     }
+    // Resolve the fallback only for an assigned, signed-in participant in the
+    // current open lesson. Authorisation uses the existing user-scoped desk RPC,
+    // not a client-supplied role, email, test mode or calendar/event identifier.
+    if (action === 'join-options') {
+      const user = await verifiedUser(request);
+      if (!user) return response({error:'Sign in required'},403,origin);
+      const raw = await request.text();
+      let input;
+      try { input = raw.length <= 512 ? JSON.parse(raw) : null; }
+      catch { return response({error:'Invalid lesson'},400,origin); }
+      if (!input || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(input.lesson_id || '') ||
+          !Number.isSafeInteger(input.revision) || input.revision<1 ||
+          !Number.isSafeInteger(input.page) || input.page<0 || input.page>10000)
+        return response({error:'Invalid lesson'},400,origin);
+      const scoped = await fetch(env.url+'/rest/v1/rpc/ashtra_school_desk', {
+        method:'POST', redirect:'error', signal:AbortSignal.timeout(10000),
+        headers:{apikey:env.publicKey,Authorization:'Bearer '+user.token,'Content-Type':'application/json'},
+        body:JSON.stringify({p_action:'overview',p_input:{page:input.page}}),
+      });
+      if (!scoped.ok) return response({error:'Lesson unavailable'},403,origin);
+      const desk=await scoped.json();
+      const lesson=Array.isArray(desk?.lessons) && desk.lessons.find((item:Record<string,unknown>) =>
+        item.id===input.lesson_id && item.revision===input.revision && item.status==='confirmed' &&
+        item.open===true && item.paymentReview===false && (item.own===true || item.teaching===true) &&
+        typeof item.test==='boolean');
+      if (!lesson) return response({error:'Lesson unavailable'},403,origin);
+      const verified=await syncLesson({lesson_id:lesson.id,revision:lesson.revision,test_only:lesson.test,audit:true});
+      const meet='meet' in verified && verified.meet;
+      return response({meet:verified.synced===true && typeof meet==='string' &&
+        /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(meet)?meet:null},200,origin);
+    }
     if (action === 'connect') {
       const user = await userFrom(request);
       if (!user) return response({ error: 'Administrator access required' }, 403, origin);

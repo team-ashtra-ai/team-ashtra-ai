@@ -132,7 +132,7 @@ export function lessonEvent({ lessonId, startsAt, endsAt, studentEmail, programm
   return {
     id: lessonEventId(lessonId, testOnly),
     summary: testOnly ? '[TEST ONLY] ASH-TRA sandbox lesson' : 'ASH-TRA lesson',
-    description: `${testOnly ? 'TEST ONLY - no customer entitlement or live lesson.\n' : ''}Programme: ${required(programme, 'programme')}\nReference: ${lessonId}`,
+    description: `${testOnly ? 'TEST ONLY - no customer entitlement or live lesson.\n' : ''}Primary classroom / Sala principal: https://ash-tra.com/portal/lessons/\nSign in and open your scheduled lesson. Google Meet is an optional alternative by agreement.\nEntre na sua conta e abra a aula agendada. O Google Meet é uma alternativa por acordo.\nProgramme: ${required(programme, 'programme')}\nReference: ${lessonId}`,
     start: { dateTime: new Date(start).toISOString(), timeZone: timezone },
     end: { dateTime: new Date(end).toISOString(), timeZone: timezone },
     ...(attendees ? { attendees } : {}),

@@ -345,3 +345,52 @@ test('a purchase check can only read the bound event, and rejects an unexpected 
   attendees=[{email:'unexpected@example.invalid'}];
   assert.deepEqual(await (await verify()).json(),{matched:false});
 });
+
+
+test('Meet fallback requires the current authorised open lesson; sandbox stays isolated', async t => {
+  const id='b59cf157-0c4a-4ec9-a678-26900b2d9ca9', meet='https://meet.google.com/abc-defg-hij';
+  const start='2027-01-05T14:00:00Z', end='2027-01-05T15:00:00Z';
+  const record={id,revision:1,status:'confirmed',open:true,paymentReview:false,own:true,teaching:false,test:true};
+  let row={...record}, requests=0, link=meet, revision=1;
+  const request=await calendarFixture(t,(url,opts)=>{
+    if(url.pathname==='/auth/v1/user') return Response.json({id:'participant',email_confirmed_at:'2026-12-01'});
+    if(url.pathname.endsWith('/ashtra_school_desk')) {
+      assert.equal(opts.headers.Authorization,'Bearer participant');
+      assert.equal(opts.headers.apikey,'sb_publishable_fixture');
+      assert.deepEqual(JSON.parse(opts.body),{p_action:'overview',p_input:{page:0}});
+      return Response.json({lessons:row?[row]:[]});
+    }
+    if(url.pathname.endsWith('/ashtra_google_calendar_private')){
+      const {p_action:action}=JSON.parse(opts.body);
+      if(action==='lesson_get')return Response.json({lesson_id:id,revision,status:'confirmed',test_only:true,
+        starts_at:start,ends_at:end,provider_event_id:'t'+id.replaceAll('-','')});
+      if(action==='connection_get')return Response.json({calendar_id:email,access_token:'access',
+        refresh_token:'refresh',access_expires_at:new Date(Date.now()+3600000).toISOString()});
+    }
+    assert.equal(url.hostname,'www.googleapis.com');
+    assert.equal(opts.method,'GET');
+    assert.ok(url.pathname.includes(encodeURIComponent('sandbox@example.invalid')));
+    requests++;
+    return Response.json({id:'t'+id.replaceAll('-',''),status:'confirmed',start:{dateTime:start},end:{dateTime:end},
+      attendees:[],hangoutLink:link});
+  });
+  const call=(body={lesson_id:id,revision:1,page:0},headers={Authorization:'Bearer participant'})=>
+    request('?action=join-options',{method:'POST',headers,body:JSON.stringify(body)});
+  assert.equal((await call(undefined,{})).status,403);
+  for(const candidate of [null,{...record,own:false},{...record,open:false},{...record,revision:2},
+    {...record,paymentReview:true},{...record,status:'cancelled'},{...record,id:crypto.randomUUID()}]){
+    row=candidate;
+    assert.equal((await call()).status,403);
+  }
+  assert.equal(requests,0);
+  row={...record};
+  assert.deepEqual(await (await call()).json(),{meet});
+  row={...record,own:false,teaching:true};
+  assert.deepEqual(await (await call()).json(),{meet});
+  link=meet+'.invalid';
+  assert.deepEqual(await (await call()).json(),{meet:null});
+  revision=2;
+  assert.deepEqual(await (await call()).json(),{meet:null});
+  assert.equal(requests,3);
+  assert.equal((await call({lesson_id:id,revision:1,page:-1})).status,400);
+});

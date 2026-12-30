@@ -1021,9 +1021,27 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       ));
     }
     if (fileRequest && (l.teaching || l.own)) box.append(materials(l));
-    if (l.open && (l.teaching || l.own))
+    if (l.open && !l.paymentReview && (l.teaching || l.own)) {
+      const alternatives=stack();
+      const choices=disclosure(t('Alternative: Google Meet', 'Alternativa: Google Meet'),
+        paragraph(t('Use only if you and your teacher or learner agree to switch. The ASH-TRA classroom is the primary option.',
+          'Use apenas se você e seu professor ou aluno concordarem em mudar. A sala ASH-TRA é a opção principal.')),
+        btn(t('Find this lesson’s Meet link','Consultar o link Meet desta aula'),async()=>{
+          alternatives.replaceChildren();
+          let result;
+          try {
+            const lookupPage=data.role==='learner'?Math.max(0,Math.floor(data.lessons.findIndex(item=>item.id===l.id)/80)):page;
+            result=await post('/functions/v1/google-calendar?action=join-options',{lesson_id:l.id,revision:l.revision,page:lookupPage});
+          } catch { /* No effect on the primary room. */ }
+          if (typeof result?.meet==='string' && /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(result.meet)) {
+            const link=node('a',t('Open Google Meet','Abrir Google Meet'));
+            link.href=result.meet;link.target='_blank';link.rel='noopener noreferrer';
+            alternatives.replaceChildren(link);
+          } else alternatives.replaceChildren(paragraph(t('Meet is not available yet. Use the ASH-TRA classroom or contact the school.',
+            'O Meet ainda não está disponível. Use a sala ASH-TRA ou fale com a escola.')));
+        },true),alternatives);
       box.append(
-        btn(t('Enter classroom', 'Entrar na sala'), async () => {
+        btn(t('Enter ASH-TRA classroom', 'Entrar na sala ASH-TRA'), async () => {
           const { startClass } = await import('./lesson-room.mjs');
           await startClass({ host: box, post, lesson: l.id, pt, teacher: l.teaching,
             onExit: () => task(async () => {
@@ -1037,8 +1055,9 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
                   'Atualize após o fim previsto da aula para registrar a presença.');
             }),
           });
-        }),
+        }), choices,
       );
+    }
     if (l.own && !hq && (l.test || l.pack) && l.status==='confirmed' && !l.paymentReview &&
       Date.parse(l.start)>Date.parse(data.now) && Date.parse(l.start)<=Date.parse(data.now)+86400000)
       box.append(paragraph(t('Within 24 hours, you cannot move this lesson. Contact the school for help.',
