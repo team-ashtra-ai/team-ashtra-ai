@@ -3,6 +3,8 @@
 \set ON_ERROR_STOP on
 BEGIN READ ONLY;
 SET LOCAL statement_timeout = '60s';
+-- Normalize catalogue expression deparsing across hosted and restored connections.
+SET LOCAL search_path TO pg_catalog;
 WITH schemas AS (SELECT unnest(ARRAY['public','auth','storage','ashtra_private','ashtra_school','ashtra_rpc_private']) AS n),
 pol AS (SELECT count(*) AS n,md5(coalesce(string_agg(row(schemaname,tablename,policyname,permissive,roles,cmd,qual,with_check)::text,E'\n' ORDER BY schemaname,tablename,policyname),'')) AS digest FROM pg_policies WHERE schemaname IN (SELECT n FROM schemas)),
 rls AS (SELECT count(*) AS n, count(*) FILTER (WHERE c.relrowsecurity) AS enabled, md5(coalesce(string_agg(row(n.nspname,c.relname,c.relrowsecurity,c.relforcerowsecurity)::text,E'\n' ORDER BY n.nspname,c.relname),'')) AS digest FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind IN ('r','p') AND n.nspname IN (SELECT n FROM schemas)),
