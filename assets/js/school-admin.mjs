@@ -1,4 +1,5 @@
 import {filterTeachers} from './workspace-summary.mjs';
+import {hqLanguageURL} from './private-navigation.mjs';
 import * as account from './account.mjs';
 const API = 'https://girhytnjqizlklfpynkk.supabase.co';
 const PUBLISHABLE_KEY = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
@@ -6,6 +7,8 @@ const TIME_ZONE = 'America/Sao_Paulo';
 const pt = document.documentElement.lang === 'pt-BR';
 const text = (en, br) => (pt ? br : en);
 const el = (id) => document.getElementById(id);
+const languageLink=document.querySelector('.school-admin-language');
+if(languageLink)languageLink.href=hqLanguageURL(languageLink.href,location.href).href;
 const DAYS = [
   [1, 'Monday', 'Segunda-feira'],
   [2, 'Tuesday', 'Terça-feira'],

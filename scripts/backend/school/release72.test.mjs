@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {workspaceViews,workspaceStart} from '../../../assets/js/school-desk.mjs';
 import {filterTeachers,notifications,schoolSummary,launchCoverage} from '../../../assets/js/workspace-summary.mjs';
+import {hqLanguageURL} from '../../../assets/js/private-navigation.mjs';
 import {privateAssets,privateVersion,versionPage,versionSource} from '../../private-assets.mjs';
 
 test('Directory combines school, timetable, status and accent-insensitive search',()=>{
@@ -121,4 +122,13 @@ test('Launch coverage separates schools, active teachers, linked accounts and cu
   assert.equal(launchCoverage(null),null);
   assert.equal(launchCoverage([{assigned:true,active:true}]),null);
   assert.equal(launchCoverage([teacher('unknown',true,true,yes)]),null);
+});
+
+test('Signed-out HQ language link keeps only allowlisted destinations, not private query parameters',()=>{
+  const en='https://ash-tra.com/school-admin/';
+  const pt='https://ash-tra.com/pt-br/school-admin/';
+  assert.equal(hqLanguageURL(pt,en+'?section=launch&order=private#fragment').href,pt+'?section=launch');
+  assert.equal(hqLanguageURL(en,pt+'?section=operations').href,en+'?section=operations');
+  assert.equal(hqLanguageURL(pt,en+'?section=not-permitted&pane=private').href,pt);
+  assert.equal(hqLanguageURL(en,pt).href,en);
 });

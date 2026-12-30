@@ -228,7 +228,7 @@ def check_overview(page):
         capture(page, 'hq', width)
     page.locator('[data-view="launch"]').press('Enter')
     page.locator('.hq-review').first.wait_for()
-    assert page.locator('.hq-review').count() == 6
+    assert page.locator('.hq-review').count() == 7
     assert page.locator('#sd-heading').evaluate('el => el === document.activeElement')
     assert 'section=launch' in page.url
     assert 'section=launch' in page.locator('.school-admin-language').get_attribute('href')
@@ -290,6 +290,10 @@ def run():
             )
             else None,
         )
+        page.goto("https://ash-tra.com/school-admin/?section=launch&pane=invalid", wait_until="networkidle")
+        assert page.locator(".school-admin-language").get_attribute("href").endswith("/pt-br/school-admin/?section=launch")
+        page.goto("https://ash-tra.com/pt-br/school-admin/?section=operations", wait_until="networkidle")
+        assert page.locator(".school-admin-language").get_attribute("href").endswith("/school-admin/?section=operations")
         page.goto("https://ash-tra.com/school-admin/", wait_until="networkidle")
         assert page.locator("#admin-gate").is_visible()
         assert page.locator(".school-admin-campus").get_attribute("href") == "/campus/"

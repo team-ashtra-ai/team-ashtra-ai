@@ -1,5 +1,11 @@
 # ASH-TRA commercial execution missions
 
+## Release 75 · HQ language continuity and Release 74 production evidence · 30 December 2026
+
+Release 74 deployed from main `784b7d79d299bf896fa489064932a90bc938777d` using canonical Cloudflare deployment `056c439e-8874-4852-927a-915983f48007`. Full build passed 175 school tests, zero failures, 493 pages, 448 sitemap entries and 1,623 output files. Browser read the canonical Release 74 marker and the English and Portuguese administrator sign-in pages. The signed-out language link discarded the intended HQ destination; Release 75 fixes that by preserving only an allowlisted section, never private query values or fragments. Browser fixture now expects the seven launch cards and checks the signed-out language links. 54 local school tests and bilingual intake/Pages policy checks passed; no authenticated browser action or commercial transaction was performed. Check Release 75 deployment separately.
+
+Resend verified both expected SPF return-path CNAMEs and DKIM; Cloudflare holds the matching unproxied send and rsend CNAMEs, DKIM TXT and founder-approved DMARC p=none. Six Supabase Edge Functions are ACTIVE. These are settings/deployment observations, not proof of actual recipient delivery or each function's runtime behaviour. The Release 74 checklist now records the verified domain configuration and full automated build; other provider and participant gates remain open.
+
 ## Release 74 · Consolidated production-readiness mission · 30 December 2026
 
 **Sales remain closed.** This is the current execution tracker for the founder's final 12-milestone mission and supersedes earlier status estimates, not the prior evidence. Continue on main. Do not count an implementation, synthetic test, successful deployment or a zero count as genuine participant/provider acceptance.
@@ -10,7 +16,7 @@ Release 74 implementation: HQ now distinguishes each school's roster, active, li
 
 ### Master launch checklist (52 gates)
 
-Status: **Complete** = production evidence satisfies the whole gate; **Unverified** = implemented but required acceptance missing; **Partial** = not all requirements implemented/verified; **Missing** = implementation absent; **Blocked** = external participant/access/decision needed. No gate is marked Complete solely from code or historical evidence. This baseline independently closes no full gate; previous verified substeps remain valid. Read alongside the [private reconstruction](ASH-TRA-PRIVATE-PLATFORM-RECONSTRUCTION.md), [lifecycle evidence](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md) and [finance operations](ASH-TRA-FINANCE-OPERATIONS.md). P0/P1 are mandatory before opening.
+Status: **Complete** = production evidence satisfies the whole gate; **Unverified** = implemented but required acceptance missing; **Partial** = not all requirements implemented/verified; **Missing** = implementation absent; **Blocked** = external participant/access/decision needed. No gate is marked Complete solely from code or historical evidence. The Release 75 follow-up independently verifies two configuration/automation gates (2/52); previous verified substeps remain valid. Read alongside the [private reconstruction](ASH-TRA-PRIVATE-PLATFORM-RECONSTRUCTION.md), [lifecycle evidence](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md) and [finance operations](ASH-TRA-FINANCE-OPERATIONS.md). P0/P1 are mandatory before opening.
 
 | Gate | Priority | Status | Affected surface / next evidence required |
 | --- | --- | --- | --- |
@@ -53,7 +59,7 @@ Status: **Complete** = production evidence satisfies the whole gate; **Unverifie
 | Support/recovery | P1 | Unverified | HQ support and runbook: operator exercises including outages. |
 | **Communications** | | | |
 | Branded transactional emails | P1 | Unverified | send-approved-email: controlled receipt per template and locale. |
-| Email domain auth | P1 | Unverified | Resend domain verified and sending enabled; independently check SPF/DKIM/DMARC and received headers. |
+| Email domain auth | P1 | Complete | Resend expected SPF/DKIM verified; Cloudflare matching CNAMEs, DKIM and approved DMARC configured. Received-message acceptance remains a separate gate. |
 | Booking/reminders | P1 | Blocked | Approved sender: both intended inboxes and provider events with real booking. |
 | Cancellation/rescheduling email | P1 | Unverified | Existing templates/queue: verify genuine delivery for both recipients. |
 | Email failure recovery | P1 | Unverified | Dispatch and retry logs: controlled provider rejection/suppression/reconciliation. |
@@ -66,10 +72,10 @@ Status: **Complete** = production evidence satisfies the whole gate; **Unverifie
 | Manual NFS-e | P1 | Blocked | Accountant-managed workflow: confirm issuance and reconciliation on actual transaction. |
 | Bilingual commercial policy | P1 | Unverified | Terms, privacy, contracts and checkout: version/readback and actual acceptance. |
 | **Infrastructure and QA** | | | |
-| Production environment | P1 | Unverified | Pages R73 exact deployment verified; R74 and all live provider runtime checks pending. |
+| Production environment | P1 | Unverified | Pages R74 exact canonical deployment and bilingual entry verified; R75 and all live provider runtime checks pending. |
 | Backups and recovery | P0 | Blocked | Supabase: successful isolated restore, no production replacement. |
 | Monitoring/logging | P1 | Unverified | HQ calendar/email/payment errors and incident response: operator recovery exercise. |
-| Automated tests | P1 | Unverified | 53 local subset pass; full Cloudflare build/test logs to inspect. |
+| Automated tests | P1 | Complete | Release 74 full Pages CI: 175 tests, zero failures; full Release 75 deployment must also pass. Browser and production E2E are separate gates. |
 | Production E2E | P0 | Blocked | Genuine supervised journey, no fabricated participation or unexpected charges. |
 | Repository documentation | P2 | Partial | This consolidated register is current; README/AGENTS/operations handover need reconciliation after remaining gates. |
 | Deploy/rollback | P1 | Unverified | Main deploy successful R73; R74 verification and isolated rollback/recovery evidence needed. |
@@ -77,7 +83,7 @@ Status: **Complete** = production evidence satisfies the whole gate; **Unverifie
 
 ### Order of remaining execution
 
-1. Verify Release 74 Cloudflare build/deployment and canonical routes, then finish full private responsive/accessibility acceptance (M2/M3/M6/M10).
+1. Verify Release 75 Cloudflare build/deployment and canonical routes, then finish full private responsive/accessibility acceptance (M2/M3/M6/M10).
 2. Real teacher confirmations, fresh learner verification/recovery and authorised HQ login; controlled inbox delivery and calendar invitation + Google Meet checks (M3/M5/M7).
 3. Verify runtime Stripe live access, webhook and signed delivery. Only when mandatory prerequisites pass, perform the bounded founder-authorised live acceptance; reconcile one payment, receipt, credits, booking, event, payout and bank deposit (M4/M7/M11).
 4. Run two-device academic journey through attendance, feedback, homework, progress and renewal. Resolve any observed failures and retest (M5/M10).

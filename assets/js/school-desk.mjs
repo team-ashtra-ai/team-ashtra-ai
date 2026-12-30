@@ -1,6 +1,6 @@
 import {schoolSummary,notifications,launchCoverage} from './workspace-summary.mjs';
 import {dayKey,planner,balances,conflicts,priceOptions} from './student-planner.mjs';
-import {navigation, readSection, sectionURL} from './private-navigation.mjs';
+import {navigation, readSection, sectionURL, hqViews} from './private-navigation.mjs';
 // UI for authenticated school operations. No token or learner data in local storage.
 // The existing sign-in handlers provide a session-bound request function.
 import { lessonPreference, programmeLabel, readSchedule, getZones } from './lesson-availability.mjs';
@@ -161,7 +161,7 @@ export function verifiedReturn(order, id) {
 // order, lesson ID or personal data in navigation state.
 export function workspaceViews(role, hq, office) {
   if (hq && role!=='admin') return [];
-  if (hq) return ['overview','launch','lessons','hours','staff','contacts','packages','operations','insights','email','security'];
+  if (hq) return [...hqViews];
   const views = role === 'staff' ? ['lessons','hours','progress','settings']
     : ['lessons','packages','progress','profile','settings'];
   if (role==='learner') views.splice(1,0,'schedule');
