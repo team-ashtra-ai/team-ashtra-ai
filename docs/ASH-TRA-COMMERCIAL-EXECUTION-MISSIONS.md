@@ -2,7 +2,7 @@
 
 ## Release 87 · Bilingual homepage and EdBot ARIA repair · 30 December 2026
 
-The Portuguese study-discovery section pointed `aria-labelledby` at a heading with no matching ID. Added the missing ID so the section receives its accessible name and named-region semantics, matching English. The browser suite now verifies both homepage names and EdBot's existing dialog target, open/close state and `aria-expanded` updates. Axe reported zero WCAG violations in 52 scans; incomplete results fell from 101 to 99 and remain manual-review evidence, not passes. Local full regression and build pending. Checkout remains closed.
+The Portuguese study-discovery section pointed `aria-labelledby` at a heading with no matching ID. Added the missing ID so the section receives its accessible name and named-region semantics, matching English. The browser suite now verifies both homepage names and EdBot's existing dialog target, open/close state and `aria-expanded` updates. Axe reported zero WCAG violations in 52 scans; incomplete results fell from 101 to 99 and remain manual-review evidence, not passes. `npm run test:all` passed (539 pages, 448 sitemap entries, 188 school tests and Pages policy); `npm run build:pages` prepared 1,671 files. Cloudflare Pages deployment `a5919853-8dcc-427f-bff0-bc4e8a71aa9f` completed from `9159637b`. `npm run school:production` passed 82/82, verifying Release 87, the served asset hashes, access policies, denials and closed checkout/sandbox controls. The English and Portuguese homepages passed production browser checks at all eight required widths, confirming the label and no overflow. Checkout remains closed.
 
 ## Release 86 · Accessible public navigation landmarks · 30 December 2026
 
