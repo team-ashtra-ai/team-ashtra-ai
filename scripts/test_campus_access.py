@@ -12,7 +12,8 @@ lesson = '30000000-0000-4000-8000-000000000003'
 calls, errors, shared = [], [], []
 teacher_id = '40000000-0000-4000-8000-000000000004'
 purchase_id = '50000000-0000-4000-8000-000000000005'
-start = (datetime.now(timezone.utc) + timedelta(days=3)).replace(microsecond=0).isoformat()
+fixture_now = datetime.now(timezone.utc).replace(microsecond=0)
+start = (fixture_now + timedelta(days=3)).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
 used, schedules = [], []
 live = False
 calendar_checked = True
@@ -122,17 +123,17 @@ def route(r):
             # No qualifying lesson for the package teacher on this page.
             package = dict(purchase=purchase_id, teacherId=teacher_id, teacher='Teacher 2',
                            name='Student', test=not live, quantity=5, balance=1-len(used), reserved=len(used),
-                           total=12500, currency='USD', paid='2027-01-11T11:00Z')
+                           total=12500, currency='USD', paid=(fixture_now-timedelta(days=7)).isoformat().replace('+00:00','Z'))
             if live: package['school']='english'
-            data = dict(role=role, now='2027-01-19T00:00Z', packages=[package] if role == 'learner' else [], lessons=[
+            data = dict(role=role, now=fixture_now.isoformat().replace('+00:00','Z'), packages=[package] if role == 'learner' else [], lessons=[
                 dict(id=lesson, own=role == 'learner', teaching=role == 'staff',
                      teacher='Teacher 1', name='Student', subject='english-conversation',
-                     status='confirmed', start='2027-01-18T12:00Z', end='2027-01-18T13:00Z',
+                     status='confirmed', start=(fixture_now-timedelta(days=1)).isoformat().replace('+00:00','Z'), end=(fixture_now-timedelta(days=1)+timedelta(hours=1)).isoformat().replace('+00:00','Z'),
                      test=True, packPrices=[dict(quantity=n,total=total) for n,total in
                          [(5,12500),(10,25000),(15,37500),(20,50000)]] if role == 'learner' else None, amount=2500, currency='USD',
                      paid='2027-01-11T11:00Z')])
     elif rpc == 'ashtra_material':
-        entry = dict(file=file_id+'.txt', id=file_id, title='Vocabulary', published='2027-01-19T12:00Z')
+        entry = dict(file=file_id+'.txt', id=file_id, title='Vocabulary', published=fixture_now.isoformat().replace('+00:00','Z'))
         assert payload['p_input']['lesson'] == lesson
         if action == 'prepare':
             assert role == 'staff' and payload['p_input']['ext'] == 'txt'
@@ -175,7 +176,7 @@ def route(r):
             raise AssertionError(action)
     elif rpc == 'ashtra_campus_progress':
         assert payload == {'p_input': {}}
-        recent = dict(id=lesson, start='2027-01-18T12:00:00Z', programme='ielts-preparation',
+        recent = dict(id=lesson, start=(fixture_now-timedelta(days=1)).isoformat().replace('+00:00','Z'), programme='ielts-preparation',
                       feedback='Focused correction', homework='Write five sentences',
                       homeworkSubmitted=True)
         if role == 'staff':
@@ -257,9 +258,9 @@ with sync_playwright() as pw:
             for amount in ('125.00', '250.00', '375.00', '500.00'):
                 assert amount in p.inner_text('#school-workspace')
             p.locator('#school-workspace').get_by_role('button', name='Credits', exact=True).click()
-            p.get_by_text('Your package has two or fewer lesson credits remaining.', exact=False).wait_for()
+            p.get_by_text('Credits left with this teacher · 1', exact=False).wait_for()
             assert p.locator('#school-workspace a[href="/request-quote/"]').is_visible()
-            assert p.locator('#school-workspace a[href="/availability/"]').is_visible()
+            assert p.get_by_role('button', name='Check lesson times').is_visible()
             calendar_checked=False
             p.get_by_role('button',name='View lesson options').click()
             p.get_by_text('Prices are estimates.',exact=False).wait_for()
@@ -291,7 +292,8 @@ with sync_playwright() as pw:
         p.get_by_text('Learning objectives: Prepare for study', exact=True).wait_for()
         p.get_by_text('3 lessons completed', exact=True).wait_for()
         if role == 'staff':
-            p.get_by_text('Private teacher notes: Teacher-only coaching note', exact=True).wait_for()
+            p.get_by_text('Private teacher notes', exact=True).click()
+            p.get_by_text('Teacher-only coaching note', exact=True).wait_for()
         else:
             assert p.get_by_text('Teacher-only coaching note', exact=False).count() == 0
         for w in (320,390,768,1024,1440,1920,2560,3440):

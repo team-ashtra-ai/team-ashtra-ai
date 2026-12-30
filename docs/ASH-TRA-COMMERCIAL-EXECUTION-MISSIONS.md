@@ -1,5 +1,9 @@
 # ASH-TRA commercial execution missions
 
+## Campus synthetic acceptance · Release 84 preparation · 30 December 2026
+
+Repaired `scripts/test_campus_access.py` to use current UI controls and labels, dynamic fixture dates, and the canonical millisecond UTC timestamp required for a preferred lesson. The synthetic Playwright flow now passes end to end: preference confirmation/unsubscribe, staff and learner sign-in, profile update, scoped teacher material upload/publication and learner download, teacher hours add/remove, test package quote, unavailable-calendar safe failure, eligible slot selection and credit redemption, payment return states, English and Portuguese learner progress, teacher-only note privacy, logout and responsive overflow at 320–3440 px. Every network request remains intercepted; this is not authenticated production acceptance, real account verification or provider delivery. No production data changed. Campus UI workspaces render and role-separated synthetic checks pass; teacher/customer device and production authority checks remain open under the corresponding missions below.
+
 ## Release 82 · Direct lesson access and saved classroom platform · 30 December 2026
 
 Implemented the persistent lesson platform preference in `20261230164826_lesson_platform_preference.sql`. Existing and new lessons default to ASH-TRA Classroom; learner, assigned teacher and admin can select Google Meet on a current confirmed lesson without spending another credit. The reservation, eligible invitation drafts, calendar job, calendar event and bilingual email use the shared preference. Both choices remain available from lesson details and the next-lesson dashboard action. Classroom access and relay preparation now open fifteen minutes early.
