@@ -24,7 +24,7 @@ guest = '20000000-0000-4000-8000-000000000001'
 lesson = '50000000-0011-4000-8000-000000000014'
 signed_in = os.getenv('ASHTRA_ROOM_LEARNER') == '1'
 room_entry = os.getenv('ASHTRA_ROOM_ENTRY', 'dashboard')
-assert room_entry in ('dashboard', 'lesson')
+assert room_entry in ('dashboard', 'lesson', 'list')
 coturn_secret = os.getenv('ASHTRA_TEST_COTURN_SECRET')
 def access_token(role, sequence):
     data = base64.urlsafe_b64encode(json.dumps({'session_id':role+'-fixture'}).encode()).decode().rstrip('=')
@@ -207,6 +207,9 @@ with sync_playwright() as playwright:
     if room_entry == 'lesson':
         staff.get_by_text('View lesson', exact=True).click()
         staff.get_by_text('Enter ASH-TRA classroom', exact=True).click()
+    elif room_entry == 'list':
+        staff.get_by_role('button', name='Lessons').click()
+        staff.get_by_text('Enter ASH-TRA classroom', exact=True).click()
     else:
         staff.get_by_text('Enter classroom now', exact=True).click()
     if signed_in:
@@ -216,6 +219,9 @@ with sync_playwright() as playwright:
         student.click('#enter')
         if room_entry == 'lesson':
             student.get_by_text('Ver aula', exact=True).click()
+            student.get_by_text('Entrar na sala ASH-TRA', exact=True).click()
+        elif room_entry == 'list':
+            student.get_by_role('button', name='Aulas').click()
             student.get_by_text('Entrar na sala ASH-TRA', exact=True).click()
         else:
             student.get_by_text('Entrar na sala agora',exact=True).click()
