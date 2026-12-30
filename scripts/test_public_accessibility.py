@@ -98,6 +98,22 @@ def photo_caption_contrast(page):
     }""")
 
 
+def edbot_dialog_relationship(page):
+    return page.evaluate("""() => {
+      const launchers = [...document.querySelectorAll('button.astra-edbot')];
+      const dialogs = [...document.querySelectorAll('dialog#edbot')];
+      if (launchers.length !== 1 || dialogs.length !== 1) return 'expected one EdBot launcher and dialog';
+      const launcher = launchers[0];
+      const dialog = dialogs[0];
+      const label = document.getElementById(dialog.getAttribute('aria-labelledby'));
+      if (launcher.getAttribute('aria-controls') !== dialog.id) return 'launcher does not control the dialog';
+      if (launcher.getAttribute('aria-haspopup') !== 'dialog') return 'launcher does not identify a dialog popup';
+      if (!label || !label.textContent.trim()) return 'dialog has no resolved accessible name';
+      if (launcher.getAttribute('aria-expanded') !== String(dialog.open)) return 'expanded state does not match dialog state';
+      return null;
+    }""")
+
+
 def main():
     axe = os.environ.get('AXE_JS')
     pages = layouts = manual = 0
@@ -120,6 +136,9 @@ def main():
                 if page.evaluate('document.documentElement.scrollWidth > innerWidth'):
                     failures.append((route, width, 'horizontal overflow'))
                 if page.locator('html[data-public]').count():
+                    dialog_failure = edbot_dialog_relationship(page)
+                    if dialog_failure:
+                        failures.append((route, width, 'EdBot dialog relationship', dialog_failure))
                     footer = footer_image_contrast(page)
                     if footer and (footer.get('error') or footer['opacity'] < 0.75 or footer['actualOpacity'] < 0.75 or footer['minimum'] < 4.5 or footer['failures']):
                         failures.append((route, width, 'footer image text contrast', footer))
