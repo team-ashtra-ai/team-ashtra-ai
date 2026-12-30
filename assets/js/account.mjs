@@ -51,6 +51,7 @@ export async function persist(auth) {
   } catch (error) {
     await forget();
     byId('remember-device').checked=false;
+    sentCopy();
     byId('device-label').textContent=translate('This session only','Somente nesta sessão');
     const warning = document.createElement('p');
     warning.id='session-warning';
@@ -261,6 +262,24 @@ function showSetup(result,state) {
   const t=translate;
   displayPreference(state.choice);
   const setup=document.createElement('form');
+  const heading=byId(admin?'admin-title':'title');
+  const original=heading.textContent;
+  const intro=byId('intro');
+  const stage=document.createElement('p');
+  stage.className='access-step';
+  stage.setAttribute('role','status');
+  form.before(stage);
+  function stageCopy(profile=false) {
+    stage.textContent=profile?t('Learning profile','Perfil de aprendizagem'):
+      state.register?t('Email verified','E-mail confirmado'):t('Recovery link verified','Link de recuperação confirmado');
+    heading.textContent=profile?t('What would you like to learn?','O que você quer aprender?'):
+      state.register?t('Set up your account','Configure sua conta'):t('Choose a new password','Escolha uma nova senha');
+    if(intro) intro.textContent=profile?t('Your teachers will use this to prepare your lessons.','Seus professores usarão estas informações para preparar as aulas.'):
+      t('Use 12 or more characters and a password unique to this account.','Use pelo menos 12 caracteres e uma senha exclusiva para esta conta.');
+  }
+  stageCopy();
+  const picker=byId('language');
+  if(picker) picker.hidden=true;
   setup.className='account-setup school-admin-form';
   setup.innerHTML='<label>Email<input name="username" autocomplete="username" readonly></label>'+
     (state.register ? '<label>'+t('Full name','Nome completo')+'<input required name="fullName" autocomplete="name" minlength="2" maxlength="100"></label>'+
@@ -288,6 +307,11 @@ function showSetup(result,state) {
     await forget();
     await auth('/auth/v1/logout',{},result.access_token).catch(()=>{});
     setup.remove();
+    stage.remove();
+    if(picker) picker.hidden=false;
+    heading.textContent=admin?original:t('Welcome back','Boas-vindas');
+    if(intro) intro.textContent=role==='staff'?t('Sign in to review your teaching hours.','Entre para conferir seus horários.'):
+      t('Sign in with your new password.','Entre com sua nova senha.');
     form.hidden=false;
     byId('account-tools').hidden=false;
     if (codeSetup) {
@@ -338,6 +362,7 @@ function showSetup(result,state) {
         const {learningFields, learningInput} = await import('./school-desk.mjs');
         const fields = learningFields({},tZone,document.documentElement.lang==='pt-BR');
         button.textContent=t('Save learning profile','Salvar perfil de aprendizagem');
+        stageCopy(true);
         setup.replaceChildren(...fields,button);
         profileInput=learningInput;
         notice(t('Your account is ready. Tell your teacher what you want to learn.',
@@ -364,6 +389,11 @@ function showSetup(result,state) {
 }
 export function mount(claim = false) {
   email.name='username';
+  email.autocapitalize='none';
+  email.spellcheck=false;
+  email.inputMode='email';
+  email.setAttribute('aria-describedby',prefix+'notice');
+  password.setAttribute('aria-describedby',prefix+'notice');
   password.name='password';
   password.parentElement.hidden = false;
   byId(prefix + (admin ? 'sign-in' : 'enter')).hidden = false;
@@ -375,6 +405,25 @@ export function mount(claim = false) {
     (admin?'':'<button type="button" id="register-account"></button>');
   form.after(controls);
   const entry = document.documentElement.dataset.entry;
+  const submit=byId(admin?'admin-sign-in':'enter');
+  const remember=controls.querySelector('.account-check');
+  if (!claim) submit.before(remember);
+  let sent=false;
+  const next=document.createElement('div');
+  next.className='access-next';
+  next.hidden=true;
+  controls.after(next);
+  function sentCopy() {
+    if (!sent) return;
+    const head=document.createElement('strong');
+    head.textContent=translate('Check your inbox','Confira sua caixa de entrada');
+    const tip=document.createElement('p');
+    tip.textContent=translate('If eligible, open the latest email link in this browser. Check spam too.',
+      'Se elegível, abra o link mais recente neste navegador. Verifique também o spam.');
+    next.replaceChildren(head,tip);
+    next.hidden=false;
+  }
+  email.addEventListener('input',()=>{if(sent){sent=false;next.hidden=true;notice('');}});
   const requestMode = !admin && !claim && ['register','reset','verify'].includes(entry);
   const register = entry !== 'reset';
   const primary = byId(register && !admin ? 'register-account' : 'recover-account');
@@ -385,7 +434,8 @@ export function mount(claim = false) {
     back.type = 'button';
     controls.append(back);
     back.onclick = () => {
-      requesting = false;
+      requesting = sent = false;
+      next.hidden=true;
       notice('');
       labels();
       (email.value ? password : email).focus();
@@ -398,6 +448,7 @@ export function mount(claim = false) {
     }, true);
   }
   function labels() {
+    sentCopy();
     byId('device-label').textContent=translate('Remember me on this private device','Manter a sessão neste dispositivo pessoal');
     byId('recover-account').textContent=translate('Set or reset password','Criar ou redefinir senha');
     if (admin) return;
@@ -406,7 +457,7 @@ export function mount(claim = false) {
     byId('assist').textContent=translate('Use the latest link on this device. Never forward it.','Use o último link neste dispositivo. Não o encaminhe.');
     if (!requestMode) return;
     form.querySelector('.account-field').hidden = password.disabled = requesting;
-    byId('enter').hidden = controls.querySelector('.account-check').hidden = requesting;
+    byId('enter').hidden = remember.hidden = requesting;
     byId(register ? 'recover-account' : 'register-account').hidden = requesting;
     back.hidden = !requesting;
     back.textContent = translate('Back to sign in','Voltar para o login');
@@ -430,11 +481,26 @@ export function mount(claim = false) {
     const buttons=controls.querySelectorAll('button');
     buttons.forEach(b=>b.disabled=true);
     notice(translate('Sending…','Enviando…'));
-    try { await send(button.id==='register-account'); }
+    const address=email.value;
+    email.readOnly=true;
+    sent=false;
+    next.hidden=true;
+    try {
+      await send(button.id==='register-account');
+      if (email.value===address && !form.hidden) {
+        sent=true;
+        notice('');
+        sentCopy();
+        next.tabIndex=-1;
+        next.focus();
+      }
+    }
     catch { notice(translate('Email request failed. Wait a minute and retry.','Falha ao solicitar e-mail. Aguarde um minuto e tente novamente.')); }
-    finally { buttons.forEach(b=>b.disabled=false); }
+    finally { email.readOnly=false; buttons.forEach(b=>b.disabled=false); }
   });
   const expired=()=>{
+    if (!admin) byId('lost').parentElement.open=true;
+    email.focus();
     if (!admin) {
       try {
         const state=JSON.parse(localStorage.getItem(pending+area));

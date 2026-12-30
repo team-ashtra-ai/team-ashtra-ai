@@ -211,19 +211,6 @@
   .sd-pane #view :is(article,details) { border-color:#d6cdbb; }
   #course-office { padding: clamp(.8rem,2vw,2rem); background: var(--panel); }
   #office-title { margin-top: 0; }
-  .campus-directory { margin: 0; padding: 0; border: 0; }
-  @media(min-width: 47rem) {
-    #desk { grid-template-columns:minmax(0,1fr) auto; gap:.75rem 1.5rem; }
-    #desk > * { grid-column:1/-1; }
-    #desk:has(.campus-directory:not([open])) #campus-identity {grid-column:1;grid-row:1}
-    #desk:has(#campus-identity) .campus-directory:not([open]) {grid-row:1;grid-column:2;align-self:center}
-  }
-  .campus-directory > summary { font: 600 1rem/1.6 source-sans-3,sans-serif; padding: .55rem 0; }
-  .campus-directory[open] { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .5rem 1.5rem; }
-  .campus-directory > summary { grid-column: 1/-1; }
-  .campus-directory details { margin: 0; padding-block: .7rem; }
-  .campus-directory details summary { font-size: 1.4rem; }
-  .campus-directory p { margin: .6rem 0; }
   .campus-language { width: 44px; padding: 7px; }
   figure {
     margin: 0;
@@ -12647,3 +12634,174 @@ dialog.sd-room[open] .sd-stage>section {min-width:0}
 :is(#gate,#admin-gate) button:focus-visible { outline:2px solid #e1c495; outline-offset:2px; }
 :is(#gate,#admin-gate) [hidden] { display:none !important; }
 .account-setup button[type=submit] { background:#c5a574; color:#18121b; min-height:44px; cursor:pointer; }
+
+/* Private design tokens and components. Shared public rules stay outside this scope. */
+:where(html[data-campus],html[data-school-admin],html[data-lesson-room],html[data-preferences]) {
+  &:root {
+  --ws-paper:#f7f6f1; --ws-surface:#fffefa; --ws-ink:#192e2c; --ws-dim:#536662;
+  --ws-rule:#d2dad4; --ws-green:#124d42; --ws-forest:#102f2a; --ws-gold:#e6c997;
+  --ws-wash:#e4eee8; --ws-corner:.6rem; --ws-gap:clamp(1rem,2.4vw,2.4rem);
+  --ws-serif:cormorant-garamond,Georgia,serif; --ws-sans:source-sans-3,system-ui,sans-serif;
+  --ws-shadow:0 18px 55px #133d3010;
+  color-scheme:light;
+}
+&[data-campus]:root { color-scheme:light; }
+&[data-campus] body, &[data-school-admin] body {
+  --canvas:var(--ws-paper);--panel:var(--ws-wash);--border:var(--ws-rule);--metal:var(--ws-green);
+  --admin-paper:var(--ws-ink);--admin-panel:var(--ws-surface);--admin-border:var(--ws-rule);
+  --admin-gold:var(--ws-green);--admin-bg:var(--ws-paper);
+  background:var(--ws-paper);color:var(--ws-ink);font:400 1.04rem/1.48 var(--ws-sans);overflow-wrap:anywhere;
+}
+body.portuguese #school-workspace {--ws-green:#174c60;--ws-forest:#132f3d;--ws-wash:#e3eef2}
+&[data-school-admin] body {--ws-green:#4b3652;--ws-forest:#292330;--ws-wash:#efeaf1}
+& body :is(#main,header) [hidden] {display:none!important}
+body>header:not(.at-head),body>.school-admin-header {
+  min-height:4.5rem;padding:.7rem max(4vw,calc((100vw - 100rem)/2));background:var(--ws-forest);
+  border:0;gap:1rem;color:white;align-items:center;display:flex;flex-wrap:wrap;
+}
+body>header .campus-home,body>header .school-admin-brand {display:flex;align-items:center;gap:.7rem;color:white;font:600 1.5rem/1 var(--ws-serif)}
+body>header span,body>header .school-admin-language,body>header:not(.at-head)>span {color:var(--ws-gold)}
+body>header :is(.campus-home,.school-admin-brand) img {display:block;width:2.6rem;height:2.6rem;object-fit:contain}
+body>header :is(#language,#logout,#admin-sign-out) {color:white;background:none;border:1px solid #ffffff55;border-radius:.4rem;padding:.45rem .8rem;min-height:44px;font:600 1rem var(--ws-sans)}
+body>header #language {width:auto;display:flex;align-items:center;gap:.45rem}
+body>header #language svg {width:1.5rem;height:1rem}
+body>header #language::after {content:'PT'}
+&[lang='pt-BR'] body>header #language::after {content:'EN'}
+body>header :is(#language,#logout,#admin-sign-out):hover {background:#ffffff1c}
+& body #main {width:min(92%,100rem);padding:0;margin:clamp(1.1rem,4vw,3.75rem) auto 4rem}
+& body #main:has(.sd-workspace) {margin-top:1.5rem}
+& body #gate:not([hidden]),#admin-gate:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;
+  max-width:77rem;margin:auto;background:var(--ws-surface);box-shadow:var(--ws-shadow);
+  border:1px solid var(--ws-rule);border-radius:1rem;gap:0;overflow:hidden;
+}
+#admin-gate:not([hidden]) {grid-template-columns:minmax(0,1fr);max-width:36rem;min-height:0;}
+#gate>div,#admin-gate .school-admin-copy {
+  box-sizing:border-box;align-self:center;min-width:0;width:100%;margin:auto;max-width:34rem;
+  padding:clamp(1.3rem,3.6vw,3.75rem);border:0;background:none;box-shadow:none;
+}
+#gate h1,#admin-gate h1 {font:600 clamp(2.4rem,4.1vw,4rem)/1 var(--ws-serif);letter-spacing:-.035em;color:var(--ws-ink);margin:.45rem 0 1rem}
+#gate #intro,#admin-gate .school-admin-copy > p:not(.school-admin-kicker) {color:var(--ws-dim);margin:.6rem 0 1.35rem}
+#gate :is(.kicker,#label),#admin-gate .school-admin-kicker,.ws-kicker {
+  font:700 .78rem/1.4 var(--ws-sans);letter-spacing:.13em;text-transform:uppercase;color:var(--ws-green);margin:0
+}
+#gate>figure {background:#173c34;display:grid;align-items:center;position:relative;min-height:30rem;overflow:hidden}
+#gate>figure:not(.gate-art) picture,#gate>figure:not(.gate-art) picture img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#gate .photo-caption-copy {position:absolute;inset:auto 0 0;color:white;background:linear-gradient(transparent,#061a18e0);padding:5rem 2rem 2rem;display:grid}
+#gate .photo-caption-copy a {color:inherit}
+#gate .gate-art .gate-print {margin:auto;width:min(76%,27rem);height:auto}
+#gate .gate-art .gate-print img {height:auto;width:100%;object-fit:contain}
+#gate details {padding:.8rem 0 0;margin:.7rem 0 0}
+#gate summary,#course-office summary {font:600 1rem/1.55 var(--ws-sans);color:var(--ws-green);cursor:pointer}
+#gate #login:not([hidden]),#admin-login:not([hidden]),.account-setup:not([hidden]) {display:grid;gap:1.05rem}
+#main :is(#admin-gate,#gate) label {margin:0;font:600 1rem/1.4 var(--ws-sans);color:var(--ws-ink)}
+#main :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+  box-sizing:border-box;max-width:100%;width:100%;min-width:0;min-height:46px;background:white;border:1px solid #81958e;
+  color:var(--ws-ink);border-radius:.4rem;padding:.58rem .8rem;font:400 1rem/1.4 var(--ws-sans)
+}
+#main :is(#gate,#admin-gate) .account-secret input {padding-right:3rem}
+#main :is(#gate,#admin-gate) button.account-eye {color:var(--ws-green);background:transparent;border:none}
+#main :is(button[type=submit],.sd-primary,#admin-add-teacher) {
+  padding:.7rem 1.1rem;min-height:46px;color:white;background:var(--ws-green);font:600 1.03rem var(--ws-sans);
+  border:1px solid var(--ws-green);border-radius:.45rem;cursor:pointer;white-space:normal;
+}
+#main #account-tools {margin:1rem 0;gap:0}
+#main #account-tools button:not(.account-request),#gate a:not(.photo-caption-copy a),#admin-gate a {font:600 1rem var(--ws-sans);color:var(--ws-green);text-underline-offset:.2rem}
+#main #account-tools .account-check {display:grid;grid-template-columns:auto 1fr;margin-bottom:.65rem;font-weight:400}
+#main :is(#registration-choice,.sd-status:not(:empty),#notice:not(:empty),.school-admin-notice:not(:empty),#session-warning) {
+  width:auto;max-width:70rem;box-sizing:border-box;background:var(--ws-wash);color:var(--ws-ink);
+  border-left:3px solid var(--ws-green);padding:1rem;margin:1rem auto;border-radius:.25rem;overflow-wrap:anywhere
+}
+#main :is(.sd-status,#notice,.school-admin-notice):empty {display:none}
+#main :is(button,input,textarea,select,a,summary):focus-visible {outline:3px solid #b46b15;outline-offset:3px}
+#main :is(button:not(:disabled),a):hover {filter:brightness(1.15)}
+#main button:disabled {cursor:wait;opacity:.65}
+#main #school-workspace {min-width:0;width:100%}
+#main .sd-workspace {
+  display:grid;grid-template-columns:clamp(13rem,18vw,16rem) minmax(0,1fr);align-items:start;
+  gap:var(--ws-gap);padding:0;margin:0;--ink:var(--ws-ink);--pine:var(--ws-green);
+  background:none;border:none;font:400 1.04rem/1.5 var(--ws-sans);
+}
+#main .sd-workspace :is(article,details,label) {margin:0}
+#main .sd-workspace details {padding-block:.65rem}
+#main .sd-workspace :is(h2,h3,h4,summary) {color:var(--ws-ink);letter-spacing:-.01em;margin:0}
+#main .sd-workspace h3,#main #course-panel h2 {font:600 1.65rem/1.12 var(--ws-serif)}
+#main .sd-workspace :is(p,small,label small,.school-admin-editor-heading p) {color:var(--ws-dim)}
+#main .sd-workspace :is(input[type=checkbox],input[type=radio]) {width:1.25rem;height:1.25rem;min-height:0;accent-color:var(--ws-green);margin:0}
+#main .sd-workspace label:has(input[type=checkbox]) {display:flex;gap:.7rem;align-items:center}
+#main .sd-workspace button {font-family:var(--ws-sans);font-weight:600;border-radius:.4rem}
+#main .sd-workspace a {color:var(--ws-green)}
+#main .sd-workspace button.sd-secondary {border:1px solid #aebdb7;color:var(--ws-green);background:var(--ws-surface)}
+#main .sd-workspace button.sd-secondary:hover {background:var(--ws-wash)}
+#main .sd-workspace .sd-stack {gap:.88rem}
+#main .sd-workspace .sd-row {margin:0;gap:.6rem}
+#main .sd-workspace .sd-row:empty {display:none}
+#main .sd-workspace .sd-card,#main .ws-columns>div,.ws-payment,#course-panel,#main .ws-main> .sd-stack> .sd-stack:not(.ws-summary) {
+  padding:clamp(1rem,1.9vw,1.75rem);background:var(--ws-surface);border:1px solid var(--ws-rule);border-radius:var(--ws-corner);
+}
+
+#main :is(#gate,#admin-gate) .account-check {display:flex;align-items:center;gap:.65rem;font-weight:400}
+#main :is(#gate,#admin-gate) .account-check input {width:1.2rem;height:1.2rem;min-height:0;margin:0;flex:none;accent-color:var(--ws-green)}
+#main #account-tools button.account-request {width:100%;background:var(--ws-green);color:white;padding:.75rem 1rem;border-radius:.45rem;text-align:center;text-decoration:none}
+#main .access-next,#main .access-step {background:var(--ws-wash);padding:1rem;color:var(--ws-forest);border-radius:var(--ws-corner)}
+#main .access-next p {margin:.35rem 0 0}
+#main .access-step {font-weight:600}
+#main :is(.school-admin-help,.school-admin-editor-heading p,.school-admin-teacher-card p,.school-admin-schedule p,.school-admin-form label small,.school-admin-desk-heading p,.school-admin-exceptions p) {color:var(--ws-dim)}
+#main .school-admin-form button:not(.account-eye),#admin-desk button:not(.sd-secondary,.sd-menu-toggle,[data-view],.account-eye) {color:white;background:var(--ws-green)}
+#main .school-admin-status {color:var(--ws-green)}
+#main .school-admin-secondary {background:var(--ws-surface);color:var(--ws-green)}
+#main .school-admin-editor,#main .school-admin-teacher-card {background:var(--ws-surface);border:1px solid var(--ws-rule);border-radius:var(--ws-corner)}
+#main .admin-shortcuts a,#main .school-admin-kicker {color:var(--ws-green)}
+#main .sd-workspace .sd-pane {padding:clamp(1rem,2vw,2rem);background:var(--ws-surface);border:1px solid var(--ws-rule);border-radius:.8rem}
+#main .sd-workspace .sd-navigation {display:flex;flex-direction:column;position:sticky;top:1rem;border-radius:.75rem;background:var(--ws-forest);border:0;max-height:calc(100svh - 2rem);overflow:auto;gap:.25rem;margin:0}
+#main .sd-workspace .sd-navigation button[data-view] {background:none;color:white;border-color:transparent;min-height:46px;text-align:left;padding:.75rem .9rem}
+#main .sd-workspace .sd-navigation button[data-view]:hover {background:#ffffff20}
+#main .sd-workspace .sd-navigation button[aria-current] {background:var(--ws-gold);color:var(--ws-forest)}
+#main .sd-navigation button:focus-visible {outline-color:var(--ws-gold)}
+#main .sd-menu-toggle {display:none}
+#main .sd-path {font:700 .77rem var(--ws-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ws-dim)}
+#main .sd-heading {margin-top:.35rem;padding-bottom:1rem;border-bottom:1px solid var(--ws-rule)}
+#main #gate #enter, #main #admin-sign-in {width:100%;background:var(--ws-green);color:white}
+#main .sd-spotlight {padding:clamp(1rem,2vw,1.75rem);border:0;background:var(--ws-wash);border-radius:var(--ws-corner)}
+#main .sd-resources {display:flex;gap:.6rem 1rem;flex-wrap:wrap;padding-block:1rem}
+#main .sd-resources a {padding:.55rem 0;text-underline-offset:.2rem}
+#main #course-office #tabs button[aria-pressed=true] {background:var(--ws-green);color:white}
+#main .sd-status:not(:empty) {margin-bottom:1rem}
+#main .sd-workspace[aria-busy=true] .sd-status {border-color:var(--ws-gold)}
+#main .sd-workspace :is(input,select,textarea)[aria-invalid=true] {border:2px solid #922619}
+#main .sd-workspace .sd-reminder button {max-width:100%}
+#main #campus-identity {color:var(--ws-ink)}
+#main #campus-identity .campus-identity-mark {background:var(--ws-forest);border-radius:.5rem;padding:.45rem}
+#main #campus-identity .campus-identity-mark span {display:none}
+#main #campus-identity img {width:2.6rem;height:2.6rem}
+#skip-campus:focus {color:var(--ws-ink);background:white}
+#guest.sd-room,dialog.sd-room {font-family:var(--ws-sans);border-radius:.85rem;border-top:4px solid #bd9555}
+dialog.sd-room .sd-videos {border-radius:.6rem}
+dialog.sd-room button {border-radius:.4rem;font:600 1rem var(--ws-sans)}
+@media(max-width:52rem){
+  & body #gate:not([hidden]) {grid-template-columns:minmax(0,1fr);max-width:34rem;min-height:0}
+  #gate>figure {display:none}
+  body>header:not(.at-head),body>.school-admin-header {gap:.5rem;padding:.6rem 4%}
+  body>header:not(.at-head)>span {display:none}
+  body>header .campus-home,body>header .school-admin-brand {font-size:1.15rem;gap:.3rem}
+  body>header :is(.campus-home,.school-admin-brand) img {width:1.9rem;height:1.9rem}
+}
+@media(max-width:48rem) {
+  #main .sd-workspace {grid-template-columns:minmax(0,1fr);gap:.6rem}
+  #main .sd-workspace .sd-navigation {display:grid;position:static;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr));padding:.55rem}
+  #main .sd-workspace .sd-navigation[data-expanded=false] {display:none}
+  #main .sd-workspace .sd-menu-toggle {display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--ws-forest);color:white}
+  #main .sd-menu-toggle::after {content:'+'}
+  #main .sd-menu-toggle[aria-expanded=true]::after {content:'−'}
+  #main .sd-workspace .sd-navigation button[data-view] {padding:.55rem .2rem;text-align:center}
+  #main .sd-grid,#main .sd-credits {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:26rem) {body>header #language svg {display:none}}
+@media(prefers-reduced-motion:no-preference) {
+ #main :is(button,a) {transition:background-color .16s,color .16s,border-color .16s}
+}
+@media print {
+  body>header,#main .sd-navigation,#main .sd-menu-toggle,.school-admin-actions {display:none!important}
+  #main .sd-workspace {display:block}
+}
+}

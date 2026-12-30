@@ -33,6 +33,7 @@ function clearSession() {
   el('admin-gate').hidden = false;
   el('admin-desk').hidden = true;
   el('teacher-editor').hidden = true;
+  el('school-workspace').stopNavigation?.();
   el('school-workspace').replaceChildren();
   el('admin-login').reset();
   el('session-warning')?.remove();

@@ -35,3 +35,10 @@ Scope begins at account access. Preserve public marketing, booking entry points,
 ## Evidence
 
 Release 68 verified a limited desktop learner journey. Teacher and administrator acceptance, the full browser matrix and commercial acceptance remain outstanding. The implementation sequence is 1–3, 4–6, 7–9, 10–11 and 12–13, with quality checks throughout.
+
+### Release 69 · 30 December 2026
+
+- M1 implemented in the private scope of site.css. Shared colours, type scale, focus, forms, loading and feedback, responsive shell, teaching room and HQ overrides inherit the versioned bundle. Public markup is unchanged.
+- M2 moves directory resources into relevant course tabs. A single role menu, current section, mobile disclosure, Escape, Back and Forward use private-navigation.mjs. Section and pane query values are allowlisted. Only the server grants access. Existing grouped destinations remain until milestones 4–11.
+- M3 adds account stages, verification and recovery feedback, inline password support, profile guidance, session expiry and invited teacher completion. Existing PKCE, OTP, HttpOnly session and eligibility controls remain in place. The language is fixed during verified password and profile entry to avoid losing partially completed fields.
+- Local evidence includes 32 focused tests, bilingual form checks, module syntax and Pages policy. The partial checkout lacks public pages required for npm test. Chromium was unavailable locally. The browser suite now covers 11 widths and history. Authenticated visual, invitation, recovery and first booking checks remain open. No commercial activation.

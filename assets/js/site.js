@@ -2192,6 +2192,11 @@
         : ['profile', 'settings'].includes(requestedView)
           ? 'help'
           : 'schedule';
+    function coursePane() {
+      const key=new URL(location.href).searchParams.get('pane');
+      if (Object.hasOwn(options(),key) && (key!=='case'||record?.staff)) return key;
+      return record?.staff && !['tasks','records','schedule','help'].includes(requestedView) ? 'case' : initialPane();
+    }
     function translate() {
       document.documentElement.lang = pt ? 'pt-BR' : 'en';
       if (el('office-title')) el('office-title').textContent = t('Course office', 'Secretaria');
@@ -2336,6 +2341,7 @@
       if (office && el('school-workspace')?.contains(office)) el('desk').append(office);
     }
     function clear() {
+      el('school-workspace')?.stopNavigation?.();
       releaseOffice();
       epoch++;
       clearTimeout(timer);
@@ -2345,14 +2351,14 @@
       el('desk').hidden = el('logout').hidden = true;
       if (el('school-workspace')) delete el('school-workspace').dataset.section;
       el('session-warning')?.remove();
-      for (const panel of document.querySelectorAll('.campus-directory[open], .campus-directory details[open]'))
-        panel.open = false;
+
       el('gate').firstElementChild.append(el('notice'));
       const mast = el('campus-identity');
       if (mast) mast.remove();
       el('gate').hidden = false;
       document.body.className = '';
       el('login').reset();
+      el('email').dispatchEvent(new Event('input'));
       say('');
     }
     async function post(path, body, bearer = token) {
@@ -2412,7 +2418,7 @@
       const data = await rpc('read', id);
       if (id !== caseId) return;
       record = data;
-      tab = record.staff && !['tasks','records','schedule','help'].includes(requestedView) ? 'case' : initialPane();
+      tab = coursePane();
       say('');
       render();
     }
@@ -2456,6 +2462,7 @@
       const active = epoch, language = pt;
       const host = el('school-workspace');
       if (!host || !token) return;
+      el('school-workspace')?.stopNavigation?.();
       releaseOffice();
       const previous = host.dataset.section;
       const loading = document.createElement('p');
@@ -2466,6 +2473,7 @@
         if (active === epoch && language === pt) return attachDesk(host, post, pt, false, materialFile, previous);
       }).catch(() => {
         if (active !== epoch || language !== pt) return;
+        el('school-workspace')?.stopNavigation?.();
         releaseOffice();
         loading.textContent = t('Your lessons could not be loaded. ', 'Não foi possível carregar suas aulas. ');
         const retry = document.createElement('button');
@@ -2490,7 +2498,7 @@
             if (active === epoch && next.access_token) return keepSession(next, remembered);
           } catch { /* close the desk on expiry */ }
         }
-        if (active === epoch) { clear(); failure(); }
+        if (active === epoch) { clear(); say(t('Your session expired. Sign in to continue.','Sua sessão expirou. Entre para continuar.')); el('email').focus(); }
       }, Math.max(1, Math.min(1800, (session.expires_in || 1800) - 60)) * 1000);
     }
     // Remove the private one-use claim from history before doing any work.
@@ -2572,7 +2580,7 @@
           registration?.onchange();
           say(t('Use your booking email and latest link. If you have an account, leave the box unchecked and sign in.',
             'Use o e-mail da reserva e o link mais recente. Se já tem conta, entre sem marcar a opção.'));
-        } else failure();
+        } else { failure(); el('email').focus(); }
       } finally {
         el('enter').disabled = false;
       }
@@ -3066,7 +3074,14 @@
         const button = document.createElement('button');
         button.textContent = v;
         button.setAttribute('aria-pressed', String(k === tab));
+        button.dataset.pane=k;
         button.onclick = () => {
+          if (tab!==k) {
+            const url=new URL(location.href);
+            url.searchParams.set('section','office');
+            url.searchParams.set('pane',k);
+            history.pushState(history.state,'',url);
+          }
           tab = k;
           render();
           el('view').focus();
@@ -3155,6 +3170,25 @@
       if (el('billing')) billing(el('billing'), caseId);
       if (el('calendar-download')) el('calendar-download').onclick = () => calendarDownload(upcoming);
       if (el('print')) el('print').onclick = () => window.print();
+      if (tab==='help'||tab==='tasks'||tab==='records'||tab==='schedule') {
+        const links={
+          help:[['support','Support','Suporte'],['technical-support','Technical support','Suporte técnico'],['academic-support','Academic support','Suporte acadêmico']],
+          tasks:[['library','Library','Biblioteca'],['academic-feedback','Academic feedback','Feedback acadêmico']],
+          records:[['request-documents','Request documents','Solicitar documentos'],['request-certificate','Request certificate','Solicitar certificado'],['proof-of-enrolment','Proof of enrolment','Comprovante de matrícula'],['proof-of-payment','Proof of payment','Comprovante de pagamento']],
+          schedule:[['reschedule','Rescheduling','Remarcação'],['cancel','Cancellation','Cancelamento']],
+        };
+        const resources=document.createElement('div');
+        resources.className='sd-resources';
+        for(const [slug,en,br] of links[tab]) {
+          const a=document.createElement('a');
+          a.href=(pt?'/pt-br/':'/')+'students/'+slug+'/';
+          a.textContent=t(en,br);
+          a.target='_blank';
+          a.rel='noopener';
+          resources.append(a);
+        }
+        el('view').append(resources);
+      }
       if (tab === 'tasks') {
         const journal = document.createElement('a');
         journal.className = 'study-journal';
@@ -3203,121 +3237,11 @@
       else el('enter').disabled = false;
     });
 
-    // Build the signed-in directory from the same route groups as the public shell.
-    // Portal links switch views in place so the in-memory session is retained.
-    (() => {
-      const groups = {
-        Dashboard: {
-          Dashboard: ['/portal/', 'schedule'],
-        },
-        Learning: {
-          Courses: ['/portal/courses/', 'schedule'],
-          Lessons: ['/portal/lessons/', 'schedule'],
-          Schedule: ['/portal/schedule/', 'schedule'],
-          Teachers: ['/portal/teachers/', 'help'],
-          Attendance: ['/portal/attendance/', 'records'],
-          Progress: ['/portal/progress/', 'records'],
-        },
-        Academic: {
-          Assessments: ['/portal/assessments/', 'tasks'],
-          Assignments: ['/portal/assignments/', 'tasks'],
-          Materials: ['/portal/materials/', 'tasks'],
-          Feedback: ['/students/academic-feedback/', null],
-          Library: ['/students/library/', null],
-        },
-        Documents: {
-          Certificates: ['/portal/certificates/', 'records'],
-          Documents: ['/portal/documents/', 'records'],
-          Requests: ['/students/request-documents/', null],
-          'Certificate Requests': ['/students/request-certificate/', null],
-          Enrolment: ['/students/proof-of-enrolment/', null],
-          Receipts: ['/students/proof-of-payment/', null],
-        },
-        Finance: {
-          Invoices: ['/portal/invoices/', 'records'],
-          Payments: ['/portal/payments/', 'records'],
-        },
-        Communication: {
-          Messages: ['/portal/messages/', 'help'],
-          Academic: ['/students/academic-support/', null],
-          Technical: ['/students/technical-support/', null],
-          Support: ['/students/support/', null],
-        },
-        Bookings: {
-          Book: ['/book/', null],
-          Reschedule: ['/students/reschedule/', null],
-          Cancel: ['/students/cancel/', null],
-        },
-        Account: {
-          Profile: ['/portal/profile/', 'help'],
-          Settings: ['/portal/settings/', 'help'],
-        },
-      };
-      const panel = document.createElement('details');
-      const title = document.createElement('summary');
-      title.textContent = t('Campus directory', 'Diretório do Campus');
-      panel.append(title);
-      for (const [name, entries] of Object.entries(groups)) {
-        const section = document.createElement('details');
-        const summary = document.createElement('summary');
-        summary.textContent = name;
-        section.append(summary);
-        for (const [label, [url, pane]] of Object.entries(entries)) {
-          const a = document.createElement('a');
-          a.textContent = label;
-          a.href = url;
-          if (pane)
-            a.onclick = (event) => {
-              if (!token || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              panel.open = false;
-              const host = el('school-workspace');
-              const section = {
-                Dashboard:'lessons', Lessons:'lessons', Progress:'progress', Profile:'profile',
-                Settings:'settings', Payments:'packages', Invoices:'packages', Materials:'lessons',
-              }[label];
-              const destination = host?.querySelector('[data-view="' + (section || 'office') + '"]');
-              if (destination) destination.click();
-              if (destination && section) return;
-              if (!record) {
-                say(t('No course record is linked yet. Contact the school for help.',
-                  'Ainda não há um curso vinculado. Fale com a escola para obter ajuda.'));
-                el('notice').scrollIntoView({block:'center'});
-                return;
-              }
-              tab = pane;
-              render();
-              el('view').focus();
-            };
-          else {
-            a.target = '_blank';
-            a.rel = 'noopener';
-          }
-          const p = document.createElement('p');
-          p.append(a);
-          section.append(p);
-        }
-        if (name === 'Account') {
-          const out = document.createElement('button');
-          out.textContent = 'Logout';
-          out.onclick = () => el('logout').click();
-          section.append(out);
-        }
-        panel.append(section);
-      }
-      panel.className = 'campus-directory';
-      el('desk').prepend(panel);
-
-      labelsReady.then(() => {
-        const applyLanguage = bilingual([panel]);
-        const update = () => {
-          applyLanguage(pt);
-          title.textContent = t('Campus directory', 'Diretório do Campus');
-        };
-        document.addEventListener('campus-language', update);
-        update();
-      });
-    })();
+    window.addEventListener('popstate',()=>{
+      if (!token || !record) return;
+      const next = coursePane();
+      if (next !== tab) {tab=next; render();}
+    });
   }
 
   /* Brand Studio. Local previews, artwork and downloads only. */

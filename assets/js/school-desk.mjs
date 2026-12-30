@@ -1,3 +1,4 @@
+import {navigation, readSection, sectionURL} from './private-navigation.mjs';
 // UI for authenticated school operations. No token or learner data in local storage.
 // The existing sign-in handlers provide a session-bound request function.
 import { lessonPreference, programmeLabel, readSchedule, getZones } from './lesson-availability.mjs';
@@ -221,6 +222,30 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
   const preferred = creditsEntry && lessonPreference(entry)
     ? { teacher:entry.get('teacher'), programme:entry.get('programme'), start:Date.parse(entry.get('start')) } : null;
   const available = () => host.contains(root);
+  let updateNavigation, pendingBack=false;
+  async function changeSection(key, push=true) {
+    if (!data || !permitted(data.role).includes(key)) return;
+    if (push && updateNavigation && key!==view) {
+      const pane=office?.querySelector('#tabs [aria-pressed=true]')?.dataset.pane;
+      history.pushState(history.state,'',sectionURL(location.href,key,pane));
+    }
+    if (view===key && (key==='office'||content.childElementCount)) {
+      updateNavigation?.();
+      title.focus();
+      return;
+    }
+    view=key;
+    await draw();
+    if (available()) title.focus();
+  }
+  function restoreSection() {
+    if (!data || !available()) return;
+    if (busy) {pendingBack=true;return;}
+    const choices=permitted(data.role);
+    const url=new URL(location.href);
+    const key=readSection(url,choices) || workspaceStart(choices,url.pathname,url.searchParams.get('view'),null,returned);
+    task(()=>changeSection(key,false));
+  }
   async function task(fn) {
     if (busy || !available()) return;
     busy = true;
@@ -238,6 +263,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     } finally {
       busy = false;
       root.removeAttribute('aria-busy');
+      if (pendingBack) {pendingBack=false;restoreSection();}
     }
   }
   function btn(text, fn, secondary = false) {
@@ -1979,7 +2005,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         'Consulte o registro do provedor antes de tentar outra vez. Nunca reenvie um convite privado de um agendamento anterior.')),attention):null,
       formBox,info,actions,confirm,preview,disclosure(t('Scheduled notices','Avisos agendados'),diary),
       disclosure(t('Latest 50 messages','Últimas 50 mensagens'),ledger),
-      btn(t('Manage email rules in Reports','Gerenciar regras em Relatórios'),()=>{view='insights';return draw();},true));
+      btn(t('Manage email rules in Reports','Gerenciar regras em Relatórios'),()=>changeSection('insights'),true));
     content.replaceChildren(panel);
     filter();await show();
   }
@@ -2016,18 +2042,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         }[view] || names[view]);
     tabs.replaceChildren();
     for (const key of views) {
-      const control = btn(names[key], async () => {
-        if (view !== key || (!content.childElementCount && key !== 'office')) {
-          view = key;
-          await draw();
-        }
-        title.focus();
-      }, view !== key);
+      const control = btn(names[key], () => changeSection(key), view !== key);
       control.dataset.view = key;
       control.setAttribute('aria-pressed', String(view === key));
       tabs.append(control);
     }
     content.replaceChildren();
+    updateNavigation?.();
     head.querySelector('button').hidden = view === 'office';
     if (view === 'office') return;
     if (view === 'profile') {
@@ -2180,16 +2201,12 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     }
     if (!hq && data.role === 'staff') {
       spotlight.append(btn(t('Review and confirm hours','Revisar e confirmar horários'), async () => {
-        view = 'hours';
-        await draw();
-        title.focus();
+        await changeSection('hours');
       }));
     }
     if (learner) {
       const book = btn(t('Book a lesson', 'Agendar aula'), async () => {
-        view = 'packages';
-        await draw();
-        title.focus();
+        await changeSection('packages');
       });
       spotlight.append(book);
     }
@@ -2219,7 +2236,11 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     }
     if (!available() || id !== run) return;
     if (!Array.isArray(next?.lessons) || !Array.isArray(next.packages)) throw Error('Invalid response');
-    if (!data) view = workspaceStart(permitted(next.role), location.pathname, entry.get('view'), previous, returned);
+    if (!data) {
+      const views=permitted(next.role);
+      const requested=readSection(location.href,views) || previous;
+      view=workspaceStart(views, location.pathname, entry.get('view'), requested, returned);
+    }
     data = next;
     if (office && !pane.contains(office)) pane.append(office);
     await draw();
@@ -2238,6 +2259,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
   const head = add(node('div', null, 'sd-heading'), title, btn(t('Refresh', 'Atualizar'), refresh, true));
   const pane = add(node('div', null, 'sd-pane'), head, status, content);
   add(root, tabs, pane);
+  if (host.ownerDocument) updateNavigation=navigation(host,tabs,title,pt,hq,restoreSection);
   await task(refresh);
   if (available()) {
     root.hidden = false;

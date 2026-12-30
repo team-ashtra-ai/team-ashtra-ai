@@ -21,7 +21,7 @@ route,language,data_layout,composition_status,responsive_status
 /admissions/how-to-apply/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /admissions/international/,en,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /admissions/requirements/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/application/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
+/application/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /apply/,en,desk,programme and information composition reviewed,Chrome checked 320–3440px (8 widths); no horizontal overflow
 /articles/,en,directory,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /assessment/,en,dialogue,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -89,14 +89,14 @@ route,language,data_layout,composition_status,responsive_status
 /blog/why-study-portuguese-in-brazil/,en,,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /blog/year-in-brazil-worldview/,en,,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /book/,en,lesson-booking,"Lesson time choice with request, registration and verified credit booking paths","Chrome checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px"
-/booking/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
+/booking/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /calendar/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/campus/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
+/campus/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /careers/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /case-studies/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /cefr/,en,,301 redirect to /proficiency/; no HTML page is served,Responsive destination: /proficiency/
 /certificates/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/checkout/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
+/checkout/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /complaints/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /consultation/,en,,301 redirect to /contact/; no HTML page is served,Responsive destination: /contact/
 /contact/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -126,7 +126,7 @@ route,language,data_layout,composition_status,responsive_status
 /courses/vocabulary/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /courses/writing/,en,studio,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /downloads/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/email/verify/,en,,Email-first account setup and recovery with private Campus workspace,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
+/email/verify/,en,,Email-first account setup and recovery with private Campus workspace,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /english/,en,atlantic,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /english/about/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /english/academic-writing/,en,studio,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -149,7 +149,7 @@ route,language,data_layout,composition_status,responsive_status
 /english/university-applications/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /english/university-interviews/,en,dialogue,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /enrolment/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/enrolment/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
+/enrolment/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /enrolment/requirements/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /events/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /exam-registration/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -178,37 +178,37 @@ route,language,data_layout,composition_status,responsive_status
 /mock-exams/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /news/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /newsletter/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/newsletter/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/newsletter/unsubscribe/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
+/newsletter/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/newsletter/unsubscribe/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /orientation/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /packages/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /payment-information/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /payment-plans/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/payment/failed/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/payment/success/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
+/payment/failed/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/payment/success/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /placement/,en,dialogue,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /policies/cancellation/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /policies/refunds/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/portal/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/assessments/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/assignments/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/attendance/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/certificates/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/courses/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/documents/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/invoices/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/lessons/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/login/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/materials/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/messages/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/payments/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/profile/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/progress/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/register/,en,,Email-first account setup and recovery with private Campus workspace,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/reset-password/,en,,Email-first account setup and recovery with private Campus workspace,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/schedule/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/settings/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
-/portal/teachers/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
+/portal/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/assessments/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/assignments/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/attendance/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/certificates/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/courses/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/documents/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/invoices/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/lessons/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/login/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/materials/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/messages/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/payments/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/profile/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/progress/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/register/,en,,Email-first account setup and recovery with private Campus workspace,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/reset-password/,en,,Email-first account setup and recovery with private Campus workspace,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/schedule/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/settings/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/teachers/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /portfolio/,en,studio,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/,en,street,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/about/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -434,7 +434,7 @@ route,language,data_layout,composition_status,responsive_status
 /pt-br/reviews/,pt-BR,directory,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/schedules/,pt-BR,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/school/,pt-BR,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/pt-br/school-admin/,pt-BR,school-admin,Bilingual operations with workspace navigation and calendar and teacher shortcuts,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending., programmes, weekly hours and dated exceptions; authenticated admin gate,"Chrome with synthetic Auth/RPC at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow"
+/pt-br/school-admin/,pt-BR,school-admin,Bilingual operations with workspace navigation and calendar and teacher shortcuts,Release 69 navigation and account styling. Full 320–3440px browser matrix pending., programmes, weekly hours and dated exceptions; authenticated admin gate,"Chrome with synthetic Auth/RPC at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow"
 /pt-br/school/curriculum/,pt-BR,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/school/environment/,pt-BR,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/school/international/,pt-BR,horizon,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -477,7 +477,7 @@ route,language,data_layout,composition_status,responsive_status
 /reviews/,en,directory,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /schedules/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /school/,en,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/school-admin/,en,school-admin,Bilingual operations with workspace navigation and calendar and teacher shortcuts,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending., programmes, weekly hours and dated exceptions; authenticated admin gate,"Chrome with synthetic Auth/RPC at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow"
+/school-admin/,en,school-admin,Bilingual operations with workspace navigation and calendar and teacher shortcuts,Release 69 navigation and account styling. Full 320–3440px browser matrix pending., programmes, weekly hours and dated exceptions; authenticated admin gate,"Chrome with synthetic Auth/RPC at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow"
 /school/curriculum/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /school/environment/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /school/international/,en,horizon,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -506,7 +506,7 @@ route,language,data_layout,composition_status,responsive_status
 /students/support/,en,directory,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /students/technical-support/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /students/wellbeing/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/submission/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 66 structural and interaction tests passed. Full 320–3440px browser matrix pending.
+/submission/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /success-stories/,en,testimony,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /support/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /testimonials/,en,testimony,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"

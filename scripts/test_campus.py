@@ -49,7 +49,7 @@ with sync_playwright() as w:
   r.fulfill(json=d,headers=cors)
  p.route('**/*',route)
  for role in ['learner','staff']:
-  for width in [320,390,768,820,1024,1440,1920,2560,3440]:
+  for width in [320,390,430,768,820,1024,1280,1440,1920,2560,3440]:
    p.set_viewport_size(dict(width=width,height=900))
    p.goto('https://ash-tra.com/campus/'+('?lang=pt' if width==390 else ''))
    p.wait_for_selector('#enter:enabled')
@@ -57,7 +57,17 @@ with sync_playwright() as w:
    p.fill('#email','test@example.invalid');p.fill('#password','synthetic');p.click('#enter')
    p.wait_for_selector('#school-workspace[data-section=lessons] .sd-pane')
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('lessons',role,width)
+   def menu():
+    if p.locator('.sd-menu-toggle').is_visible():
+     p.locator('.sd-menu-toggle').click()
+     assert p.locator('#workspace-navigation').is_visible()
+   menu()
    p.locator('[data-view=office]').click()
+   p.wait_for_selector('#school-workspace[data-section=office]')
+   p.go_back()
+   p.wait_for_selector('#school-workspace[data-section=lessons]')
+   p.go_forward()
+   p.wait_for_selector('#school-workspace[data-section=office]')
    p.wait_for_selector('#view h2')
    if not role=='staff' and width==390:
     with p.expect_download() as download:
@@ -70,7 +80,11 @@ with sync_playwright() as w:
     p.click('#language')
     p.wait_for_selector('#school-workspace[data-section=office] .sd-pane #course-office')
     assert p.locator('html').get_attribute('lang')==('en' if previous_language=='pt-BR' else 'pt-BR')
-    assert p.locator('[data-view=office][aria-pressed=true]').is_visible()
+    menu()
+    assert p.locator('[data-view=office][aria-pressed=true][aria-current=page]').is_visible()
+    if width<=768:
+     p.locator('[data-view=office]').press('Escape')
+     assert not p.locator('#workspace-navigation').is_visible()
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('course office',role,width)
     assert p.locator('#tabs button').count()==(6 if role=='staff' else 5)
     assert p.locator('#course-office').count()==1 and p.locator('#view h2').is_visible()
@@ -95,4 +109,4 @@ with sync_playwright() as w:
    assert not p.locator('#school-workspace').text_content().strip()
    assert not p.locator('#campus-identity').count()
    assert not p.inner_text('#view') and not errors,f'{role} at {width}px: {errors}'
- print('Both roles at nine widths, in-memory logout and EN/PT passed')
+ print('Both roles at eleven widths, in-memory logout and EN/PT passed')
