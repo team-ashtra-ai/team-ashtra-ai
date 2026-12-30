@@ -206,7 +206,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
   root.setAttribute('aria-labelledby', title.id);
   tabs.setAttribute('aria-label', hq ? 'ASH-TRA HQ' : 'Campus');
   content.classList.add('sd-content');
-  const office = !hq && document.getElementById('course-office');
+  // HQ does not have a course office; use null so optional chaining is safe.
+  const office = hq ? null : document.getElementById('course-office');
   const permitted = role => workspaceViews(role, hq, office && !office.hidden);
   status.setAttribute('role', 'status');
   const locale = pt ? 'pt-BR' : 'en-GB';

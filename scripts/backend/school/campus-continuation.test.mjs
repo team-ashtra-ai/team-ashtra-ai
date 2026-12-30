@@ -825,3 +825,31 @@ for(const pt of [false,true])test('Launch review is read-only and clears failed 
   assert.ok(host.find(pt?'Configurações indisponíveis. Tente novamente.':'Settings unavailable. Try the check again.'));
   assert.deepEqual(calls.slice(1),Array(2).fill(['/functions/v1/campus-access',{action:'health'}]));
 });
+
+// Enable the actual browser navigation wiring in the fixture, including history.
+for (const pt of [false,true]) test('HQ can change sections with browser history and no course office · '+(pt?'pt':'en'),async t=>{
+  const host=fixture(t,'?section=launch');
+  location.href='https://ash-tra.com/'+(pt?'pt-br/':'')+'school-admin/?section=launch';
+  host.ownerDocument=document;
+  history.pushState=history.replaceState;
+  const prior=Object.getOwnPropertyDescriptor(globalThis,'matchMedia');
+  Object.defineProperty(globalThis,'matchMedia',{value:()=>({matches:false,addEventListener(){}}),configurable:true});
+  t.after(()=>prior?Object.defineProperty(globalThis,'matchMedia',prior):delete globalThis.matchMedia);
+  const methods={before:Element.prototype.before,append:Element.prototype.append,querySelector:Element.prototype.querySelector};
+  Element.prototype.before=function(){};
+  Element.prototype.append=function(...children){for(const child of children)if(child instanceof Element)child.parentElement=this;methods.append.apply(this,children);};
+  Element.prototype.querySelector=function(selector){
+    if(selector==='[aria-pressed=true]')return this.all().find(el=>el['aria-pressed']==='true');
+    return methods.querySelector.call(this,selector);
+  };
+  t.after(()=>{for(const [key,value] of Object.entries(methods))value?Element.prototype[key]=value:delete Element.prototype[key];});
+  await attachDesk(host,async()=>({role:'admin',now,lessons:[],packages:[],teachers:[]}),pt,true);
+  assert.equal(host.dataset.section,'launch');
+  await host.find(pt?'Aulas':'Lessons').click();
+  assert.equal(host.dataset.section,'lessons');
+  assert.equal(new URL(location.href).searchParams.get('section'),'lessons');
+  await host.find(pt?'Revisão de lançamento':'Launch review').click();
+  assert.equal(host.dataset.section,'launch');
+  assert.equal(new URL(location.href).searchParams.get('section'),'launch');
+  assert.ok(!host.find(pt?'Não foi possível concluir. Atualize para conferir o registro ou fale com a escola.':'We couldn’t complete that action. Refresh to check the current record, or contact the school.'));
+});
