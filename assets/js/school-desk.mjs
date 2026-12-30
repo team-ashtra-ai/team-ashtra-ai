@@ -1481,6 +1481,20 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (!records.length) list.append(paragraph(t('No matching contacts.', 'Nenhum contato encontrado.')));
   }
   async function teacherHours() {
+    if (hq) {
+      const panel = stack(node('h3',t('School teaching schedules','Horários das escolas')),
+        paragraph(t('Teachers confirm their own timetable in Campus. Review confirmations here; use the teaching team directory to manage published hours.',
+          'Os docentes confirmam seus próprios horários no Campus. Confira as confirmações aqui e gerencie os horários publicados no diretório da equipe.')));
+      const coverage=launchCoverage(data.teachers);
+      if (!coverage) panel.append(paragraph(t('The current roster could not be verified. Refresh to try again.',
+        'Não foi possível verificar a equipe atual. Atualize para tentar novamente.')));
+      else for (const item of coverage) panel.append(row(
+        node('strong',item.school==='english'?t('English School','Escola de Inglês'):t('Portuguese School','Escola de Português')),
+        paragraph(item.confirmed+' / '+item.linked+t(' active linked teachers confirmed',' docentes ativos vinculados confirmaram'))));
+      panel.append(btn(t('Review teacher access','Conferir acesso docente'),()=>changeSection('staff'),true));
+      content.replaceChildren(panel);
+      return;
+    }
     const teachers = await post('/rest/v1/rpc/ashtra_teacher_hours', { p_action: 'list', p_input: {} });
     const panel = stack(
       node('h3', t('My weekly hours', 'Meus horários semanais')),
@@ -2408,7 +2422,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       overview:t('Overview','Visão geral'),launch:t('Launch review','Revisão de lançamento'),security:t('Account security','Segurança da conta'),
       schedule: t('Calendar','Agenda'),
       lessons: t('Lessons', 'Aulas'),
-      hours: t('My hours', 'Meus horários'),
+      hours: hq ? t('Teaching hours','Horários de aula') : t('My hours', 'Meus horários'),
       packages: t('Credits', 'Créditos'),
       contacts: t('Contacts', 'Contatos'),
       staff: t('Staff access', 'Equipe'),

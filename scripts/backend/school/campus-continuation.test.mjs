@@ -853,3 +853,21 @@ for (const pt of [false,true]) test('HQ can change sections with browser history
   assert.equal(new URL(location.href).searchParams.get('section'),'launch');
   assert.ok(!host.find(pt?'Não foi possível concluir. Atualize para conferir o registro ou fale com a escola.':'We couldn’t complete that action. Refresh to check the current record, or contact the school.'));
 });
+
+for (const pt of [false,true]) test('HQ teaching hours read the roster without teacher-only RPC · '+(pt?'pt':'en'),async t=>{
+  const host=fixture(t,'?section=hours');
+  const calls=[];
+  await attachDesk(host,async(path,body)=>{
+    calls.push([path,body]);
+    if(path.endsWith('school_desk'))return {role:'admin',now,lessons:[],packages:[],teachers:[
+      {active:true,assigned:true,coverage:{school:'english',confirmedAt:now}},
+      {active:true,assigned:true,coverage:{school:'portuguese',confirmedAt:now}}]};
+    throw Error('Teacher-only RPC must not be called by HQ');
+  },pt,true);
+  assert.equal(host.dataset.section,'hours');
+  assert.ok(host.find(pt?'Horários das escolas':'School teaching schedules'));
+  assert.ok(host.find(pt?'1 / 1 docentes ativos vinculados confirmaram':'1 / 1 active linked teachers confirmed'));
+  assert.equal(calls.length,1);
+  await host.find(pt?'Revisão de lançamento':'Launch review').click();
+  assert.equal(host.dataset.section,'launch');
+});
