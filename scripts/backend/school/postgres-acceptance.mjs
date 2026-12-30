@@ -13,6 +13,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const container = `ashtra-school-acceptance-${process.pid}`;
 const password = crypto.randomUUID();
 const psqlEnv = { PATH: process.env.PATH ?? '/usr/bin:/bin', PGPASSWORD: password };
+const recoveryTemp = mkdtempSync(path.join(tmpdir(), 'ashtra-pg-recovery-'));
 const run = (command, args, options = {}) => spawnSync(command, args, {
   cwd: root,
   encoding: 'utf8',
@@ -41,6 +42,73 @@ function query(sql) {
     '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', sql
   ], { env: psqlEnv });
+}
+
+function queryDatabase(database, sql) {
+  return checked('psql', [
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', database,
+    '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', sql
+  ], { env: psqlEnv });
+}
+
+function relationSnapshot(database) {
+  return checked('psql', [
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', database,
+    '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-f', '-'
+  ], { env: psqlEnv, input: `
+    SELECT format(
+      'SELECT %L || chr(9) || count(*)::text || chr(9) || md5(coalesce(string_agg(to_jsonb(t)::text, chr(10) ORDER BY to_jsonb(t)::text),'''')) FROM %I.%I t;',
+      namespace.nspname || '.' || relation.relname, namespace.nspname, relation.relname)
+      FROM pg_catalog.pg_class AS relation
+      JOIN pg_catalog.pg_namespace AS namespace ON namespace.oid = relation.relnamespace
+     WHERE relation.relkind IN ('r','p')
+       AND namespace.nspname IN ('public','auth','storage','ashtra_private','ashtra_school','ashtra_rpc_private','cron')
+     ORDER BY namespace.nspname, relation.relname;
+    \\gexec
+  ` });
+}
+
+function securitySnapshot(database) {
+  return queryDatabase(database, `
+    WITH roles(role_name) AS (VALUES ('anon'),('authenticated'),('service_role')),
+    schemas AS (
+      SELECT oid, nspname FROM pg_catalog.pg_namespace
+       WHERE nspname IN ('public','auth','storage','ashtra_private','ashtra_school','ashtra_rpc_private','cron')
+    ), tables AS (
+      SELECT c.oid, n.nspname, c.relname
+        FROM pg_catalog.pg_class AS c
+        JOIN pg_catalog.pg_namespace AS n ON n.oid=c.relnamespace
+       WHERE c.relkind IN ('r','p')
+         AND n.nspname IN ('public','auth','storage','ashtra_private','ashtra_school','ashtra_rpc_private','cron')
+    ), sequences AS (
+      SELECT c.oid, n.nspname, c.relname
+        FROM pg_catalog.pg_class AS c
+        JOIN pg_catalog.pg_namespace AS n ON n.oid=c.relnamespace
+       WHERE c.relkind='S'
+         AND n.nspname IN ('public','auth','storage','ashtra_private','ashtra_school','ashtra_rpc_private','cron')
+    ), routines AS (
+      SELECT p.oid, n.nspname, p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid) AS args
+        FROM pg_catalog.pg_proc AS p
+        JOIN pg_catalog.pg_namespace AS n ON n.oid=p.pronamespace
+       WHERE n.nspname IN ('public','auth','storage','ashtra_private','ashtra_school','ashtra_rpc_private','cron')
+    )
+    SELECT pg_catalog.jsonb_build_object(
+      'schema_usage', (SELECT coalesce(pg_catalog.jsonb_agg(
+        pg_catalog.jsonb_build_array(s.nspname,r.role_name,pg_catalog.has_schema_privilege(r.role_name,s.oid,'USAGE'))
+        ORDER BY s.nspname,r.role_name),'[]'::jsonb) FROM schemas s CROSS JOIN roles r),
+      'table_privileges', (SELECT coalesce(pg_catalog.jsonb_agg(
+        pg_catalog.jsonb_build_array(t.nspname,t.relname,r.role_name,p.privilege,pg_catalog.has_table_privilege(r.role_name,t.oid,p.privilege))
+        ORDER BY t.nspname,t.relname,r.role_name,p.privilege),'[]'::jsonb)
+        FROM tables t CROSS JOIN roles r CROSS JOIN (VALUES ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),('TRUNCATE'),('REFERENCES'),('TRIGGER')) p(privilege)),
+      'sequence_privileges', (SELECT coalesce(pg_catalog.jsonb_agg(
+        pg_catalog.jsonb_build_array(s.nspname,s.relname,r.role_name,p.privilege,pg_catalog.has_sequence_privilege(r.role_name,s.oid,p.privilege))
+        ORDER BY s.nspname,s.relname,r.role_name,p.privilege),'[]'::jsonb)
+        FROM sequences s CROSS JOIN roles r CROSS JOIN (VALUES ('SELECT'),('UPDATE'),('USAGE')) p(privilege)),
+      'function_execute', (SELECT coalesce(pg_catalog.jsonb_agg(
+        pg_catalog.jsonb_build_array(f.nspname,f.proname,f.args,r.role_name,pg_catalog.has_function_privilege(r.role_name,f.oid,'EXECUTE'))
+        ORDER BY f.nspname,f.proname,f.args,r.role_name),'[]'::jsonb) FROM routines f CROSS JOIN roles r)
+    )::text
+  `);
 }
 
 function concurrentPsql(sql) {
@@ -367,10 +435,49 @@ try {
     $cross_school$;
   `);
 
-  console.log('PostgreSQL 17 acceptance passed: private grants/RLS, availability, Portuguese configuration, checkout idempotency, expiry, isolated test confirmation drafts, cross-school overlap protection and 20-way race (1 winner).');
+  const serverMajor = Math.floor(Number(query('SHOW server_version_num')) / 10000);
+  const dumpMajor = Number(checked('pg_dump', ['--version']).match(/\(PostgreSQL\) (\d+)\./)?.[1]);
+  const restoreMajor = Number(checked('pg_restore', ['--version']).match(/\(PostgreSQL\) (\d+)\./)?.[1]);
+  if (!serverMajor || !dumpMajor || !restoreMajor || dumpMajor < serverMajor || restoreMajor < serverMajor) {
+    throw new Error(`PostgreSQL dump/restore clients must be at least as new as the disposable server (server ${serverMajor}, dump ${dumpMajor}, restore ${restoreMajor})`);
+  }
+  const restoreDatabase = 'ashtra_recovery_acceptance';
+  const archive = path.join(recoveryTemp, 'synthetic-school.dump');
+  const verification = path.join(root, 'verify-isolated-recovery.sql');
+  const sourceRows = relationSnapshot('postgres');
+  const sourceSecurity = securitySnapshot('postgres');
+  const sourceVerification = checked('psql', [
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
+    '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-f', verification
+  ], {env:psqlEnv});
+  checked('pg_dump', [
+    '-h', host, '-p', String(port), '-U', 'postgres', '--format=custom',
+    '--file', archive, 'postgres'
+  ], {env:psqlEnv});
+  checked('createdb', [
+    '-h', host, '-p', String(port), '-U', 'postgres', restoreDatabase
+  ], {env:psqlEnv});
+  checked('pg_restore', [
+    '--exit-on-error', '--dbname', `host=${host} port=${port} user=postgres dbname=${restoreDatabase}`,
+    archive
+  ], {env:psqlEnv});
+  const restoredRows = relationSnapshot(restoreDatabase);
+  if (restoredRows !== sourceRows) throw new Error('Synthetic PostgreSQL restore changed application table rows or row values');
+  const restoredSecurity = securitySnapshot(restoreDatabase);
+  if (restoredSecurity !== sourceSecurity) throw new Error('Synthetic PostgreSQL restore changed API-role schema, table, sequence or function privileges');
+  const restoredVerification = checked('psql', [
+    '-h', host, '-p', String(port), '-U', 'postgres', '-d', restoreDatabase,
+    '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-f', verification
+  ], {env:psqlEnv});
+  if (restoredVerification !== sourceVerification) {
+    throw new Error('Synthetic PostgreSQL restore changed the isolated recovery record, policy, RLS or foreign-key verification output');
+  }
+
+  console.log('PostgreSQL 17 acceptance passed: private grants/RLS, availability, Portuguese configuration, checkout idempotency, expiry, isolated test confirmation drafts, cross-school overlap protection, 20-way race (1 winner), and synthetic custom-format backup/restore with exact table-row digests and matching API-role privileges, policies, RLS and foreign-key checks.');
 } finally {
   if (native) {
     if (started) checked('pg_ctl', ['-D', data, '-m', 'fast', '-w', 'stop'], {env:psqlEnv});
     rmSync(cluster, {recursive:true, force:true});
   } else if (started) run('docker', ['rm', '-f', container]);
+  rmSync(recoveryTemp, {recursive:true, force:true});
 }
