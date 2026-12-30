@@ -98,6 +98,11 @@ Founder updated the supplier-address instruction: disclose the privately confirm
 - Re-ran `scripts/test_school_room.py`: isolated synthetic teacher/guest classroom passed audio/video, controls, chat, shared writing, whiteboard, screen sharing, session refresh, reconnection, remote end and eight viewport widths. Camera and microphone were synthetic; Supabase/room signals were intercepted. This does not prove coturn or real two-person media quality.
 - These synthetic passes add no evidence of real-account role isolation, real teacher/learner login, immediate HQ sandbox creation using a production-linked participant, actual classroom participation or provider delivery. No production records, provider state, email, calendar or payment were changed. Checkout remains closed.
 
+## 30 December 2026 · Bilingual booking smoke and current production readback
+
+- `scripts/test_lesson_availability.py` passed against the isolated local preview and intercepted fixture responses: timezone changes, selected lesson, exclusion of Portuguese fixtures from the English view, bilingual routes and all eight required widths. This is UI/fixture evidence, not a live calendar booking or platform-choice sync acceptance.
+- Cloudflare Pages deployment `552b4611-9602-412c-b9a1-54dcca893c43` completed successfully from main `68257cfd9328f412b584b8fce02902b76cfce348` with both canonical domain aliases. A fresh `npm run school:production` readback passed 82/82 probes: current Release 88 and private asset hashes, anonymous policy denials, and live sales plus sandbox checkout disabled. The probe explicitly cannot certify payment, email receipt, lesson media or payout.
+
 ## Release 77 · Account and controlled commercial acceptance · 30 December 2026
 
 Evidence for the founder's immediate eight-step checklist (separate from the longer seven-mission register below):
