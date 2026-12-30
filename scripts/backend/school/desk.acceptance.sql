@@ -458,12 +458,32 @@ insert into ashtra_school.live_offers(teacher,quantity,unit_cents,terms_version,
    terms_version=excluded.terms_version,enabled=excluded.enabled,audience=excluded.audience,
    controlled_student=null,opens_at=null,closes_at=null;
 update auth.users set last_sign_in_at=clock_timestamp() where id='90000000-0000-4000-8000-000000000073';
+set local request.jwt.claim.role='authenticated';
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000073';
+select set_config('request.jwt.claims',jsonb_build_object('iat',floor(extract(epoch from now())))::text,true);
+set local role authenticated;
+do $teacher_coverage$
+declare coverage jsonb; confirmed jsonb;
+begin
+ coverage:=public.ashtra_teacher_hours('list')->0->'coverage';
+ if coverage->>'revision' is null then raise exception 'Teacher coverage snapshot unavailable'; end if;
+ confirmed:=public.ashtra_teacher_hours('confirm',jsonb_build_object(
+   'teacher','10000000-0000-4000-8000-000000000001',
+   'accepted',true,'revision',coverage->>'revision'));
+ if confirmed->>'confirmedAt' is null then raise exception 'Teacher schedule confirmation failed'; end if;
+end $teacher_coverage$;
+reset role;
+set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000072';
+select set_config('request.jwt.claims',jsonb_build_object('iat',floor(extract(epoch from now())))::text,true);
 set local role authenticated;
 do $$
 declare tutor uuid:='10000000-0000-4000-8000-000000000001'; req jsonb; answer jsonb; chosen timestamptz;
 begin
- if public.ashtra_school_desk('live_catalogue')#>>'{teachers,0,prices,0,terms}' is distinct from 'school-20261229'
- then raise exception 'Missing approved offer'; end if;
+ if not exists(
+   select 1 from jsonb_array_elements(public.ashtra_school_desk('live_catalogue')->'teachers') teacher(item)
+   cross join jsonb_array_elements(teacher.item->'prices') price(item)
+   where teacher.item->>'teacherId'=tutor::text and price.item->>'terms'='school-20261229'
+ ) then raise exception 'Missing approved offer'; end if;
  req:=jsonb_build_object('key',gen_random_uuid(),'teacher',tutor,'quantity',1,'total',2500,'terms','school-20261229');
  begin
    perform public.ashtra_school_desk('live_order',req);
@@ -505,7 +525,7 @@ begin
 end $snapshot$;
 set local role service_role;
 set local request.jwt.claim.role='service_role';
-do $
+do $$
 declare o uuid:=current_setting('desk.offer')::uuid;
 begin
  begin
@@ -633,16 +653,24 @@ begin
    or public.ashtra_school_desk('sandbox_lesson',jsonb_build_object('key',request_key,
      'student','20000000-0000-4000-8000-000000000011','teacher','10000000-0000-4000-8000-000000000001',
      'programme','synthetic-general','platform','google_meet')) is distinct from sandbox
-   or exists(select from ashtra_school.credit_events where lesson=(sandbox->>'id')::uuid)
-   or exists(select from ashtra_school.lesson_reservations where lesson_id=(sandbox->>'id')::uuid
-      and (not test_only or stripe_session_id is not null or checkout_amount_cents is not null))
-   or exists(select from public.ashtra_messages where payload->>'school_lesson'=sandbox->>'id' and status='sent')
  then raise exception 'Immediate sandbox lesson changed an entitlement or sent mail'; end if;
+ perform set_config('desk.sandbox_lesson',sandbox->>'id',true);
  begin
   perform public.ashtra_campus_progress('{}');
   raise exception 'Admin read learner progress';
  exception when insufficient_privilege then null; end;
 end $$;
+reset role;
+do $sandbox_records$
+declare sandbox_id uuid:=current_setting('desk.sandbox_lesson')::uuid;
+begin
+ if exists(select from ashtra_school.credit_events where lesson=sandbox_id)
+   or exists(select from ashtra_school.lesson_reservations where lesson_id=sandbox_id
+      and (not test_only or stripe_session_id is not null or checkout_amount_cents is not null))
+   or exists(select from public.ashtra_messages where payload->>'school_lesson'=sandbox_id::text and status='sent')
+ then raise exception 'Immediate sandbox lesson changed an entitlement or sent mail'; end if;
+end $sandbox_records$;
+set local role authenticated;
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000011';
 do $$ begin
  begin
