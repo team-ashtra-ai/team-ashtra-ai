@@ -77,7 +77,7 @@ def main():
                         parseFloat(getComputedStyle(a).borderBottomWidth) >= 1)"""):
                         failures.append((route, width, 'credit link underline'))
                 if route.endswith('pricing/'):
-                    links=page.locator('main.financial-composition .chapter .prose a')
+                    links=page.locator('main.financial-composition .chapter .prose a, main.financial-composition .lab > a')
                     if not links.evaluate_all("""items => items.length>0 && items.every(a =>
                         getComputedStyle(a).textDecorationLine.includes('underline'))"""):
                         failures.append((route,width,'pricing prose link underline'))
