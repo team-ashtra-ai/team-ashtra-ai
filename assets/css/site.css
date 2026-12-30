@@ -9223,7 +9223,32 @@ html[data-public] main .editorial-photo figcaption a {
   text-decoration: underline;
   text-underline-offset: .12em;
 }
+html[data-public][data-school="english"] main[data-layout="atlantic"] .front > .editorial-photo::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(23, 20, 28, .84) 0%,
+    rgba(23, 20, 28, .84) 58%,
+    rgba(23, 20, 28, .12) 100%
+  );
+}
 @media (max-width: 48rem) {
+  html[data-public][data-school="english"] main[data-layout="atlantic"] .front > .editorial-photo::after {
+    background: linear-gradient(
+      180deg,
+      rgba(23, 20, 28, .10) 0%,
+      rgba(23, 20, 28, .15) 8%,
+      rgba(23, 20, 28, .84) 24%,
+      rgba(23, 20, 28, .84) 100%
+    );
+  }
+  html[data-public][data-school="english"] main[data-layout="atlantic"] .front > .editorial-photo figcaption {
+    inset: .55rem .55rem auto auto;
+  }
   html[data-public] main:not(.about-editorial):is([data-layout="portrait"], [data-layout="street"]) .front > .editorial-photo {
     position: relative;
     inset: auto;

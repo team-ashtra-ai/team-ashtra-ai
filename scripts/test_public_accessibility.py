@@ -114,6 +114,43 @@ def edbot_dialog_relationship(page):
     }""")
 
 
+def school_cover_contrast(page):
+    return page.evaluate("""() => {
+      if (document.documentElement.dataset.school !== 'english') return null;
+      const figure = document.querySelector('main .front > .editorial-photo');
+      if (!figure || figure.closest('main')?.dataset.layout !== 'atlantic') return null;
+      const overlay = getComputedStyle(figure, '::after');
+      const alpha = value => {
+        const match = value.match(/rgba\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*([\\d.]+)\\s*\\)/);
+        return match ? Number(match[1]) : null;
+      };
+      const copy = [...document.querySelectorAll('main .front > .mast, main .front > .lead')]
+        .filter(node => node.getClientRects().length);
+      const imageRect = figure.getBoundingClientRect();
+      const copyRects = copy.map(node => node.getBoundingClientRect());
+      const overlappingCopy = copyRects.filter(rect => rect.left < imageRect.right && rect.right > imageRect.left);
+      const copyRight = Math.max(...overlappingCopy.map(rect => Math.min(rect.right, imageRect.right)), imageRect.left);
+      const copyTop = Math.min(...overlappingCopy.map(rect => rect.top), imageRect.bottom);
+      const caption = figure.querySelector('figcaption');
+      const captionRect = caption?.getBoundingClientRect();
+      const collisions = captionRect ? copy.filter(node => {
+        const rect = node.getBoundingClientRect();
+        return rect.left < captionRect.right && rect.right > captionRect.left &&
+          rect.top < captionRect.bottom && rect.bottom > captionRect.top;
+      }).map(node => node.className || node.tagName) : [];
+      return {
+        backgroundAlpha: alpha(overlay.backgroundColor),
+        gradientAlphas: [...overlay.backgroundImage.matchAll(/rgba\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*([\\d.]+)\\s*\\)/g)].map(match => Number(match[1])),
+        gradientStops: [...overlay.backgroundImage.matchAll(/rgba\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*([\\d.]+)\\s*\\)\\s*([\\d.]+)%/g)].map(match => ({alpha:Number(match[1]),position:Number(match[2])})),
+        textOverPhoto: overlappingCopy.length > 0,
+        textExtent: imageRect.width ? (copyRight - imageRect.left) / imageRect.width : 1,
+        textTop: imageRect.height ? (copyTop - imageRect.top) / imageRect.height : 1,
+        captionInsetTop: captionRect ? captionRect.top - imageRect.top : null,
+        captionCopyCollisions: collisions,
+      };
+    }""")
+
+
 def main():
     axe = os.environ.get('AXE_JS')
     pages = layouts = manual = 0
@@ -136,6 +173,16 @@ def main():
                 if page.evaluate('document.documentElement.scrollWidth > innerWidth'):
                     failures.append((route, width, 'horizontal overflow'))
                 if page.locator('html[data-public]').count():
+                    cover = school_cover_contrast(page)
+                    if cover:
+                        if width <= 768:
+                            strong_stops = [stop['position'] for stop in cover['gradientStops'] if stop['alpha'] >= 0.84]
+                            if not strong_stops or (cover['textOverPhoto'] and min(strong_stops) / 100 > cover['textTop']):
+                                failures.append((route, width, 'school cover contrast overlay', cover))
+                            if cover['captionInsetTop'] is None or not 0 <= cover['captionInsetTop'] <= 24 or cover['captionCopyCollisions']:
+                                failures.append((route, width, 'school cover caption clearance', cover))
+                        elif len(cover['gradientStops']) < 3 or cover['gradientStops'][0]['alpha'] < 0.84 or cover['gradientStops'][1]['alpha'] < 0.84 or (cover['textOverPhoto'] and cover['textExtent'] > cover['gradientStops'][1]['position'] / 100):
+                            failures.append((route, width, 'school cover contrast overlay', cover))
                     dialog_failure = edbot_dialog_relationship(page)
                     if dialog_failure:
                         failures.append((route, width, 'EdBot dialog relationship', dialog_failure))
