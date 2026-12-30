@@ -48,6 +48,13 @@ def main():
                 layouts += 1
                 if page.evaluate('document.documentElement.scrollWidth > innerWidth'):
                     failures.append((route, width, 'horizontal overflow'))
+                if page.locator('html[data-public]').count():
+                    language_nav=page.locator('nav.at-language-switch[aria-label="Reading language"]')
+                    if language_nav.count()!=1:
+                        failures.append((route,width,'named language navigation landmark'))
+                    formats=page.locator('.field-programme-strip')
+                    if formats.count() and formats.get_attribute('role')!='group':
+                        failures.append((route,width,'named study format group'))
                 if school:
                     links = page.locator('.place-film figcaption a')
                     assert links.count() >= 2
