@@ -12805,3 +12805,48 @@ dialog.sd-room button {border-radius:.4rem;font:600 1rem var(--ws-sans)}
   #main .sd-workspace {display:block}
 }
 }
+
+/* Campus student dashboard, timetable and package comparison */
+html[data-campus] #main .sd-workspace {
+  & :is(.sp-metrics,.sp-actions,.sp-prices) {
+    display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));
+  }
+  & .sp-actions {grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+  & :is(.sp-metrics,.sp-actions,.sp-prices)>.sd-stack {
+    min-width:0;border-radius:.65rem;padding:clamp(.9rem,1.4vw,1.4rem);background:var(--ws-paper);
+    border:1px solid var(--ws-rule);overflow-wrap:anywhere;gap:.5rem
+  }
+  & .sp-metrics .sd-stack {align-content:space-between}
+  & .sp-metrics strong {font:600 2.25rem/1.1 Georgia,serif;font-variant-numeric:tabular-nums;color:var(--ws-forest)}
+  & .sp-metrics .sd-stack:first-child {background:var(--ws-forest);border-color:var(--ws-forest)}
+  & .sp-metrics .sd-stack:first-child :is(span,strong) {color:var(--ws-gold)}
+  & .sp-hero {border-inline-start:.3rem solid var(--ws-green);gap:1rem}
+  & .sp-hero h3 {font-size:clamp(1.6rem,2.4vw,2.35rem);line-height:1.1}
+  & .sp-preview {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  & .sp-prices>.sd-stack {align-content:stretch;grid-template-rows:auto auto 1fr}
+  & .sp-prices strong:last-of-type {font-size:1.55rem;color:var(--ws-green)}
+  & .sp-planner {container-type:inline-size;min-width:0}
+  & .sp-planner [hidden] {display:none!important}
+  & .sp-planner .sd-row>label {flex:1 1 12rem;min-width:0;max-width:100%}
+  & .sp-planner button[aria-pressed=true] {background:var(--ws-green);color:white}
+  & .sp-days {display:grid;gap:clamp(2px,.7cqi,.55rem);grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+  & .sp-days>span {font-weight:700;color:var(--ws-dim)}
+  & .sp-days button {
+    position:relative;display:grid;place-items:center;width:100%;min-width:0;min-height:clamp(44px,8cqi,72px);
+    font-size:1rem;line-height:1.1;padding:0 0 .3rem;font-variant-numeric:tabular-nums;border-color:var(--ws-rule)
+  }
+  & .sp-days button[data-outside]:not([aria-pressed=true]) {color:var(--ws-dim);background:var(--ws-paper)}
+  & .sp-days button[data-events]:not([aria-pressed=true]) {background:var(--ws-wash);color:var(--ws-green)}
+  & .sp-days button[data-events]::after {content:"";width:6px;height:6px;background:currentColor;border-radius:50%;position:absolute;bottom:12%}
+  & .sp-days button[aria-current=date] {box-shadow:inset 0 0 0 2px #b46b15}
+  & .sp-date {color:var(--ws-green);background:var(--ws-wash);padding:.75rem 1rem;border-radius:.45rem}
+  & .sp-planner>.sd-stack>.sd-row {padding:.4rem 0 .8rem;border-bottom:1px solid var(--ws-rule)}
+  & .sp-planner>.sd-stack>.sd-row p {flex:1 1 12rem;overflow-wrap:anywhere}
+  & .sp-count {color:var(--ws-dim);font-variant-numeric:tabular-nums}
+  & .sd-disclosure>.sd-stack>.sd-stack {padding-block:1rem;border-top:1px solid var(--ws-rule)}
+  @media(max-width:30rem) {
+    & .sd-pane {padding:.68rem}
+    & .sp-planner .sd-row button {padding:.58rem .5rem;font-size:.92rem;flex:1 1 auto}
+    & .sp-days button {font-size:.88rem;border-radius:.25rem}
+  }
+}

@@ -25,7 +25,11 @@ with sync_playwright() as w:
   elif u.path=='/functions/v1/ashtra-stripe-test':
    assert role=='learner' and r.request.post_data_json=={'lead':'one','trial':'test'}
    d={'url':'https://checkout.stripe.com.example.invalid/blocked'}
-  elif u.path=='/rest/v1/rpc/ashtra_school_desk':d={'role':role,'lessons':[],'packages':[]}
+  elif u.path=='/rest/v1/rpc/ashtra_school_desk':
+   d={'role':role,'now':'2099-01-05T15:00:00Z','lessons':[],'packages':[]}
+   if role=='learner':
+    d['lessons']=[dict(id='one',status='confirmed',school='english',teacherId='one',teacher='Teacher One',subject='academic-english',start='2099-01-08T14:00:00Z',end='2099-01-08T15:00:00Z',own=True,pack=True,test=True)]
+    d['packages']=[dict(test=True,teacherId='one',teacher='Teacher One',quantity=5,balance=4,reserved=1)]
   elif u.path=='/rest/v1/rpc/ashtra_campus_profile':
    assert role=='learner' and r.request.post_data_json=={'p_action':'read','p_input':{}}
    d={}
@@ -61,6 +65,22 @@ with sync_playwright() as w:
     if p.locator('.sd-menu-toggle').is_visible():
      p.locator('.sd-menu-toggle').click()
      assert p.locator('#workspace-navigation').is_visible()
+   if role=='learner':
+    p.wait_for_selector('.sp-metrics')
+    menu()
+    p.locator('[data-view=schedule]').click()
+    p.wait_for_selector('.sp-days')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('calendar',width)
+    p.locator('.sp-days button[data-events]').first.click()
+    p.locator('.sp-planner .sd-stack button').first.click()
+    p.wait_for_selector('.sd-card[data-lesson]')
+    menu()
+    p.locator('[data-view=packages]').click()
+    p.wait_for_selector('.sd-credit')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('credits',width)
+    menu()
+    p.locator('[data-view=lessons]').click()
+    p.wait_for_selector('#school-workspace[data-section=lessons]')
    menu()
    p.locator('[data-view=office]').click()
    p.wait_for_selector('#school-workspace[data-section=office]')

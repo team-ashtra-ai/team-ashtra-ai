@@ -1,3 +1,4 @@
+import {planner,balances,conflicts,priceOptions} from './student-planner.mjs';
 import {navigation, readSection, sectionURL} from './private-navigation.mjs';
 // UI for authenticated school operations. No token or learner data in local storage.
 // The existing sign-in handlers provide a session-bound request function.
@@ -161,6 +162,7 @@ export function workspaceViews(role, hq, office) {
   if (hq) return ['lessons', 'hours', 'staff', 'contacts', 'packages', 'operations', 'insights', 'email'];
   const views = role === 'staff' ? ['lessons','hours','progress','settings']
     : ['lessons','packages','progress','profile','settings'];
+  if (role==='learner') views.splice(1,0,'schedule');
   if (office) views.push('office');
   return views;
 }
@@ -174,7 +176,7 @@ export function workspaceStart(views, path, requested, previous, payment) {
   const portal = /^\/portal\/([a-z-]+)\/?$/.exec(path)?.[1];
   const page = {
     progress:'progress', payments:'packages', invoices:'packages', profile:'profile', settings:'settings',
-    courses:'office', schedule:'office', records:'office', attendance:'office', certificates:'office',
+    courses:'office', schedule:views.includes('schedule')?'schedule':'office', records:'office', attendance:'office', certificates:'office',
     documents:'office', messages:'office', teachers:'office', assessments:'office', assignments:'office',
   }[portal];
   return views.includes(page) ? page : 'lessons';
@@ -219,8 +221,21 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     run = 0;
   const entry = new URL(location.href).searchParams;
   const creditsEntry = !hq && entry.get('view') === 'credits';
-  const preferred = creditsEntry && lessonPreference(entry)
+  let preferred = creditsEntry && lessonPreference(entry)
     ? { teacher:entry.get('teacher'), programme:entry.get('programme'), start:Date.parse(entry.get('start')) } : null;
+  // Persist only validated public timetable coordinates, never an order or a learner record.
+  const choiceKey='ashtra.timetable';
+  function preferenceQuery() {
+    if(!preferred)return '';
+    return lessonPreference(new URLSearchParams({view:'credits',teacher:preferred.teacher,
+      programme:preferred.programme,start:new Date(preferred.start).toISOString()}));
+  }
+  function syncPreference() {
+    const url=new URL(location.href);
+    for(const key of ['teacher','programme','start'])url.searchParams.delete(key);
+    for(const [key,value] of new URLSearchParams(preferenceQuery()))url.searchParams.set(key,value);
+    history.replaceState(history.state,'',url);
+  }
   const available = () => host.contains(root);
   let updateNavigation, pendingBack=false;
   async function changeSection(key, push=true) {
@@ -499,6 +514,84 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     google.rel = 'noopener noreferrer';
     return row(link, google);
   }
+  const canBook = item => typeof item.test==='boolean' && !item.paymentReview &&
+    Number.isSafeInteger(item.balance) && item.balance>0 && (item.test || !item.expiresAt || Date.parse(item.expiresAt)>Date.parse(data.now));
+  function zonePicker() {
+    const label=field(t('Time zone','Fuso horário'),'zone',getZones(zone).map(z=>[z,z]),zone);
+    label.classList.add('sd-zone');
+    label.querySelector('select').onchange=e=>task(async()=>{zone=e.target.value;await draw();});
+    return label;
+  }
+  function timeLabel(value) {
+    return new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',timeZone:zone,timeZoneName:'shortOffset'}).format(new Date(value));
+  }
+  function timetable(rows,render,initial,mode) {
+    return planner({rows,render,initial,mode,t,zone,locale,now:data.now,node,add,row,field});
+  }
+  function slotsFor(schedule,school) {
+    return schedule.checked ? schedule.slots.map(s=>({...s,school:s.school||school})) : [];
+  }
+  function slotEntry(s) {
+    return {start:s.starts_at,teacher:s.teacher_id,teacherName:s.teacher_name,school:s.school,slot:s};
+  }
+  function showCalendar() {
+    const events=data.lessons.filter(l=>l.status==='confirmed').map(l=>({
+      start:l.start,teacher:l.teacherId||l.teacher,teacherName:l.teacher,school:l.school,lesson:l}));
+    const body=stack(),details=stack();
+    const showBooked=()=>{
+      body.replaceChildren(events.length?timetable(events,({lesson:l})=>row(
+        node('strong',timeLabel(l.start)),paragraph(programmeLabel(l.subject,locale)+' · '+l.teacher),
+        tag(l.paymentReview?t('Payment under review','Pagamento em análise'):
+          l.calendarState && l.calendarState!=='synced'?words.pending:words[l.outcome||l.status]),
+        btn(t('View lesson','Ver aula'),()=>{
+          const card=lesson(l);
+          details.replaceChildren(card);card.tabIndex=-1;card.focus();
+        },true)),upcomingOnPage(data.lessons,data.now)?.start,'month'):
+        paragraph(t('No confirmed lessons yet. Explore available times.','Ainda não há aulas confirmadas. Consulte os horários disponíveis.')));
+    };
+    const booked=btn(t('My bookings','Minhas reservas'),()=>{details.replaceChildren();showBooked();mark(true);});
+    const openings=btn(t('Available times','Horários disponíveis'),async()=>{
+      const schools=['english','portuguese'];
+      const results=await Promise.all(schools.map(s=>readSchedule(s)));
+      const slots=results.flatMap((result,i)=>slotsFor(result,schools[i]))
+        .filter(s=>Date.parse(s.starts_at)>Date.parse(data.now||new Date()) &&
+          !conflicts(data.lessons,s.starts_at,s.teacher_id,null,true)).map(slotEntry);
+      details.replaceChildren();body.replaceChildren();mark(false);
+      for(const [i,result] of results.entries()) if(!result.checked)body.append(paragraph(
+        (i?t('Portuguese','Português'):t('English','Inglês'))+t(' · Calendar unavailable. Try again.',' · Agenda indisponível. Tente novamente.')));
+      if(!slots.length) {body.append(paragraph(t('No verified openings.','Nenhum horário verificado.')));return;}
+      body.append(paragraph(t('Next 28 days. A selection is only a preference until you confirm with a credit.',
+        'Próximos 28 dias. O horário é apenas uma preferência até a confirmação com crédito.')),
+        timetable(slots,({slot:s})=>row(node('strong',timeLabel(s.starts_at)),
+          paragraph(programmeLabel(s.programme_key,locale)+' · '+s.teacher_name),
+          btn(t('Choose time','Escolher horário'),async()=>{
+            preferred={teacher:s.teacher_id,programme:s.programme_key,start:Date.parse(s.starts_at)};
+            await changeSection('packages');
+            syncPreference();
+          },true)),slots.reduce((a,b)=>Date.parse(a.start)<Date.parse(b.start)?a:b).start,'month'));
+    },true);
+    function mark(active) {
+      for(const b of [booked,openings]) {
+        const on=(b===booked)===active;
+        b.className=on?'sd-primary':'sd-secondary';
+        b.setAttribute('aria-pressed',String(on));
+      }
+    }
+    mark(true);showBooked();
+    content.append(zonePicker(),row(booked,openings),details,body);
+  }
+  function balancePanel() {
+    const total=balances(data.packages,data.now);
+    const panel=node('div',null,'sp-metrics');
+    const metric=(label,value)=>stack(node('span',label,'sd-eyebrow'),node('strong',String(value)));
+    panel.append(metric(t('Available credits','Créditos disponíveis'),total.available));
+    if(total.test)panel.append(metric(t('Test credits','Créditos de teste'),total.test));
+    if(total.held)panel.append(metric(t('On hold','Bloqueados'),total.held));
+    if(view==='lessons')panel.append(
+      metric(t('Homework due','Tarefas pendentes'),data.lessons.filter(l=>lessonFollowUp(l,data.now)==='due').length),
+      metric(t('Lessons completed','Aulas concluídas'),data.lessons.filter(l=>l.outcome==='completed').length));
+    return panel;
+  }
   function pickTime(item, credit = false) {
     const area = stack(),
       key = uuid();
@@ -509,19 +602,15 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         const school = item.school || teacher?.school;
         // A package can outlive the page containing its qualifying lesson.
         // Older package responses carry only the teacher ID, not the school.
-        const schedules = await Promise.all((school ? [school] : ['english','portuguese']).map(value => readSchedule(value)));
+        const schedules = await Promise.all((school ? [school] : ['english','portuguese']).map(async value => { const result=await readSchedule(value);return {...result,slots:slotsFor(result,value)};}));
         const rows = schedules.flatMap(s=>s.checked?s.slots:[]).filter(
           (r) =>
             r.teacher_id === item.teacherId &&
             (credit || r.programme_key === item.subject) &&
             (!credit || packageSlotFits(item, r.starts_at)) &&
             Date.parse(r.starts_at) !== Date.parse(item.start) &&
-            !data.lessons.some(
-              (l) =>
-                l.status === 'confirmed' &&
-                Date.parse(l.start) === Date.parse(r.starts_at) &&
-                (l.teacherId === item.teacherId || l.student === item.student),
-            ),
+            Date.parse(r.starts_at)>Date.parse(data.now) &&
+            !conflicts(data.lessons,r.starts_at,item.teacherId,item.student,!hq && data.role==='learner'),
         );
         let preferredResult=null;
         if (credit && preferred && preferred.teacher===item.teacherId) {
@@ -544,19 +633,21 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           );
           return;
         }
+        const choose=field(t('Choose an opening','Escolha um horário')+' · '+zone,'slot',
+          rows.map((r,i)=>[String(i),date(r.starts_at)+' · '+programmeLabel(r.programme_key,locale)]),'0');
+        const input=choose.querySelector('select');
+        const review=paragraph('');
+        review.setAttribute('role','status');
+        input.onchange=()=>{
+          const r=rows[Number(input.value)];
+          review.textContent=(credit?t('One credit · ','Um crédito · '):t('Same credit · ','Mesmo crédito · '))+
+            date(r.starts_at)+' · '+zone+' · '+programmeLabel(r.programme_key,locale);
+        };
+        input.onchange();
         area.replaceChildren(
           ...(preferredResult ? [preferredResult] : []),
           form(
-            [
-              field(
-                t('Choose an opening', 'Escolha um horário')+' · '+zone,
-                'slot',
-                rows.map((r, i) => [
-                  String(i),
-                  date(r.starts_at) + ' · ' + programmeLabel(r.programme_key, locale),
-                ]),
-              ),
-            ],
+            [choose,review],
             credit
               ? (item.test ? t('Use one test credit', 'Usar um crédito de teste') : t('Use one credit', 'Usar um crédito'))
               : t('Confirm new time', 'Confirmar novo horário'),
@@ -575,13 +666,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
                 }
                 proof = result.proof;
               }
-              return save(credit ? 'redeem' : 'move', {
+              await save(credit ? 'redeem' : 'move', {
                 key, proof,
                 id: item.purchase || item.id,
                 revision: item.revision,
                 start: s.starts_at,
                 programme: s.programme_key,
               });
+              if(credit && preferred?.teacher===item.teacherId) {preferred=null;syncPreference();await draw();}
             },
           ),
         );
@@ -596,7 +688,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       { action: 'package', order: order.order, language: locale });
     const url = new URL(checkout.url);
     if (url.origin !== 'https://checkout.stripe.com') throw Error('Unexpected checkout');
-    if (available()) location.assign(url.href);
+    if (available()) {
+      try {
+        const choice=preferenceQuery();
+        if(choice)sessionStorage.setItem(choiceKey,choice);
+        else sessionStorage.removeItem(choiceKey);
+      } catch { /* Storage is optional. Booking still requires a new slot check. */ }
+      location.assign(url.href);
+    }
   }
   function catalogue(renew = null) {
     const area=stack();
@@ -625,6 +724,11 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       }
       area.replaceChildren();
       if (preferred) teachers.sort((a,b)=>Number(b.teacherId===preferred.teacher)-Number(a.teacherId===preferred.teacher));
+      const calendars=new Map();
+      if(ready?.enabled===true) {
+        for(const teacher of teachers)if(!calendars.has(teacher.school))
+          calendars.set(teacher.school,readSchedule(teacher.school).catch(()=>null));
+      }
       for (const teacher of teachers) {
         const choices=stack(node('h3',teacher.teacher+' · '+(teacher.school==='english'
           ? t('English','Inglês') : t('Portuguese','Português'))),
@@ -632,16 +736,24 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         if (preferred?.teacher===teacher.teacherId)
           choices.append(tag(t('Your selected teacher','Docente selecionado')));
         area.append(choices);
-        const schedule=ready?.enabled===true ? await readSchedule(teacher.school).catch(()=>null) : null;
+        const schedule=await calendars.get(teacher.school);
         const checked=schedule?.checked && schedule.slots.some(s=>s.teacher_id===teacher.teacherId);
         choices.append(checked ? tag(live?t('One-time payment in USD','Pagamento único em USD'):testLabel) : paragraph(t(
           'Prices are estimates. Online checkout is unavailable. You can request a quote below.',
           'Os preços são estimativas. O pagamento online está indisponível. Peça um orçamento abaixo.')));
-        for (const {quantity,total,terms} of teacher.prices) {
-          if (ready?.quantity && ready.quantity!==quantity) continue;
+        const comparison=node('div',null,'sp-prices');
+        choices.append(comparison);
+        const options=priceOptions(teacher.prices);
+        if(!options.length)comparison.append(paragraph(t('No current prices. Request a quote.','Sem preços disponíveis. Peça um orçamento.')));
+        for (const {quantity,total,terms} of options) {
+          const option=stack(node('strong',quantity+(quantity===1?t(' lesson',' aula'):t(' lessons',' aulas'))),
+            paragraph(money(total/quantity)+t(' per lesson',' por aula')),node('strong',money(total)));
+          comparison.append(option);
           const label=quantity+(quantity===1?t(' lesson',' aula'):t(' lessons',' aulas'))+' · '+money(total);
           const key=uuid();
-          if (!checked) { choices.append(paragraph(label)); continue; }
+          if (!checked || (ready?.quantity && ready.quantity!==quantity) || (live && !terms)) {
+            option.append(tag(t('Quote only','Apenas orçamento')));continue;
+          }
           const agree=node('input');
           agree.type='checkbox';
           const buy=btn(label,async()=>{
@@ -661,8 +773,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
             labelNode.append(agree,t(' I accept the terms for ',' Aceito os termos para ')+label);
             buy.disabled=true;
             agree.onchange=()=>{buy.disabled=!agree.checked;};
-            choices.append(stack(policy,labelNode,buy));
-          } else choices.append(buy);
+            option.append(policy,labelNode,buy);
+          } else option.append(buy);
         }
       }
     },true);
@@ -891,9 +1003,15 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           });
         }),
       );
+    if (l.own && !hq && (l.test || l.pack) && l.status==='confirmed' && !l.paymentReview &&
+      Date.parse(l.start)>Date.parse(data.now) && Date.parse(l.start)<=Date.parse(data.now)+86400000)
+      box.append(paragraph(t('Within 24 hours, you cannot move this lesson. Contact the school for help.',
+        'Faltam 24 horas ou menos. Não é possível remarcar. Fale com a escola para obter ajuda.')));
     if ((l.own || hq) && (l.test || l.pack) && !l.paymentReview && l.status==='confirmed' && (hq ? Date.parse(l.start)>Date.parse(data.now) : Date.parse(l.start)>=Date.parse(data.now)+86400000)) {
       box.append(
-        pickTime(l),
+        l.own && !hq ? paragraph(t('Rescheduling keeps the same credit. Cancel at least 24 hours ahead to return it to the original package.',
+          'A remarcação mantém o crédito. Cancele com pelo menos 24 horas de antecedência para devolvê-lo ao pacote original.')):null,
+        hq || Date.parse(l.start)>Date.parse(data.now)+86400000 ? pickTime(l) : null,
         disclosure(
           l.test ? t('Cancel this test lesson', 'Cancelar esta aula de teste') : t('Cancel this lesson', 'Cancelar esta aula'),
           form(
@@ -1781,6 +1899,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
   const pack = landing.searchParams.get('pack') ?? savedReturn?.pack;
   const returned = !hq && ['returned','cancelled'].includes(pack);
   const orderId = returned ? (landing.searchParams.has('pack') ? landing.searchParams.get('order') : savedReturn?.order) : null;
+  if(returned && !preferred) {
+    try {
+      const params=new URLSearchParams(lessonPreference(sessionStorage.getItem(choiceKey)||''));
+      sessionStorage.removeItem(choiceKey);
+      if(params.size)preferred={teacher:params.get('teacher'),programme:params.get('programme'),start:Date.parse(params.get('start'))};
+    } catch { /* Private browsing can disable session storage. */ }
+  }
   let checkOrder = Boolean(returned), returnOrder = null, returnTimer, attempts = 0;
   const recovery = stack();
   function scheduleCheck() {
@@ -1837,7 +1962,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       'Não foi possível verificar o pedido. Consulte o saldo ou fale com a escola.');
     // Keep just the opaque pending reference on this history entry. Always
     // resolve ownership, mode, amount and status again with the signed-in RPC.
-    checkOrder = state === 'pending' || (!order && /^[a-f0-9-]{36}$/i.test(orderId || ''));
+    checkOrder = state === 'pending' || (!returnOrder && /^[a-f0-9-]{36}$/i.test(orderId || ''));
     const current = new URL(location.href);
     current.searchParams.delete('pack');
     current.searchParams.delete('order');
@@ -1845,6 +1970,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (checkOrder) snapshot.campusReturn = {order:orderId, pack};
     else delete snapshot.campusReturn;
     history.replaceState(snapshot,'',current);
+    if(preferred)syncPreference();
     return state;
   }
   // HQ only. The Edge Function rechecks the signed-in administrator on each
@@ -2012,6 +2138,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
   async function draw() {
     if (!available()) return;
     const names = {
+      schedule: t('Calendar','Agenda'),
       lessons: t('Lessons', 'Aulas'),
       hours: t('My hours', 'Meus horários'),
       packages: t('Credits', 'Créditos'),
@@ -2032,6 +2159,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       ? hq ? t('Lesson overview', 'Visão geral das aulas')
         : data.role === 'staff' ? t('Teaching diary', 'Agenda docente') : t('My lessons', 'Minhas aulas')
       : ({
+          schedule:t('My calendar','Minha agenda'),
           packages: hq ? t('Payments and credits','Pagamentos e créditos') : t('Credits and booking','Créditos e reservas'),
           settings: t('Email preferences','Preferências de e-mail'),
           profile: t('My learning goals','Meus objetivos'),
@@ -2066,7 +2194,21 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (view === 'operations') return operations();
     if (view === 'insights') return insights();
     if (view === 'email') return emailCentre();
+    if (view==='schedule') return showCalendar();
+    const student=!hq && data.role==='learner';
+    const review=student && (returnOrder?.state==='review' || [...data.packages,...data.lessons].some(x=>x.paymentReview&&!closedTestRefund(x)));
+    if(student) {
+      content.append(balancePanel());
+      if(review || checkOrder)content.append(row(
+        paragraph(review?t('Payment under review. Contact the school before paying again.','Pagamento em análise. Fale com a escola antes de pagar novamente.'):
+          t('Waiting for payment verification.','Aguardando verificação do pagamento.')),
+        view==='lessons'?btn(t('Review payments','Consultar pagamentos'),()=>changeSection('packages'),true):null));
+    }
     if (view === 'packages') {
+      if(student)content.append(zonePicker());
+      if(student && preferred)content.append(btn(t('Clear preferred time','Limpar preferência de horário'),async()=>{
+        preferred=null;syncPreference();await draw();
+      },true));
       if (preferred && data.role==='learner') content.append(paragraph(
         programmeLabel(preferred.programme,locale)+' · '+date(preferred.start)+' · '+zone+
         t(' · Preferred time only. Confirm availability before booking.',
@@ -2084,10 +2226,33 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
             paragraph(String(item.payments) + t(' payments', ' pagamentos')),
           ),
         );
+      if(student) {
+        const historyPanel=stack(paragraph(t('Receipts document payments. The school issues NFS-e separately through its accountant.',
+          'Os comprovantes registram pagamentos. A escola emite a NFS-e separadamente com a contabilidade.')));
+        const records=[...data.packages,...data.lessons.filter(l=>l.amount && l.paid && !l.pack)]
+          .sort((a,b)=>Date.parse(b.paid)-Date.parse(a.paid));
+        for(const item of records) {
+          const amount=item.total??item.amount;
+          historyPanel.append(stack(row(node('strong',item.teacher),
+            item.test?tag(testLabel):null,
+            Number.isSafeInteger(amount)?node('strong',money(amount,item.currency)):null,
+            item.paid?paragraph(date(item.paid)):null),
+            item.paymentReview?reviewTag(item):item.paid && Number.isSafeInteger(amount)?receipt(item):null,
+            item.purchase && item.test===false?downloadContract(item):null,
+            item.purchase?withdrawal(item):null));
+        }
+        if(!records.length)historyPanel.append(paragraph(t('No payments recorded.','Nenhum pagamento registrado.')));
+        const history=disclosure(t('Payment history, receipts and contracts','Histórico de pagamentos, comprovantes e contratos'),historyPanel);
+        history.open=location.pathname==='/portal/invoices/' || Boolean(review);
+        content.append(history);
+        if(!checkOrder && !review) content.append(catalogue());
+        content.append(node('h3',t('Your lesson credits','Seus créditos de aula')));
+      }
       const renewals = new Set();
       const credits = node('div',null,'sd-credits');
       if (data.packages.length) content.append(credits);
-      for (const item of data.packages) {
+      const packages=preferred?[...data.packages].sort((a,b)=>Number(b.teacherId===preferred.teacher)-Number(a.teacherId===preferred.teacher)):data.packages;
+      for (const item of packages) {
         const group = data.packages.filter(p => p.teacherId === item.teacherId && p.test === item.test);
         const balance = group.reduce((sum, p) => sum + p.balance, 0);
         const renew = !hq && !checkOrder && returnOrder?.state !== 'review' && data.role === 'learner' && item.teacherId &&
@@ -2113,10 +2278,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
                 t(' reserved', ' reservadas'),
             ),
             packageValidity(item),
-            !hq && typeof item.test === 'boolean' && !item.paymentReview && item.balance > 0 ? pickTime(item, true) : null,
-            item.test === false && item.purchase ? downloadContract(item) : null,
-            withdrawal(item),
-            item.paymentReview ? reviewTag(item) : receipt(item),
+            student && canBook(item) ? pickTime(item, true) : null,
+            !student && item.test === false && item.purchase ? downloadContract(item) : null,
+            student ? null : withdrawal(item),
+            item.paymentReview ? reviewTag(item) : student ? null : receipt(item),
             hq && item.purchase ? checkPurchase(item) : null,
             renew ? stack(paragraph(t('Credits left with this teacher · ','Créditos restantes com este docente · ') + balance),
               catalogue(item)) : null,
@@ -2130,23 +2295,12 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         const prefix = pt ? '/pt-br/' : '/';
         const quote = node('a', t('Request a package quote', 'Pedir orçamento de um pacote'));
         quote.href = prefix + 'request-quote/';
-        const schedule = node('a', t('Check lesson times', 'Consultar horários das aulas'));
-        schedule.href = prefix + 'availability/';
-        if (!checkOrder && returnOrder?.state !== 'review') content.append(catalogue());
+        const schedule = btn(t('Check lesson times','Consultar horários das aulas'),()=>changeSection('schedule'),true);
         content.append(row(quote, schedule));
       }
       return;
     }
-    const zoneField = field(
-      t('Time zone', 'Fuso horário'),
-      'zone',
-      getZones(zone).map((z) => [z, z]),
-      zone,
-    );
-    zoneField.querySelector('select').onchange = (e) => {
-      zone = e.target.value;
-      draw();
-    };
+    const zoneField=zonePicker();
     const grid = node('div', null, 'sd-grid');
     const cards = data.lessons.map(lesson);
     const filters = row();
@@ -2173,14 +2327,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     filterLessons(followFilter);
     const next = upcomingOnPage(data.lessons, data.now);
     const spotlight = node('div', null, 'sd-spotlight');
-    const learner = !hq && data.role === 'learner';
     if (next) {
       const card = cards[data.lessons.indexOf(next)];
       const when = node('time', date(next.start) + ' · ' + zone);
       when.dateTime = new Date(next.start).toISOString();
       add(spotlight,
         stack(node('span', next.open ? t('Classroom open','Sala aberta') :
-          t('Next on this page','Próxima nesta página'), 'sd-eyebrow'),
+          student?t('Next lesson','Próxima aula'):t('Next on this page','Próxima nesta página'), 'sd-eyebrow'),
           node('h3', programmeLabel(next.subject, locale)), when,
           paragraph(next.own ? next.teacher : next.name + ' · ' + next.teacher),
           next.test ? tag(testLabel) : null),
@@ -2192,11 +2345,11 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         }));
     } else if (!data.lessons.length) {
       add(spotlight, paragraph(page ? t('No lessons on this page.', 'Não há aulas nesta página.') :
-        learner ? t('Choose a teacher and lesson time to get started.', 'Escolha um docente e um horário para começar.') :
+        student ? t('Choose a teacher and lesson time to get started.', 'Escolha um docente e um horário para começar.') :
           t('No lessons scheduled yet.', 'Nenhuma aula agendada ainda.')));
     }
     if (!next && data.lessons.length && !hq) {
-      spotlight.append(paragraph(t('No upcoming confirmed lesson on this page.',
+      spotlight.append(paragraph(student?t('No upcoming confirmed lessons.','Nenhuma aula futura confirmada.'):t('No upcoming confirmed lesson on this page.',
         'Não há próximas aulas confirmadas nesta página.')));
     }
     if (!hq && data.role === 'staff') {
@@ -2204,19 +2357,38 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         await changeSection('hours');
       }));
     }
-    if (learner) {
+    if (student) {
       const book = btn(t('Book a lesson', 'Agendar aula'), async () => {
         await changeSection('packages');
       });
       spotlight.append(book);
+      spotlight.classList.add('sp-hero');
+      spotlight.append(btn(t('Open calendar','Abrir agenda'),()=>changeSection('schedule'),true));
+      if(!data.lessons.length && !data.packages.length)spotlight.append(btn(t('Set learning goals','Definir objetivos'),()=>changeSection('profile'),true));
+      const recent=[...data.lessons].filter(l=>l.own && l.published && l.feedback)
+        .sort((a,b)=>Date.parse(b.start)-Date.parse(a.start))[0];
+      const due=matches('due')[0];
+      const actions=node('div',null,'sp-actions');
+      for(const [l,label,copy] of [[due,t('Homework due','Tarefa pendente'),due?.homework],
+          [recent,t('Latest feedback','Feedback mais recente'),recent?.feedback]]) {
+        if(!l)continue;
+        actions.append(stack(node('span',label,'sd-eyebrow'),node('strong',l.teacher+' · '+date(l.start)),
+          node('p',copy,'sp-preview'),btn(t('Go to lesson','Ir para a aula'),()=>{
+            filterLessons('');
+            const card=cards[data.lessons.indexOf(l)];
+            card.tabIndex=-1;card.focus();card.scrollIntoView({block:'start'});
+          },true)));
+      }
+      content.append(spotlight);
+      if(actions.childElementCount)content.append(actions);
+      if(data.lessons.length)content.append(node('h3',t('Lesson records','Registros de aulas')));
     }
-    zoneField.classList.add('sd-zone');
     add(content,
-      spotlight.childElementCount ? spotlight : null,
+      !student && spotlight.childElementCount ? spotlight : null,
       data.lessons.length ? zoneField : null,
       keys.length ? filters : null,
       grid,
-      pager(page, data.lessons.length === 80, (n) => {
+      !student && pager(page, data.lessons.length === 80, (n) => {
         page = n;
         return refresh();
       }),
@@ -2236,6 +2408,21 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     }
     if (!available() || id !== run) return;
     if (!Array.isArray(next?.lessons) || !Array.isArray(next.packages)) throw Error('Invalid response');
+    // A learner's next class, conflicts and homework can be on different overview pages.
+    // Keep the original pagination for staff and HQ. Reject an inconsistent snapshot.
+    if(!hq && next.role==='learner' && next.lessons.length===80) {
+      const all=new Map(next.lessons.map(l=>[l.id,l]));
+      for(let n=1;;n++) {
+        const batch=await rpc('overview',{page:n});
+        if(!available() || id!==run)return;
+        if(batch?.role!=='learner' || !Array.isArray(batch.lessons))throw Error('Invalid lesson page');
+        const count=all.size;
+        for(const l of batch.lessons)all.set(l.id,l);
+        if(batch.lessons.length<80)break;
+        if(count===all.size)throw Error('Repeated lesson page');
+      }
+      next={...next,lessons:[...all.values()]};
+    }
     if (!data) {
       const views=permitted(next.role);
       const requested=readSection(location.href,views) || previous;

@@ -482,3 +482,142 @@ test('course office keeps its controls across diary refresh and navigation',asyn
   assert.equal(host.all().filter(x=>x===office).length,1);
   assert.equal(control.value,'Current draft');
 });
+
+import {balances,conflicts,dayKey,period,priceOptions} from '../../../assets/js/student-planner.mjs';
+
+test('civil months, Monday weeks, leap day and DST use the selected time zone',()=>{
+  assert.equal(dayKey('2028-03-01T01:00Z','America/Sao_Paulo'),'2028-02-29');
+  assert.equal(dayKey('2028-03-01T01:00Z','Asia/Tokyo'),'2028-03-01');
+  assert.equal(period('2028-01-31','month',1).anchor,'2028-02-01');
+  assert.equal(period('2027-01-01','month',-1).anchor,'2026-12-01');
+  assert.equal(period('2026-03-08','week',1).days[0],'2026-03-09');
+  assert.equal(period('2027-02-01','month').days.length,28);
+  assert.equal(period('2026-08-15','month').days.length,42);
+});
+
+test('review, expiry, test mode and unsupported prices do not inflate usable balances or offers',()=>{
+  const p={balance:2,test:false};
+  assert.deepEqual(balances([p,{...p,test:true},{...p,paymentReview:true},{...p,expiresAt:now},
+    {...p,expiresAt:'bad'},{balance:2},{...p,balance:-1}],now),{available:2,test:2,held:2});
+  assert.deepEqual(priceOptions([20,15,5,8,10,1].map(quantity=>({quantity,total:quantity*2500})))
+    .map(p=>p.quantity),[1,5,10,15,20]);
+  assert.deepEqual(priceOptions([{quantity:1,total:0},{quantity:5,total:4.2}]),[]);
+  assert.equal(conflicts([lesson],'2026-12-28T16:30Z','other','other',true),true);
+  assert.equal(conflicts([lesson],'2026-12-28T17:00Z','other','other',true),false);
+});
+
+for(const pt of [false,true]) test('student calendar filters both schools and confirms only checked slots '+(pt?'PT':'EN'),async t=>{
+  const host=fixture(t);
+  const teacher='11111111-1111-4111-8111-111111111111';
+  const choice='2099-01-05T16:00:00.000Z';
+  const pack={purchase:order,teacher:'Tutor',teacherId:teacher,balance:2,test:false,quantity:5,reserved:0,
+    school:'english',paid:now,total:12500,currency:'USD'};
+  const labels=(en,br)=>host.find(pt?br:en);
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async url=>{
+    const english=url.searchParams.get('school')==='english';
+    return {ok:true,json:async()=>({calendar_checked:true,slots:[{starts_at:choice,
+      teacher_id:english?teacher:'other',teacher_name:english?'Tutor':'Docente B',
+      programme_key:english?'academic-english':'celpe'}]})};
+  });
+  const post=async(path,body)=>{
+    if(body.p_action==='overview')return {role:'learner',now,packages:[pack],lessons:[{...lesson,own:true,
+      teaching:false,teacherId:teacher,school:'english',outcome:'completed',published:now,feedback:'Read more',homework:'Read chapter 1'}]};
+    calls.push([path,body]);
+    return {};
+  };
+  await attachDesk(host,post,pt);
+  assert.ok(labels('Latest feedback','Feedback mais recente'));
+  await labels('Open calendar','Abrir agenda').click();
+  assert.equal(host.dataset.section,'schedule');
+  await labels('Week','Semana').click();
+  await labels('Available times','Horários disponíveis').click();
+  const school=host.querySelector('[name="school"]');
+  school.value='portuguese';school.onchange();
+  assert.ok(host.find('CELPE-Bras · Docente B'));
+  assert.equal(host.find('Academic English · Tutor'),undefined);
+  school.value='english';school.onchange();
+  await labels('Choose time','Escolher horário').click();
+  assert.equal(host.dataset.section,'packages');
+  assert.equal(new URL(location.href).searchParams.get('start'),choice);
+  assert.ok(labels('Download accepted contract','Baixar contrato aceito'));
+  assert.ok(labels('Print or save PDF receipt','Imprimir ou salvar comprovante em PDF'));
+  await labels('Book with a credit','Agendar com crédito').click();
+  assert.ok(labels('Use one credit','Usar um crédito'));
+  assert.equal(calls.length,0);
+  const f=host.all().find(x=>x.tag==='form' && x.querySelector('[name="slot"]'));
+  const original=globalThis.FormData;
+  globalThis.FormData=class extends Map{constructor(){super([['slot','0']]);}};
+  try {f.onsubmit({preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));}
+  finally {globalThis.FormData=original;}
+  assert.equal(calls.length,1);
+  assert.match(calls[0][0],/check-slot/);
+  assert.equal(calls[0][1].start,choice);
+  assert.equal(host.querySelector('[name="slot"]'),undefined);
+});
+test('student next lesson includes later overview pages without duplicating credits',async t=>{
+  const host=fixture(t);
+  const past=Array.from({length:80},(_,id)=>({...lesson,id,own:true,teaching:false}));
+  const next={...lesson,id:81,own:true,teaching:false,start:'2027-01-03T12:00Z',end:'2027-01-03T13:00Z'};
+  await attachDesk(host,async(_,body)=>({role:'learner',now,packages:[],lessons:body.p_input.page?[next]:past}),false);
+  assert.ok(host.find('Next lesson'));
+  await host.find('View lesson').click();
+  assert.equal(host.all().find(x=>x.dataset.lesson===81).focused,true);
+});
+
+for(const school of ['english','portuguese'])test('verified '+school+' reservation, move and cancellation refresh the learner balance',async t=>{
+  const host=fixture(t,'?view=credits');
+  const pack={purchase:order,teacher:'Tutor',teacherId:'t',balance:1,test:false,quantity:1,reserved:0,school};
+  const programme=school==='english'?'academic-english':'celpe';
+  const times=['2099-01-07T12:00:00Z','2099-01-08T13:00:00Z'];
+  const events=[],actions=[];
+  t.mock.method(globalThis,'fetch',async()=>({ok:true,json:async()=>({calendar_checked:true,slots:times.map(starts_at=>({
+    starts_at,teacher_id:'t',teacher_name:'Tutor',programme_key:programme,school}))})}));
+  const post=async(path,{p_action:a,p_input:v,start})=>{
+    if(a==='overview')return {role:'learner',now,packages:[pack],lessons:[...events]};
+    if(path.endsWith('check-slot'))return {proof:'checked-'+start};
+    actions.push([a,v]);
+    if(a==='redeem') {
+      events.push({...lesson,id:'lesson-id',own:true,teaching:false,pack:true,school,test:false,teacherId:'t',subject:programme});
+      pack.balance--;pack.reserved++;
+    }
+    if(a==='move'||a==='redeem')Object.assign(events[0],{start:v.start,end:new Date(Date.parse(v.start)+3600000).toISOString()});
+    if(a==='cancel'){events[0].status='cancelled';pack.balance++;pack.reserved--;}
+  };
+  const submit=async (name,value)=>{
+    const f=host.all().find(x=>x.tag==='form' && x.querySelector('[name="'+name+'"]'));
+    const original=globalThis.FormData;
+    globalThis.FormData=class extends Map{constructor(){super([[name,value]]);}};
+    try {f.onsubmit({preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));}
+    finally {globalThis.FormData=original;}
+  };
+  await attachDesk(host,post,false);
+  await host.find('Book with a credit').click();
+  await submit('slot','0');
+  assert.equal(host.find('Book with a credit'),undefined);
+  await host.find('Lessons').click();
+  await host.find('Reschedule').click();
+  await submit('slot','0');
+  await submit('reason','Schedule change');
+  assert.deepEqual(actions.map(x=>x[0]),['redeem','move','cancel']);
+  assert.deepEqual(actions.map(x=>x[1].id),[order,'lesson-id','lesson-id']);
+  assert.deepEqual(actions.slice(0,2).map(x=>x[1].proof),times.map(x=>'checked-'+x));
+  await host.find('Credits').click();
+  assert.ok(host.find('Book with a credit'));
+});
+test('five server quotes are comparable without enabling closed checkout',async t=>{
+  const host=fixture(t,'?view=credits');
+  const calls=[];
+  await attachDesk(host,async(path,{p_action:a})=>{
+    if(a==='overview')return {role:'learner',now,packages:[],lessons:[]};
+    if(path.includes('availability'))return {enabled:false};
+    calls.push(a);
+    return {test:true,currency:'USD',teachers:[{teacher:'Tutor',teacherId:'t',school:'english',
+      programmes:['academic-english'],prices:[20,5,1,10,15].map(quantity=>({quantity,total:quantity*2345}))}]};
+  },false);
+  await host.find('View lesson options').click();
+  assert.deepEqual(calls,['catalogue']);
+  assert.equal(host.all().filter(x=>x.textContent==='Quote only').length,5);
+  assert.equal(host.all().filter(x=>x.textContent.endsWith('23.45 per lesson')).length,5);
+  assert.equal(location.redirect,undefined);
+});
