@@ -356,7 +356,7 @@ set local role authenticated;
 set local request.jwt.claim.role='authenticated';
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000072';
 do $$
-declare o uuid:=current_setting('desk.first')::uuid; n jsonb; id uuid; chosen timestamptz;
+declare o uuid:=current_setting('desk.first')::uuid; n jsonb; id uuid; chosen timestamptz; caught boolean:=false;
 begin
  if public.ashtra_school_desk('order_status',jsonb_build_object('id',current_setting('desk.abandoned')))->>'state'
     is distinct from 'expired' then raise exception 'Abandoned order still pending'; end if;
@@ -377,6 +377,16 @@ begin
  if n#>>'{lessons,0,classroomPlatform}' is distinct from 'ashtra_classroom'
    or n#>>'{packages,0,balance}' is distinct from '0'
  then raise exception 'Platform update was not shared or changed credit balance'; end if;
+ set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000071';
+ begin
+   perform public.ashtra_school_desk('set_platform',jsonb_build_object(
+     'id',id,'revision',1,'platform','google_meet'));
+ exception when insufficient_privilege then caught:=true;
+ end;
+ if not caught then raise exception 'Unassigned teacher changed another teacher''s lesson platform'; end if;
+ set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000072';
+ if public.ashtra_school_desk('overview')#>>'{lessons,0,classroomPlatform}' is distinct from 'ashtra_classroom'
+ then raise exception 'Denied cross-role platform update still changed the lesson'; end if;
  begin
    perform public.ashtra_school_desk('set_platform',jsonb_build_object('id',id,'revision',0,'platform','google_meet'));
    raise exception 'Stale platform revision accepted';
