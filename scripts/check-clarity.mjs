@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {onRequestGet} from '../functions/api/clarity-config.js';
+
+const browser = readFileSync('assets/js/site.js', 'utf8');
+const routes = JSON.parse(readFileSync('_routes.json', 'utf8'));
+const absent = await onRequestGet({env: {}});
+assert.deepEqual(await absent.json(), {enabled: false});
+assert.equal(absent.headers.get('cache-control'), 'no-store');
+const configured = await onRequestGet({env: {CLARITY_PROJECT_ID: 'zznotgh3to'}});
+assert.deepEqual(await configured.json(), {enabled: true, projectId: 'zznotgh3to'});
+assert(routes.include.includes('/api/clarity-config'));
+assert.match(browser, /consentv2/);
+assert.match(browser, /analytics_Storage: 'granted'/);
+assert.match(browser, /analytics_Storage: 'denied'/);
+assert.match(browser, /data-page'\) === 'form'/);
+assert.match(browser, /location\.search\.length > 0/);
+assert.doesNotMatch(browser, /\.identify\s*\(/);
+assert.doesNotMatch(browser, /clarity\.ms\/tag\/zznotgh3to/);
+console.log('Clarity configuration, Consent V2, route privacy and anonymous tracking checks passed.');

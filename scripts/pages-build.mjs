@@ -28,6 +28,7 @@ if(process.argv.includes('--self-test')){
   console.log('Public output policy checks passed.');
 } else {
   const paths=execFileSync('git',['ls-files','-z'],{encoding:'utf8',maxBuffer:32000000}).split('\0').filter(publishable);
+  if(existsSync('assets/js/clarity-sdk.js') && !paths.includes('assets/js/clarity-sdk.js')) paths.push('assets/js/clarity-sdk.js');
   for(const p of [...downloads,'index.html','pt-br/index.html','book/index.html','campus/index.html','_headers','_redirects','assets/js/site.js','release.json'])assert(paths.includes(p),p);
   const out=process.env.PAGES_DIST || '.pages-dist', marker=join(out,'.ashtra-output');
   if(existsSync(out)){

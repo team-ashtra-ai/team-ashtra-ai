@@ -6,7 +6,7 @@
 
 Use Node.js 22 or 24. Run `npm run dev` and open [the local website](http://127.0.0.1:8081/). No installation, Python environment or page generation is needed. The preview serves local files. Cloudflare applies the production headers and redirects.
 
-Run `npm test` before publishing. Cloudflare Pages should run `npm run build:pages` on `main` and serve only `.pages-dist`. Verify [the release](https://ash-tra.com/release.json), both homepages, a school page and the shared navigation after each push. To roll back, revert the release commit and verify the resulting deployment.
+Run `npm test` before publishing. Cloudflare Pages publishes the repository root from `main`. Set `CLARITY_PROJECT_ID` in the Cloudflare Pages production environment before enabling optional analytics; `/api/clarity-config` exposes only that public identifier to opted-in public pages. The Pages Functions route must remain included in `_routes.json`. See [Clarity configuration and privacy](docs/INTEGRATIONS.md#microsoft-clarity) for consent, exclusions and event rules. Verify [the release](https://ash-tra.com/release.json), both homepages, a school page and the shared navigation after each push. To roll back, revert the release commit and verify the resulting deployment.
 
 ## Where to edit
 

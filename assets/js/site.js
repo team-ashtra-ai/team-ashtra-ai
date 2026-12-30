@@ -13,22 +13,62 @@
   const clarityToggle = document.querySelector('[data-clarity-consent]');
   const clarityStatus = document.querySelector('[data-clarity-status]');
   let clarityEnabled = false;
-  function loadClarity() {
-    if (typeof window.clarity === 'function' || document.querySelector('script[data-clarity]')) return;
-    window.clarity = window.clarity || function (...args) {
-      (window.clarity.q = window.clarity.q || []).push(args);
-    };
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = 'https://www.clarity.ms/tag/zznotgh3to';
-    script.dataset.clarity = '';
-    script.addEventListener('error', () => {
-      console.error('Microsoft Clarity failed to load.');
-      if (clarityStatus) clarityStatus.textContent = portuguese
-        ? 'Não foi possível carregar o Microsoft Clarity.'
-        : 'Microsoft Clarity could not be loaded.';
-    });
-    document.head.append(script);
+  const clarityPath = location.pathname.replace(/\/$/, '') || '/';
+  const clarityExcluded = !isPublic || campus || root.hasAttribute('data-school-admin') ||
+    root.getAttribute('data-page') === 'form' || location.search.length > 0 ||
+    /^\/(?:campus|portal|school-admin|application|booking|checkout|payment|email|submission|newsletter\/unsubscribe|students|report|complaints|legal\/cookie-preferences)(?:\/|$)/i.test(clarityPath) ||
+    [...document.forms].some((form) => !form.querySelector('input[type="search"]'));
+  let clarityReady = false;
+  async function loadClarity() {
+    if (clarityReady || clarityExcluded || document.getElementById('clarity-script')) return;
+    try {
+      const response = await fetch('/api/clarity-config', {credentials: 'same-origin', cache: 'no-store'});
+      if (!response.ok) throw new Error('Clarity configuration request failed.');
+      const config = await response.json();
+      if (!config.enabled || !/^[a-z0-9]{8,32}$/i.test(config.projectId || '')) return;
+      const sdk = document.createElement('script');
+      sdk.src = '/assets/js/clarity-sdk.js';
+      sdk.async = true;
+      sdk.addEventListener('load', () => {
+        const Clarity = window.AshtraClaritySDK;
+        if (!Clarity) return;
+        window.clarity = window.clarity || function (...args) {
+          (window.clarity.q = window.clarity.q || []).push(args);
+        };
+        Clarity.consentV2({ad_Storage: 'denied', analytics_Storage: 'granted'});
+        Clarity.init(config.projectId);
+        // No account, session or visitor identifiers are ever sent.
+        Clarity.setTag('language', portuguese ? 'pt-BR' : 'en');
+        Clarity.setTag('school', root.dataset.school || 'parent');
+        Clarity.setTag('route', clarityPath);
+        Clarity.event('public_page_view');
+        clarityReady = true;
+      }, {once: true});
+      sdk.addEventListener('error', () => {
+        console.error('Microsoft Clarity SDK failed to load.');
+      }, {once: true});
+      document.head.append(sdk);
+    } catch (error) {
+      console.error('Could not initialize Microsoft Clarity.', error);
+    }
+  }
+  function withdrawClarityConsent() {
+    try {
+      if (typeof window.clarity === 'function') {
+        window.clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'denied'});
+      } else {
+        // The preferences route is excluded from Clarity, so do not load the
+        // recorder just to report withdrawal. Remove its first-party cookies.
+        for (const name of ['_clck', '_clsk']) {
+          document.cookie = name + '=; Max-Age=0; Path=/; SameSite=Lax; Secure';
+          document.cookie = name + '=; Max-Age=0; Path=/; Domain=.ash-tra.com; SameSite=Lax; Secure';
+        }
+      }
+    } catch (error) {
+      console.error('Could not update Microsoft Clarity consent.', error);
+    } finally {
+      location.reload();
+    }
   }
   if (isPublic && !campus) {
     try {
@@ -40,7 +80,7 @@
         : 'Your browser did not allow this preference to be read. Analytics remains disabled.';
     }
     if (clarityToggle) clarityToggle.checked = clarityEnabled;
-    if (clarityEnabled) loadClarity();
+    if (clarityEnabled && !clarityExcluded) loadClarity();
     document.querySelector('[data-save-clarity]')?.addEventListener('click', () => {
       const next = clarityToggle?.checked === true;
       const wasEnabled = clarityEnabled;
@@ -60,12 +100,28 @@
           : 'Preference saved. Microsoft Clarity is enabled.';
         loadClarity();
       } else {
+        // Consent V2 removes an active session's cookies; excluded routes clear locally.
         if (clarityStatus) clarityStatus.textContent = portuguese
           ? 'Preferência salva. O Microsoft Clarity está desativado.'
           : 'Preference saved. Microsoft Clarity is disabled.';
-        if (wasEnabled) location.reload();
+        if (wasEnabled) withdrawClarityConsent();
       }
     });
+
+    // Record only fixed, non-identifying event names. Clarity already captures
+    // navigation interactions; this allowlist measures conversion intent only.
+    document.addEventListener('click', (event) => {
+      if (clarityExcluded || !clarityEnabled || !clarityReady || !(event.target instanceof Element)) return;
+      const link = event.target.closest('a[href]');
+      if (!link) return;
+      const path = new URL(link.href, location.href).pathname.replace(/\/$/, '') || '/';
+      const conversions = new Map([
+        ['/book', 'conversion_booking_start'], ['/request-quote', 'conversion_quote_start'],
+        ['/request-information', 'conversion_information_start'], ['/contact', 'conversion_contact_start'],
+      ]);
+      const eventName = conversions.get(path);
+      if (eventName) window.clarity('event', eventName);
+    }, {capture: true});
   }
   // Shared, progressive validation for standalone and dynamically rendered forms.
   // The multi-step public intake has richer step-specific feedback below.
