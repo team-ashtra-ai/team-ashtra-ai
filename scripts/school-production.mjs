@@ -60,8 +60,12 @@ for (const [from, to] of [['/pt-br/campus/', '/campus/?lang=pt'], ['/portal/logi
 const pages = [
   ['/portal/register/', 'data-entry="register"', api + '/auth/v1/'],
   ['/portal/reset-password/', 'data-entry="reset"', api + '/auth/v1/'],
-  ...['/portal/progress/','/portal/settings/','/portal/payments/','/payment/success/'].map(path=>
-    [path, 'id="school-workspace"', api + '/rest/v1/rpc/ashtra_school_desk']),
+  ...['/learner/','/learner/lessons/','/learner/booking/','/learner/payments/','/learner/progress/',
+    '/teacher/','/teacher/lessons/','/teacher/calendar/','/teacher/classroom/']
+    .map(path=>[path,'data-campus',api+'/rest/v1/rpc/ashtra_school_desk']),
+  ...['/admin/','/admin/lessons/','/admin/learners/','/admin/teachers/','/admin/finance/','/admin/launch/']
+    .map(path=>[path,'data-school-admin',api+'/rest/v1/rpc/ashtra_school_desk']),
+  ['/payment/success/', 'id="school-workspace"', api + '/rest/v1/rpc/ashtra_school_desk'],
   ['/campus/', 'id="login"', calendar],
   ['/campus/room/', 'data-lesson-room', api + '/rest/v1/rpc/ashtra_lesson_room'],
 ];
@@ -76,7 +80,11 @@ for (const prefix of ['/', '/pt-br/']) {
     [prefix + 'availability/', 'data-lesson-results', calendar],
     [prefix + 'english/contact/', 'id="study-request"', api + '/functions/v1/intake'],
     [prefix + 'portuguese/contact/', 'id="study-request"', api + '/functions/v1/intake'],
-    [prefix + 'school-admin/', 'id="calendar-connect"', calendar],
+    ...['learner','teacher'].map(role=>[prefix+role+'/', 'data-campus', api+'/rest/v1/rpc/ashtra_school_desk']),
+    [prefix+'admin/', 'data-school-admin', api+'/rest/v1/rpc/ashtra_school_desk'],
+    ...['learner/lessons','learner/classroom','teacher/lessons','teacher/calendar']
+      .map(route=>[prefix+route+'/', 'data-campus', api+'/rest/v1/rpc/ashtra_school_desk']),
+    ...['admin/lessons','admin/launch'].map(route=>[prefix+route+'/', 'data-school-admin', api+'/rest/v1/rpc/ashtra_school_desk']),
   );
 }
 for (const [path, marker, endpoint] of pages) {
@@ -87,12 +95,12 @@ for (const [path, marker, endpoint] of pages) {
     const policy = result.headers.get('content-security-policy') || '';
     const connect = policy.match(/\bconnect-src\s+([^;]+)/)?.[1].split(/\s+/) || [];
     requireCheck(connect.includes(endpoint), 'required connection is missing from browser policy');
-    if (html.includes('data-campus') || path.endsWith('/school-admin/') || path==='/campus/room/') {
+    if (html.includes('data-campus') || html.includes('data-school-admin') || path==='/campus/room/') {
       for (const file of ['assets/js/site.js','assets/css/site.css'])
         requireCheck(html.includes('/'+file+privateKey+'"'), 'private page asset version mismatch');
     }
-    if (path.endsWith('/school-admin/')) {
-      const campus = path.startsWith('/pt-br/') ? '/campus/?lang=pt' : '/campus/';
+    if (html.includes('data-school-admin')) {
+      const campus = '/campus/';
       requireCheck(html.includes('class="school-admin-campus" href="'+campus+'"') &&
         connect.includes(api+'/rest/v1/rpc/ashtra_link_invited_teacher'), 'teacher access controls missing');
       requireCheck(connect.includes(api+'/rest/v1/rpc/ashtra_notice_settings') &&
@@ -135,7 +143,7 @@ check('Purchase checks require administration', async () => {
     body:JSON.stringify({p_order:null,p_refresh:false}),signal:AbortSignal.timeout(12000),
   });
   requireCheck([401,403].includes(response.status),'anonymous purchase check not denied');
-  for (const path of ['/school-admin/','/pt-br/school-admin/']) {
+  for (const path of ['/admin/','/pt-br/admin/']) {
     const policy=(await probe(site + path)).headers.get('content-security-policy') || '';
     requireCheck(policy.includes(api+'/rest/v1/rpc/ashtra_purchase_check'),'blocked check in '+path);
   }
@@ -217,7 +225,7 @@ check('Room activity and relay RPC access', async () => {
   requireCheck([401,403].includes(activity.status),'anonymous room activity was not denied');
   const relay = await call('ashtra_room_relay',{p_ticket:'invalid'});
   requireCheck(relay.ok && Object.keys(await relay.json()).length === 0,'invalid relay ticket was not rejected');
-  for (const path of ['/campus/','/school-admin/','/pt-br/school-admin/']) {
+  for (const path of ['/campus/','/admin/','/pt-br/admin/']) {
     const policy=(await probe(site+path)).headers.get('content-security-policy') || '';
     requireCheck(policy.includes(api+'/rest/v1/rpc/ashtra_room_activity'),'room activity blocked in '+path);
   }
