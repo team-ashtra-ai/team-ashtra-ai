@@ -12939,6 +12939,8 @@ html[data-school-admin] #main {
   & .hq-metrics strong {font:600 2.15rem/1 var(--ws-serif);font-variant-numeric:tabular-nums}
   & .sd-workspace .hq-metrics button.sd-secondary:hover {background:var(--ws-forest);color:white;filter:none}
   & .hq-groups .sd-card {grid-template-rows:auto 1fr auto}
+  & .hq-groups .sd-card.hq-review {grid-template-rows:auto auto 1fr auto;min-width:0;overflow-wrap:anywhere;border-top:3px solid var(--ws-gold)}
+  & .hq-review strong {color:var(--ws-green);font-variant-numeric:tabular-nums}
   & .hq-groups .sd-row {align-items:stretch}
   & .hq-groups a {display:inline-flex;align-items:center;min-height:44px}
   & .hq-schedule>.sd-stack {background:var(--ws-paper);padding:1rem;border-radius:var(--ws-corner)}

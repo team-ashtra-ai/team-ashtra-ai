@@ -435,7 +435,7 @@ route,language,data_layout,composition_status,responsive_status
 /pt-br/reviews/,pt-BR,directory,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/schedules/,pt-BR,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/school/,pt-BR,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/pt-br/school-admin/,pt-BR,school-admin,Both schools overview with teacher directory and operational shortcuts,Release 72. Authenticated browser review pending.
+/pt-br/school-admin/,pt-BR,school-admin,Both schools overview with launch evidence and provider checks,Release 73. Authenticated browser review pending.
 /pt-br/school/curriculum/,pt-BR,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/school/environment/,pt-BR,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/school/international/,pt-BR,horizon,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -478,7 +478,7 @@ route,language,data_layout,composition_status,responsive_status
 /reviews/,en,directory,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /schedules/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /school/,en,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/school-admin/,en,school-admin,Both schools overview with teacher directory and operational shortcuts,Release 72. Authenticated browser review pending.
+/school-admin/,en,school-admin,Both schools overview with launch evidence and provider checks,Release 73. Authenticated browser review pending.
 /school/curriculum/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /school/environment/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /school/international/,en,horizon,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"

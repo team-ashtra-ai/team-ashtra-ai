@@ -99,3 +99,9 @@ test('Compressed private source stays within the Release 72 regression budget',(
   for(const [file,kib] of [['css/site.css',76],['js/site.js',60],['js/school-desk.mjs',52]])
     assert.ok(gzipSync(read('assets/'+file)).length<=1024*kib,file);
 });
+
+test('Launch review is only available to an admin in HQ',()=>{
+  for(const role of ['admin','learner','staff',undefined])for(const hq of [true,false]){
+    assert.equal(workspaceViews(role,hq,false).includes('launch'),hq && role==='admin');
+  }
+});

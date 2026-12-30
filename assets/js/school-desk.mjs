@@ -161,7 +161,7 @@ export function verifiedReturn(order, id) {
 // order, lesson ID or personal data in navigation state.
 export function workspaceViews(role, hq, office) {
   if (hq && role!=='admin') return [];
-  if (hq) return ['overview','lessons','hours','staff','contacts','packages','operations','insights','email','security'];
+  if (hq) return ['overview','launch','lessons','hours','staff','contacts','packages','operations','insights','email','security'];
   const views = role === 'staff' ? ['lessons','hours','progress','settings']
     : ['lessons','packages','progress','profile','settings'];
   if (role==='learner') views.splice(1,0,'schedule');
@@ -1226,6 +1226,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       go('contacts',t('Contact history','Histórico de contatos')));
     group(t('Launch controls','Controles de lançamento'),
       t('Check provider settings and review sales before making changes.','Confira os serviços e as vendas antes de fazer alterações.'),
+      go('launch',t('Review launch evidence','Conferir evidências do lançamento')),
       go('insights',t('Provider diagnostics','Diagnóstico dos serviços'),'providers'),go('operations',t('Sales and activity','Vendas e atividades'),'sales'));
     content.append(metrics);
     if(Object.values(counts).includes(null))content.append(paragraph(t('A dash means the count was unavailable.','Um traço indica uma contagem indisponível.')));
@@ -1802,23 +1803,22 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     heading.dataset.topic=key;
     return heading;
   }
-  async function insights() {
-    const query = (action, input = {}) =>
-      post('/rest/v1/rpc/ashtra_school_metrics', { p_action: action, p_input: input });
-    const metrics = await query('summary');
-    if (!available()) return;
-    const segments = [
-      ['all', t('All confirmed', 'Todas as confirmações')],
-      ['english', t('English', 'Inglês')],
-      ['portuguese', t('Portuguese', 'Português')],
-      ['ielts', 'IELTS'],
-      ['celpe', 'Celpe-Bras'],
-    ];
-    const results = node('p');
-    results.setAttribute('role', 'status');
+  function providerChecks() {
     const health = stack();
+    const notice=paragraph('');
+    notice.setAttribute('role','status');
     const diagnostics = btn(t('Check provider settings', 'Conferir configurações'), async () => {
-      const config = await post('/functions/v1/campus-access', { action: 'health' });
+      health.replaceChildren();
+      notice.textContent=t('Checking settings…','Conferindo configurações…');
+      let config;
+      try {
+        config=await post('/functions/v1/campus-access', { action: 'health' });
+        if (!config || typeof config!=='object' || Array.isArray(config)) throw Error();
+      } catch {
+        notice.textContent=t('Settings unavailable. Try the check again.','Configurações indisponíveis. Tente novamente.');
+        return;
+      }
+      notice.textContent=t('Settings checked at ','Configurações conferidas em ')+date(Date.now())+' · '+zone;
       const services = {
         turnstile: 'Turnstile',
         testCheckout: t('Test checkout enabled', 'Checkout de teste ativado'),
@@ -1846,6 +1846,71 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           'Esta consulta não confirma a entrega do webhook assinado, a liquidação nem o repasse.')),
       );
     });
+    return stack(diagnostics,notice,health);
+  }
+  function launchReview() {
+    const counts=schoolSummary(data);
+    const checks=node('div',null,'hq-groups');
+    const link=(view,label)=>btn(label,()=>changeSection(view),true);
+    function review(title,summary,copy,action) {
+      const card=stack(node('h4',title),node('strong',summary),paragraph(copy),action);
+      card.classList.add('sd-card','hq-review');
+      checks.append(card);
+    }
+    const teachers=Array.isArray(data.teachers)?data.teachers.filter(x=>x.assigned===true):[];
+    const confirmed=teachers.filter(x=>Number.isFinite(Date.parse(x.coverage?.confirmedAt))).length;
+    const unknown=t('Unavailable','Indisponível');
+    review(t('Teaching hours','Horários de aula'),
+      teachers.length?confirmed+' / '+teachers.length+t(' linked teachers confirmed',' docentes vinculados confirmaram'):
+        Array.isArray(data.teachers)?t('No linked teachers','Nenhum docente vinculado'):unknown,
+      t('Check both schools. Each teacher confirms their own timetable.',
+        'Confira as duas escolas. Cada docente confirma os próprios horários.'),
+      link('staff',t('Review teacher access','Conferir acesso docente')));
+    review(t('Calendar and classroom','Agenda e sala de aula'),
+      t('Calendar reviews listed · ','Revisões da agenda · ')+(counts.review??unknown),
+      t('Check calendar sync. Join the same lesson as teacher and learner on separate devices and verify audio, video and shared writing.',
+        'Confira a sincronização. Entre na mesma aula como docente e aluno em dispositivos diferentes e teste áudio, vídeo e escrita compartilhada.'),
+      link('lessons',t('Find a lesson','Localizar uma aula')));
+    review(t('Account and inbox','Conta e caixa de entrada'),t('Inbox check required','Verificação na caixa de entrada'),
+      t('Complete password recovery with a controlled account. Confirm the invitation and reminder arrived in the intended inbox.',
+        'Recupere a senha de uma conta de teste. Confira se o convite e o lembrete chegaram ao destinatário correto.'),
+      link('email',t('Review email history','Ver histórico de e-mails')));
+    review(t('Package sales','Venda de pacotes'),
+      t('Live offers enabled · ','Ofertas ativas em produção · ')+(counts.offers??unknown),
+      t('Open checkouts · ','Pagamentos em aberto · ')+(counts.pending??unknown)+
+      t('. Check outstanding sessions even when offers are paused.','. Confira as sessões pendentes mesmo com as ofertas pausadas.'),
+      link('operations',t('Review sales and calendar jobs','Ver vendas e tarefas da agenda')));
+    review(t('Payment and credits','Pagamento e créditos'),t('Order evidence required','Comprovação do pedido'),
+      t('For an authorised order, match the signed webhook to the payment, one credit allocation and the receipt.',
+        'Para um pedido autorizado, confira o webhook assinado, o pagamento, a atribuição única dos créditos e o recibo.'),
+      link('packages',t('Check an order','Conferir um pedido')));
+    review(t('Settlement','Liquidação'),t('Bank evidence required','Comprovação bancária'),
+      t('Match gross payment, fees and refunds to the payout and bank deposit. Keep the fiscal document separate from the receipt.',
+        'Concilie o pagamento bruto, as taxas e os reembolsos com o repasse e o depósito bancário. Separe o documento fiscal do recibo.'),
+      link('insights',t('Open financial reports','Abrir relatórios financeiros')));
+    content.append(
+      paragraph(t('This review cannot approve launch or enable sales. A zero count does not verify a workflow.',
+        'Esta revisão não aprova o lançamento nem ativa vendas. Uma contagem zerada não comprova o funcionamento.')),
+      topic('evidence',t('Evidence for both schools','Evidências das duas escolas')),checks,
+      topic('external',t('Independent checks','Verificações independentes')),
+      paragraph(t('Confirm the approved service address, privacy and accounting reviews, and a successful restore in an isolated environment. Keep evidence in authorised records.',
+        'Confirme o endereço de prestação de serviços aprovado, as revisões de privacidade e contabilidade e a restauração em ambiente isolado. Guarde as evidências em registros autorizados.')),
+      topic('providers',t('Provider settings','Configurações dos serviços')),providerChecks());
+  }
+  async function insights() {
+    const query = (action, input = {}) =>
+      post('/rest/v1/rpc/ashtra_school_metrics', { p_action: action, p_input: input });
+    const metrics = await query('summary');
+    if (!available()) return;
+    const segments = [
+      ['all', t('All confirmed', 'Todas as confirmações')],
+      ['english', t('English', 'Inglês')],
+      ['portuguese', t('Portuguese', 'Português')],
+      ['ielts', 'IELTS'],
+      ['celpe', 'Celpe-Bras'],
+    ];
+    const results = node('p');
+    results.setAttribute('role', 'status');
     const delivery = stack();
     const deliveryLabels = {
       welcome: t('Welcome after profile setup','Boas-vindas após o cadastro'),
@@ -2015,8 +2080,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           'Confira os dados configurados. Faça um teste para verificar a conexão.',
         ),
       ),
-      diagnostics,
-      health,
+      providerChecks(),
     );
   }
   function operations() {
@@ -2335,7 +2399,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (!available()) return;
     const render=++revision;
     const names = {
-      overview:t('Overview','Visão geral'),security:t('Account security','Segurança da conta'),
+      overview:t('Overview','Visão geral'),launch:t('Launch review','Revisão de lançamento'),security:t('Account security','Segurança da conta'),
       schedule: t('Calendar','Agenda'),
       lessons: t('Lessons', 'Aulas'),
       hours: t('My hours', 'Meus horários'),
@@ -2381,6 +2445,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     head.querySelector('button').hidden = view === 'office';
     if (view === 'office') return;
     if (view === 'overview')return overview();
+    if (view === 'launch')return launchReview();
     if (view === 'security')return securityPanel(render);
     if (view === 'profile') {
       const panel=await learnerProfile();

@@ -795,3 +795,30 @@ test('HQ clears the previous overview if a refresh returns a non-admin role',asy
   assert.ok(!host.find('Operations'));
   assert.ok(host.find('Administrator access required'));
 });
+
+for(const pt of [false,true])test('Launch review is read-only and clears failed diagnostics · '+(pt?'pt':'en'),async t=>{
+  const host=fixture(t,'?section=launch');
+  const calls=[];
+  await attachDesk(host,async(path,body)=>{
+    calls.push([path,body]);
+    if(path.endsWith('school_desk'))return {role:'admin',now,lessons:[],packages:[],liveEnabled:0,
+      teachers:[{assigned:true,coverage:{confirmedAt:now}},{assigned:true},{assigned:false}]};
+    if(calls.length===2)return {sender:true,liveSwitch:false,liveRead:'true',other:'private value'};
+    throw Error('offline');
+  },pt,true);
+  assert.equal(host.dataset.section,'launch');
+  assert.equal(calls.length,1);
+  assert.ok(host.find(pt?'1 / 2 docentes vinculados confirmaram':'1 / 2 linked teachers confirmed'));
+  assert.ok(host.find(pt?'Ofertas ativas em produção · 0':'Live offers enabled · 0'));
+  assert.ok(host.find(pt?'Revisões da agenda · Indisponível':'Calendar reviews listed · Unavailable'));
+  const check=host.find(pt?'Conferir configurações':'Check provider settings');
+  await check.click();
+  assert.ok(host.find(pt?'Configurado':'Set'));
+  assert.ok(host.find(pt?'Desativada':'Off'));
+  assert.ok(!host.find(pt?'Verificada':'Verified'));
+  assert.ok(!host.find('private value'));
+  await check.click();
+  assert.ok(!host.find(pt?'Configurado':'Set'));
+  assert.ok(host.find(pt?'Configurações indisponíveis. Tente novamente.':'Settings unavailable. Try the check again.'));
+  assert.deepEqual(calls.slice(1),Array(2).fill(['/functions/v1/campus-access',{action:'health'}]));
+});

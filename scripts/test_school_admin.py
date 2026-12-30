@@ -226,6 +226,17 @@ def check_overview(page):
         page.set_viewport_size({"width": width, "height": 960})
         check_no_overflow(page, width)
         capture(page, 'hq', width)
+    page.locator('[data-view="launch"]').press('Enter')
+    page.locator('.hq-review').first.wait_for()
+    assert page.locator('.hq-review').count() == 6
+    assert page.locator('#sd-heading').evaluate('el => el === document.activeElement')
+    assert 'section=launch' in page.url
+    assert 'section=launch' in page.locator('.school-admin-language').get_attribute('href')
+    for width in WIDTHS:
+        page.set_viewport_size({"width": width, "height": 960})
+        capture(page, 'launch', width)
+    page.go_back()
+    page.locator('.hq-metrics').wait_for()
     page.locator('#directory-query').fill('absent-fixture-xyz')
     assert not page.locator('#teacher-list article').count()
     page.locator('#directory-clear').click()
