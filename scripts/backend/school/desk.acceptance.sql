@@ -357,6 +357,7 @@ set local request.jwt.claim.role='authenticated';
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000072';
 do $$
 declare o uuid:=current_setting('desk.first')::uuid; n jsonb; id uuid; chosen timestamptz; caught boolean:=false;
+ finished boolean; job_state text;
 begin
  if public.ashtra_school_desk('order_status',jsonb_build_object('id',current_setting('desk.abandoned')))->>'state'
     is distinct from 'expired' then raise exception 'Abandoned order still pending'; end if;
@@ -395,6 +396,20 @@ begin
    perform public.ashtra_school_desk('set_platform',jsonb_build_object('id',id,'revision',1,'platform','external'));
    raise exception 'Unknown lesson platform accepted';
  exception when invalid_parameter_value then null; end;
+ reset role;
+ set local request.jwt.claim.role='service_role';
+ if (select state from ashtra_school.calendar_jobs where lesson=id) is distinct from 'pending'
+ then raise exception 'Changing the platform did not enqueue the calendar update'; end if;
+ perform public.ashtra_google_calendar_private('event_save',jsonb_build_object(
+   'lesson_id',id,'provider_event_id','t'||replace(id::text,'-',''),'revision',1));
+ finished:=public.ashtra_finish_calendar_job(id,1);
+ select state into job_state from ashtra_school.calendar_jobs where lesson=id;
+ if finished is distinct from true or job_state is distinct from 'synced'
+ then raise exception 'Synchronous participant calendar update left a duplicate job queued (finished %, state %)',finished,job_state; end if;
+ reset role;
+ set local role authenticated;
+ set local request.jwt.claim.role='authenticated';
+ set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000072';
  perform public.ashtra_school_desk('cancel',jsonb_build_object('id',id,'reason','Synthetic refund to balance','revision',1));
  if public.ashtra_school_desk('overview')#>>'{packages,0,balance}' is distinct from '1'
  then raise exception 'Initial credit not restored'; end if;
@@ -413,8 +428,10 @@ begin
  if ticket is null or ashtra_school.issue_calendar_job(target) is not null
     or public.ashtra_claim_calendar_job(digest)->>'revision' is distinct from '2'
  then raise exception 'Missing or duplicate calendar job'; end if;
- if public.ashtra_claim_calendar_job(digest)<>'{}'::jsonb
-    or public.ashtra_finish_calendar_job(target,1)
+ if public.ashtra_claim_calendar_job(digest)<>'{}'::jsonb then
+   raise exception 'Calendar ticket could be replayed'; end if;
+ perform public.ashtra_google_calendar_private('event_delete',jsonb_build_object('lesson_id',target));
+ if public.ashtra_finish_calendar_job(target,1)
     or not public.ashtra_finish_calendar_job(target,2)
  then raise exception 'Calendar replay or stale finish'; end if;
  insert into ashtra_school.google_calendar_events(lesson_id,provider_event_id,synced_revision)

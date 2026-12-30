@@ -293,6 +293,13 @@ Deno.serve(async (request) => {
         (item.own===true||item.teaching===true||desk.role==='admin'));
       if(!lesson)return response({error:'Lesson unavailable'},403,origin);
       const result=await syncLesson({lesson_id:lesson.id,revision:lesson.revision});
+      if(result.synced===true){
+        // Platform changes also enqueue the credit-backed Calendar job. Mark
+        // it finished after this signed-in participant sync to avoid a second
+        // identical Calendar patch and duplicate attendee update email.
+        await rpc('ashtra_finish_calendar_job',
+          {p_lesson:lesson.id,p_revision:lesson.revision});
+      }
       return response({synced:result.synced===true},result.synced===true?200:409,origin);
     }
     if (action === 'connect') {

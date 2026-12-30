@@ -402,7 +402,7 @@ test('participant platform sync is revision-bound, role-scoped and writes only t
   const starts_at=new Date(Date.now()+3600000).toISOString();
   const ends_at=new Date(Date.now()+7200000).toISOString();
   let row={id,revision:2,status:'confirmed',own:false,teaching:true};
-  let eventBody;
+  let eventBody,finishedJob=0;
   const request=await calendarFixture(t,async(url,opts)=>{
     if(url.pathname==='/auth/v1/user')return Response.json({id:'teacher-account',email_confirmed_at:'2026-12-01'});
     if(url.pathname.endsWith('/ashtra_school_desk')){
@@ -417,6 +417,11 @@ test('participant platform sync is revision-bound, role-scoped and writes only t
       if(action==='connection_get')return Response.json({calendar_id:email,access_token:'fixture',refresh_token:'refresh',
         access_expires_at:new Date(Date.now()+3600000).toISOString()});
       if(action==='event_save')return Response.json({saved:input.provider_event_id.startsWith('t')});
+    }
+    if(url.pathname.endsWith('/ashtra_finish_calendar_job')){
+      assert.deepEqual(JSON.parse(opts.body),{p_lesson:id,p_revision:2});
+      finishedJob++;
+      return Response.json(true);
     }
     if(url.hostname==='www.googleapis.com'){
       assert.equal(opts.method,'POST');
@@ -440,4 +445,5 @@ test('participant platform sync is revision-bound, role-scoped and writes only t
   assert.deepEqual(await result.json(),{synced:true});
   assert.match(eventBody.description,/Primary platform \/ Plataforma principal: Google Meet/);
   assert.equal(eventBody.attendees,undefined);
+  assert.equal(finishedJob,1,'the participant sync completes the queued Calendar update');
 });
