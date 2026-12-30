@@ -2,6 +2,7 @@
 import mimetypes
 import os
 from pathlib import Path
+import re
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
@@ -12,7 +13,30 @@ SCHOOLS = ('english/', 'portuguese/')
 CHANGED = (*SCHOOLS, 'report/', 'blog/why-study-live-londrina-brazil/',
            'blog/discover-parana-beyond-usual-itinerary/', 'blog/parana-coffee-culture-language/')
 BILINGUAL = ('', *CHANGED, 'contact/', 'book/', 'availability/', 'pricing/', 'school-admin/')
-PAGES = [prefix + route for prefix in ('', 'pt-br/') for route in BILINGUAL] + ['campus/', 'campus/room/']
+
+
+def photo_chapter_routes():
+    routes = set()
+    for path in ROOT.rglob('index.html'):
+        if any(part.startswith('.') for part in path.relative_to(ROOT).parts):
+            continue
+        source = path.read_text(encoding='utf-8', errors='replace')
+        if not re.search(r'<html\b[^>]*\bdata-public\b', source, re.IGNORECASE):
+            continue
+        if not re.search(r'\bclass=["\'][^"\']*\bchapter\b', source):
+            continue
+        if not re.search(r'\bclass=["\'][^"\']*\bplate\b', source):
+            continue
+        route = path.parent.relative_to(ROOT).as_posix()
+        routes.add('' if route == '.' else route + '/')
+    return tuple(sorted(routes))
+
+
+PHOTO_CHAPTERS = photo_chapter_routes()
+PAGES = list(dict.fromkeys(
+    [prefix + route for prefix in ('', 'pt-br/') for route in BILINGUAL]
+    + list(PHOTO_CHAPTERS) + ['campus/', 'campus/room/']))
+RESPONSIVE = set(CHANGED) | set(PHOTO_CHAPTERS)
 
 
 def local_only(route):
@@ -151,6 +175,52 @@ def school_cover_contrast(page):
     }""")
 
 
+def chapter_photo_contrast(page):
+    return page.evaluate("""() => {
+      const luminance = rgb => {
+        const values = rgb.map(value => value / 255).map(value =>
+          value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const rgb = value => {
+        const channels = value.match(/[\\d.]+/g)?.map(Number);
+        return channels?.length >= 3 ? channels.slice(0,3) : null;
+      };
+      const failures = [];
+      for (const chapter of document.querySelectorAll('main.prospect .chapter:has(.plate)')) {
+        const image = chapter.querySelector('.plate');
+        const imageRect = image.getBoundingClientRect();
+        const chapterBackground = getComputedStyle(chapter).backgroundColor;
+        const backgroundChannels = rgb(chapterBackground);
+        const backgroundAlpha = chapterBackground.match(/rgba\\([^)]*,\\s*([\\d.]+)\\s*\\)/)?.[1];
+        const opacity = Number(getComputedStyle(image).opacity);
+        const brightness = getComputedStyle(image).filter.match(/brightness\\(([\\d.]+)\\)/)?.[1];
+        const imageFactor = opacity * (brightness === undefined ? 1 : Number(brightness));
+        if (!backgroundChannels || (backgroundAlpha && Number(backgroundAlpha) !== 1) || !Number.isFinite(imageFactor)) {
+          failures.push({chapter:chapter.id,reason:'unreadable image contrast envelope'});
+          continue;
+        }
+        // Assume the brightest possible image pixel, then apply its filter and opacity over the card.
+        const photo = backgroundChannels.map(channel => channel * (1-imageFactor) + 255 * imageFactor);
+        const back = luminance(photo);
+        for (const node of chapter.querySelectorAll('h2,h3,p,a,summary,li')) {
+          if (!node.getClientRects().length || node.closest('figcaption') || node.closest('[aria-hidden="true"]')) continue;
+          const rect = node.getBoundingClientRect();
+          if (rect.left >= imageRect.right || rect.right <= imageRect.left || rect.top >= imageRect.bottom || rect.bottom <= imageRect.top) continue;
+          const colour = rgb(getComputedStyle(node).color);
+          if (!colour) {
+            failures.push({chapter:chapter.id,text:node.textContent.trim().slice(0,60),reason:'unreadable foreground'});
+            continue;
+          }
+          const fore = luminance(colour);
+          const ratio = (Math.max(fore,back)+0.05)/(Math.min(fore,back)+0.05);
+          if (ratio < 4.5) failures.push({chapter:chapter.id,text:node.textContent.trim().slice(0,60),ratio});
+        }
+      }
+      return failures;
+    }""")
+
+
 def main():
     axe = os.environ.get('AXE_JS')
     pages = layouts = manual = 0
@@ -164,7 +234,7 @@ def main():
             page.set_viewport_size({'width': width, 'height': 860})
             for route in PAGES:
                 school = route.removeprefix('pt-br/') in SCHOOLS
-                if route.removeprefix('pt-br/') not in CHANGED and width not in (390, 1440):
+                if route.removeprefix('pt-br/') not in RESPONSIVE and width not in (390, 1440):
                     continue
                 response = page.goto('https://ash-tra.com/' + route)
                 assert response.ok and page.locator('main').count(), (width, route)
@@ -183,6 +253,9 @@ def main():
                                 failures.append((route, width, 'school cover caption clearance', cover))
                         elif len(cover['gradientStops']) < 3 or cover['gradientStops'][0]['alpha'] < 0.84 or cover['gradientStops'][1]['alpha'] < 0.84 or (cover['textOverPhoto'] and cover['textExtent'] > cover['gradientStops'][1]['position'] / 100):
                             failures.append((route, width, 'school cover contrast overlay', cover))
+                    chapter_contrast = chapter_photo_contrast(page)
+                    if chapter_contrast:
+                        failures.append((route, width, 'chapter photo text contrast', chapter_contrast))
                     dialog_failure = edbot_dialog_relationship(page)
                     if dialog_failure:
                         failures.append((route, width, 'EdBot dialog relationship', dialog_failure))

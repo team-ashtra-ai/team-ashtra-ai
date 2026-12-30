@@ -3392,7 +3392,7 @@
   }
   .prospect .chapter:has(.plate) .plate {
     opacity: 0.58;
-    filter: saturate(0.82);
+    filter: saturate(0.82) brightness(0.52);
   }
   .prospect .chapter:has(.plate):before {
     background: linear-gradient(128deg, #080d11d6, #080d118a 58%, #080d113d);
@@ -9277,7 +9277,7 @@ html[data-public] main.about-editorial[data-layout="portrait"] .editorial-photo 
   gap: .36rem;
   width: min(13rem, 42%);
   padding: .38rem .48rem;
-  background: rgb(24 25 26 / 58%);
+  background: rgb(24 25 26 / 82%);
   border-left: 1px solid #c9aa70;
   backdrop-filter: blur(8px);
 }
