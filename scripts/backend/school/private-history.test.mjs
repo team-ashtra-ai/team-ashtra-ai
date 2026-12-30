@@ -23,5 +23,9 @@ test('restoration cannot give another role access or override payment readback',
   }
   assert.equal(readSection(sectionURL(start,'office'),teacher),undefined);
   assert.equal(readSection(sectionURL(start,'hours'),teacher),'hours');
+  const staffWithOffice=workspaceViews('staff',false,true);
+  const staffOffice=sectionURL('https://ash-tra.com/teacher/lessons/','office',undefined,'staff');
+  assert.equal(staffOffice.pathname,'/teacher/lessons/');
+  assert.equal(readSection(staffOffice,staffWithOffice),'office');
   assert.equal(workspaceStart(learner,'/campus/','credits',readSection(sectionURL(start,'profile'),learner),true),'packages');
 });

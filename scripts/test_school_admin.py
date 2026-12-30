@@ -230,8 +230,10 @@ def check_overview(page):
     page.locator('.hq-review').first.wait_for()
     assert page.locator('.hq-review').count() == 7
     assert page.locator('#sd-heading').evaluate('el => el === document.activeElement')
-    assert 'section=launch' in page.url
-    assert 'section=launch' in page.locator('.school-admin-language').get_attribute('href')
+    assert page.url.endswith('/admin/launch/')
+    language_href=page.locator('.school-admin-language').get_attribute('href')
+    target = '/admin/launch/' if page.locator('html').get_attribute('lang') == 'pt-BR' else '/pt-br/admin/launch/'
+    assert language_href.endswith(target), language_href
     for width in WIDTHS:
         page.set_viewport_size({"width": width, "height": 960})
         capture(page, 'launch', width)

@@ -13,7 +13,7 @@ export function readSection(url, views) {
   return views.includes(key) ? key : undefined;
 }
 const learnerRoutes=Object.freeze({lessons:'lessons',schedule:'booking',packages:'payments',progress:'progress',materials:'homework',profile:'profile',settings:'profile',security:'profile',office:'lessons'});
-const teacherRoutes=Object.freeze({lessons:'lessons',hours:'availability',progress:'students',materials:'lessons',settings:'profile',security:'profile'});
+const teacherRoutes=Object.freeze({lessons:'lessons',hours:'availability',progress:'students',materials:'lessons',office:'lessons',settings:'profile',security:'profile'});
 const adminRoutes=Object.freeze({overview:'',launch:'launch',lessons:'lessons',hours:'settings',staff:'teachers',contacts:'learners',packages:'finance',operations:'settings',insights:'lessons',email:'settings',security:'settings'});
 export function sectionURL(href, section, office, role, hq=false) {
   const url = new URL(href);
