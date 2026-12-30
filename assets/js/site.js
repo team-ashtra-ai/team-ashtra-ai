@@ -2195,6 +2195,10 @@
     function coursePane() {
       const key=new URL(location.href).searchParams.get('pane');
       if (Object.hasOwn(options(),key) && (key!=='case'||record?.staff)) return key;
+      const portal=location.pathname.match(/^\/portal\/([a-z-]+)\/?$/)?.[1];
+      const destination={courses:'courses',assignments:'tasks',assessments:'assessments',attendance:'attendance',
+        documents:'documents',certificates:'certificates',teachers:'help',messages:'help'}[portal];
+      if(typeof destination==='string')return destination;
       return record?.staff && !['tasks','records','schedule','help'].includes(requestedView) ? 'case' : initialPane();
     }
     function translate() {
@@ -2314,10 +2318,16 @@
           schedule:'Confira suas reservas no horário local, compare os horários dos docentes e gerencie suas aulas. Escolher um horário não garante a reserva.',
           payments:'Confira o saldo e o histórico de pagamentos antes de comprar mais aulas. Compare pacotes por docente e preço por aula.',
           invoices:'Abra o histórico de pagamentos para salvar comprovantes e baixar os contratos disponíveis. A escola emite a nota fiscal separadamente.',
-          progress:'Veja suas aulas concluídas, metas, tarefas e comentários do professor.',
+          courses:'Consulte seus cursos, próximos encontros e atividades em um só lugar.',
+          assignments:'Confira prazos, entregue atividades e consulte suas respostas enviadas.',
+          assessments:'Consulte suas entregas e leia os comentários do docente.',
+          materials:'Busque uma aula por data, docente ou assunto e abra os arquivos compartilhados.',
+          attendance:'Confira sua frequência por curso e os minutos registrados em cada encontro.',
+          certificates:'Confira os certificados emitidos ou solicite uma análise de elegibilidade.',
+          documents:'Consulte os documentos emitidos ou envie uma solicitação à escola.',
+          progress:'Acompanhe aulas concluídas, tarefas, conquistas e comentários.',
           profile:'Atualize seu nível, seus objetivos e o idioma de preferência.',
           settings:'Escolha quais lembretes e avisos deseja receber por e-mail.',
-          materials:'Abra uma aula para consultar os materiais compartilhados pelo professor.',
         };
         if (Object.hasOwn(intros,route)) el('intro').textContent = intros[route];
       }
@@ -2666,7 +2676,12 @@
     const options = () => ({
       case: t('Admissions', 'Admissões'),
       schedule: t('Schedule', 'Agenda'),
+      courses:t('Courses','Cursos'),
       tasks: t('Coursework', 'Atividades'),
+      assessments:t('Assessment and feedback','Avaliações e feedback'),
+      attendance:t('Attendance','Frequência'),
+      certificates:t('Certificates','Certificados'),
+      documents:t('Documents','Documentos'),
       records: t('Records', 'Registros'),
       help: t('Support', 'Suporte'),
     });
@@ -2747,6 +2762,20 @@
         esc(c.minutes / 60) +
         ' h</p>';
       const staff = record.staff && c.status === 'active';
+      if (tab==='courses') {
+        const work=c.tasks||[];
+        const sessions=c.lessons||[];
+        const upcoming=sessions.filter(l=>l.status==='planned' && Date.parse(l.start)>Date.now())
+          .sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))[0];
+        const submitted=work.filter(x=>x.answer).length;
+        h+='<div class="lr-summary"><strong>'+t('Sessions','Encontros')+' · '+sessions.length+'</strong><strong>'+
+          t('Work submitted','Atividades entregues')+' · '+submitted+'/'+work.length+'</strong><strong>'+
+          t('Feedback','Comentários')+' · '+work.filter(x=>x.feedback).length+'</strong></div>';
+        if(upcoming)h+='<p>'+t('Next meeting in Brasília time','Próximo encontro no horário de Brasília')+' · '+dt(upcoming.start)+' · '+esc(upcoming.title)+'</p>';
+        if(work.length)h+='<progress aria-label="'+t('Submitted work','Atividades entregues')+'" value="'+submitted+'" max="'+work.length+'"></progress>';
+        h+='<div class="lr-links">'+['schedule','tasks','attendance','documents'].map(key=>
+          '<button type="button" data-academic="'+key+'">'+options()[key]+'</button>').join('')+'</div>';
+      }
       if (tab === 'schedule') {
         if (staff)
           h += detail(
@@ -2786,9 +2815,13 @@
                   );
         }
       }
-      if (tab === 'tasks') {
-        if (!c.tasks?.length) h += '<p>' + t('No assignments yet.', 'Nenhuma atividade até agora.') + '</p>';
-        if (staff)
+      if (tab === 'tasks' || tab==='assessments') {
+        const assessments=tab==='assessments';
+        const tasks=(c.tasks||[]).filter(x=>!assessments || x.answer || x.feedback)
+          .sort((a,b)=>Number(Boolean(a.answer))-Number(Boolean(b.answer)) || String(a.due||'9999').localeCompare(String(b.due||'9999')));
+        if(assessments && !tasks.length) h+='<p>'+t('Submitted work and feedback will appear here.','As entregas e os comentários aparecerão aqui.')+'</p>';
+        if (!assessments && !c.tasks?.length) h += '<p>' + t('No assignments yet.', 'Nenhuma atividade até agora.') + '</p>';
+        if (staff && !assessments)
           h += detail(
             t('New assignment', 'Nova atividade'),
             form(
@@ -2798,9 +2831,13 @@
               t('Assign', 'Atribuir'),
             ),
           );
-        for (const x of c.tasks || []) {
-          h += '<h3>' + esc(x.due) + '</h3><p>' + esc(x.prompt) + '</p><p>' + esc(x.answer) + '</p>';
-          if (!x.answer && !record.staff && c.status === 'active')
+        for (const x of tasks) {
+          const state=x.feedback?t('Reviewed','Avaliada'):x.answer?t('Awaiting review','Aguardando avaliação'):t('To submit','Para entregar');
+          const due=/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?
+            new Date(x.due+'T12:00Z').toLocaleDateString(pt?'pt-BR':'en-GB',{dateStyle:'medium',timeZone:'UTC'}):'';
+          h+='<section class="lr-work"><h4>'+state+(due?' · '+t('Due','Prazo')+' '+esc(due):'')+'</h4><p>'+esc(x.prompt)+'</p>';
+          if(x.answer)h+='<details'+(assessments?' open':'')+'><summary>'+t('Submitted work','Resposta enviada')+'</summary><p>'+esc(x.answer)+'</p></details>';
+          if (!assessments && !x.answer && !record.staff && c.status === 'active')
             h += form(
               'submit',
               x.id,
@@ -2815,13 +2852,14 @@
               t('Share feedback', 'Compartilhar'),
             );
           if (x.feedback)
-            h += '<p><strong>' + t('Feedback', 'Comentários') + '</strong> · ' + esc(x.feedback) + '</p>';
+            h += '<p class="lr-feedback"><strong>' + t('Feedback', 'Comentários') + '</strong> · ' + esc(x.feedback) + '</p>';
+          h+='</section>';
         }
       }
-      if (tab === 'records') {
+      if (tab === 'records' || tab==='attendance') {
         const attended = (c.lessons || []).filter((x) => x.attended != null);
         const duration = attended.reduce((n, l) => n + (Date.parse(l.end) - Date.parse(l.start)) / 60000, 0);
-        const total = attended.reduce((n, l) => n + l.attended, 0);
+        const total = attended.reduce((n, l) => n + Number(l.attended), 0);
         if (duration > 0)
           h +=
             '<p>' +
@@ -2855,29 +2893,36 @@
           '<p>' +
           t('Minutes attended', 'Minutos de presença') +
           ' · ' +
-          attended.reduce((n, x) => n + x.attended, 0) +
+          esc(total) +
           '</p>';
         for (const l of attended)
           h += '<p>' + dt(l.start) + ' · ' + esc(l.title) + ' · ' + esc(l.attended) + ' min</p>';
+      }
+      if (['records','documents','certificates'].includes(tab)) {
+        const kinds=[
+          ['contract', t('Contract', 'Contrato')],
+          ['syllabus', t('Syllabus', 'Ementa')],
+          ['attendance_statement', t('Attendance statement', 'Declaração de frequência')],
+          ['transcript', t('Transcript', 'Histórico')],
+          ['certificate', t('Certificate', 'Certificado')],
+        ];
+        const docs=(c.documents||[]).filter(d=>(tab==='records'||(d.kind==='certificate')===(tab==='certificates')) &&
+          (record.staff || d.status==='issued'));
+        if (!docs.length && tab!=='records')h+='<p>'+(tab==='certificates'?
+          t('No certificate available yet.','Nenhum certificado disponível ainda.'):t('No documents available yet.','Nenhum documento disponível ainda.'))+'</p>';
         if (staff)
           h += detail(
             t('Prepare document', 'Preparar documento'),
             form(
               'document',
               c.id,
-              choice('kind', t('Document', 'Documento'), [
-                ['contract', t('Contract', 'Contrato')],
-                ['syllabus', t('Syllabus', 'Ementa')],
-                ['attendance_statement', t('Attendance', 'Frequência')],
-                ['transcript', t('Transcript', 'Histórico')],
-                ['certificate', t('Certificate', 'Certificado')],
-              ]),
+              choice('kind',t('Document','Documento'),kinds.filter(([key])=>tab==='records'||(key==='certificate')===(tab==='certificates'))),
               t('Create draft record', 'Criar registro de rascunho'),
             ),
           );
-        for (const d of c.documents || [])
+        for (const d of docs)
           h +=
-            '<p>' + esc(d.kind) + ' · ' + status(d.status) + (d.issued ? ' · ' + dt(d.issued) : '') + '</p>';
+            '<p class="lr-document">' + esc(kinds.find(([key])=>key===d.kind)?.[1]||d.kind) + ' · ' + status(d.status) + (d.issued ? ' · ' + dt(d.issued) : '') + '</p>';
       }
       return h + '</article>';
     }
@@ -3169,13 +3214,21 @@
             t('Print / save PDF summary', 'Imprimir / salvar resumo em PDF') +
             '</button><section id="billing"></section>';
       }
+      el('view').dataset.academic=tab;
       el('view').innerHTML = h;
+      for(const shortcut of el('view').querySelectorAll('[data-academic]')) {
+        shortcut.onclick=()=>nav.querySelector('[data-pane="'+shortcut.dataset.academic+'"]')?.click();
+      }
       el('view').tabIndex = -1;
       if (el('billing')) billing(el('billing'), caseId);
       if (el('calendar-download')) el('calendar-download').onclick = () => calendarDownload(upcoming);
       if (el('print')) el('print').onclick = () => window.print();
-      if (tab==='help'||tab==='tasks'||tab==='records'||tab==='schedule') {
+      if (['help','tasks','records','schedule','certificates','documents','assessments','attendance'].includes(tab)) {
         const links={
+          certificates:[['request-certificate','Request certificate','Solicitar certificado']],
+          documents:[['request-documents','Request documents','Solicitar documentos'],['proof-of-enrolment','Proof of enrolment','Comprovante de matrícula']],
+          attendance:[['request-documents','Request attendance statement','Solicitar declaração de frequência']],
+          assessments:[['academic-feedback','Academic feedback','Feedback acadêmico']],
           help:[['support','Support','Suporte'],['technical-support','Technical support','Suporte técnico'],['academic-support','Academic support','Suporte acadêmico']],
           tasks:[['library','Library','Biblioteca'],['academic-feedback','Academic feedback','Feedback acadêmico']],
           records:[['request-documents','Request documents','Solicitar documentos'],['request-certificate','Request certificate','Solicitar certificado'],['proof-of-enrolment','Proof of enrolment','Comprovante de matrícula'],['proof-of-payment','Proof of payment','Comprovante de pagamento']],

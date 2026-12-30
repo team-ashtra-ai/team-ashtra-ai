@@ -1,4 +1,4 @@
-import {planner,balances,conflicts,priceOptions} from './student-planner.mjs';
+import {dayKey,planner,balances,conflicts,priceOptions} from './student-planner.mjs';
 import {navigation, readSection, sectionURL} from './private-navigation.mjs';
 // UI for authenticated school operations. No token or learner data in local storage.
 // The existing sign-in handlers provide a session-bound request function.
@@ -163,6 +163,7 @@ export function workspaceViews(role, hq, office) {
   const views = role === 'staff' ? ['lessons','hours','progress','settings']
     : ['lessons','packages','progress','profile','settings'];
   if (role==='learner') views.splice(1,0,'schedule');
+  if (['staff','learner'].includes(role)) views.splice(views.indexOf('progress'),0,'materials');
   if (office) views.push('office');
   return views;
 }
@@ -175,7 +176,7 @@ export function workspaceStart(views, path, requested, previous, payment) {
   if (/^\/(application|submission|enrolment)\/confirmation\/?$/.test(path) && views.includes('office')) return 'office';
   const portal = /^\/portal\/([a-z-]+)\/?$/.exec(path)?.[1];
   const page = {
-    progress:'progress', payments:'packages', invoices:'packages', profile:'profile', settings:'settings',
+    materials:'materials', progress:'progress', payments:'packages', invoices:'packages', profile:'profile', settings:'settings',
     courses:'office', schedule:views.includes('schedule')?'schedule':'office', records:'office', attendance:'office', certificates:'office',
     documents:'office', messages:'office', teachers:'office', assessments:'office', assignments:'office',
   }[portal];
@@ -873,6 +874,36 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     }
     return section;
   }
+  function library() {
+    const list=node('div',null,'sd-grid');
+    const records=data.lessons.filter(l=>(l.own||l.teaching) && l.status==='confirmed')
+      .sort((a,b)=>Date.parse(b.start)-Date.parse(a.start));
+    const search=line(t('Find a lesson, teacher or learner','Buscar aula, docente ou aluno'),'search','search');
+    const input=search.querySelector('input');
+    input.required=false;
+    const count=paragraph('');
+    count.setAttribute('role','status');
+    if(!fileRequest){content.append(paragraph(t('File access unavailable.','Acesso aos arquivos indisponível.')));return;}
+    const entries=records.map(l=>{
+      const subject=programmeLabel(l.subject,locale);
+      const name=l.teaching?l.name:l.teacher;
+      const section=materials(l);
+      section.open=true;
+      const card=add(node('article',null,'sd-card'),node('h3',subject),paragraph(name+' · '+date(l.start)),section);
+      return {card,text:[subject,name,date(l.start)].join(' ').toLocaleLowerCase(locale)};
+    });
+    function filter() {
+      const term=input.value.trim().toLocaleLowerCase(locale);
+      const matches=entries.filter(x=>x.text.includes(term));
+      count.textContent=matches.length?t('Lessons · ','Aulas · ')+matches.length:
+        term?t('No matching lessons.','Nenhuma aula encontrada.'):t('Materials appear here after a lesson is confirmed.','Os materiais aparecem aqui após a confirmação da aula.');
+      list.replaceChildren(...matches.map(x=>x.card));
+    }
+    input.oninput=filter;
+    filter();
+    content.append(search,count,list);
+    if(data.role==='staff')content.append(pager(page,data.lessons.length===80,n=>{page=n;return refresh();}));
+  }
   const followLabels = {
     report: t('Record attendance', 'Registrar presença'),
     publish: t('Feedback due', 'Feedback pendente'),
@@ -1022,8 +1053,12 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         ),
       );
     }
+    if(l.teaching && !hq && !l.own && l.test===false && l.pack && !l.paymentReview && l.status==='confirmed' &&
+      Date.parse(l.start)>Date.parse(data.now) && Date.parse(l.start)<Date.parse(data.now)+86400000)
+      box.append(paragraph(t('Less than 24 hours remain. Contact the school for an urgent change.',
+        'Faltam menos de 24 horas. Fale com a escola para uma alteração urgente.')));
     if (l.teaching && !hq && !l.own && l.test === false && l.pack && !l.paymentReview &&
-        l.status==='confirmed' && Date.parse(l.start)>Date.parse(data.now)) {
+        l.status==='confirmed' && Date.parse(l.start)>=Date.parse(data.now)+86400000) {
       box.append(disclosure(t('Cancel as teacher', 'Cancelar como docente'),
         paragraph(t('The learner receives their reserved credit back. The school records the cancellation.',
           'O aluno recebe de volta o crédito reservado. A escola registra o cancelamento.')),
@@ -1247,6 +1282,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           (achievement.earned ? t('Earned', 'Conquistada') : t('Not yet', 'Ainda não')) + ' · ' + label,
         ));
       }
+      if(student.homeworkAssigned>0) {
+        const progress=node('progress');
+        progress.max=student.homeworkAssigned;
+        progress.value=student.homeworkSubmitted;
+        progress.setAttribute('aria-label',t('Homework submitted','Tarefas entregues'));
+        card.append(progress);
+      }
       const history = stack(node('h4', t('Completed lesson history', 'Histórico de aulas concluídas')));
       if (!student.recent.length)
         history.append(paragraph(t('No completed lessons recorded yet.', 'Ainda não há aulas concluídas.')));
@@ -1264,13 +1306,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
               : t('Homework not submitted yet.', 'Tarefa ainda não entregue.'))
             : null,
           data.role === 'staff' && lesson.teacherNotes?.assessment
-            ? paragraph(t('Private teacher notes: ', 'Anotações privadas do professor: ') +
-              lesson.teacherNotes.assessment)
+            ? disclosure(t('Private teacher notes','Anotações privadas do professor'),paragraph(lesson.teacherNotes.assessment))
             : null,
         );
         history.append(item);
       }
       card.append(milestones, history);
+      card.classList.add('lr-progress');
       cards.append(card);
     }
     if (!report.students.length)
@@ -1396,6 +1438,30 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
               await teacherHours();
             }));
       }
+      const exceptions=stack();
+      for(const x of teacher.exceptions||[]) {
+        if(x.starts_at && x.ends_at) exceptions.append(paragraph(
+          (x.kind==='unavailable'?t('Unavailable','Indisponível'):t('Additional hours','Horário adicional'))+
+          ' · '+date(x.starts_at)+' – '+date(x.ends_at)+' · '+zone));
+      }
+      const result=stack();
+      const request=form([
+        field(t('Change','Alteração'),'kind',[['unavailable',t('Unavailable','Indisponível')],['available',t('Additional hours','Horário adicional')]]),
+        line(t('Date','Data'),'day','date'),line(t('Start','Início'),'start','time'),line(t('End','Fim'),'end','time')],
+        t('Prepare request','Preparar solicitação'),v=>{
+          if(v.start>=v.end || v.day<dayKey(data.now||Date.now(),teacher.zone)) {
+            result.replaceChildren(paragraph(t('Choose a current or future date and an end after the start.','Escolha hoje ou uma data futura e um fim após o início.')));return;
+          }
+          const message=[teacher.name,v.kind==='unavailable'?t('Unavailable','Indisponível'):t('Additional hours','Horário adicional'),
+            v.day,v.start+'–'+v.end,teacher.zone].join(' · ');
+          const link=node('a',t('Open email to the school','Abrir e-mail para a escola'));
+          link.href='mailto:ashtra.hq@gmail.com?subject='+encodeURIComponent(t('Teaching schedule exception','Exceção de horário docente'))+'&body='+encodeURIComponent(message);
+          result.replaceChildren(paragraph(message),link);
+        });
+      request.oninput=()=>result.replaceChildren();
+      section.append(disclosure(t('One-off changes','Alterações pontuais'),exceptions,
+        paragraph(t('Use school time. Send the prepared email for approval. Your hours and bookings stay unchanged until the school confirms.',
+          'Use o horário da escola. Envie o e-mail preparado para aprovação. Horários e reservas permanecem iguais até a confirmação da escola.')),request,result));
       panel.append(section);
     }
     content.replaceChildren(panel);
@@ -2148,6 +2214,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       insights: t('Reports', 'Relatórios'),
       email: t('Email centre','Central de e-mails'),
     };
+    names.materials=t('Materials','Materiais');
     names.progress = t('Progress', 'Progresso');
     names.profile = t('Profile', 'Perfil');
     names.settings = t('Reminders', 'Lembretes');
@@ -2159,6 +2226,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       ? hq ? t('Lesson overview', 'Visão geral das aulas')
         : data.role === 'staff' ? t('Teaching diary', 'Agenda docente') : t('My lessons', 'Minhas aulas')
       : ({
+          materials:t('Lesson library','Biblioteca de aulas'),
           schedule:t('My calendar','Minha agenda'),
           packages: hq ? t('Payments and credits','Pagamentos e créditos') : t('Credits and booking','Créditos e reservas'),
           settings: t('Email preferences','Preferências de e-mail'),
@@ -2187,6 +2255,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       content.append(await mailPreferences());
       return;
     }
+    if (view === 'materials') return library();
     if (view === 'progress') return campusProgress();
     if (view === 'contacts') return contacts();
     if (view === 'hours') return teacherHours();
@@ -2305,8 +2374,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     const cards = data.lessons.map(lesson);
     const filters = row();
     const matches = key => data.lessons.filter(l => lessonFollowUp(l, data.now, hq) === key);
+    const teacher=!hq && data.role==='staff';
+    const today=dayKey(data.now||Date.now(),zone);
+    const assigned=data.lessons.filter(l=>l.teaching && l.status==='confirmed');
+    const daily=assigned.filter(l=>dayKey(l.start,zone)===today || (Date.parse(l.start)<=Date.parse(data.now) && Date.parse(l.end)>Date.parse(data.now)))
+      .sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
     const keys = Object.keys(followLabels).filter(key => matches(key).length);
     if (!keys.includes(followFilter)) followFilter = '';
+    let learnerFilter;
     function filterLessons(key) {
       followFilter = key;
       for (const control of filters.children) {
@@ -2314,7 +2389,9 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         control.className = control.value === key ? 'sd-primary' : 'sd-secondary';
       }
       grid.replaceChildren(...cards.filter((_,i) =>
-        !key || lessonFollowUp(data.lessons[i], data.now, hq) === key));
+        (!key || lessonFollowUp(data.lessons[i], data.now, hq) === key) &&
+        (!learnerFilter?.value || learnerFilter.value===String(data.lessons[i].student||data.lessons[i].name))));
+      if(!grid.childElementCount && learnerFilter?.value)grid.append(paragraph(t('No matching lessons.','Nenhuma aula encontrada.')));
     }
     if (keys.length) {
       for (const key of ['', ...keys]) {
@@ -2338,6 +2415,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           paragraph(next.own ? next.teacher : next.name + ' · ' + next.teacher),
           next.test ? tag(testLabel) : null),
         btn(t('View lesson','Ver aula'), () => {
+          if(learnerFilter)learnerFilter.value='';
           filterLessons('');
           card.tabIndex = -1;
           card.focus();
@@ -2352,7 +2430,50 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       spotlight.append(paragraph(student?t('No upcoming confirmed lessons.','Nenhuma aula futura confirmada.'):t('No upcoming confirmed lesson on this page.',
         'Não há próximas aulas confirmadas nesta página.')));
     }
-    if (!hq && data.role === 'staff') {
+    if (teacher) {
+      const summary=node('div',null,'sp-metrics');
+      for(const [name,count] of [[t('Today','Hoje'),daily.length],
+        [t('Attendance due','Presenças pendentes'),matches('report').length],
+        [t('Feedback due','Feedback pendente'),matches('publish').length],
+        [t('Answers to review','Respostas para revisar'),matches('submitted').length]])
+        summary.append(stack(node('span',name,'sd-eyebrow'),node('strong',String(count))));
+      content.append(summary);
+      if(page || data.lessons.length===80)content.append(paragraph(t('Counts and filters cover this page only.','Contagens e filtros consideram apenas esta página.')));
+      const agenda=stack();
+      agenda.classList.add('lr-agenda');
+      const day=line(t('Teaching date','Data das aulas'),'teaching-date','date',today);
+      const picker=day.querySelector('input');
+      function showDay() {
+        const entries=picker.value===today?daily:assigned.filter(l=>dayKey(l.start,zone)===picker.value)
+          .sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
+        agenda.replaceChildren();
+        if(!entries.length)agenda.append(paragraph(t('No confirmed lessons on this date.','Nenhuma aula confirmada nesta data.')));
+        for(const l of entries) {
+          const follow=lessonFollowUp(l,data.now);
+          const label=follow?followLabels[follow]:l.open?t('Classroom open','Sala aberta'):
+            l.outcome?words[l.outcome]:t('Prepare lesson','Preparar aula');
+          agenda.append(row(node('strong',timeLabel(l.start)),
+            stack(node('strong',l.name),paragraph(programmeLabel(l.subject,locale))),
+            l.paymentReview?reviewTag(l):null,l.calendarState && l.calendarState!=='synced'?tag(words.pending):null,
+            btn(label,()=>{
+              if(learnerFilter)learnerFilter.value='';
+              filterLessons('');
+              const card=cards[data.lessons.indexOf(l)];
+              const target=follow==='report'?card.querySelector('[name="outcome"]'):
+                follow==='publish'?card.querySelector('[name="feedback"]'):null;
+              if(target?.closest('details'))target.closest('details').open=true;
+              card.tabIndex=-1;(target||card).focus();card.scrollIntoView({block:'start'});
+            },true)));
+        }
+      }
+      picker.onchange=showDay;showDay();
+      content.append(row(day,zoneField),agenda);
+      const learners=new Map(assigned.map(l=>[l.student||l.name,l.name]));
+      const byStudent=field(t('Assigned learner','Aluno atribuído'),'assigned',[['',t('All learners','Todos os alunos')],...learners],'',false);
+      learnerFilter=byStudent.querySelector('select');
+      learnerFilter.onchange=()=>filterLessons(followFilter);
+      content.append(node('h3',t('Preparation and review','Preparação e revisão')),byStudent);
+      spotlight.append(btn(t('Learner progress','Progresso dos alunos'),()=>changeSection('progress'),true));
       spotlight.append(btn(t('Review and confirm hours','Revisar e confirmar horários'), async () => {
         await changeSection('hours');
       }));
@@ -2385,7 +2506,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     }
     add(content,
       !student && spotlight.childElementCount ? spotlight : null,
-      data.lessons.length ? zoneField : null,
+      !teacher && data.lessons.length ? zoneField : null,
       keys.length ? filters : null,
       grid,
       !student && pager(page, data.lessons.length === 80, (n) => {

@@ -66,8 +66,8 @@ export function guestRoom(api, guest) {
   const valid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(guest);
   host.querySelector('p').textContent = valid
     ? t(
-        'Use this link on one device. You can check your camera and microphone before joining.',
-        'Use este link em um dispositivo. Você pode testar a câmera e o microfone antes de entrar.',
+        'Use one device. Test your microphone, choose a camera or join with audio only.',
+        'Use um dispositivo. Teste o microfone, escolha a câmera ou entre apenas com áudio.',
       )
     : t(
         'Open the private link in your latest lesson email.',
@@ -248,9 +248,11 @@ function studyTools(t, send, teacher) {
       if (send('clear', true)) clear();
     }),
   );
-  const panel = add(el('section'), chat, page, board);
+  const panel = add(el('section', '', 'lr-tools'), el('h3',t('Lesson tools','Ferramentas da aula')), chat, page, board);
   return {
     panel,
+    save,
+    hasWriting:()=>Boolean(writing.value.trim()),
     tick,
     connected() {
       if (teacher) {
@@ -301,7 +303,8 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
   const progress = el('p');
   progress.setAttribute('role', 'status');
   const countdown = el('span', '', 'sd-tag');
-  const say = (text) => (progress.textContent = text);
+  const phase=el('span',t('Waiting room','Sala de espera'),'lr-phase');
+  const say = (text) => { if(progress.textContent!==text)progress.textContent=text; };
   const local = el('video'),
     remote = el('video');
   for (const player of [local, remote]) {
@@ -418,6 +421,11 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
     automaticRetries = 0;
     delete dialog.dataset.active;
     delete dialog.dataset.preview;
+    phase.textContent=t('Waiting room','Sala de espera');
+    countdown.textContent='';
+    inputs.replaceChildren();
+    inputs.hidden=true;
+    play.hidden=true;
     resetPeer();
     stop(stream);
     stream = null;
@@ -429,6 +437,9 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
   }
   let entered = false;
   function close(event) {
+    if(event?.type!=='pagehide' && host.isConnected && tools.hasWriting() &&
+       !window.confirm(t('Leave and discard the writing in this room? Choose Cancel to save a copy first.',
+         'Sair e descartar o texto desta sala? Escolha Cancelar para salvar uma cópia antes.')))return;
     const refreshDiary = entered && host.isConnected && event?.type !== 'pagehide';
     entered = false;
     observer.disconnect();
@@ -451,6 +462,8 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
   function updateMedia() {
     const audio = stream?.getAudioTracks()[0],
       video = stream?.getVideoTracks()[0];
+    mic.setAttribute('aria-pressed',String(Boolean(audio?.enabled)));
+    camera.setAttribute('aria-pressed',String(Boolean(video?.enabled)));
     mic.disabled = !audio;
     camera.disabled = !video;
     mic.textContent = audio?.enabled ? t('Mute', 'Silenciar') : t('Unmute', 'Ativar microfone');
@@ -467,6 +480,58 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
     updateMedia();
   });
   updateMedia();
+  // Ask for permission only after an explicit check. Device IDs stay inside this dialog.
+  const inputs=el('div','','lr-inputs');
+  inputs.hidden=true;
+  async function listInputs(seq) {
+    if(!navigator.mediaDevices?.enumerateDevices)return;
+    let devices;
+    try { devices=await navigator.mediaDevices.enumerateDevices(); } catch { return; }
+    if(seq!==generation || !stream || peer)return;
+    inputs.replaceChildren();
+    for(const [kind,label] of [['audio',t('Microphone','Microfone')],['video',t('Camera','Câmera')]]) {
+      const track=stream.getTracks().find(x=>x.kind===kind);
+      if(!track)continue;
+      const options=devices.filter(d=>d.kind===kind+'input' && d.deviceId);
+      if(!options.length)continue;
+      const select=el('select');
+      const current=track.getSettings?.().deviceId || '';
+      if(!options.some(d=>d.deviceId===current))select.add(new Option(t('Current device','Dispositivo atual'),''));
+      options.forEach((d,i)=>select.add(new Option(d.label||label+' '+(i+1),d.deviceId)));
+      select.value=current;
+      select.onchange=async()=>{
+        if(seq!==generation || peer || !select.value || select.value===current)return;
+        const choice=select.value;
+        const controls=inputs.querySelectorAll('select');
+        controls.forEach(x=>x.disabled=true);
+        join.disabled=true;
+        let media;
+        try {
+          media=await navigator.mediaDevices.getUserMedia({[kind]:{deviceId:{exact:choice}}});
+          if(seq!==generation || !stream || peer){stop(media);return;}
+          const replacement=media.getTracks().find(x=>x.kind===kind);
+          if(!replacement)throw Error('Device unavailable');
+          replacement.enabled=track.enabled;
+          stream.addTrack(replacement);
+          stream.removeTrack(track);
+          track.stop();
+          local.srcObject=stream;
+          updateMedia();
+          say(t('Device changed. Check the preview before joining.','Dispositivo alterado. Confira a prévia antes de entrar.'));
+          await listInputs(seq);
+        } catch {
+          if(seq!==generation)return;
+          if(media && !stream?.getTracks().includes(media.getTracks()[0]))stop(media);
+          select.value=current;
+          say(t('Could not switch. Check your device and try again.','Não foi possível trocar. Confira o dispositivo e tente novamente.'));
+        } finally {
+          if(seq===generation && stream && !peer){controls.forEach(x=>x.disabled=false);join.disabled=false;}
+        }
+      };
+      inputs.append(add(el('label',label),select));
+    }
+    inputs.hidden=!inputs.childElementCount;
+  }
   async function checkDevices(video) {
     if (stream || preview.disabled) return;
     preview.disabled = audioOnly.disabled = true;
@@ -480,6 +545,8 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
       stream = media;
       dialog.dataset.preview = video ? 'video' : 'audio';
       local.srcObject = stream;
+      phase.textContent=t('Device preview','Teste de dispositivos');
+      void listInputs(seq);
       join.disabled = false;
       say(video ? t('Ready to join. Check the preview and adjust your controls.',
         'Tudo pronto. Confira sua imagem e ajuste os controles.')
@@ -612,6 +679,13 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
         );
         return;
       }
+      if (state.closed && entered) {
+        disconnect();
+        say(t('Lesson ended. Save your writing before leaving.','Aula encerrada. Salve o texto antes de sair.'));
+        preview.disabled=audioOnly.disabled=true;
+        phase.textContent=t('Lesson ended','Aula encerrada');
+        return;
+      }
       if (state.closed || state.teacher !== teacher) return failed();
       if (first && state.relayTicket) {
         const servers=await loadRelay(state.relayTicket);
@@ -624,6 +698,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
             'Apenas conexão direta. Se não conseguir entrar, tente outra rede.');
       entered = true;
       dialog.dataset.active = '';
+      phase.textContent=t('In the room','Na sala');
       ends = Date.parse(state.ends);
       if (end) end.disabled = false;
       await negotiate(state);
@@ -649,6 +724,8 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
   async function connect() {
     if (!stream || join.disabled) return;
     join.disabled = true;
+    inputs.hidden=true;
+    phase.textContent=t('Joining','Entrando');
     const seq = ++generation;
     clearTimeout(pollId);
     resetPeer();
@@ -677,7 +754,11 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
           const result = await request('end');
           if (!result.closed) throw Error();
           peer = null;
-          close();
+          disconnect();
+          phase.textContent=t('Lesson ended','Aula encerrada');
+          say(t('Room closed. Leave to record attendance and feedback.','Sala encerrada. Saia para registrar a presença e o feedback.'));
+          preview.disabled=audioOnly.disabled=true;
+          if(!tools.hasWriting())close();
         } catch {
           end.disabled = false;
           say(t('Could not close the room. Try again.', 'Não foi possível fechar a sala. Tente de novo.'));
@@ -692,7 +773,10 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
   toolbar.className = 'sd-row sd-controls';
   const leave = button(t('Leave', 'Sair'), close);
   leave.className = 'sd-secondary';
-  const heading = row(title, countdown, leave);
+  const backup=button(t('Save writing','Salvar texto da aula'),()=>tools.save.click());
+  backup.className='sd-secondary';
+  backup.hidden=true;
+  const heading = row(title, phase, countdown, backup, leave);
   heading.className = 'sd-row sd-class-heading';
   const welcome = el('p', t('Check your camera and microphone, or choose audio only.',
     'Teste a câmera e o microfone ou escolha usar só o áudio.'), 'sd-device-help');
@@ -706,7 +790,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
     dialog,
     heading,
     progress,
-    add(el('div', '', 'sd-stage'), add(el('section'), welcome, devices, videos, toolbar, mediaStatus, relayStatus, hint, support), tools.panel),
+    add(el('div', '', 'sd-stage'), add(el('section'), welcome, devices, videos, inputs, toolbar, mediaStatus, relayStatus, hint, support), tools.panel),
   );
   document.body.append(dialog);
   dialog.oncancel = (e) => {
@@ -724,6 +808,7 @@ export function startClass({ host, post, lesson, guest, pt, teacher = false, onE
         Math.max(0, Math.ceil((ends - Date.now()) / 60000)) + t(' min left', ' min restantes');
       if (Date.now() > ends + 900000) failed();
     }
+    backup.hidden=!tools.hasWriting() || !tools.panel.hidden;
     tools.tick();
   }, 1000);
   window.addEventListener('pagehide', close);

@@ -65,8 +65,11 @@ with sync_playwright() as w:
     if p.locator('.sd-menu-toggle').is_visible():
      p.locator('.sd-menu-toggle').click()
      assert p.locator('#workspace-navigation').is_visible()
+   p.wait_for_selector('.sp-metrics')
+   if role=='staff':
+    p.wait_for_selector('input[name=teaching-date]')
+    p.wait_for_selector('select[name=assigned]')
    if role=='learner':
-    p.wait_for_selector('.sp-metrics')
     menu()
     p.locator('[data-view=schedule]').click()
     p.wait_for_selector('.sp-days')
@@ -81,6 +84,13 @@ with sync_playwright() as w:
     menu()
     p.locator('[data-view=lessons]').click()
     p.wait_for_selector('#school-workspace[data-section=lessons]')
+   menu()
+   p.locator('[data-view=materials]').click()
+   p.wait_for_selector('#school-workspace[data-section=materials] input[name=search]')
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('materials',role,width)
+   menu()
+   p.locator('[data-view=lessons]').click()
+   p.wait_for_selector('#school-workspace[data-section=lessons]')
    menu()
    p.locator('[data-view=office]').click()
    p.wait_for_selector('#school-workspace[data-section=office]')
@@ -106,7 +116,7 @@ with sync_playwright() as w:
      p.locator('[data-view=office]').press('Escape')
      assert not p.locator('#workspace-navigation').is_visible()
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('course office',role,width)
-    assert p.locator('#tabs button').count()==(6 if role=='staff' else 5)
+    assert p.locator('#tabs button').count()==(11 if role=='staff' else 10)
     assert p.locator('#course-office').count()==1 and p.locator('#view h2').is_visible()
    for button in p.locator('#tabs button').all()[:-1]:
     button.click()

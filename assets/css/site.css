@@ -12850,3 +12850,62 @@ html[data-campus] #main .sd-workspace {
     & .sp-days button {font-size:.88rem;border-radius:.25rem}
   }
 }
+
+/* Release 71 · Teaching diary, courses and classroom */
+html[data-campus] #main .sd-workspace {
+  & .lr-agenda {gap:0;border:1px solid var(--ws-rule);border-radius:var(--ws-corner);overflow:hidden}
+  & .lr-agenda>.sd-row {padding:1rem;gap:1rem}
+  & .lr-agenda>.sd-row+.sd-row {border-top:1px solid var(--ws-rule)}
+  & .lr-agenda>.sd-row:nth-child(odd),& .lr-summary {background:var(--ws-wash)}
+  & .lr-agenda>.sd-row>.sd-stack {flex:1 1 13rem;gap:.15rem}
+  & .lr-agenda>.sd-row>strong {font:600 1.1rem var(--ws-sans);color:var(--ws-green);font-variant-numeric:tabular-nums}
+  & .lr-agenda>p {padding:1rem}
+  & .lr-progress h4 {font:600 1.25rem var(--ws-sans);margin:.5rem 0 0}
+  & .lr-progress>.sd-stack>.sd-stack {padding-block:.75rem;border-top:1px solid var(--ws-rule)}
+  & .lr-progress .sd-disclosure {padding-inline:.75rem;background:var(--ws-paper)}
+  & progress {display:block;width:100%;height:.85rem;accent-color:var(--ws-green);margin-block:.6rem}
+  & #course-office #tabs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.3rem),1fr));gap:.4rem}
+  & #course-office #tabs button {width:100%;height:100%;line-height:1.3;padding:.62rem;border:1px solid var(--ws-rule)}
+  & #course-office #tabs button:not([aria-pressed=true]) {background:var(--ws-paper);color:var(--ws-green)}
+  & #course-office #tabs button:not([aria-pressed=true]):hover {background:var(--ws-wash)}
+  & #view[data-academic] article {border:1px solid var(--ws-rule);border-radius:.7rem;background:var(--ws-surface);padding:clamp(.85rem,2vw,1.6rem);margin:1rem 0}
+  & #view[data-academic] :is(h2,h3,h4,p,summary,label) {color:var(--ws-ink)}
+  & #view[data-academic] article p {margin:.55rem 0}
+  & #view[data-academic] summary {cursor:pointer;font-weight:600;padding:.65rem 0}
+  & .lr-summary,& .lr-links {display:flex;flex-wrap:wrap;gap:.65rem 1.3rem;align-items:center;margin-block:1rem}
+  & .lr-summary {padding:1rem;border-radius:.5rem;color:var(--ws-green)}
+  & .lr-work {display:block;min-height:0;padding:1rem 0;border-top:1px solid var(--ws-rule);margin-top:1rem}
+  & .lr-work h4 {margin:0;font:600 1.1rem/1.4 var(--ws-sans)}
+  & .lr-feedback,& .lr-document {border-inline-start:3px solid var(--ws-green);background:var(--ws-wash);padding:.9rem 1rem}
+  @media(max-width:38rem){
+    & #course-office #tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+    & #course-office #tabs button {font-size:.94rem;padding:.5rem .2rem;overflow-wrap:anywhere}
+    & .lr-agenda button,& .lr-links button {width:100%}
+  }
+}
+html[data-lesson-room] body {
+  background:radial-gradient(ellipse at top left,#225348,#102f2a 64%);padding-block:1rem;box-sizing:border-box
+}
+#guest.sd-room {background:var(--ws-surface);width:min(93vw,39rem);border-color:var(--ws-gold);overflow-wrap:anywhere}
+#guest.sd-room .lr-kicker {display:block;letter-spacing:.14em;text-transform:uppercase;color:var(--ws-green);font-weight:700;font-size:.83rem;margin-top:1.3rem}
+#guest.sd-room h1 {margin:.25em 0}
+#guest.sd-room .sd-row {margin-top:1.6rem;gap:1.25rem}
+#guest.sd-room a,dialog.sd-room a {color:var(--ws-green);text-underline-offset:.2em}
+dialog.sd-room {
+  background:var(--ws-surface);color:var(--ws-ink);overscroll-behavior:contain;overflow-wrap:anywhere;
+  & .lr-phase {border-radius:1.3rem;padding:.35rem .8rem;font-size:.95rem;font-weight:600;background:var(--ws-wash);color:var(--ws-green)}
+  & .sd-class-heading {gap:.75rem}
+  & .sd-controls {gap:.5rem;margin-block:.85rem;border-block:1px solid var(--ws-rule)}
+  & .sd-controls button[aria-pressed=false] {color:var(--ws-forest);background:var(--ws-gold)}
+  & .lr-inputs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.8rem;margin-top:1rem}
+  & .lr-inputs select {text-overflow:ellipsis}
+  & .sd-privacy {color:var(--ws-dim);line-height:1.5}
+  & .lr-tools {background:var(--ws-paper);padding:1rem;border-radius:.6rem}
+  & .lr-tools h3 {margin-bottom:1rem}
+  & .lr-tools details[open] {padding-bottom:1rem}
+  & .lr-tools :is(output,strong) {font-variant-numeric:tabular-nums}
+  & .sd-chat:not(:empty) {padding:.5rem;background:var(--ws-surface);border-radius:.35rem}
+  & .sd-tag {font-variant-numeric:tabular-nums}
+  & [role=status]:not(:empty) {padding:.65rem 0;font-weight:600;color:var(--ws-green)}
+  & :focus-visible {outline:3px solid #ac6511;outline-offset:3px}
+}

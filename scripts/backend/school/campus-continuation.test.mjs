@@ -621,3 +621,150 @@ test('five server quotes are comparable without enabling closed checkout',async 
   assert.equal(host.all().filter(x=>x.textContent.endsWith('23.45 per lesson')).length,5);
   assert.equal(location.redirect,undefined);
 });
+
+test('teacher date and assigned learner filters keep the correct report and unsaved draft',async t=>{
+  const host=fixture(t);
+  const tomorrow={...lesson,id:'second',student:'b',name:'Student B',start:'2026-12-29T16:00Z',end:'2026-12-29T17:00Z'};
+  await attachDesk(host,async()=>({role:'staff',now,lessons:[{...lesson,student:'a'},tomorrow],packages:[]}),false);
+  const notes=host.querySelector('[name="assessment"]');
+  notes.value='Private draft';
+  const date=host.querySelector('[name="teaching-date"]');
+  const select=host.querySelector('[name="assigned"]');
+  date.value='2026-12-29';date.onchange();
+  select.value='a';select.onchange();
+  assert.equal(host.all().some(x=>x.dataset.lesson==='second'),false);
+  await host.find('Prepare lesson').click();
+  assert.ok(host.all().find(x=>x.dataset.lesson==='second').focused);
+  assert.equal(host.querySelector('[name="assessment"]').value,'Private draft');
+});
+test('materials require an assigned lesson and explicit retrieval; learner cannot upload or withdraw',async t=>{
+  const host=fixture(t);
+  location.pathname='/portal/materials/';
+  const calls=[];
+  const own={...lesson,own:true,teaching:false};
+  await attachDesk(host,async(path,body)=>{
+    if(body.p_action==='overview')return {role:'learner',now,packages:[],lessons:[
+      own,{...own,id:'other',own:false},{...own,id:'past',status:'cancelled'}]};
+    calls.push(body);
+    return [{file:'example.pdf',title:'Reading',published:now}];
+  },false,false,async()=>{throw Error('Unexpected download');});
+  assert.equal(host.dataset.section,'materials');
+  assert.equal(host.all().filter(x=>x.textContent==='Show files').length,1);
+  assert.equal(calls.length,0);
+  await host.find('Show files').click();
+  assert.deepEqual(calls,[{p_action:'list',p_input:{lesson:order}}]);
+  assert.ok(host.find('Reading · PDF'));
+  assert.equal(host.find('Withdraw'),undefined);
+  assert.equal(host.find('Share with student'),undefined);
+  const search=host.querySelector('[name="search"]');
+  search.value='unknown';search.oninput();assert.ok(host.find('No matching lessons.'));
+  search.value='tutor';search.oninput();assert.ok(host.find('Reading · PDF'));
+});
+test('learner progress excludes private notes even if an unexpected field is returned',async t=>{
+  const host=fixture(t);
+  await attachDesk(host,async path=>path.endsWith('school_desk')?{role:'learner',now,packages:[],lessons:[]}:
+    {role:'learner',students:[{completedLessons:1,homeworkAssigned:2,homeworkSubmitted:1,achievements:[],
+      recent:[{programme:'everyday',start:now,teacherNotes:{assessment:'private draft'},feedback:'Shared item'}]}]},false);
+  await host.find('Progress').click();
+  assert.equal(host.querySelector('progress').value,1);
+  assert.ok(host.all().some(x=>x.textContent.includes('Shared item')));
+  assert.ok(!host.all().some(x=>x.textContent.includes('private draft')));
+});
+for(const late of [true,false])test('classroom microphone switch '+(late?'cleans up a late device':'preserves mute and releases prior track'),async t=>{
+  const host=fixture(t);
+  const device=id=>({kind:'audio',enabled:true,getSettings:()=>({deviceId:id}),stop(){this.stopped=true;}});
+  const a=device('one'),b=device('two');
+  const original=Object.getOwnPropertyDescriptor(navigator,'mediaDevices');
+  const tracks=[a];
+  let resolve;
+  const switched=new Promise(done=>{resolve=done;});
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{
+    enumerateDevices:async()=>['one','two'].map(deviceId=>({kind:'audioinput',deviceId,label:deviceId})),
+    getUserMedia:async opts=>{
+      if(opts.audio===true)return {getTracks:()=>tracks,getAudioTracks:()=>tracks,getVideoTracks:()=>[],
+        addTrack:x=>tracks.push(x),removeTrack:x=>tracks.splice(tracks.indexOf(x),1)};
+      assert.equal(opts.audio.deviceId.exact,'two');
+      return switched;
+    },
+  }});
+  t.after(()=>original?Object.defineProperty(navigator,'mediaDevices',original):delete navigator.mediaDevices);
+  startClass({host,lesson:order,teacher:false,post:async()=>{throw Error('Preview must be local');}});
+  await host.find('Use audio only').click();
+  host.find('Mute').click();
+  const select=host.all().find(x=>x.tag==='select'&&x.value==='one');
+  select.value='two';
+  const changing=select.onchange();
+  assert.equal(host.find('Join lesson').disabled,true);
+  if(late)host.find('Leave').click();
+  resolve({getTracks:()=>[b]});
+  await changing;
+  if(!late){
+    assert.equal(b.enabled,false);
+    assert.deepEqual(tracks,[b]);
+    assert.equal(host.find('Join lesson').disabled,false);
+    host.find('Leave').click();
+  }
+  assert.ok(a.stopped&&b.stopped);
+});
+
+test('two simulated classroom peers exchange writing and close without saving attendance automatically',async t=>{
+  t.mock.timers.enable({apis:['setTimeout','setInterval']});
+  const host=fixture(t);
+  const original=Object.getOwnPropertyDescriptor(navigator,'mediaDevices');
+  const rtc=globalThis.RTCPeerConnection;
+  const tracks=[],peers=[],actions=[],exits=[];
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{
+    getUserMedia:async()=>{
+      const track={kind:'audio',enabled:true,stop(){this.stopped=true;}};
+      tracks.push(track);
+      return {getTracks:()=>[track],getAudioTracks:()=>[track],getVideoTracks:()=>[]};
+    },
+  }});
+  t.after(()=>{
+    if(original)Object.defineProperty(navigator,'mediaDevices',original);else delete navigator.mediaDevices;
+    if(rtc)globalThis.RTCPeerConnection=rtc;else delete globalThis.RTCPeerConnection;
+  });
+  globalThis.RTCPeerConnection=class {
+    constructor(){peers.push(this);this.iceGatheringState='complete';}
+    addTrack(){}
+    addTransceiver(){}
+    createDataChannel(){return this.channel={readyState:'open'};}
+    async setRemoteDescription(description){this.remote=description;}
+    async setLocalDescription(){this.localDescription={sdp:this.remote?'answer':'offer'};this.signalingState=this.remote?'stable':'have-local-offer';}
+    close(){this.closed=true;}
+  };
+  const signals={};
+  let closed=false;
+  window.confirm=()=>true;
+  const rooms=[];
+  for(const teacher of [true,false]){
+    const id=teacher?'a':'b',remote=teacher?'b':'a';
+    startClass({host,teacher,pt:!teacher,lesson:order,onExit:()=>exits.push(id),post:async(_,{p_input:q})=>{
+      actions.push(q.action);
+      if(q.action==='signal')signals[q.to]=q.sdp;
+      if(q.action==='end')closed=true;
+      return {teacher,closed,remote,sdp:signals[id],ends:new Date(Date.now()+3600000).toISOString()};
+    }});
+    const dialog=host.querySelectorAll('dialog').at(-1);
+    rooms.push(dialog);
+    await dialog.find(teacher?'Use audio only':'Usar só o áudio').click();
+    await dialog.find(teacher?'Join lesson':'Entrar na aula').click();
+  }
+  assert.deepEqual(signals,{a:'answer',b:'offer'});
+  const sender=peers[0].channel;
+  const receiver={readyState:'open',send:value=>sender.onmessage({data:value})};
+  sender.send=value=>receiver.onmessage({data:value});
+  peers[1].ondatachannel({channel:receiver});
+  receiver.onopen();sender.onopen();
+  const writing=rooms[0].querySelector('textarea');
+  writing.value='Example paragraph';writing.oninput();
+  assert.equal(rooms[1].querySelector('textarea').value,'Example paragraph');
+  await rooms[0].find('End for everyone').click();
+  t.mock.timers.tick(1600);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.ok(rooms[1].find('Aula encerrada'));
+  assert.ok(tracks.every(x=>x.stopped)&&peers.every(x=>x.closed));
+  rooms[0].find('Leave').click();rooms[1].find('Sair').click();
+  assert.deepEqual(exits,['a','b']);
+  assert.ok(!actions.includes('report'));
+});

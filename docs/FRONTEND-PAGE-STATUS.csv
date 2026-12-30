@@ -91,7 +91,8 @@ route,language,data_layout,composition_status,responsive_status
 /book/,en,lesson-booking,"Lesson time choice with request, registration and verified credit booking paths","Chrome checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px"
 /booking/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /calendar/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/campus/,en,,Student home with next class and learning actions,Release 70 student workspace. Signed-in responsive acceptance pending.
+/campus/,en,,Role-based home with learner dashboard and teacher diary,Release 71. Signed-in browser matrix and paired device checks pending.
+/campus/room/,en,,Waiting room and classroom device controls,Release 71. Two-device media checks pending.
 /careers/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /case-studies/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /cefr/,en,,301 redirect to /proficiency/; no HTML page is served,Responsive destination: /proficiency/
@@ -189,21 +190,21 @@ route,language,data_layout,composition_status,responsive_status
 /placement/,en,dialogue,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /policies/cancellation/,en,record,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /policies/refunds/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/portal/,en,,Student home with next class and learning actions,Release 70 student workspace. Signed-in responsive acceptance pending.
-/portal/assessments/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
-/portal/assignments/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
-/portal/attendance/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
-/portal/certificates/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
-/portal/courses/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
-/portal/documents/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/,en,,Campus role workspace,Release 71. Signed-in browser matrix and paired device checks pending.
+/portal/assessments/,en,,Academic workspace for assessments,Release 71. Signed-in browser matrix and paired device checks pending.
+/portal/assignments/,en,,Academic workspace for assignments,Release 71. Signed-in browser matrix and paired device checks pending.
+/portal/attendance/,en,,Academic workspace for attendance,Release 71. Signed-in browser matrix and paired device checks pending.
+/portal/certificates/,en,,Academic workspace for certificates,Release 71. Signed-in browser matrix and paired device checks pending.
+/portal/courses/,en,,Academic workspace for courses,Release 71. Signed-in browser matrix and paired device checks pending.
+/portal/documents/,en,,Academic workspace for documents,Release 71. Signed-in browser matrix and paired device checks pending.
 /portal/invoices/,en,,Payment history with receipts and contract access,Release 70 student workspace. Signed-in responsive acceptance pending.
-/portal/lessons/,en,,Student home with next class and learning actions,Release 70 student workspace. Signed-in responsive acceptance pending.
+/portal/lessons/,en,,Student home and teacher preparation with daily agenda,Release 71. Signed-in browser matrix and paired device checks pending.
 /portal/login/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
-/portal/materials/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/materials/,en,,Academic workspace for materials,Release 71. Signed-in browser matrix and paired device checks pending.
 /portal/messages/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /portal/payments/,en,,Credit balances and purchase verification,Release 70 student workspace. Signed-in responsive acceptance pending.
 /portal/profile/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
-/portal/progress/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/progress/,en,,Academic workspace for progress,Release 71. Signed-in browser matrix and paired device checks pending.
 /portal/register/,en,,Email-first account setup and recovery with private Campus workspace,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /portal/reset-password/,en,,Email-first account setup and recovery with private Campus workspace,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /portal/schedule/,en,,Local calendar with school and teacher filters and verified slot selection,Release 70 student workspace. Signed-in responsive acceptance pending.
