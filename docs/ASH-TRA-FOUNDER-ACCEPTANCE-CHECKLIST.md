@@ -24,6 +24,7 @@ Use this once the independent engineering checks are green. It groups the live d
 - [ ] Qualified Brazilian accounting/legal reviewers confirm the applicable consumer, privacy, tax, invoicing, currency-conversion, retention, transfer and international-market treatment. Record their findings; internal review is not professional sign-off.
 - [ ] Review the existing protected readback of the live Stripe account and webhook configuration. Before a bounded live acceptance, verify current runtime key validity and prove one signed event reaches the school handler; only proceed after every earlier launch gate passes and the authorised payer is present.
 - [ ] If approved, use one authorised controlled purchase and reconcile the actual charge, package grant, receipt, fees, refunds or disputes, payout and bank receipt with the accountant. Close the controlled window after acceptance. Do not enable public offers as a substitute for this test.
+- [ ] Approve an owner-managed encrypted backup destination and cadence, then run a fresh backup and isolated restore that covers managed roles/grants, provider configuration, storage objects and event reconciliation. The previously documented one-time isolated data restore is useful evidence but does not establish recurring backups or full disaster recovery. Supabase currently reports the project on Free, with no managed automated backups/PITR or leaked-password protection; no paid upgrade or destination has been approved.
 
 ## Opening decision
 
