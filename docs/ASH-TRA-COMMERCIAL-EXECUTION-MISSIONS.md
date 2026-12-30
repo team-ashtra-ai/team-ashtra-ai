@@ -190,9 +190,9 @@ Status: **Complete** = production evidence satisfies the whole gate; **Unverifie
 | Email failure recovery | P1 | Unverified | Dispatch and retry logs: controlled provider rejection/suppression/reconciliation. |
 | Newsletter consent/unsubscribe | P1 | Unverified | Public intake, consent and preferences: exercise opt-in/withdrawal and suppression. |
 | **Legal/business** | | | |
-| Terms reviewed | P1 | Blocked | Founder approved internal policy; verify service address and qualified review where needed. |
-| Privacy/LGPD controls | P1 | Blocked | Privacy review: retention, transfer, rights and incident procedures with evidence. |
-| Consumer cancellation/refunds | P1 | Unverified | Approved policy + withdrawal/restoration workflow: qualified review and actual case path. |
+| Terms reviewed | P1 | Blocked | Official-source review confirms Decree 7.962/2013's physical and electronic supplier-address field; current Terms show city/state and email but not a physical address. Founder withholds the private address; an approved alternate or qualified disclosure decision is required. |
+| Privacy/LGPD controls | P1 | Blocked | The policy review now records Supabase `us-east-1` and Resend US storage (domain sends from `sa-east-1`); qualify the US transfer mechanisms, map remaining provider destinations/roles, and evidence retention, rights and incident procedures. |
+| Consumer cancellation/refunds | P1 | Unverified | Terms preserve CDC art. 49's seven-day withdrawal right where applicable; actual withdrawal, immediate refund and settlement handling still require professional review and a real case path. |
 | Simples Nacional | P1 | Unverified | Founder confirmed; accounting handoff recorded; accountant confirmation outstanding. |
 | Manual NFS-e | P1 | Blocked | Accountant-managed workflow: confirm issuance and reconciliation on actual transaction. |
 | Bilingual commercial policy | P1 | Unverified | Terms, privacy, contracts and checkout: version/readback and actual acceptance. |
