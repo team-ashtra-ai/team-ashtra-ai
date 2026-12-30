@@ -1,0 +1,37 @@
+# ASH-TRA private platform reconstruction
+
+30 December 2026 · Baseline db4583ef · Release 68 · main only
+
+Scope begins at account access. Preserve public marketing, booking entry points, provider integrations, permissions and controlled commercial gates. Keep English and Brazilian Portuguese equivalent. Revalidate each release on Cloudflare and record the exact revision and evidence before claiming acceptance.
+
+## Release 69 · Foundation
+
+1. **Private design system.** Consolidate typography, colour, spacing, grid, navigation, controls, statuses, forms, focus, loading, error, empty and disabled states. Isolate application styling from public pages. Preserve the private asset cache key. Verify Campus, HQ, classroom and account layouts.
+2. **Application shell.** Unify the directory and role navigation. Give users an accessible mobile menu, current location, account access and contextual actions. Preserve course office functionality, payment returns, selection, language and browser navigation. Verify all direct links with and without course records and prevent cross-role access.
+3. **Authentication and onboarding.** Finish sign-in, registration, recovery, verification, invited account activation, profile completion, expired links and session recovery. Preserve booking preferences across verification. Require genuine student onboarding through first booking, teacher invitation and administrator sign-in for live acceptance.
+
+## Release 70 · Student journey
+
+4. **Student home.** Show next eligible class, balance, schedule, homework, feedback and actions for new, active, returning and payment-review states.
+5. **Calendar and booking.** Month, week and agenda views, school and teacher filters, local time, preference recovery, slot conflict handling, booking, cancellation and rescheduling with credit consequences. Exercise both schools on mobile.
+6. **Finance.** Compare 1, 5, 10, 15 and 20 lessons at server prices. Separate checkout, verification, history, balance, renewals, expiry, refunds, contracts and receipts. Keep accountant-managed NFS-e separate. Confirm payment only after authoritative readback.
+
+## Release 71 · Teaching and learning
+
+7. **Teacher workspace.** Daily dashboard, availability and exceptions, assigned learners, preparation, reports, attendance, private notes and review queue. Each teacher confirms their own timetable.
+8. **Classroom.** Waiting room, device selection, audio fallback, screen sharing, teaching tools, connectivity recovery and completion. Verify two independent participants and devices.
+9. **Academic destinations.** Courses, learning resources, tasks, submissions, assessment, feedback, attendance, progress, certificates and documents. Verify the complete academic cycle and private note isolation.
+
+## Release 72 · Operations
+
+10. **HQ.** Consolidate school, people, admissions, schedule, classroom, programme, finance, accounting, support, communications, diagnostics, reports and launch controls. Confirm founder can operate both schools using authorised data.
+11. **Account and communications.** Profile, security, preferences, notifications and support history with contextual links and controlled Resend delivery.
+
+## Release 73 · Acceptance
+
+12. **Quality.** Throughout delivery and again before launch, capture both languages and roles at 320, 390, 430, 768, 820, 1024, 1280, 1440, 1920, 2560 and 3440 px. Test keyboard and screen reader access, focus, contrast, touch, failure recovery, performance, privacy and public regressions. Run the repository suite and Pages build.
+13. **Commercial verification.** Follow [commercial missions](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md) and [lifecycle evidence](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md). Require real teacher confirmations, account recovery, email delivery, paired classroom, provider readiness, controlled payment, signed webhook, receipt, payout and bank reconciliation, approved service address, applicable privacy and accounting review and isolated restore. Keep sales closed until applicable gates pass.
+
+## Evidence
+
+Release 68 verified a limited desktop learner journey. Teacher and administrator acceptance, the full browser matrix and commercial acceptance remain outstanding. The implementation sequence is 1–3, 4–6, 7–9, 10–11 and 12–13, with quality checks throughout.
