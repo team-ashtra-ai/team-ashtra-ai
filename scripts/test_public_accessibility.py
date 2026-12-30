@@ -221,6 +221,19 @@ def chapter_photo_contrast(page):
     }""")
 
 
+def editorial_photo_caption_layout(page):
+    return page.evaluate("""() => [...document.querySelectorAll(
+      'main.about-editorial[data-layout="portrait"] .editorial-photo figcaption.photo-caption-copy'
+    )].filter(caption => caption.getClientRects().length).flatMap(caption => {
+      const title = caption.querySelector('.photo-caption-title');
+      if (!title || !title.getClientRects().length) return [];
+      const width = title.getBoundingClientRect().width;
+      return width >= caption.getBoundingClientRect().width * 0.72
+        ? []
+        : [{title:title.textContent.trim().slice(0,60),captionWidth:caption.getBoundingClientRect().width,titleWidth:width}];
+    })""")
+
+
 def main():
     axe = os.environ.get('AXE_JS')
     pages = layouts = manual = 0
@@ -265,6 +278,9 @@ def main():
                     captions = photo_caption_contrast(page)
                     if captions:
                         failures.append((route, width, 'photo caption image text contrast', captions))
+                    caption_layout = editorial_photo_caption_layout(page)
+                    if caption_layout:
+                        failures.append((route, width, 'editorial photo caption title width', caption_layout))
                     language_nav=page.locator('nav.at-language-switch[aria-label="Reading language"]')
                     if language_nav.count()!=1:
                         failures.append((route,width,'named language navigation landmark'))
