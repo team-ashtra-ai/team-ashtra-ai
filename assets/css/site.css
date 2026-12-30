@@ -9218,6 +9218,11 @@ html[data-public] main .editorial-photo .photo-caption-context {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+html[data-public] main .editorial-photo figcaption a {
+  color: #f0d59a;
+  text-decoration: underline;
+  text-underline-offset: .12em;
+}
 @media (max-width: 48rem) {
   html[data-public] main:not(.about-editorial):is([data-layout="portrait"], [data-layout="street"]) .front > .editorial-photo {
     position: relative;

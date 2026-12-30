@@ -64,6 +64,40 @@ def footer_image_contrast(page):
     }""")
 
 
+def photo_caption_contrast(page):
+    return page.evaluate("""() => {
+      const luminance = rgb => {
+        const values = rgb.map(value => value / 255).map(value =>
+          value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const captions = [...document.querySelectorAll('main .editorial-photo figcaption')]
+        .filter(caption => caption.getClientRects().length);
+      const failures = [];
+      for (const caption of captions) {
+        const background = getComputedStyle(caption).backgroundColor.match(/[\\d.]+/g)?.map(Number);
+        if (!background || background.length < 4) {
+          failures.push({caption:caption.textContent.trim().slice(0,80),reason:'unreadable caption overlay'});
+          continue;
+        }
+        // Treat every source-photo pixel as pure white, then composite caption text alpha.
+        const back = background.slice(0,3).map(channel => channel * background[3] + 255 * (1-background[3]));
+        const backLuminance = luminance(back);
+        const items = [...caption.querySelectorAll('*')]
+          .filter(node => node.getClientRects().length && node.textContent.trim())
+          .map(node => {
+            const colour = getComputedStyle(node).color.match(/[\\d.]+/g)?.map(Number);
+            if (!colour || colour.length < 3) return {text:node.textContent.trim().slice(0,60),ratio:0};
+            const fore = colour.slice(0,3).map((channel,index) => colour.length > 3 ? channel * colour[3] + back[index] * (1-colour[3]) : channel);
+            const foreLuminance = luminance(fore);
+            return {text:node.textContent.trim().slice(0,60),ratio:(Math.max(foreLuminance,backLuminance)+0.05)/(Math.min(foreLuminance,backLuminance)+0.05)};
+          });
+        failures.push(...items.filter(item => item.ratio < 4.5).map(item => ({caption:caption.textContent.trim().slice(0,80),...item})));
+      }
+      return failures;
+    }""")
+
+
 def main():
     axe = os.environ.get('AXE_JS')
     pages = layouts = manual = 0
@@ -89,6 +123,9 @@ def main():
                     footer = footer_image_contrast(page)
                     if footer and (footer.get('error') or footer['opacity'] < 0.75 or footer['actualOpacity'] < 0.75 or footer['minimum'] < 4.5 or footer['failures']):
                         failures.append((route, width, 'footer image text contrast', footer))
+                    captions = photo_caption_contrast(page)
+                    if captions:
+                        failures.append((route, width, 'photo caption image text contrast', captions))
                     language_nav=page.locator('nav.at-language-switch[aria-label="Reading language"]')
                     if language_nav.count()!=1:
                         failures.append((route,width,'named language navigation landmark'))
