@@ -55,6 +55,21 @@ def main():
                     formats=page.locator('.field-programme-strip')
                     if formats.count() and formats.get_attribute('role')!='group':
                         failures.append((route,width,'named study format group'))
+                    if route in ('','pt-br/') and width==390:
+                        section=page.locator('section.field-discovery')
+                        if section.get_attribute('aria-labelledby')!='field-discovery-title' or not page.locator('#field-discovery-title').count():
+                            failures.append((route,width,'study discovery accessible name'))
+                        launcher=page.locator('button.astra-edbot')
+                        dialog=page.locator('dialog#edbot')
+                        if launcher.count()!=1 or dialog.count()!=1 or launcher.get_attribute('aria-controls')!='edbot':
+                            failures.append((route,width,'EdBot control target'))
+                        else:
+                            launcher.click()
+                            if not dialog.evaluate('(node)=>node.open') or launcher.get_attribute('aria-expanded')!='true':
+                                failures.append((route,width,'EdBot dialog opens with expanded state'))
+                            page.locator('dialog#edbot .edbot-close').click()
+                            if dialog.evaluate('(node)=>node.open') or launcher.get_attribute('aria-expanded')!='false':
+                                failures.append((route,width,'EdBot dialog closes and resets expanded state'))
                 if school:
                     links = page.locator('.place-film figcaption a')
                     assert links.count() >= 2
