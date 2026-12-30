@@ -2226,7 +2226,7 @@
     const api = config.api;
     const key = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
     const el = (id) => document.getElementById(id);
-    let pt = new URLSearchParams(location.search).get('lang') === 'pt',
+    let pt = new URLSearchParams(location.search).get('lang') === 'pt' || location.pathname.startsWith('/pt-br/'),
       token = '',
       caseId = '',
       record,
@@ -2675,7 +2675,11 @@
     el('language').onclick = () => {
       pt = !pt;
       const url = new URL(location.href);
-      if (pt) url.searchParams.set('lang', 'pt');
+      if (/^\/(?:pt-br\/)?(?:learner|teacher)(?:\/|$)/.test(url.pathname)) {
+        if (pt && !url.pathname.startsWith('/pt-br/')) url.pathname='/pt-br'+url.pathname;
+        else if (!pt && url.pathname.startsWith('/pt-br/')) url.pathname=url.pathname.slice(6);
+        url.searchParams.delete('lang');
+      } else if (pt) url.searchParams.set('lang', 'pt');
       else url.searchParams.delete('lang');
       history.replaceState(history.state, '', url);
       translate();

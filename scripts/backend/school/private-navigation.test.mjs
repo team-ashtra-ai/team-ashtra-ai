@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {workspaceViews,workspaceStart,upcomingOnPage} from '../../../assets/js/school-desk.mjs';
+import {routeSection,sectionURL} from '../../../assets/js/private-navigation.mjs';
 
 test('private entry pages mount one desk and use the Campus request policy',()=>{
   const read=path=>readFileSync(new URL('../../../'+path,import.meta.url),'utf8');
   const headers=read('_headers');
-  const policy=path=>headers.split('/'+path+'/*\n')[1]?.split('\n/')[0];
-  const entries=['campus','portal','application/confirmation','booking/confirmation','checkout',
+  const policy=path=>headers.split('/'+path+'/*\n')[1]?.split('\n/')[0]?.trim();
+  const entries=['campus','learner','teacher','pt-br/learner','pt-br/teacher','portal','application/confirmation','booking/confirmation','checkout',
     'email/verify','enrolment/confirmation','newsletter/confirmation','newsletter/unsubscribe',
     'payment/success','payment/failed','submission/confirmation',
     ...readdirSync(new URL('../../../portal/',import.meta.url),{withFileTypes:true})
@@ -22,6 +23,8 @@ test('private entry pages mount one desk and use the Campus request policy',()=>
   }
   assert.match(policy('campus'),/private, no-store/);
   assert.match(policy('campus'),/rpc\/ashtra_school_desk /);
+  for(const route of ['learner','teacher','pt-br/learner','pt-br/teacher','admin','pt-br/admin'])
+    assert.match(policy(route),/private, no-store/);
   assert.ok(headers.split('\n').every(line=>line.length<2000));
 });
 test('URL and restored view choices stay inside the current role',()=>{
@@ -39,6 +42,15 @@ test('URL and restored view choices stay inside the current role',()=>{
   assert.equal(workspaceStart(teacher,'/portal/profile/','credits','office',true),'lessons');
   assert.equal(workspaceStart(teacher,'/campus/','hours'),'hours');
   assert.equal(workspaceStart(workspaceViews('admin',true,false),'/school-admin/','staff'),'staff');
+  assert.equal(workspaceStart(learner,'/learner/booking/'),'schedule');
+  assert.equal(workspaceStart(teacher,'/teacher/availability/'),'hours');
+  assert.equal(workspaceStart(workspaceViews('admin',true,false),'/admin/launch/','',null,false,true),'launch');
+  assert.equal(routeSection('/learner/payments/','learner'),'packages');
+  assert.equal(routeSection('/teacher/classroom/','staff'),'lessons');
+  assert.equal(routeSection('/admin/finance/','admin',true),'packages');
+  assert.equal(routeSection('/admin/teachers/','learner'),undefined);
+  assert.equal(sectionURL('https://ash-tra.com/learner/','schedule',null,'learner').pathname,'/learner/booking/');
+  assert.equal(sectionURL('https://ash-tra.com/pt-br/admin/','launch',null,'admin',true).pathname,'/pt-br/admin/launch/');
 });
 test('lesson highlight follows server time and skips unresolved, finished and cancelled bookings',()=>{
   const now='2027-01-01T10:00Z';
@@ -64,7 +76,7 @@ test('private HTML, stylesheet and every module import change cache key together
     for(const [,specifier] of result.matchAll(/(?:import\(\s*|from\s+)['"]([^'"]+\.mjs[^'"]*)['"]/g))
       assert.ok(specifier.endsWith(key),specifier);
   }
-  for(const route of ['campus','portal/register','portal/payments','campus/room','campus/preferences',
+  for(const route of ['campus','learner','teacher','admin','pt-br/learner','pt-br/teacher','pt-br/admin','portal/register','portal/payments','campus/room','campus/preferences',
     'school-admin','pt-br/school-admin']){
     const page=versionPage(source(route+'/index.html'),key);
     assert.equal(page.split(key).length,3,route);

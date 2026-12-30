@@ -1,6 +1,6 @@
 import {schoolSummary,notifications,launchCoverage} from './workspace-summary.mjs';
 import {dayKey,planner,balances,conflicts,priceOptions} from './student-planner.mjs';
-import {navigation, readSection, sectionURL, hqViews} from './private-navigation.mjs';
+import {navigation, readSection, sectionURL, routeSection, hqViews} from './private-navigation.mjs';
 // UI for authenticated school operations. No token or learner data in local storage.
 // The existing sign-in handlers provide a session-bound request function.
 import { lessonPreference, programmeLabel, readSchedule, getZones } from './lesson-availability.mjs';
@@ -170,13 +170,15 @@ export function workspaceViews(role, hq, office) {
   if (office) views.push('office');
   return views;
 }
-export function workspaceStart(views, path, requested, previous, payment) {
+export function workspaceStart(views, path, requested, previous, payment, hq=false) {
   if (payment && views.includes('packages')) return 'packages';
   if (views.includes(previous)) return previous;
   if (requested === 'credits' && views.includes('packages')) return 'packages';
   if (views.includes(requested)) return requested;
   if (/^\/(payment\/(success|failed)|checkout)\/?$/.test(path) && views.includes('packages')) return 'packages';
   if (/^\/(application|submission|enrolment)\/confirmation\/?$/.test(path) && views.includes('office')) return 'office';
+  const routed=routeSection(path,hq?'admin':views.includes('hours')?'staff':'learner',hq);
+  if (views.includes(routed)) return routed;
   const portal = /^\/portal\/([a-z-]+)\/?$/.exec(path)?.[1];
   if (['messages','teachers'].includes(portal) && !views.includes('office') && views.includes('settings')) return 'settings';
   const page = {
@@ -248,7 +250,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (!data || !permitted(data.role).includes(key)) return;
     if (push && updateNavigation && key!==view) {
       const pane=destination || office?.querySelector('#tabs [aria-pressed=true]')?.dataset.pane;
-      history.pushState(history.state,'',sectionURL(location.href,key,pane));
+      history.pushState(history.state,'',sectionURL(location.href,key,pane,data.role,hq));
     }
     if (view===key && (key==='office'||content.childElementCount)) {
       updateNavigation?.();
@@ -264,7 +266,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (busy) {pendingBack=true;return;}
     const choices=permitted(data.role);
     const url=new URL(location.href);
-    const key=readSection(url,choices) || workspaceStart(choices,url.pathname,url.searchParams.get('view'),null,returned);
+    const key=readSection(url,choices) || routeSection(url.pathname,data.role,hq) || workspaceStart(choices,url.pathname,url.searchParams.get('view'),null,returned,hq);
     task(()=>changeSection(key,false));
   }
   async function task(fn) {
@@ -2669,6 +2671,11 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           card.focus();
           card.scrollIntoView({block:'start'});
         }));
+      if(next.open && !hq) spotlight.append(btn(t('Enter classroom now','Entrar na sala agora'),async()=>{
+        const {startClass}=await import('./lesson-room.mjs');
+        await startClass({host:spotlight,post,lesson:next.id,pt,teacher:next.teaching,
+          onExit:()=>task(async()=>{if(!spotlight.isConnected||!next.teaching)return;followFilter='';nextStep={lesson:next.id,action:'report'};await refresh();})});
+      }));
     } else if (!data.lessons.length) {
       add(spotlight, paragraph(page ? t('No lessons on this page.', 'Não há aulas nesta página.') :
         student ? t('Choose a teacher and lesson time to get started.', 'Escolha um docente e um horário para começar.') :
@@ -2802,7 +2809,12 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (!data) {
       const views=permitted(next.role);
       const requested=readSection(location.href,views) || previous;
-      view=workspaceStart(views, location.pathname, entry.get('view'), requested, returned);
+      const currentPath=typeof location.pathname==='string'?location.pathname:new URL(location.href).pathname;
+      const requestedRoot=currentPath.match(/^\/(?:pt-br\/)?(learner|teacher)(?:\/|$)/)?.[1];
+      const authorisedRoot=next.role==='staff'?'teacher':next.role==='learner'?'learner':null;
+      if(requestedRoot&&authorisedRoot&&requestedRoot!==authorisedRoot)
+        history.replaceState(history.state,'',sectionURL(location.href,'lessons',undefined,next.role,hq));
+      view=workspaceStart(views, currentPath, entry.get('view'), requested, returned,hq);
     }
     data = next;
     if (office && !pane.contains(office)) pane.append(office);
@@ -2822,7 +2834,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
   const head = add(node('div', null, 'sd-heading'), title, btn(t('Refresh', 'Atualizar'), refresh, true));
   const pane = add(node('div', null, 'sd-pane'), head, status, content);
   add(root, tabs, pane);
-  if (host.ownerDocument) updateNavigation=navigation(host,tabs,title,pt,hq,restoreSection);
+  if (host.ownerDocument) updateNavigation=navigation(host,tabs,title,pt,hq,restoreSection,()=>data?.role);
   await task(refresh);
   if (available()) {
     root.hidden = false;

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR" data-school-admin>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex,nofollow,noarchive">
+    <title>School administration · ASH-TRA</title>
+    <meta name="description" content="Private school administration for approved ASH-TRA staff.">
+    <link rel="canonical" href="https://ash-tra.com/pt-br/admin/learners/">
+    <link rel="icon" href="/assets/brand/masthead.webp">
+    <meta name="theme-color" content="#17141C">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script defer src="/assets/js/site.js"></script>
+  </head>
+  <body class="school-admin-page">
+    <a class="school-admin-skip" href="#main">Skip to content</a>
+    <header class="school-admin-header">
+      <a class="school-admin-brand" href="/"><img src="/assets/brand/masthead.webp" width="48" height="48" alt="">ASH-TRA</a>
+      <span>School administration</span>
+      <a class="school-admin-language" href="/admin/" lang="en">English</a>
+    </header>
+    <main id="main" class="school-admin-main" tabindex="-1">
+      <section id="admin-gate" class="school-admin-gate" aria-labelledby="admin-title">
+        <div class="school-admin-copy">
+          <p class="school-admin-kicker">Administrators only</p>
+          <h1 id="admin-title">School administration</h1>
+          <p>Manage both schools, check the teaching schedule and review payments.</p>
+          <p>Teachers and students, <a class="school-admin-campus" href="/campus/">sign in to Campus</a>.</p>
+          <form id="admin-login" class="school-admin-form" method="post">
+            <label><span>Email</span><input id="admin-email" name="email" type="email" autocomplete="username" required></label>
+            <label><span>Password</span><input id="admin-password" name="password" type="password" autocomplete="current-password" required></label>
+            <button id="admin-sign-in" type="submit">Sign in</button>
+          </form>
+          <p id="admin-notice" class="school-admin-notice" role="status" aria-live="polite"></p>
+          <p class="school-admin-help">If you need an account, contact the school. Never send a password by email.</p>
+        </div>
+      </section>
+
+      <section id="admin-desk" class="school-admin-desk" hidden aria-labelledby="desk-title">
+        <div class="school-admin-desk-heading">
+          <div>
+            <p class="school-admin-kicker">ASH-TRA HQ</p>
+            <h1 id="desk-title">School operations</h1>
+            <p>Manage lessons, payments and staff access. Teacher schedules use São Paulo time.</p>
+          </div>
+          <div class="school-admin-actions">
+            <button id="admin-add-teacher" type="button">Add teacher</button>
+            <button id="admin-sign-out" class="school-admin-secondary" type="button">Sign out</button>
+          </div>
+        </div>
+        <p id="admin-desk-notice" class="school-admin-notice" role="status" aria-live="polite"></p>
+        <nav class="admin-shortcuts" aria-label="School areas">
+          <a href="#school-workspace">Workspace</a>
+          <a href="#admin-calendar">Calendar</a>
+          <a href="#teacher-directory">Teachers</a>
+        </nav>
+        <div id="school-workspace" tabindex="-1"></div>
+        <section class="school-admin-editor" id="admin-calendar" tabindex="-1" aria-labelledby="calendar-connection-title">
+          <div class="school-admin-editor-heading">
+            <div><p class="school-admin-kicker">Scheduling integration</p><h2 id="calendar-connection-title">Google Calendar</h2><p id="calendar-connection-status" role="status">Checking connection…</p></div>
+            <button id="calendar-connect" type="button">Connect calendar</button>
+          </div>
+        </section>
+        <section id="teacher-directory" tabindex="-1" aria-labelledby="directory-title">
+          <p class="school-admin-kicker">People and programmes</p>
+          <h2 id="directory-title">Teaching team</h2>
+          <div class="hq-filters">
+            <label>School<select id="directory-school">
+              <option value="">Both schools</option>
+              <option value="english">English</option>
+              <option value="portuguese">Brazilian Portuguese</option>
+            </select></label>
+            <label>Teacher or programme<input type="search" autocomplete="off" id="directory-query"></label>
+            <label>Public availability<select id="directory-state">
+              <option value="">All</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="missing">No weekly hours</option>
+            </select></label>
+            <button type="button" id="directory-clear" class="school-admin-secondary">Clear filters</button>
+          </div>
+          <p id="directory-count" role="status"></p>
+          <div id="teacher-list" tabindex="-1" class="school-admin-teacher-list"></div>
+        </section>
+
+        <section id="teacher-editor" class="school-admin-editor" hidden aria-labelledby="teacher-editor-title">
+          <div class="school-admin-editor-heading">
+            <div>
+              <p class="school-admin-kicker">Teacher record</p>
+              <h2 id="teacher-editor-title" tabindex="-1">Add teacher</h2>
+              <p>Publish only after a verified staff account is linked, the teacher has signed in to Campus after linking, and real teaching coverage is confirmed.</p>
+            </div>
+            <button id="teacher-editor-close" class="school-admin-secondary" type="button">Close</button>
+          </div>
+          <form id="teacher-form" class="school-admin-form">
+            <input id="teacher-id" name="id" type="hidden">
+            <div class="school-admin-fields">
+              <label><span>School</span><select id="teacher-school" name="school"><option value="english">English</option><option value="portuguese">Brazilian Portuguese</option></select></label>
+              <label><span>Teacher name</span><input id="teacher-name" name="display_name" minlength="2" maxlength="120" autocomplete="off" required></label>
+              <label><span>URL slug</span><input id="teacher-slug" name="slug" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="120" autocomplete="off" required><small>Lowercase letters, numbers and hyphens.</small></label>
+              <label><span>Currency</span><select id="teacher-currency" name="rate_currency"><option value="USD">USD</option><option value="BRL">BRL</option></select></label>
+              <label><span>Price in cents</span><input id="teacher-rate" name="rate_cents" type="number" min="1" max="100000000" step="1" required><small>For example, 2500 is US$25.00.</small></label>
+              <label class="school-admin-active"><input id="teacher-active" name="active" type="checkbox"><span>Show this teacher in public availability</span></label>
+              <label class="school-admin-wide"><span>Programme keys</span><input id="teacher-programmes" name="programmes" autocomplete="off" placeholder="ielts-preparation, english-conversation"><small>Comma-separated keys. Existing English keys include ielts-preparation, academic-english, professional-english and english-conversation.</small></label>
+            </div>
+
+            <fieldset class="school-admin-schedule">
+              <legend>Weekly availability · America/Sao_Paulo</legend>
+              <p>Add one or more time windows for each teaching day. Overlapping windows are rejected.</p>
+              <div id="weekly-editor" class="school-admin-weekly"></div>
+            </fieldset>
+
+            <div class="school-admin-form-actions">
+              <button id="teacher-save" type="submit">Save teacher</button>
+              <button id="teacher-cancel" class="school-admin-secondary" type="button">Cancel</button>
+            </div>
+          </form>
+
+          <section id="exception-panel" class="school-admin-exceptions" hidden aria-labelledby="exception-title">
+            <h3 id="exception-title">Dated availability changes</h3>
+            <p>Use this for a holiday, absence or one-off opening. Times are in America/Sao_Paulo.</p>
+            <div id="exception-list" class="school-admin-exception-list"></div>
+            <form id="exception-form" class="school-admin-form school-admin-exception-form">
+              <input id="exception-teacher-id" type="hidden">
+              <label><span>Change</span><select id="exception-kind"><option value="unavailable">Unavailable</option><option value="available">One-off available hours</option></select></label>
+              <label><span>Starts · São Paulo</span><input id="exception-start" type="datetime-local" required></label>
+              <label><span>Ends · São Paulo</span><input id="exception-end" type="datetime-local" required></label>
+              <label><span>Reason (optional)</span><input id="exception-reason" type="text" maxlength="500"></label>
+              <button type="submit">Add date change</button>
+            </form>
+          </section>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

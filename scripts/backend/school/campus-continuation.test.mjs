@@ -847,10 +847,10 @@ for (const pt of [false,true]) test('HQ can change sections with browser history
   assert.equal(host.dataset.section,'launch');
   await host.find(pt?'Aulas':'Lessons').click();
   assert.equal(host.dataset.section,'lessons');
-  assert.equal(new URL(location.href).searchParams.get('section'),'lessons');
+  assert.equal(new URL(location.href).pathname,(pt?'/pt-br':'')+'/admin/lessons/');
   await host.find(pt?'Revisão de lançamento':'Launch review').click();
   assert.equal(host.dataset.section,'launch');
-  assert.equal(new URL(location.href).searchParams.get('section'),'launch');
+  assert.equal(new URL(location.href).pathname,(pt?'/pt-br':'')+'/admin/launch/');
   assert.ok(!host.find(pt?'Não foi possível concluir. Atualize para conferir o registro ou fale com a escola.':'We couldn’t complete that action. Refresh to check the current record, or contact the school.'));
 });
 
