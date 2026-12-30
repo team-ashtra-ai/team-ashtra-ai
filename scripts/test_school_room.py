@@ -33,6 +33,8 @@ cookie_calls = []
 memory_calls = []
 peers = {}
 closed = False
+reported = False
+desk_actions = []
 material_entries = [dict(id='60000000-0011-4000-8000-000000000014', title='Class worksheet',
                         file='70000000-0011-4000-8000-000000000014.pdf', published='2026-12-30T12:00:00Z')]
 headers = Path('_headers').read_text().split('/campus/*', 1)[1]
@@ -51,11 +53,12 @@ def until(page, expression):
         if page.evaluate(expression):
             return
         page.wait_for_timeout(150)
-    raise AssertionError((expression, page.locator('dialog').inner_text(), errors))
+    detail = page.locator('dialog').inner_text() if page.locator('dialog').count() else page.locator('#school-workspace').inner_text()
+    raise AssertionError((expression, detail, errors))
 
 
 def api(route):
-    global closed
+    global closed, reported
     url = urlsplit(route.request.url)
     if url.hostname == 'ash-tra.com' and url.path == '/api/class-relay':
         assert len(route.request.post_data_json['ticket'])==64
@@ -135,10 +138,18 @@ def api(route):
             return
     elif rpc == 'ashtra_school_desk':
         assert teacher or learner
-        data = dict(role=role, now=now.isoformat(), packages=[], lessons=[
-            dict(id=lesson, open=True, teaching=teacher, own=learner, test=True, status='confirmed',
-                 start=now.isoformat(), end=end, teacher='Teacher 1', name='Student',
-                 subject='ielts', revision=1)])
+        desk_actions.append((role, payload.get('p_action')))
+        if payload.get('p_action') == 'report':
+            assert teacher and closed and payload['p_input']['id'] == lesson
+            assert payload['p_input']['outcome'] == 'completed'
+            reported = True
+            data = {'saved': True}
+        else:
+            data = dict(role=role, now=(now+timedelta(hours=2) if closed else now).isoformat(), packages=[], lessons=[
+                dict(id=lesson, open=not closed, teaching=teacher, own=learner, test=True, status='confirmed',
+                     reported=reported, outcome='completed' if reported else None,
+                     start=now.isoformat(), end=end, teacher='Teacher 1', name='Student',
+                     subject='ielts', revision=1)])
     else:
         assert rpc == 'ashtra_lesson_room'
         body = payload['p_input']
@@ -262,6 +273,12 @@ with sync_playwright() as playwright:
             page.set_viewport_size(dict(width=1024, height=900))
     staff.get_by_text('Audio received · Video received',exact=False).wait_for(timeout=14000)
     student.get_by_text('Áudio recebido · Vídeo recebido',exact=False).wait_for(timeout=14000)
+    staff.locator('dialog .lr-tools').get_by_text('Shared writing', exact=True).click()
+    staff.locator('dialog .lr-tools').get_by_text('20 min', exact=True).click()
+    until(staff, "(() => { const [m,s]=document.querySelector('dialog .lr-tools strong').textContent.split(':').map(Number); return m*60+s>1180; })()")
+    until(student, "(() => { const [m,s]=document.querySelector('dialog .lr-tools strong').textContent.split(':').map(Number); return m*60+s>1180; })()")
+    staff.locator('dialog .lr-tools').get_by_text('Reset', exact=True).click()
+    until(student, "document.querySelector('dialog .lr-tools strong').textContent === ''")
     staff.evaluate('() => window.renewLesson()')
     assert len(cookie_calls)==2 and staff.locator('dialog[open]').count()==1
     if signed_in:
@@ -274,7 +291,6 @@ with sync_playwright() as playwright:
     student.fill('dialog form input', '<b>test</b>')
     student.press('dialog form input', 'Enter')
     staff.get_by_text('Partner · <b>test</b>', exact=True).wait_for()
-    staff.get_by_text('Shared writing', exact=True).click()
     staff.get_by_label('Practice').select_option(index=1)
     student.wait_for_selector('dialog textarea')
     student.fill('dialog textarea', 'A shared paragraph')
@@ -303,11 +319,22 @@ with sync_playwright() as playwright:
     staff.get_by_text('Leave', exact=True).click()
     staff.wait_for_selector('dialog', state='detached')
     until(student, "!document.querySelector('dialog video+video').srcObject")
+    assessment = staff.get_by_text('Private assessment', exact=True)
+    assert assessment.count() == 1, staff.locator('#school-workspace').inner_text()
+    if not assessment.evaluate('(el) => el.closest("details").open'):
+        assessment.click()
+    attendance = staff.locator('#school-workspace select[name="outcome"]')
+    assert attendance.count() == 1, staff.locator('#school-workspace').inner_text()
+    attendance.select_option('completed')
+    staff.locator('#school-workspace textarea[name="assessment"]').fill('Synthetic attendance test.')
+    staff.get_by_text('Save privately', exact=True).click()
+    until(staff, "['Assessment saved', 'We couldn’t complete that action. Refresh to check the current record, or contact the school.'].includes(document.querySelector('#school-workspace .sd-status').textContent)")
+    assert reported, (staff.locator('#school-workspace .sd-status').inner_text(), desk_actions)
     assert not errors, errors
     material_result = ('teacher upload and learner list/download' if signed_in
                        else 'teacher upload/download and no material access for the guest')
     print('Synthetic', room_entry, 'entry for teacher and', 'learner' if signed_in else 'guest',
           'audio/video, device controls,', material_result,
-          'chat, writing, board, sharing, end and responsive layouts passed' +
+          'synchronized timer, chat, writing, board, sharing, post-lesson attendance and responsive layouts passed' +
           (' through local coturn' if coturn_secret else ', including reconnect'))
     browser.close()
