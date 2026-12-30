@@ -8843,6 +8843,11 @@ html[data-public] main.financial-composition .chapter .prose p {
   font-size: clamp(1rem, 1.08vw, 1.12rem);
   line-height: 1.7;
 }
+html[data-public] main.financial-composition .chapter .prose a {
+  text-decoration-line: underline !important;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
 html[data-public] main.financial-composition .finish {
   grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
   align-items: center;

@@ -30,6 +30,7 @@ def local_only(route):
 def main():
     axe = os.environ.get('AXE_JS')
     pages = layouts = manual = 0
+    manual_rules = set()
     failures = []
     with sync_playwright() as runner:
         browser = runner.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN'))
@@ -53,6 +54,11 @@ def main():
                     if not links.evaluate_all("""links => links.every(a =>
                         parseFloat(getComputedStyle(a).borderBottomWidth) >= 1)"""):
                         failures.append((route, width, 'credit link underline'))
+                if route.endswith('pricing/'):
+                    links=page.locator('main.financial-composition .chapter .prose a')
+                    if not links.evaluate_all("""items => items.length>0 && items.every(a =>
+                        getComputedStyle(a).textDecorationLine.includes('underline'))"""):
+                        failures.append((route,width,'pricing prose link underline'))
                 if not axe or width not in (390, 1440):
                     continue
                 page.add_script_tag(path=axe)
@@ -60,14 +66,15 @@ def main():
                     const {violations, incomplete} = await axe.run(document, {
                       runOnly: {type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
                     });
-                    return {manual:incomplete.length,
+                    return {manual:incomplete.map(rule=>rule.id),
                       issues:violations.map(v => [v.id,v.nodes.map(node => node.target)])};
                 }""")
                 pages += 1
-                manual += result['manual']
+                manual += len(result['manual'])
+                manual_rules.update(result['manual'])
                 failures.extend((route, width, issue) for issue in result['issues'])
         browser.close()
-    print(f'{layouts} layouts, {pages} axe scans, {manual} incomplete rule results for manual review')
+    print(f'{layouts} layouts, {pages} axe scans, {manual} incomplete rule results across {sorted(manual_rules)} for manual review')
     if not axe:
         print('AXE_JS unset. Only layout and school credit styling checked.')
     assert not failures, failures
