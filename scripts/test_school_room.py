@@ -23,6 +23,8 @@ from playwright.sync_api import sync_playwright
 guest = '20000000-0000-4000-8000-000000000001'
 lesson = '50000000-0011-4000-8000-000000000014'
 signed_in = os.getenv('ASHTRA_ROOM_LEARNER') == '1'
+room_entry = os.getenv('ASHTRA_ROOM_ENTRY', 'dashboard')
+assert room_entry in ('dashboard', 'lesson')
 coturn_secret = os.getenv('ASHTRA_TEST_COTURN_SECRET')
 def access_token(role, sequence):
     data = base64.urlsafe_b64encode(json.dumps({'session_id':role+'-fixture'}).encode()).decode().rstrip('=')
@@ -191,13 +193,21 @@ with sync_playwright() as playwright:
         return p
 
     staff = open_page('',remember=True)
-    staff.get_by_text('Enter classroom now', exact=True).click()
+    if room_entry == 'lesson':
+        staff.get_by_text('View lesson', exact=True).click()
+        staff.get_by_text('Enter ASH-TRA classroom', exact=True).click()
+    else:
+        staff.get_by_text('Enter classroom now', exact=True).click()
     if signed_in:
         student = open_page('?lang=pt')
         student.fill('#email','learner@example.invalid')
         student.fill('#password','synthetic')
         student.click('#enter')
-        student.get_by_text('Entrar na sala agora',exact=True).click()
+        if room_entry == 'lesson':
+            student.get_by_text('Ver aula', exact=True).click()
+            student.get_by_text('Entrar na sala ASH-TRA', exact=True).click()
+        else:
+            student.get_by_text('Entrar na sala agora',exact=True).click()
     else:
         student = open_page('room/?lang=pt#join='+guest)
         student.get_by_text('Abrir sala', exact=True).click()
@@ -296,7 +306,7 @@ with sync_playwright() as playwright:
     assert not errors, errors
     material_result = ('teacher upload and learner list/download' if signed_in
                        else 'teacher upload/download and no material access for the guest')
-    print('Synthetic teacher and', 'learner' if signed_in else 'guest',
+    print('Synthetic', room_entry, 'entry for teacher and', 'learner' if signed_in else 'guest',
           'audio/video, device controls,', material_result,
           'chat, writing, board, sharing, end and responsive layouts passed' +
           (' through local coturn' if coturn_secret else ', including reconnect'))
