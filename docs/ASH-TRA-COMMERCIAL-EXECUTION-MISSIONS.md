@@ -1,5 +1,13 @@
 # ASH-TRA commercial execution missions
 
+## 30 December 2026 · Founder recovery and acceptance continuation
+
+- Founder reports successful learner sign-in after recovery email delivery. Recovery email delivery was observed; password and tokens are not recorded. Expired link rejection and independent fresh signup remain separate checks.
+- Founder confirms learner and one teacher available today for a supervised exercise and reports accountant confirmation of manual NFS-e timing and BRL conversion evidence. Accountant's underlying records were not independently inspected. Founder supplied Paraná, Brazil, not a complete approved supplier/service address; request full approved address before public opening.
+- User-operated private backup: four original SHA-256 checks passed before/after isolated restoration. Network-isolated Supabase PostgreSQL 17.12 recovery used existing local managed roles (roles dump intentionally not applied because of reserved role protection). Managed Auth/Storage definitions restored before application schema, deferring only the two school material access policies until their dependency existed. DATA restored transactionally with triggers suppressed, then session mode origin. All 99 COPY tables matched, 323 backed-up records, zero count mismatch. No storage objects in snapshot. Both deferred policies present; restored policy counts 5 school + 2 storage. This verifies an isolated data recovery, not role, row-value, provider settings or full disaster recovery equivalence.
+- Fresh hosted read-only baseline independently matches all eight restored record totals and seven policy counts. Hosted policy definition digest `86d5b68620d6afaf84cf918a639ddced`; RLS catalogue digest `35037731f89250e5e1ab9b3808fb8c44` (103 tables, 92 RLS-enabled). All 103 hosted foreign keys checked with zero violations. Run the supplemental [read-only backup check](../scripts/backend/school/verify-isolated-recovery.sql) against the isolated container, never as a migration, to compare catalogue fingerprints and check restored referential integrity. Local execution and matching fingerprints not yet observed. Managed roles, effective grants, file bytes (none in snapshot), auth/provider configuration and event reconciliation remain separate from the data exercise.
+- No live financial switch, catalogue opening, payment, lesson or public activation performed. Keep the one-learner bounded acceptance window closed until prerequisites and payer readiness; then verify signed order/grant, receipt, calendar and lesson, close and reconcile. Continue with existing sandbox credit for technical/academic acceptance where appropriate.
+
 ## Release 77 · Account and controlled commercial acceptance · 30 December 2026
 
 Evidence for the founder's immediate eight-step checklist (separate from the longer seven-mission register below):
@@ -12,7 +20,7 @@ Evidence for the founder's immediate eight-step checklist (separate from the lon
 7. Direct live Stripe account read: card payments active, charges and payouts enabled, details submitted, no currently due requirements. The only live endpoint is enabled and targets lesson-checkout?mode=live with completed, async succeeded, async failed, expired, charge refunded and dispute created events. Provider returned zero open live Checkout Sessions. Prior HQ runtime read confirmed Checkout access and presence of separate live signing secret; live switch remains off. Endpoint configuration does not prove signed delivery, payment capture or settlement.
 8. Controlled purchase not performed. Remain closed until the bounded acceptance prerequisites (including isolated restore, required policy/finance evidence and participant readiness) are satisfied and the authorised payer is present. Scope exactly one USD 25 offer to the controlled learner for at most 30 minutes. Enable the runtime gate only for that window, confirm unrelated access remains closed, use the hosted Checkout (never transmit card details in chat), verify one signed live order/grant and receipt, close immediately and reconcile any outstanding session. No charge, public activation or provider setting change in this release.
 
-Local 58 school tests, bilingual intake and Pages policy checks passed; complete local npm test stopped at /about/ absent in the partial workspace. Cloudflare canonical deployment `17c8f172-2390-4f8a-81fa-0b3f44bbb61f` from `d9d80cbff19903bc82d9067e013758ad98d81252` succeeded: 180/180 tests, 493 pages, 448 sitemap entries, 1,625 output files. Browser verified ash-tra.com/release.json reported Release 77 and all eleven authenticated HQ sections worked without the prior action error. Fresh HQ runtime check confirmed live Checkout read access and separate signing secret; sales still off. Controlled learner membership was independently verified as enabled, email-confirmed and linked. Signed webhook, real payment/credits/receipt, settlement, learner recovery, approved service address and isolated restore remain unverified.
+Local 58 school tests, bilingual intake and Pages policy checks passed; complete local npm test stopped at /about/ absent in the partial workspace. Cloudflare canonical deployment `17c8f172-2390-4f8a-81fa-0b3f44bbb61f` from `d9d80cbff19903bc82d9067e013758ad98d81252` succeeded: 180/180 tests, 493 pages, 448 sitemap entries, 1,625 output files. Browser verified ash-tra.com/release.json reported Release 77 and all eleven authenticated HQ sections worked without the prior action error. Fresh HQ runtime check confirmed live Checkout read access and separate signing secret; sales still off. Controlled learner membership was independently verified as enabled, email-confirmed and linked. Signed webhook, real payment/credits/receipt, settlement, full approved service address and remaining recovery equivalence checks remain unverified. See the newer 30 December continuation above for successful learner recovery and isolated data restoration.
 
 ## Release 75 · HQ language continuity and Release 74 production evidence · 30 December 2026
 
@@ -43,7 +51,7 @@ Status: **Complete** = production evidence satisfies the whole gate; **Unverifie
 | Bilingual parity | P1 | Unverified | EN/PT routes and templates: signed-in functional parity. |
 | **Authentication and security** | | | |
 | Registration and verification | P1 | Unverified | account.mjs, Campus Auth: fresh public signup/verification on independent device. Prior controlled signup passed. |
-| Login and recovery | P1 | Unverified | account.mjs: genuine inbox recovery; verify expired links and new login. |
+| Login and recovery | P1 | Partial | Founder confirmed successful learner sign-in after delivered recovery mail; expired-link negative acceptance remains. |
 | Secure provisioning | P1 | Unverified | HQ staff invitations: teacher and admin acceptance; no public privilege grant. |
 | Role permissions | P0 | Unverified | Campus/HQ RPCs: authenticated cross-account and direct URL negative tests. |
 | RLS and endpoint security | P0 | Unverified | Supabase private schemas and functions: prior isolation checks; complete hosted regression. |
@@ -57,7 +65,7 @@ Status: **Complete** = production evidence satisfies the whole gate; **Unverifie
 | Cancellation, rescheduling/refunds | P1 | Unverified | Campus and HQ: sandbox cancellation/refund evidence, live statutory withdrawal and actual recovery outstanding. |
 | Duplicate prevention | P0 | Unverified | checkout/booking idempotency: production controlled concurrency and signed replay acceptance. |
 | **Academic operations** | | | |
-| Teacher availability | P1 | Blocked | hours_confirmations/HQ: each real teacher confirms; resolve 2 unfilled planned positions per school without fabricating staff. |
+| Teacher availability | P1 | Partial | Both active linked teachers personally confirmed; planned unfilled positions remain separate from current roster. |
 | Booking lifecycle | P1 | Unverified | Both schools: prior sandbox book/move/cancel; verify actual authorised booking. |
 | Google Calendar sync | P1 | Unverified | google-calendar: one mapping, zero unfinished jobs; verify live provider event create/move/cancel. |
 | Google Meet link and delivery | P1 | Unverified | Confirm conference creation, valid link in invitation and actual recipient access; internal Campus room remains separate. |
@@ -87,7 +95,7 @@ Status: **Complete** = production evidence satisfies the whole gate; **Unverifie
 | Bilingual commercial policy | P1 | Unverified | Terms, privacy, contracts and checkout: version/readback and actual acceptance. |
 | **Infrastructure and QA** | | | |
 | Production environment | P1 | Unverified | Pages R74 exact canonical deployment and bilingual entry verified; R75 and all live provider runtime checks pending. |
-| Backups and recovery | P0 | Blocked | Supabase: successful isolated restore, no production replacement. |
+| Backups and recovery | P0 | Partial | Isolated 99-table restore passed; supplemental FK, catalogue and role equivalence checks outstanding. |
 | Monitoring/logging | P1 | Unverified | HQ calendar/email/payment errors and incident response: operator recovery exercise. |
 | Automated tests | P1 | Complete | Release 74 full Pages CI: 175 tests, zero failures; full Release 75 deployment must also pass. Browser and production E2E are separate gates. |
 | Production E2E | P0 | Blocked | Genuine supervised journey, no fabricated participation or unexpected charges. |

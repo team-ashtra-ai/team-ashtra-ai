@@ -1,5 +1,7 @@
 # ASH-TRA student lifecycle delivery register
 
+**30 December 2026 · R77 acceptance update.** Four production sign-ins, both teacher confirmations, all eleven HQ destinations and nine learner destinations verified. Founder confirmed learner sign-in after recovery, both participants available for supervised acceptance, and accountant confirms manual NFS-e handling. Isolated restore matched 99 data tables / 323 backed-up records; supplemental catalogue and integrity checks pending. Live sales remain closed and no actual payment, lesson or settlement has been demonstrated. See [current execution register](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md).
+
 **Release 68 · 29 December 2026.** [Live learner verification](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md#release-68--campus-asset-versions--29-december-2026) passed for direct access to credits, bilingual course records, reminders, lessons and sign-out. The full screen-size review and authenticated staff checks are pending. Both teachers still need to confirm their own hours. Live sales remain closed.
 
 **Release 66 · 29 December 2026.** [Private platform and outstanding commercial checks](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md#release-66--private-platform--29-december-2026). Shared Campus navigation, registration, teacher access to schedule confirmation, HQ shortcuts and classroom device flow updated. Both teachers still need to confirm their schedules. Live sales remain closed.
