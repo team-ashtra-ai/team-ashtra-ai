@@ -151,13 +151,13 @@ with sync_playwright() as playwright:
         return p
 
     staff = open_page('',remember=True)
-    staff.get_by_text('Enter classroom', exact=True).click()
+    staff.get_by_text('Enter classroom now', exact=True).click()
     if signed_in:
         student = open_page('?lang=pt')
         student.fill('#email','learner@example.invalid')
         student.fill('#password','synthetic')
         student.click('#enter')
-        student.get_by_text('Entrar na sala',exact=True).click()
+        student.get_by_text('Entrar na sala agora',exact=True).click()
     else:
         student = open_page('room/?lang=pt#join='+guest)
         student.get_by_text('Abrir sala', exact=True).click()
@@ -197,7 +197,7 @@ with sync_playwright() as playwright:
     student.press('dialog form input', 'Enter')
     staff.get_by_text('Partner · <b>test</b>', exact=True).wait_for()
     staff.get_by_text('Shared writing', exact=True).click()
-    staff.locator('dialog select').select_option(index=1)
+    staff.get_by_label('Practice').select_option(index=1)
     student.wait_for_selector('dialog textarea')
     student.fill('dialog textarea', 'A shared paragraph')
     until(staff, "document.querySelector('dialog textarea').value === 'A shared paragraph'")
@@ -220,6 +220,8 @@ with sync_playwright() as playwright:
     staff.get_by_text('Partner · Reconnected', exact=True).wait_for()
     staff.on('dialog', lambda d: d.accept())
     staff.get_by_text('End for everyone', exact=True).click()
+    staff.get_by_text('Room closed. Leave to record attendance and feedback.', exact=False).wait_for()
+    staff.get_by_text('Leave', exact=True).click()
     staff.wait_for_selector('dialog', state='detached')
     until(student, "!document.querySelector('dialog video+video').srcObject")
     assert not errors, errors
