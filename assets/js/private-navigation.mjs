@@ -31,9 +31,19 @@ export function navigation(host, tabs, title, pt, hq, restore) {
     toggle.setAttribute('aria-expanded',String(open));
   }
   toggle.onclick=()=>expand(toggle.getAttribute('aria-expanded')!=='true');
-  tabs.onkeydown=e=>{
-    if (e.key==='Escape' && mobile.matches) {expand(false);toggle.focus();}
-  };
+  function dismiss(event) {
+    if (event.key!=='Escape' || !mobile.matches || tabs.dataset.expanded!=='true') return;
+    event.preventDefault();
+    expand(false);
+    toggle.focus();
+  }
+  toggle.onkeydown=tabs.onkeydown=dismiss;
+  mobile.addEventListener('change',()=>{
+    const active=document.activeElement;
+    expand(false);
+    if (mobile.matches && tabs.contains(active)) toggle.focus();
+    if (!mobile.matches && active===toggle) tabs.querySelector('[aria-current]')?.focus();
+  },{signal:events.signal});
   const update=()=>{
     const selected=tabs.querySelector('[aria-pressed=true]');
     if (!selected) return;

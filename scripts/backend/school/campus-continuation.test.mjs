@@ -783,3 +783,15 @@ for(const pt of [false,true])test('HQ overview and device status are read-only Â
   assert.equal(calls.length,1);
   assert.match(calls[0],/school_desk$/);
 });
+
+test('HQ clears the previous overview if a refresh returns a non-admin role',async t=>{
+  const host=fixture(t);
+  let role='admin';
+  await attachDesk(host,async()=>({role,now,lessons:[],packages:[]}),false,true);
+  assert.ok(host.find('Live offers enabled'));
+  role='staff';
+  await host.find('Refresh').click();
+  assert.ok(!host.find('Live offers enabled'));
+  assert.ok(!host.find('Operations'));
+  assert.ok(host.find('Administrator access required'));
+});

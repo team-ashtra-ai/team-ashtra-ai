@@ -69,6 +69,12 @@ with sync_playwright() as w:
    p.wait_for_selector('.sp-metrics')
    assert p.locator('html').get_attribute('lang').startswith(language)
    capture(p, role, width)
+   if width<=768:
+    toggle=p.locator('.sd-menu-toggle')
+    toggle.press('Enter')
+    toggle.press('Escape')
+    assert toggle.get_attribute('aria-expanded')=='false'
+    assert toggle.evaluate('button => button === document.activeElement')
    menu()
    p.locator('[data-view=security]').press('Enter')
    p.wait_for_selector('[data-section=security] .sd-card')

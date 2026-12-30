@@ -160,6 +160,7 @@ export function verifiedReturn(order, id) {
 // Routes choose a view only within the server-confirmed role. Never carry an
 // order, lesson ID or personal data in navigation state.
 export function workspaceViews(role, hq, office) {
+  if (hq && role!=='admin') return [];
   if (hq) return ['overview','lessons','hours','staff','contacts','packages','operations','insights','email','security'];
   const views = role === 'staff' ? ['lessons','hours','progress','settings']
     : ['lessons','packages','progress','profile','settings'];
@@ -2031,7 +2032,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (Number.isInteger(data.liveEnabled)) {
       content.append(topic('sales',t('Live package sales','Venda de pacotes em produção')),
         paragraph(t('Enabled offers · ','Ofertas ativas · ')+data.liveEnabled),
-        paragraph(t('Unresolved checkout sessions · ','Sessões de pagamento pendentes · ')+data.openSessions),
+        paragraph(t('Unresolved checkout sessions · ','Sessões de pagamento pendentes · ')+(schoolSummary(data).pending??'—')),
         paragraph(t('Pausing stops new package purchases. Existing checkout sessions can still settle. Check outstanding payments in Stripe and keep webhooks running.',
           'A pausa impede novas compras de pacotes. Pagamentos já iniciados ainda podem ser concluídos. Confira as pendências na Stripe e mantenha os webhooks ativos.')));
       if (data.liveEnabled>0) content.append(btn(t('Pause all live package sales','Pausar todas as vendas de pacotes'),async ()=>{
@@ -2671,6 +2672,13 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       } else checkOrder=false;
     }
     if (!available() || id !== run) return;
+    if (hq && next?.role!=='admin') {
+      data=null;
+      tabs.replaceChildren();
+      content.replaceChildren();
+      title.textContent=t('Administrator access required','Acesso de administrador necessário');
+      throw Error('Invalid HQ role');
+    }
     if (!Array.isArray(next?.lessons) || !Array.isArray(next.packages)) throw Error('Invalid response');
     // A learner's next class, conflicts and homework can be on different overview pages.
     // Keep the original pagination for staff and HQ. Reject an inconsistent snapshot.

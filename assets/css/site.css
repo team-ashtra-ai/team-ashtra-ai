@@ -12755,7 +12755,7 @@ body>header :is(#language,#logout,#admin-sign-out):hover {background:#ffffff1c}
 #main .sd-workspace .sd-pane {padding:clamp(1rem,2vw,2rem);background:var(--ws-surface);border:1px solid var(--ws-rule);border-radius:.8rem}
 #main .sd-workspace .sd-navigation {display:flex;flex-direction:column;position:sticky;top:1rem;border-radius:.75rem;background:var(--ws-forest);border:0;max-height:calc(100svh - 2rem);overflow:auto;gap:.25rem;margin:0}
 #main .sd-workspace .sd-navigation button[data-view] {background:none;color:white;border-color:transparent;min-height:46px;text-align:left;padding:.75rem .9rem}
-#main .sd-workspace .sd-navigation button[data-view]:hover {background:#ffffff20}
+#main .sd-workspace .sd-navigation button[data-view]:not([aria-current]):hover {background:#ffffff20}
 #main .sd-workspace .sd-navigation button[aria-current] {background:var(--ws-gold);color:var(--ws-forest)}
 #main .sd-navigation button:focus-visible {outline-color:var(--ws-gold)}
 #main .sd-menu-toggle {display:none}
@@ -12793,7 +12793,7 @@ dialog.sd-room button {border-radius:.4rem;font:600 1rem var(--ws-sans)}
   #main .sd-workspace .sd-menu-toggle {display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--ws-forest);color:white}
   #main .sd-menu-toggle::after {content:'+'}
   #main .sd-menu-toggle[aria-expanded=true]::after {content:'−'}
-  #main .sd-workspace .sd-navigation button[data-view] {padding:.55rem .2rem;text-align:center}
+  #main .sd-workspace .sd-navigation button[data-view] {padding:.55rem .2rem;text-align:center;min-width:0;overflow-wrap:anywhere;white-space:normal}
   #main .sd-grid,#main .sd-credits {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:26rem) {body>header #language svg {display:none}}
