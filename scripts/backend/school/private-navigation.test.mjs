@@ -52,6 +52,31 @@ test('URL and restored view choices stay inside the current role',()=>{
   assert.equal(sectionURL('https://ash-tra.com/learner/','schedule',null,'learner').pathname,'/learner/booking/');
   assert.equal(sectionURL('https://ash-tra.com/pt-br/admin/','launch',null,'admin',true).pathname,'/pt-br/admin/launch/');
 });
+test('every proposed bilingual role route resolves only inside its assigned workspace',()=>{
+  const routes={
+    learner:{'':'lessons',lessons:'lessons',booking:'schedule',classroom:'lessons',progress:'progress',homework:'materials',payments:'packages',profile:'profile'},
+    teacher:{'':'lessons',lessons:'lessons',classroom:'lessons',students:'progress',calendar:'lessons',availability:'hours',earnings:'lessons',profile:'settings'},
+    admin:{'':'overview',learners:'contacts',teachers:'staff',lessons:'lessons',finance:'packages',settings:'operations',launch:'launch'},
+  };
+  for(const [role,paths] of Object.entries(routes)){
+    const root=role==='admin'?'admin':role;
+    const actor=role==='teacher'?'staff':role;
+    for(const [path,view] of Object.entries(paths)){
+      const suffix=path?path+'/':'';
+      for(const prefix of ['', 'pt-br/'])
+        assert.equal(routeSection('/'+prefix+root+'/'+suffix,actor,role==='admin'),view,role+' '+prefix+suffix);
+    }
+  }
+  for(const path of ['/teacher/','/teacher/lessons/','/admin/','/admin/launch/'])
+    assert.equal(routeSection(path,'learner'),undefined,path+' learner denial');
+  for(const path of ['/learner/','/learner/lessons/','/admin/','/admin/launch/'])
+    assert.equal(routeSection(path,'staff'),undefined,path+' teacher denial');
+  for(const path of ['/learner/','/teacher/','/teacher/lessons/'])
+    assert.equal(routeSection(path,'admin',true),undefined,path+' admin denial');
+  assert.equal(routeSection('/pt-br/learner/homework/','learner'),'materials');
+  assert.equal(routeSection('/pt-br/teacher/availability/','staff'),'hours');
+  assert.equal(routeSection('/pt-br/admin/settings/','admin',true),'operations');
+});
 test('lesson highlight follows server time and skips unresolved, finished and cancelled bookings',()=>{
   const now='2027-01-01T10:00Z';
   const item={status:'confirmed',start:now,end:'2027-01-01T11:00Z'};
