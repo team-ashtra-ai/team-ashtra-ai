@@ -1,5 +1,9 @@
 # ASH-TRA commercial execution missions
 
+## Release 91 follow-up · Accessibility manual-review triage · 30 December 2026
+
+Re-ran `scripts/test_public_accessibility.py` with pinned axe-core 4.11.1: all 560 responsive layouts and 158 axe scans passed with zero violations. The optional local detail export separates 309 incomplete rule results into 150 ARIA relation checks, 151 contrast checks and eight video-caption checks. ARIA results all target the single `.astra-edbot` launcher; the same run independently verifies its live dialog target, accessible name and expanded state at each layout. Contrast incompletes report that axe cannot infer pseudo-element, gradient or image backgrounds, or contain only non-text/short text; they are not failed contrast ratios. Added a measured 3:1 contrast check for home-review stars and previous/next glyphs across all eight widths and both homepages; it passes. `ffprobe` confirmed none of the four localized MP4/WebM sources has an audio stream, and each video has descriptive accessible text. Visual review of every remaining image/gradient treatment and assistive-device review are still open; zero axe violations does not clear those manual gates. Detailed JSON stayed in `/tmp` and was not committed.
+
 ## Release 91 follow-up · Full regression and production readback · 30 December 2026
 
 On current `main` (`4c409f1e`), `npm run test:all` passed: 539 pages, 448 sitemap entries, all 189 school tests, bilingual form checks and Pages output policy. `npm run school:production` passed 82/82 against the canonical production site, including current private asset hashes, anonymous access denials, invalid relay-ticket rejection and intentionally closed live/sandbox checkout gates. No application, database, booking, account, mail or provider settings were changed by these checks. This does not replace authenticated role acceptance, a real two-person lesson, payment/settlement evidence or final opening approval.

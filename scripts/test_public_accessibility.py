@@ -1,5 +1,6 @@
 """Offline school layout checks. Set AXE_JS to a trusted axe-core 4.11.1 axe.min.js for WCAG checks."""
 import mimetypes
+import json
 import os
 from pathlib import Path
 import re
@@ -138,6 +139,33 @@ def edbot_dialog_relationship(page):
     }""")
 
 
+def review_symbol_contrast(page):
+    return page.evaluate("""() => {
+      const symbols=[...document.querySelectorAll('.field-review-stars,[data-review-prev],[data-review-next]')];
+      if(symbols.length!==3)return 'expected three visible student-review symbols';
+      const rgb=value=>value.match(/[\\d.]+/g)?.map(Number);
+      const luminance=channels=>{
+        const linear=channels.slice(0,3).map(value=>value/255).map(value=>
+          value<=.04045?value/12.92:((value+.055)/1.055)**2.4);
+        return .2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+      };
+      for(const element of symbols){
+        const foreground=rgb(getComputedStyle(element).color);
+        let background=null;
+        for(let parent=element;parent;parent=parent.parentElement){
+          const style=getComputedStyle(parent),value=rgb(style.backgroundColor);
+          if(style.backgroundImage!=='none')return 'review symbol has an unmeasured image or gradient background';
+          if(value&&value.length>=3&&(value.length<4||value[3]>=.999)){background=value.slice(0,3);break;}
+        }
+        if(!foreground||!background)return 'review symbol colors could not be measured';
+        const a=luminance(foreground),b=luminance(background);
+        const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+        if(ratio<3)return `${element.className||element.getAttribute('aria-label')}: ${ratio.toFixed(2)}:1`;
+      }
+      return null;
+    }""")
+
+
 def school_cover_contrast(page):
     return page.evaluate("""() => {
       if (document.documentElement.dataset.school !== 'english') return null;
@@ -262,6 +290,7 @@ def main():
     axe = os.environ.get('AXE_JS')
     pages = layouts = manual = 0
     manual_rules = set()
+    manual_details = []
     failures = []
     with sync_playwright() as runner:
         browser = runner.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN'))
@@ -343,6 +372,9 @@ def main():
                     if not links.evaluate_all("""items => items.length>0 && items.every(a =>
                         getComputedStyle(a).textDecorationLine.includes('underline'))"""):
                         failures.append((route,width,'pricing prose link underline'))
+                if route in ('','pt-br/'):
+                    symbol_failure=review_symbol_contrast(page)
+                    if symbol_failure: failures.append((route,width,'review symbol contrast',symbol_failure))
                 if not axe or width not in (390, 1440):
                     continue
                 page.add_script_tag(path=axe)
@@ -350,17 +382,25 @@ def main():
                     const {violations, incomplete} = await axe.run(document, {
                       runOnly: {type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
                     });
-                    return {manual:incomplete.map(rule=>rule.id),
+                    return {manual:incomplete.map(rule=>({id:rule.id,description:rule.description,
+                      nodes:rule.nodes.map(node=>({target:node.target,summary:node.failureSummary,
+                        checks:[...node.any,...node.all,...node.none].map(check=>check.message)}))})),
                       issues:violations.map(v => [v.id,v.nodes.map(node => node.target)])};
                 }""")
                 pages += 1
                 manual += len(result['manual'])
-                manual_rules.update(result['manual'])
+                manual_rules.update(rule['id'] for rule in result['manual'])
+                if os.environ.get('AXE_DETAILS_OUT'):
+                    manual_details.extend({'route':route,'width':width,**rule} for rule in result['manual'])
                 failures.extend((route, width, issue) for issue in result['issues'])
         browser.close()
     print(f'{layouts} layouts, {pages} axe scans, {manual} incomplete rule results across {sorted(manual_rules)} for manual review')
     if not axe:
         print('AXE_JS unset. Only layout and school credit styling checked.')
+    details_out=os.environ.get('AXE_DETAILS_OUT')
+    if details_out:
+        Path(details_out).write_text(json.dumps(manual_details,ensure_ascii=False,indent=2)+'\n')
+        print(f'Wrote {len(manual_details)} incomplete rule details to {details_out}')
     assert not failures, failures
 
 
