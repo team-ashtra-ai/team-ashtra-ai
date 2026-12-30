@@ -77,14 +77,25 @@ def footer_image_contrast(page):
         return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
       };
       const back = luminance(background);
-      const items = [...footer.querySelectorAll('h2,p,a,summary')]
-        .filter(node => node.getClientRects().length && node.textContent.trim())
-        .map(node => {
-          const values = getComputedStyle(node).color.match(/\\d+(?:\\.\\d+)?/g)?.slice(0,3).map(Number);
-          if (!values) return {text:node.textContent.trim().slice(0,60),ratio:0};
-          const fore = luminance(values);
-          return {text:node.textContent.trim().slice(0,60),ratio:(Math.max(fore,back)+0.05)/(Math.min(fore,back)+0.05)};
-        });
+      const walker = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT);
+      const items = [];
+      while (walker.nextNode()) {
+        const text = walker.currentNode.textContent.trim();
+        const node = walker.currentNode.parentElement;
+        if (!text || !node?.getClientRects().length) continue;
+        const colour = getComputedStyle(node).color.match(/[\\d.]+/g)?.map(Number);
+        if (!colour || colour.length < 3) {
+          items.push({text:text.slice(0,60),ratio:0});
+          continue;
+        }
+        let alpha = colour.length > 3 ? colour[3] : 1;
+        for (let parent = node; parent && parent !== footer.parentElement; parent = parent.parentElement) {
+          alpha *= Number(getComputedStyle(parent).opacity);
+        }
+        const foreground = colour.slice(0,3).map((channel,index) => channel * alpha + background[index] * (1-alpha));
+        const fore = luminance(foreground);
+        items.push({text:text.slice(0,60),ratio:(Math.max(fore,back)+0.05)/(Math.min(fore,back)+0.05)});
+      }
       return {opacity,actualOpacity,minimum:Math.min(...items.map(item=>item.ratio)),failures:items.filter(item=>item.ratio<4.5)};
     }""")
 
