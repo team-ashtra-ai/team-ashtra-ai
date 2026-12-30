@@ -1,5 +1,9 @@
 # ASH-TRA commercial execution missions
 
+**30 December 2026 · Supervised Portuguese sandbox booking.** Founder confirmed booking; hosted read-only verification matched one future confirmed Portuguese sandbox reservation, one synced calendar job on its first attempt, and a mapped event with matching revision. The remaining net sandbox credit is now zero after reservation. Invitation draft and two scheduled reminder jobs are not delivery evidence. No live order, live charge, actual attendance or email receipt is claimed. The next step is the agreed two-device lesson and academic acceptance.
+
+**30 December 2026 · Founder address decision.** Founder privately confirmed the full business address and expressly withheld permission to publish it. Do not store the address in the repository, website, public documents or build artefacts. This resolves founder confirmation of the internal address only; the public supplier-contact disclosure requirement remains open pending an approved alternative business/service address or a qualified determination of the applicable disclosure obligations. Do not claim that city/state alone satisfies the requirement.
+
 ## 30 December 2026 · Founder recovery and acceptance continuation
 
 - Founder reports successful learner sign-in after recovery email delivery. Recovery email delivery was observed; password and tokens are not recorded. Expired link rejection and independent fresh signup remain separate checks.

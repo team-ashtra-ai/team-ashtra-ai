@@ -1,5 +1,7 @@
 # Mission 2 — Finance operations and accountant handoff
 
+**30 December 2026 · Founder address decision.** Founder privately confirmed the full business address and expressly withheld permission to publish it. Do not store the address in the repository, website, public documents or build artefacts. This resolves founder confirmation of the internal address only; the public supplier-contact disclosure requirement remains open pending an approved alternative business/service address or a qualified determination of the applicable disclosure obligations. Do not claim that city/state alone satisfies the requirement.
+
 29 December 2026. Founder-authorised internal implementation and review. Not an independent accounting or tax opinion. No actual payment, refund, payout, fiscal invoice or public activation authorised by this record.
 
 ## Fiscal operation confirmed by the founder on 29 December 2026
