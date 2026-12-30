@@ -544,10 +544,11 @@ for(const pt of [false,true]) test('student calendar filters both schools and co
   assert.ok(labels('Print or save PDF receipt','Imprimir ou salvar comprovante em PDF'));
   await labels('Book with a credit','Agendar com crédito').click();
   assert.ok(labels('Use one credit','Usar um crédito'));
+  assert.equal(host.querySelector('[name="platform"]').value,'ashtra_classroom');
   assert.equal(calls.length,0);
   const f=host.all().find(x=>x.tag==='form' && x.querySelector('[name="slot"]'));
   const original=globalThis.FormData;
-  globalThis.FormData=class extends Map{constructor(){super([['slot','0']]);}};
+  globalThis.FormData=class extends Map{constructor(){super([['slot','0'],['platform','google_meet']]);}};
   try {f.onsubmit({preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));}
   finally {globalThis.FormData=original;}
   assert.equal(calls.length,1);
@@ -563,6 +564,35 @@ test('student next lesson includes later overview pages without duplicating cred
   assert.ok(host.find('Next lesson'));
   await host.find('View lesson').click();
   assert.equal(host.all().find(x=>x.dataset.lesson===81).focused,true);
+});
+
+for(const role of ['learner','staff'])test(role+' saves the shared lesson platform without booking another credit',async t=>{
+  const host=fixture(t);
+  const current={...lesson,id:'shared-platform-lesson',revision:3,status:'confirmed',
+    start:'2099-01-07T12:00Z',end:'2099-01-07T13:00Z',open:false,
+    own:role==='learner',teaching:role==='staff',classroomPlatform:'ashtra_classroom'};
+  const calls=[];
+  const post=async(path,{p_action,p_input})=>{
+    if(p_action==='overview')return {role,now,packages:[],lessons:[current]};
+    calls.push([path,p_action,p_input]);
+    if(p_action==='set_platform')current.classroomPlatform=p_input.platform;
+    if(path.includes('sync-participant'))return {synced:true};
+    return {ok:true};
+  };
+  await attachDesk(host,post,false);
+  const disclosure=host.all().find(x=>x.tag==='details'&&x.all().some(y=>y.textContent==='Choose lesson platform'));
+  disclosure.open=true;
+  const form=host.all().find(x=>x.tag==='form'&&x.querySelector('[name="platform"]'));
+  const original=globalThis.FormData;
+  globalThis.FormData=class extends Map{constructor(){super([['platform','google_meet']]);}};
+  try {form.onsubmit({preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));}
+  finally {globalThis.FormData=original;}
+  const change=calls.find(([,action])=>action==='set_platform');
+  assert.ok(change);
+  assert.deepEqual(change[2],{id:current.id,revision:3,platform:'google_meet'});
+  assert.ok(calls.some(([path])=>path.includes('sync-participant')));
+  assert.equal(calls.some(([,action])=>action==='redeem'),false);
+  assert.ok(host.find('Platform · Google Meet'));
 });
 
 for(const school of ['english','portuguese'])test('verified '+school+' reservation, move and cancellation refresh the learner balance',async t=>{
@@ -587,7 +617,7 @@ for(const school of ['english','portuguese'])test('verified '+school+' reservati
   const submit=async (name,value)=>{
     const f=host.all().find(x=>x.tag==='form' && x.querySelector('[name="'+name+'"]'));
     const original=globalThis.FormData;
-    globalThis.FormData=class extends Map{constructor(){super([[name,value]]);}};
+  globalThis.FormData=class extends Map{constructor(){super([[name,value],...(name==='slot'?[['platform','google_meet']]:[])]);}};
     try {f.onsubmit({preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));}
     finally {globalThis.FormData=original;}
   };
@@ -600,6 +630,7 @@ for(const school of ['english','portuguese'])test('verified '+school+' reservati
   await submit('slot','0');
   await submit('reason','Schedule change');
   assert.deepEqual(actions.map(x=>x[0]),['redeem','move','cancel']);
+  assert.equal(actions[0][1].platform,'google_meet');
   assert.deepEqual(actions.map(x=>x[1].id),[order,'lesson-id','lesson-id']);
   assert.deepEqual(actions.slice(0,2).map(x=>x[1].proof),times.map(x=>'checked-'+x));
   await host.find('Credits').click();

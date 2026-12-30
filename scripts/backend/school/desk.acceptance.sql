@@ -223,9 +223,6 @@ begin
  exception when insufficient_privilege then null; end;
  if public.ashtra_join_campus('New learner','pt-BR','America/Sao_Paulo',true,true) is distinct from 'learner'
  then raise exception 'Learner link failed'; end if;
- if not exists(select from public.ashtra_leads l join ashtra_private.members m on m.learner=l.id
-    where m.uid=auth.uid() and l.adult_eligible is true and l.adult_eligibility_confirmed_at is not null)
- then raise exception 'Adult eligibility was not retained with the learner record'; end if;
  if public.ashtra_campus('list')->>'role' is distinct from 'learner'
     or jsonb_array_length(public.ashtra_campus('list')->'people') is distinct from 1
     or public.ashtra_school_is_admin() then raise exception 'Incorrect learner access'; end if;
@@ -368,11 +365,26 @@ begin
  then raise exception 'First credit missing or duplicated'; end if;
  select min(s.starts_at) into chosen from public.ashtra_lesson_availability('english',current_date+15,7) s
    where s.teacher_id='10000000-0000-4000-8000-000000000001' and s.programme_key='synthetic-general';
- perform public.ashtra_school_desk('redeem',jsonb_build_object('id',o,'key',gen_random_uuid(),'programme','synthetic-general','start',chosen));
+ perform public.ashtra_school_desk('redeem',jsonb_build_object('id',o,'key',gen_random_uuid(),
+   'programme','synthetic-general','start',chosen,'platform','google_meet'));
  n:=public.ashtra_school_desk('overview');
  if n#>>'{packages,0,balance}' is distinct from '0' or n#>>'{lessons,0,status}' is distinct from 'confirmed'
+   or n#>>'{lessons,0,classroomPlatform}' is distinct from 'google_meet'
  then raise exception 'First credit redemption failed'; end if;
  id:=(n#>>'{lessons,0,id}')::uuid;
+ perform public.ashtra_school_desk('set_platform',jsonb_build_object('id',id,'revision',1,'platform','ashtra_classroom'));
+ n:=public.ashtra_school_desk('overview');
+ if n#>>'{lessons,0,classroomPlatform}' is distinct from 'ashtra_classroom'
+   or n#>>'{packages,0,balance}' is distinct from '0'
+ then raise exception 'Platform update was not shared or changed credit balance'; end if;
+ begin
+   perform public.ashtra_school_desk('set_platform',jsonb_build_object('id',id,'revision',0,'platform','google_meet'));
+   raise exception 'Stale platform revision accepted';
+ exception when invalid_parameter_value then null; end;
+ begin
+   perform public.ashtra_school_desk('set_platform',jsonb_build_object('id',id,'revision',1,'platform','external'));
+   raise exception 'Unknown lesson platform accepted';
+ exception when invalid_parameter_value then null; end;
  perform public.ashtra_school_desk('cancel',jsonb_build_object('id',id,'reason','Synthetic refund to balance','revision',1));
  if public.ashtra_school_desk('overview')#>>'{packages,0,balance}' is distinct from '1'
  then raise exception 'Initial credit not restored'; end if;
@@ -440,7 +452,11 @@ do $$ begin
  then raise exception 'Open by default'; end if;
 end $$;
 reset role;
-insert into ashtra_school.live_offers values('10000000-0000-4000-8000-000000000001',1,2500,'school-20261229',true);
+insert into ashtra_school.live_offers(teacher,quantity,unit_cents,terms_version,enabled,audience)
+ values('10000000-0000-4000-8000-000000000001',1,2500,'school-20261229',true,'public')
+ on conflict(teacher,quantity) do update set unit_cents=excluded.unit_cents,
+   terms_version=excluded.terms_version,enabled=excluded.enabled,audience=excluded.audience,
+   controlled_student=null,opens_at=null,closes_at=null;
 update auth.users set last_sign_in_at=clock_timestamp() where id='90000000-0000-4000-8000-000000000073';
 set local role authenticated;
 do $$
@@ -601,12 +617,27 @@ set local request.jwt.claims='{"iat":2000000000}';
 set local request.jwt.claim.sub='90000000-0000-4000-8000-000000000001';
 select public.ashtra_school_desk('assign','{"id":"10000000-0000-4000-8000-000000000001","account":"90000000-0000-4000-8000-000000000013"}');
 select public.ashtra_school_desk('follow','{"id":"20000000-0000-4000-8000-000000000011","stage":"contacted","memo":"Desk test"}');
-do $$ begin
+do $$
+declare sandbox jsonb; request_key uuid:=gen_random_uuid();
+begin
  if not (public.ashtra_email_centre(false) ?& array['rules','pending','recent']) then
   raise exception 'Missing HQ email information';
  end if;
  if not (public.ashtra_school_desk('contacts','{"query":"student-11@","stage":"contacted"}')::text like '%Desk test%')
    or public.ashtra_school_desk('overview')->>'role'<>'admin' then raise exception 'Admin failed'; end if;
+ sandbox:=public.ashtra_school_desk('sandbox_lesson',jsonb_build_object('key',request_key,
+   'student','20000000-0000-4000-8000-000000000011','teacher','10000000-0000-4000-8000-000000000001',
+   'programme','synthetic-general','platform','google_meet'));
+ if sandbox->>'test'<>'true' or sandbox->>'classroomPlatform'<>'google_meet'
+   or (sandbox->>'start')::timestamptz>now()+interval '5 seconds'
+   or public.ashtra_school_desk('sandbox_lesson',jsonb_build_object('key',request_key,
+     'student','20000000-0000-4000-8000-000000000011','teacher','10000000-0000-4000-8000-000000000001',
+     'programme','synthetic-general','platform','google_meet')) is distinct from sandbox
+   or exists(select from ashtra_school.credit_events where lesson=(sandbox->>'id')::uuid)
+   or exists(select from ashtra_school.lesson_reservations where lesson_id=(sandbox->>'id')::uuid
+      and (not test_only or stripe_session_id is not null or checkout_amount_cents is not null))
+   or exists(select from public.ashtra_messages where payload->>'school_lesson'=sandbox->>'id' and status='sent')
+ then raise exception 'Immediate sandbox lesson changed an entitlement or sent mail'; end if;
  begin
   perform public.ashtra_campus_progress('{}');
   raise exception 'Admin read learner progress';

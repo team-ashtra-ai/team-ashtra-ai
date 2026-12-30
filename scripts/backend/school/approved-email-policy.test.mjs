@@ -24,7 +24,7 @@ test('existing approved transactional templates remain eligible', () => {
   assert.equal(canDeliverMessage({ ...approved, template_key: 'lead_received' }), true);
 });
 
-import { brandedHtml, calendarAttachment } from '../../../supabase/functions/send-approved-email/template.mjs';
+import { brandedHtml, calendarAttachment, forDelivery } from '../../../supabase/functions/send-approved-email/template.mjs';
 import { lessonCalendar } from '../../../assets/js/school-desk.mjs';
 
 test('only official one-click actions render, calendars are private, revision-aware and match Campus',()=>{
@@ -175,4 +175,19 @@ test('only a current live invitation or reminder can include a verified Meet lin
   for(const result of [null,{...event,matched:false},{...event,meet:event.meet+'.example.org'}])
     assert.equal(await check({},async()=>result),'');
   assert.equal(await check({},async()=>{throw Error('pending')}),'');
+});
+
+test('booking emails render the saved platform as primary and preserve the other route',()=>{
+  const meet='https://meet.google.com/abc-defg-hij';
+  const join='https://ash-tra.com/campus/room/#join='+crypto.randomUUID();
+  const base={kind:'invitation',audience:'learner',locale:'en',test_only:false,school:'english',
+    teacher:'Teacher fixture',programme:'english-conversation',starts_at:'2027-02-05T10:00:00Z',
+    ends_at:'2027-02-05T11:00:00Z',zone:'America/Sao_Paulo',join_url:join};
+  const meetPrimary=forDelivery('lesson_confirmation',{...base,classroom_platform:'google_meet'},meet);
+  assert.match(meetPrimary.text,/Google Meet · Primary/);
+  assert.match(meetPrimary.html,/href="https:\/\/meet\.google\.com\/abc-defg-hij">Join with Google Meet/);
+  assert.ok(meetPrimary.html.includes('href="'+join+'">Open classroom'));
+  const classroomPrimary=forDelivery('lesson_confirmation',{...base,classroom_platform:'ashtra_classroom'},meet);
+  assert.match(classroomPrimary.text,/Google Meet · Alternative/);
+  assert.match(classroomPrimary.html,/Join with Google Meet/);
 });

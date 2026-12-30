@@ -119,10 +119,13 @@ export function lessonEventId(lessonId, testOnly = false) {
   return `${testOnly ? 't' : 'a'}${id}`;
 }
 
-export function lessonEvent({ lessonId, startsAt, endsAt, studentEmail, programme, timezone = 'America/Sao_Paulo', testOnly = false }) {
+export function lessonEvent({ lessonId, startsAt, endsAt, studentEmail, programme, timezone = 'America/Sao_Paulo',
+  testOnly = false, classroomPlatform = 'ashtra_classroom' }) {
   const start = Date.parse(startsAt), end = Date.parse(endsAt);
   if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end || end - start !== 3600000)
     throw new TypeError('A lesson event must have a valid 60-minute time');
+  if (!['ashtra_classroom','google_meet'].includes(classroomPlatform))
+    throw new TypeError('Lesson platform is invalid');
   let attendees;
   if (!testOnly) {
     const email = required(studentEmail, 'studentEmail').toLowerCase();
@@ -132,7 +135,9 @@ export function lessonEvent({ lessonId, startsAt, endsAt, studentEmail, programm
   return {
     id: lessonEventId(lessonId, testOnly),
     summary: testOnly ? '[TEST ONLY] ASH-TRA sandbox lesson' : 'ASH-TRA lesson',
-    description: `${testOnly ? 'TEST ONLY - no customer entitlement or live lesson.\n' : ''}Primary classroom / Sala principal: https://ash-tra.com/portal/lessons/\nSign in and open your scheduled lesson. Google Meet is an optional alternative by agreement.\nEntre na sua conta e abra a aula agendada. O Google Meet é uma alternativa por acordo.\nProgramme: ${required(programme, 'programme')}\nReference: ${lessonId}`,
+    description: `${testOnly ? 'TEST ONLY - no customer entitlement or live lesson.\n' : ''}${classroomPlatform==='google_meet'
+      ? 'Primary platform / Plataforma principal: Google Meet. Open the conference link in this event. ASH-TRA Classroom remains available in Campus.\nPlataforma principal: Google Meet. Abra o link da conferência neste evento. A sala ASH-TRA também está disponível no Campus.\n'
+      : 'Primary classroom / Sala principal: https://ash-tra.com/portal/lessons/\nSign in and open your scheduled lesson. Google Meet is an optional alternative by agreement.\nEntre na sua conta e abra a aula agendada. O Google Meet é uma alternativa por acordo.\n'}Programme: ${required(programme, 'programme')}\nReference: ${lessonId}`,
     start: { dateTime: new Date(start).toISOString(), timeZone: timezone },
     end: { dateTime: new Date(end).toISOString(), timeZone: timezone },
     ...(attendees ? { attendees } : {}),

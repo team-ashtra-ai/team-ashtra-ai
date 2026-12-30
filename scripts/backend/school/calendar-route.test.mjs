@@ -127,6 +127,7 @@ test('test-only lesson sync uses only the sandbox calendar for create, reschedul
     student_email: 'student@example.invalid',
     programme_key: 'IELTS preparation',
     teacher_timezone: 'America/Sao_Paulo',
+    classroom_platform: 'ashtra_classroom',
     provider_event_id: null,
   };
   const calls = [];
@@ -215,6 +216,7 @@ test('ordinary lesson sync continues to use the production calendar and attendee
     student_email: 'student@example.invalid',
     programme_key: 'IELTS preparation',
     teacher_timezone: 'America/Sao_Paulo',
+    classroom_platform: 'ashtra_classroom',
     provider_event_id: null,
   };
   let googleRequest;
@@ -255,7 +257,7 @@ test('test-only event mapping cannot be used to touch the production calendar', 
       const { p_action: action } = JSON.parse(opts.body);
       if (action === 'lesson_get') return Response.json({
         lesson_id: 'b59cf157-0c4a-4ec9-a678-26900b2d9ca9', revision: 1, status: 'confirmed', cancelled: false,
-        test_only: true, provider_event_id: 'a' + 'b'.repeat(32),
+        test_only: true, classroom_platform:'ashtra_classroom', provider_event_id: 'a' + 'b'.repeat(32),
       });
       throw new Error(`Unexpected private action: ${action}`);
     }
@@ -330,7 +332,7 @@ test('a purchase check can only read the bound event, and rejects an unexpected 
     if(url.pathname.endsWith('/ashtra_google_calendar_private')){
       const {p_action}=JSON.parse(opts.body);
       if(p_action==='lesson_get')return Response.json({lesson_id,provider_event_id:id,revision:1,
-        test_only:true,status:'confirmed',starts_at:start,ends_at:end});
+        test_only:true,status:'confirmed',classroom_platform:'ashtra_classroom',starts_at:start,ends_at:end});
       assert.equal(p_action,'connection_get');
       return Response.json({calendar_id:email,access_token:'fixture',refresh_token:'refresh',access_expires_at:end});
     }
@@ -363,7 +365,7 @@ test('Meet fallback requires the current authorised open lesson; sandbox stays i
     if(url.pathname.endsWith('/ashtra_google_calendar_private')){
       const {p_action:action}=JSON.parse(opts.body);
       if(action==='lesson_get')return Response.json({lesson_id:id,revision,status:'confirmed',test_only:true,
-        starts_at:start,ends_at:end,provider_event_id:'t'+id.replaceAll('-','')});
+        classroom_platform:'ashtra_classroom',starts_at:start,ends_at:end,provider_event_id:'t'+id.replaceAll('-','')});
       if(action==='connection_get')return Response.json({calendar_id:email,access_token:'access',
         refresh_token:'refresh',access_expires_at:new Date(Date.now()+3600000).toISOString()});
     }
@@ -393,4 +395,49 @@ test('Meet fallback requires the current authorised open lesson; sandbox stays i
   assert.deepEqual(await (await call()).json(),{meet:null});
   assert.equal(requests,3);
   assert.equal((await call({lesson_id:id,revision:1,page:-1})).status,400);
+});
+
+test('participant platform sync is revision-bound, role-scoped and writes only the test calendar for sandbox lessons',async t=>{
+  const id='b59cf157-0c4a-4ec9-a678-26900b2d9ca9';
+  const starts_at=new Date(Date.now()+3600000).toISOString();
+  const ends_at=new Date(Date.now()+7200000).toISOString();
+  let row={id,revision:2,status:'confirmed',own:false,teaching:true};
+  let eventBody;
+  const request=await calendarFixture(t,async(url,opts)=>{
+    if(url.pathname==='/auth/v1/user')return Response.json({id:'teacher-account',email_confirmed_at:'2026-12-01'});
+    if(url.pathname.endsWith('/ashtra_school_desk')){
+      assert.equal(opts.headers.Authorization,'Bearer teacher-account');
+      return Response.json({role:'staff',lessons:row?[row]:[]});
+    }
+    if(url.pathname.endsWith('/ashtra_google_calendar_private')){
+      const {p_action:action,p_input:input}=JSON.parse(opts.body);
+      if(action==='lesson_get')return Response.json({lesson_id:id,revision:2,status:'confirmed',cancelled:false,
+        test_only:true,classroom_platform:'google_meet',starts_at,ends_at,student_email:'student@example.invalid',
+        programme_key:'IELTS preparation',teacher_timezone:'America/Sao_Paulo',provider_event_id:null});
+      if(action==='connection_get')return Response.json({calendar_id:email,access_token:'fixture',refresh_token:'refresh',
+        access_expires_at:new Date(Date.now()+3600000).toISOString()});
+      if(action==='event_save')return Response.json({saved:input.provider_event_id.startsWith('t')});
+    }
+    if(url.hostname==='www.googleapis.com'){
+      assert.equal(opts.method,'POST');
+      assert.ok(url.pathname.includes(encodeURIComponent('sandbox@example.invalid')));
+      assert.equal(new URL(url).searchParams.get('sendUpdates'),'none');
+      eventBody=JSON.parse(opts.body);
+      return Response.json({id:eventBody.id});
+    }
+    throw new Error('Unexpected participant sync request');
+  });
+  const call=(body={lesson_id:id,revision:2,page:0},headers={Authorization:'Bearer teacher-account'})=>
+    request('?action=sync-participant',{method:'POST',headers,body:JSON.stringify(body)});
+  assert.equal((await call(undefined,{})).status,403);
+  for(const candidate of [null,{...row,own:false,teaching:false},{...row,status:'cancelled'},
+    {...row,revision:1},{...row,id:crypto.randomUUID()}]){
+    row=candidate;assert.equal((await call()).status,403);
+  }
+  row={...row,id,revision:2,status:'confirmed',own:false,teaching:true};
+  const result=await call();
+  assert.equal(result.status,200);
+  assert.deepEqual(await result.json(),{synced:true});
+  assert.match(eventBody.description,/Primary platform \/ Plataforma principal: Google Meet/);
+  assert.equal(eventBody.attendees,undefined);
 });

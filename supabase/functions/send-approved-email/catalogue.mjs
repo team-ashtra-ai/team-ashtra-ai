@@ -54,7 +54,7 @@ entry('balance','money','balance','A note about your lesson credits|Sobre seu sa
 entry('expiry','money','expiry','Your lesson credits have an expiry date|Seus créditos de aulas têm uma data de vencimento',
   'Use your remaining credits before the date below. If the school prevented you from booking or you need an exception, reply to this message.|Use seus créditos restantes antes da data abaixo. Se a escola impediu o agendamento ou se precisar de uma exceção, responda a esta mensagem.');
 entry('invitation','booking','booking','Your lesson is booked|Sua aula está marcada',
-  'Set aside an hour for your lesson. The Campus classroom opens ten minutes before the start. Keep your access links private.|Reserve uma hora para a aula. A sala do Campus abre dez minutos antes do início. Guarde os links de acesso só para você.');
+  'Set aside an hour for your lesson. The classroom opens fifteen minutes before the start. Keep your access links private.|Reserve uma hora para a aula. A sala abre quinze minutos antes do início. Guarde os links de acesso só para você.');
 entry('teacher_invitation','booking','booking','A new lesson in your diary|Nova aula na sua agenda',
   'Open your teaching diary to see the learner’s goals and prepare your materials. Join from your teacher account.|Abra a agenda docente para consultar os objetivos do aluno e preparar o material. Entre pela sua conta de professor.');
 entry('moved','booking','booking','Your new lesson time|Novo horário da aula',
@@ -64,7 +64,7 @@ entry('cancelled','booking','booking','Your lesson has been cancelled|A aula foi
 entry('day','booking','day','Your lesson is tomorrow|Sua aula é amanhã',
   'What would you like to leave the lesson knowing how to say? Bring one question or a short example.|O que você gostaria de saber dizer ao fim da aula? Traga uma pergunta ou um exemplo curto.');
 entry('hour','booking','hour','One hour until your lesson|Falta uma hora para a aula',
-  'Have your notes nearby and check your microphone. The Campus room opens ten minutes before the lesson.|Separe suas anotações e teste o microfone. A sala do Campus abre dez minutos antes da aula.');
+  'Have your notes nearby and check your microphone. The classroom opens fifteen minutes before the lesson.|Separe suas anotações e teste o microfone. A sala abre quinze minutos antes da aula.');
 entry('ten','booking','ten','Your classroom is open|A sala já está aberta',
   'You can join now. If your connection is slow, choose audio only in Campus.|Já pode entrar. Se a conexão estiver lenta, escolha a opção de usar só o áudio no Campus.');
 for (const key of ['day','hour','ten','moved','cancelled']) {

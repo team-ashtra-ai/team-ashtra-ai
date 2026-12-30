@@ -111,6 +111,15 @@ test('sandbox events are clearly marked, have isolated ids and never include att
   assert.equal('attendees' in event, false);
 });
 
+test('Google Meet selection is explicit in the private event and invalid platforms fail closed',()=>{
+  const event=lessonEvent({...base,classroomPlatform:'google_meet'});
+  assert.match(event.description,/Primary platform \/ Plataforma principal: Google Meet/);
+  assert.match(event.description,/ASH-TRA Classroom remains available in Campus/);
+  const native=lessonEvent(base);
+  assert.match(native.description,/Google Meet is an optional alternative/);
+  assert.throws(()=>lessonEvent({...base,classroomPlatform:'unexpected'}),/platform is invalid/);
+});
+
 test('event create, reschedule and cancellation notify the calendar attendee', async () => {
   const requests = [];
   const fetchImpl = async (url, init) => {

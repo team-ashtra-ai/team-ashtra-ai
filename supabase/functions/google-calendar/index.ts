@@ -108,8 +108,12 @@ async function syncLesson(input: Record<string, unknown>) {
     return { synced: true, cancelled: true };
   }
   if (lesson.status !== 'confirmed' || (!testOnly && !lesson.student_email)) return { synced: false, reason: 'lesson_not_confirmed' };
+  const classroomPlatform=lesson.classroom_platform;
+  if (!['ashtra_classroom','google_meet'].includes(classroomPlatform))
+    throw new Error('Lesson platform is unavailable');
   const event = lessonEvent({ lessonId: lesson.lesson_id, startsAt: lesson.starts_at, endsAt: lesson.ends_at,
-    studentEmail: lesson.student_email, programme: lesson.programme_key, timezone: lesson.teacher_timezone || 'America/Sao_Paulo', testOnly });
+    studentEmail: lesson.student_email, programme: lesson.programme_key, timezone: lesson.teacher_timezone || 'America/Sao_Paulo',
+    testOnly, classroomPlatform });
   if (lesson.provider_event_id) await patchLessonEvent({ accessToken: access.token, calendarId, eventId: lesson.provider_event_id, event, testOnly });
   else {
     try { await insertLessonEvent({ accessToken: access.token, calendarId, event, testOnly }); }
@@ -266,6 +270,30 @@ Deno.serve(async (request) => {
       const meet='meet' in verified && verified.meet;
       return response({meet:verified.synced===true && typeof meet==='string' &&
         /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(meet)?meet:null},200,origin);
+    }
+    if (action === 'sync-participant') {
+      const user=await verifiedUser(request);
+      if(!user)return response({error:'Sign in required'},403,origin);
+      const raw=await request.text();
+      let input;
+      try { input=raw.length<=512?JSON.parse(raw):null; }
+      catch { return response({error:'Invalid lesson'},400,origin); }
+      if(!input||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(input.lesson_id||'')||
+        !Number.isSafeInteger(input.revision)||input.revision<1||!Number.isSafeInteger(input.page)||input.page<0||input.page>10000)
+        return response({error:'Invalid lesson'},400,origin);
+      const scoped=await fetch(env.url+'/rest/v1/rpc/ashtra_school_desk',{
+        method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
+        headers:{apikey:env.publicKey,Authorization:'Bearer '+user.token,'Content-Type':'application/json'},
+        body:JSON.stringify({p_action:'overview',p_input:{page:input.page}}),
+      });
+      if(!scoped.ok)return response({error:'Lesson unavailable'},403,origin);
+      const desk=await scoped.json();
+      const lesson=Array.isArray(desk?.lessons)&&desk.lessons.find((item:Record<string,unknown>)=>
+        item.id===input.lesson_id&&item.revision===input.revision&&item.status==='confirmed'&&
+        (item.own===true||item.teaching===true||desk.role==='admin'));
+      if(!lesson)return response({error:'Lesson unavailable'},403,origin);
+      const result=await syncLesson({lesson_id:lesson.id,revision:lesson.revision});
+      return response({synced:result.synced===true},result.synced===true?200:409,origin);
     }
     if (action === 'connect') {
       const user = await userFrom(request);

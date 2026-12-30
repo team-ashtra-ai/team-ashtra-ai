@@ -390,12 +390,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     answer: t('Homework submitted', 'Tarefa entregue'),
     claim: t('Booking linked', 'Agendamento vinculado'),
     redeem: t('Credit used', 'Crédito usado'),
+    set_platform: t('Lesson platform updated','Plataforma da aula atualizada'),
     move: t('Lesson moved', 'Aula remarcada'),
     cancel: t('Lesson cancelled', 'Aula cancelada'),
     extend_package: t('Package validity extended', 'Validade do pacote prorrogada'),
     request_withdrawal: t('Withdrawal request received', 'Pedido de arrependimento recebido'),
     handle_withdrawal: t('Withdrawal case reviewed', 'Solicitação revisada'),
     restore_service_credit: t('Lesson credit restored', 'Crédito de aula restituído'),
+    sandbox_lesson: t('Immediate sandbox lesson prepared','Aula de teste imediata preparada'),
   };
   const choices = (keys) => keys.map((k) => [k, words[k] || k]);
   const closedTestRefund = item => item.test === true && item.testRefundClosed === true;
@@ -643,6 +645,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         }
         const choose=field(t('Choose an opening','Escolha um horário')+' · '+zone,'slot',
           rows.map((r,i)=>[String(i),date(r.starts_at)+' · '+programmeLabel(r.programme_key,locale)]),'0');
+        const platform=credit?field(t('Lesson platform','Plataforma da aula'),'platform',[
+          ['ashtra_classroom',t('ASH-TRA Classroom · default','Sala ASH-TRA · padrão')],
+          ['google_meet',t('Google Meet','Google Meet')],
+        ],'ashtra_classroom'):null;
         const input=choose.querySelector('select');
         const review=paragraph('');
         review.setAttribute('role','status');
@@ -655,11 +661,11 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         area.replaceChildren(
           ...(preferredResult ? [preferredResult] : []),
           form(
-            [choose,review],
+            [choose,...(platform?[platform]:[]),review],
             credit
               ? (item.test ? t('Use one test credit', 'Usar um crédito de teste') : t('Use one credit', 'Usar um crédito'))
               : t('Confirm new time', 'Confirmar novo horário'),
-            async ({ slot }) => {
+            async ({ slot,platform:classroomPlatform }) => {
               const s = rows[Number(slot)];
               let proof;
               if (item.test === false) {
@@ -680,6 +686,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
                 revision: item.revision,
                 start: s.starts_at,
                 programme: s.programme_key,
+                ...(credit?{platform:classroomPlatform}:{}),
               });
               if(credit && preferred?.teacher===item.teacherId) {preferred=null;syncPreference();await draw();}
             },
@@ -962,6 +969,26 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       () => fetchPage(), true));
     return stack(entries, controls);
   }
+  async function enterMeet(l, host) {
+    let tab=null;
+    try { tab=window.open('about:blank','_blank'); if(tab)tab.opener=null; } catch { /* A visible link remains the fallback. */ }
+    let result;
+    try {
+      const lookupPage=data.role==='learner'?Math.max(0,Math.floor(data.lessons.findIndex(item=>item.id===l.id)/80)):page;
+      result=await post('/functions/v1/google-calendar?action=join-options',
+        {lesson_id:l.id,revision:l.revision,page:lookupPage});
+    } catch { /* Keep the native classroom available when Meet cannot be read. */ }
+    if(typeof result?.meet==='string'&&/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(result.meet)) {
+      if(tab&&!tab.closed) {tab.location.replace(result.meet);return true;}
+      const link=node('a',t('Open Google Meet','Abrir Google Meet'));
+      link.href=result.meet;link.target='_blank';link.rel='noopener noreferrer';
+      host.replaceChildren(link);return false;
+    }
+    if(tab&&!tab.closed)tab.close();
+    host.replaceChildren(paragraph(t('Meet is not available yet. Use the ASH-TRA classroom or contact the school.',
+      'O Meet ainda não está disponível. Use a sala ASH-TRA ou fale com a escola.')));
+    return false;
+  }
   function lesson(l) {
     const box = add(
       node('article', null, 'sd-card'),
@@ -981,6 +1008,22 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (l.paymentReview) box.append(reviewTag(l));
     if (l.amount && l.paid && !l.paymentReview) box.append(row(node('strong', money(l.amount, l.currency)), receipt(l)));
     if (l.pack) box.append(paragraph(t('Paid with a lesson credit', 'Pago com crédito de aula')));
+    if (l.status==='confirmed' && Date.parse(l.end)>Date.parse(data.now) && (l.own || l.teaching || hq)) {
+      const platform=field(t('Lesson platform','Plataforma da aula'),'platform',[
+        ['ashtra_classroom',t('ASH-TRA Classroom','Sala ASH-TRA')],
+        ['google_meet',t('Google Meet','Google Meet')],
+      ],l.classroomPlatform||'ashtra_classroom');
+      box.append(disclosure(t('Choose lesson platform','Escolher plataforma da aula'),
+        paragraph(t('ASH-TRA Classroom is the default. This change is shared with the other participant and does not use another lesson credit.',
+          'A sala ASH-TRA é a opção padrão. A alteração aparece para a outra pessoa e não consome outro crédito.')),
+        form([platform],t('Save platform','Salvar plataforma'),async v=>{
+          await save('set_platform',{id:l.id,revision:l.revision,platform:v.platform});
+          try { await post('/functions/v1/google-calendar?action=sync-participant',
+            {lesson_id:l.id,revision:l.revision,
+              page:data.role==='learner'?Math.max(0,Math.floor(data.lessons.findIndex(item=>item.id===l.id)/80)):page});
+          } catch { /* The preference remains saved; the calendar worker can retry. */ }
+        })));
+    }
     if (l.serviceCreditRestored) box.append(tag(t('Credit restored after service issue','Crédito restituído após falha no serviço')));
     if (hq && data.role==='admin' && l.test===false && l.pack && !l.paymentReview &&
         !l.serviceCreditRestored && l.status==='confirmed' && Date.parse(l.end)<=Date.parse(data.now)) {
@@ -1025,25 +1068,16 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     if (fileRequest && (l.teaching || l.own)) box.append(materials(l));
     if (l.open && !l.paymentReview && (l.teaching || l.own)) {
       const alternatives=stack();
-      const choices=disclosure(t('Alternative: Google Meet', 'Alternativa: Google Meet'),
-        paragraph(t('Use only if you and your teacher or learner agree to switch. The ASH-TRA classroom is the primary option.',
-          'Use apenas se você e seu professor ou aluno concordarem em mudar. A sala ASH-TRA é a opção principal.')),
-        btn(t('Find this lesson’s Meet link','Consultar o link Meet desta aula'),async()=>{
-          alternatives.replaceChildren();
-          let result;
-          try {
-            const lookupPage=data.role==='learner'?Math.max(0,Math.floor(data.lessons.findIndex(item=>item.id===l.id)/80)):page;
-            result=await post('/functions/v1/google-calendar?action=join-options',{lesson_id:l.id,revision:l.revision,page:lookupPage});
-          } catch { /* No effect on the primary room. */ }
-          if (typeof result?.meet==='string' && /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(result.meet)) {
-            const link=node('a',t('Open Google Meet','Abrir Google Meet'));
-            link.href=result.meet;link.target='_blank';link.rel='noopener noreferrer';
-            alternatives.replaceChildren(link);
-          } else alternatives.replaceChildren(paragraph(t('Meet is not available yet. Use the ASH-TRA classroom or contact the school.',
-            'O Meet ainda não está disponível. Use a sala ASH-TRA ou fale com a escola.')));
-        },true),alternatives);
-      box.append(
-        btn(t('Enter ASH-TRA classroom', 'Entrar na sala ASH-TRA'), async () => {
+      const meetPrimary=l.classroomPlatform==='google_meet';
+      const choices=disclosure(meetPrimary?t('Primary: Google Meet','Principal: Google Meet'):
+        t('Alternative: Google Meet', 'Alternativa: Google Meet'),
+        paragraph(meetPrimary?t('Google Meet is selected for this lesson. The ASH-TRA classroom remains available as a fallback.',
+          'O Google Meet está selecionado para esta aula. A sala ASH-TRA continua disponível como alternativa.'):
+          t('ASH-TRA Classroom is selected. Use Google Meet if both participants agree to switch.',
+          'A sala ASH-TRA está selecionada. Use o Google Meet se as duas pessoas concordarem em mudar.')),
+        btn(meetPrimary?t('Open Google Meet','Abrir Google Meet'):
+          t('Find this lesson’s Meet link','Consultar o link Meet desta aula'),()=>enterMeet(l,alternatives),true),alternatives);
+      const native=btn(t('Enter ASH-TRA classroom', 'Entrar na sala ASH-TRA'), async () => {
           const { startClass } = await import('./lesson-room.mjs');
           await startClass({ host: box, post, lesson: l.id, pt, teacher: l.teaching,
             onExit: () => task(async () => {
@@ -1057,8 +1091,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
                   'Atualize após o fim previsto da aula para registrar a presença.');
             }),
           });
-        }), choices,
-      );
+        });
+      if(meetPrimary)box.append(choices,native);else box.append(native,choices);
     }
     if (l.own && !hq && (l.test || l.pack) && l.status==='confirmed' && !l.paymentReview &&
       Date.parse(l.start)>Date.parse(data.now) && Date.parse(l.start)<=Date.parse(data.now)+86400000)
@@ -1461,6 +1495,28 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     );
   }
   const stages = choices(['new', 'contacted', 'waiting', 'resolved']);
+  function immediateSandbox(c) {
+    if(!c.sandboxLearner)return null;
+    const offers=(data.teachers||[]).filter(item=>item.active&&item.assigned).flatMap(item=>
+      (item.programmes||[]).map(programme=>[item.id+'/'+programme,item.name+' · '+programmeLabel(programme,locale)]));
+    if(!offers.length)return paragraph(t('No linked active teacher and programme are available for a sandbox lesson.',
+      'Não há docente ativo vinculado e curso disponíveis para a aula de teste.'));
+    const offering=field(t('Teacher and programme','Docente e curso'),'offering',offers,offers[0][0]);
+    const platform=field(t('Lesson platform','Plataforma da aula'),'platform',[
+      ['ashtra_classroom',t('ASH-TRA Classroom · default','Sala ASH-TRA · padrão')],
+      ['google_meet',t('Google Meet','Google Meet')],
+    ],'ashtra_classroom');
+    return disclosure(t('Prepare an immediate sandbox lesson','Preparar uma aula de teste imediata'),
+      paragraph(t('For a verified learner account and a linked active teacher. Opens a test-only one-hour room now; no payment or lesson credit is used and no email is sent.',
+        'Para uma conta de aluno confirmada e um docente ativo vinculado. Abre agora uma sala de teste de uma hora; não usa pagamento nem crédito e não envia e-mail.')),
+      form([offering,platform],t('Start sandbox lesson','Iniciar aula de teste'),async v=>{
+        const [teacher,programme]=v.offering.split('/');
+        const lesson=await rpc('sandbox_lesson',{key:uuid(),student:c.id,teacher,programme,platform:v.platform});
+        await refresh();
+        if(lesson?.id)try{await post('/functions/v1/google-calendar?action=sync-participant',
+          {lesson_id:lesson.id,revision:lesson.revision,page:0});}catch{ /* The test room stays available if calendar sync needs a retry. */ }
+      }));
+  }
   async function contacts(page = 0, query = '', stage = '') {
     const records = await rpc('contacts', { page, query, stage });
     const search = line(t('Name or email', 'Nome ou e-mail'), 'query', 'search', query);
@@ -1491,6 +1547,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
               await contacts(page, query, stage);
             },
           ),
+          immediateSandbox(c),
         ),
       );
     }
@@ -2663,6 +2720,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           student?t('Next lesson','Próxima aula'):t('Next on this page','Próxima nesta página'), 'sd-eyebrow'),
           node('h3', programmeLabel(next.subject, locale)), when,
           paragraph(next.own ? next.teacher : next.name + ' · ' + next.teacher),
+          paragraph(t('Platform · ','Plataforma · ')+(next.classroomPlatform==='google_meet'?'Google Meet':'ASH-TRA Classroom')),
           next.test ? tag(testLabel) : null),
         btn(t('View lesson','Ver aula'), () => {
           if(learnerFilter)learnerFilter.value='';
@@ -2671,7 +2729,9 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           card.focus();
           card.scrollIntoView({block:'start'});
         }));
-      if(next.open && !hq) spotlight.append(btn(t('Enter classroom now','Entrar na sala agora'),async()=>{
+      if(next.open && !hq) spotlight.append(btn(next.classroomPlatform==='google_meet'
+        ?t('Join Google Meet now','Entrar no Google Meet'):t('Enter classroom now','Entrar na sala agora'),async()=>{
+        if(next.classroomPlatform==='google_meet') { await enterMeet(next,spotlight); return; }
         const {startClass}=await import('./lesson-room.mjs');
         await startClass({host:spotlight,post,lesson:next.id,pt,teacher:next.teaching,
           onExit:()=>task(async()=>{if(!spotlight.isConnected||!next.teaching)return;followFilter='';nextStep={lesson:next.id,action:'report'};await refresh();})});

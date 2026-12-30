@@ -46,6 +46,7 @@ export function brandedHtml(subject,text,metadata={}) {
   const deck=metadata.preheader||brand.tagline[lang];
   const heading=metadata.headline||subject;
   const ink=b.ink, gold=b.accent;
+  const meetPrimary=metadata.classroom_platform==='google_meet'&&validMeet(metadata.meet);
   const copy='font:17px/27px '+bodyFont+';color:'+ink+';overflow-wrap:anywhere;word-break:break-word;';
   const title='font:normal '+(wide?'38px/43px':quiet?'28px/34px':'33px/39px')+' '+serif+';margin:10px 0 0;';
   const masthead=table('<tr><td width="56" valign="middle"><a href="'+site+(pt?'/pt-br/':'')+'"><img width="48" height="48" src="'+site+brand.masthead+'" alt="ASH-TRA" style="display:block;border:0"></a></td>'+
@@ -66,7 +67,7 @@ export function brandedHtml(subject,text,metadata={}) {
     const caption=family==='security'&&value===site+'/campus/#auth-preview'&&metadata.cta
       ?metadata.cta:actionFor(value,pt);
     if(!caption)return esc(value);
-    if(primary||value.includes('#unsubscribe='))return link(value,caption,ink);
+    if(primary||value.includes('#unsubscribe=')||(meetPrimary&&value.includes('/campus/room/')))return link(value,caption,ink);
     primary=true;
     return '<a style="display:inline-block;background-color:'+gold+';border:1px solid '+gold+';color:'+b.night+';font:700 16px/22px '+bodyFont+';text-decoration:none;padding:13px 21px;mso-padding-alt:13px 21px" href="'+esc(value)+'">'+esc(metadata.cta||caption)+'</a>';
   };
@@ -75,7 +76,10 @@ export function brandedHtml(subject,text,metadata={}) {
     const lead=i===0&&['personal','study','editorial'].includes(family);
     return '<p style="margin:0 0 18px;'+copy+(lead?'font:normal 21px/30px Georgia,serif;':'')+'">'+p.split(/\r?\n/).map(line).join('<br>')+'</p>';
   }).join('');
-  const meet=validMeet(metadata.meet)?'<p style="'+copy+'">'+link(metadata.meet,t('Join with Google Meet','Entrar pelo Google Meet'),ink)+'</p>':'';
+  const meet=validMeet(metadata.meet)?'<p style="'+copy+'">'+(meetPrimary
+    ?'<a style="display:inline-block;background-color:'+gold+';border:1px solid '+gold+';color:'+b.night+';font:700 16px/22px '+bodyFont+';text-decoration:none;padding:13px 21px;mso-padding-alt:13px 21px" href="'+esc(metadata.meet)+'">'+esc(t('Join with Google Meet','Entrar pelo Google Meet'))+'</a>'
+    :link(metadata.meet,t('Join with Google Meet','Entrar pelo Google Meet'),ink))+'</p>':'';
+  if(meetPrimary)primary=true;
   const signature=quiet?'':'<p style="font:italic 17px/26px Georgia,serif;margin:20px 0 0;color:'+ink+'">'+esc(t('With best wishes,','Um abraço,'))+'<br>'+esc(name)+'</p>';
   rows+=cell(paragraphs+meet+signature,'padding:12px 6% 28px;'+copy);
   const support=family==='security'?t('For help, write to ','Se precisar de ajuda, escreva para '):t('Questions? Reply to this email or write to ','Ficou com alguma dúvida? Responda a este e-mail ou escreva para ');
@@ -266,8 +270,10 @@ export function compose(id,p={},meet=''){
   }else paragraphs.push(lead);
   const preheader=(id==='invite'?t('Your invitation to set up Campus.','Seu convite para criar a conta no Campus.'):lead||brand.tagline[pt?'pt-BR':'en']).split(/(?<=[.!?])\s/)[0].slice(0,140);
   const body=[...paragraphs,...links].join('\n\n');
-  const html=brandedHtml(subject,body,{family,school,locale:p.locale,preheader,facts,meet,cta,preferences:['booking','study'].includes(family)});
-  const text=[subject,...facts.map(([k,v])=>k+' · '+v),body,validMeet(meet)?'Google Meet\n'+meet:'',
+  const html=brandedHtml(subject,body,{family,school,locale:p.locale,preheader,facts,meet,
+    classroom_platform:p.classroom_platform,cta,preferences:['booking','study'].includes(family)});
+  const text=[subject,...facts.map(([k,v])=>k+' · '+v),body,validMeet(meet)?
+    (p.classroom_platform==='google_meet'?'Google Meet · Primary / Principal':'Google Meet · Alternative / Alternativa')+'\n'+meet:'',
     brand.schools[school].name[pt?'pt-BR':'en']+' · '+brand.email,site+(pt?'/pt-br':'')+'/legal/privacy/'].filter(Boolean).join('\n\n');
   return {subject,preheader,html,text};
 }

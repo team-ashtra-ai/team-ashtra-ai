@@ -26,7 +26,7 @@ const shell='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="vi
 const lessonFor=async id=>(await api.campus(sid)).lessons.find(l=>l.id===id);
 async function roomAccess(a){
   const l=a.token?await api.join(a.token):await api.access(a.teacher,a.id);
-  if(!l.room)throw Error('Classroom opens ten minutes before the lesson');
+  if(!l.room)throw Error('Classroom opens fifteen minutes before the lesson');
   return l;
 }
 async function action(a){

@@ -112,7 +112,7 @@ async function classroom(){
   const auth=staff?{teacher:tid,id}:{token:tid};
   const access=await post('join',auth);
   if(!access.room){
-    main.innerHTML=section(date(access.start),t('Opens ten minutes before class.','A sala abre dez minutos antes da aula.'));
+    main.innerHTML=section(date(access.start),t('Opens fifteen minutes before class.','A sala abre quinze minutos antes da aula.'));
     setTimeout(()=>classroom().catch(showError),10000);return;
   }
   main.innerHTML='<h1>'+t('Classroom','Sala de aula')+'</h1><time></time><div class="grid"><video id="mine" autoplay muted playsinline></video><video id="peer" autoplay playsinline></video></div>'+

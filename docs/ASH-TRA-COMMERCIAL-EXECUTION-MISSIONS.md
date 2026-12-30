@@ -1,5 +1,13 @@
 # ASH-TRA commercial execution missions
 
+## Release 82 · Direct lesson access and saved classroom platform · 30 December 2026
+
+Implemented the persistent lesson platform preference in `20261230164826_lesson_platform_preference.sql`. Existing and new lessons default to ASH-TRA Classroom; learner, assigned teacher and admin can select Google Meet on a current confirmed lesson without spending another credit. The reservation, eligible invitation drafts, calendar job, calendar event and bilingual email use the shared preference. Both choices remain available from lesson details and the next-lesson dashboard action. Classroom access and relay preparation now open fifteen minutes early.
+
+Added an HQ-only immediate sandbox lesson action for verified linked learner and teacher accounts and an active shared programme. It is one-hour, idempotent, current-platform aware, conflict checked, marked test-only, isolated to the sandbox calendar, consumes no credit, creates no production order and sends no email. The UI is exposed only for an eligible linked learner in HQ.
+
+Local verification: full migration replay on an isolated Supabase stack passed; synthetic SQL role acceptance confirmed immediate start, same-result retry, Google Meet persistence, no credit and learner denial. `npm run test:all` passed: 539 pages, 448 sitemap entries, 187 school tests and Pages output policy. The previous Release 82 production audit completed 82 anonymous probes, but signed-in learner/teacher/admin browser flows remain unavailable to this run. No real account was changed and no actual two-person media acceptance is claimed. Native video/audio/screen share, coturn provisioning and end-to-end hosted calendar/mail propagation still require founder/device acceptance after deployment.
+
 ## Release 82 · Production route and launch-gate audit · 30 December 2026
 
 Updated the read-only production acceptance script for the Release 81 learner, teacher and admin URLs, in both route prefixes, instead of retired `/portal/*` and `/school-admin/` pages. `node scripts/school-production.mjs` passed 82 production probes against `ashtra-static-20261230-81`: published private assets match, role destinations and browser policies load, anonymous profile/progress/admin/mail/calendar/room checks deny access, schedules and Turnstile are available, relay rejects an empty ticket, and public/package test checkout remains disabled. `npm run school:hosted` confirmed only the presence of Stripe test credentials; it cannot inspect provider values or infer acceptance. `npm run test:all` passed (539 pages, 182 school tests, Pages output policy).
