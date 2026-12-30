@@ -2,7 +2,8 @@
 // container on loopback or a loopback-only local cluster with --native.
 // No project credentials or existing database clusters are used.
 import { createServer } from 'node:net';
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -10,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+const repositoryRoot = path.resolve(root, '../../..');
 const container = `ashtra-school-acceptance-${process.pid}`;
 const password = crypto.randomUUID();
 const psqlEnv = { PATH: process.env.PATH ?? '/usr/bin:/bin', PGPASSWORD: password };
@@ -442,7 +444,6 @@ try {
     throw new Error(`PostgreSQL dump/restore clients must be at least as new as the disposable server (server ${serverMajor}, dump ${dumpMajor}, restore ${restoreMajor})`);
   }
   const restoreDatabase = 'ashtra_recovery_acceptance';
-  const archive = path.join(recoveryTemp, 'synthetic-school.dump');
   const verification = path.join(root, 'verify-isolated-recovery.sql');
   const sourceRows = relationSnapshot('postgres');
   const sourceSecurity = securitySnapshot('postgres');
@@ -450,17 +451,61 @@ try {
     '-h', host, '-p', String(port), '-U', 'postgres', '-d', 'postgres',
     '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-f', verification
   ], {env:psqlEnv});
-  checked('pg_dump', [
-    '-h', host, '-p', String(port), '-U', 'postgres', '--format=custom',
-    '--file', archive, 'postgres'
+  const gpgHome = path.join(recoveryTemp, 'gnupg');
+  const backupDirectory = path.join(recoveryTemp, 'encrypted-backups');
+  mkdirSync(gpgHome, {mode:0o700});
+  mkdirSync(backupDirectory, {mode:0o700});
+  chmodSync(gpgHome, 0o700);
+  chmodSync(backupDirectory, 0o700);
+  const syntheticUid = `ASH-TRA synthetic database backup ${process.pid} <synthetic-backup-${process.pid}@example.invalid>`;
+  checked('gpg', [
+    '--batch', '--homedir', gpgHome, '--pinentry-mode', 'loopback', '--passphrase', '',
+    '--quick-generate-key', syntheticUid, 'rsa2048', 'encr', '1d'
   ], {env:psqlEnv});
+  const recipient = checked('gpg', [
+    '--batch', '--homedir', gpgHome, '--with-colons', '--list-keys', syntheticUid
+  ], {env:psqlEnv}).split('\n').find(line => line.startsWith('fpr:'))?.split(':')[9];
+  if (!recipient) throw new Error('Could not create an isolated synthetic GPG recipient');
+  const serviceFile = path.join(recoveryTemp, 'pg_service.conf');
+  writeFileSync(serviceFile,
+    `[synthetic]\nhost=${host}\nport=${port}\nuser=postgres\ndbname=postgres\nsslmode=disable\n`,
+    {mode:0o600});
+  const backupEnv = {
+    ...psqlEnv,
+    PGSERVICE: 'synthetic',
+    PGSERVICEFILE: serviceFile,
+    GNUPGHOME: gpgHome,
+    BACKUP_DIR: backupDirectory,
+    BACKUP_GPG_RECIPIENT: recipient
+  };
+  const backupOutput = checked(path.join(repositoryRoot, 'scripts/backup-school-postgres.sh'), [], {env:backupEnv});
+  const backupPath = backupOutput.split('\n').at(-1).replace(/^Encrypted database backup created: /, '');
+  const publicBackupDirectory = path.join(recoveryTemp, 'public-backups');
+  mkdirSync(publicBackupDirectory, {mode:0o755});
+  chmodSync(publicBackupDirectory, 0o755);
+  const unsafeDestination = run(path.join(repositoryRoot, 'scripts/backup-school-postgres.sh'), [], {
+    env:{...backupEnv,BACKUP_DIR:publicBackupDirectory}
+  });
+  if (unsafeDestination.status === 0 || !unsafeDestination.stderr.includes('must not grant group or other access')) {
+    throw new Error('Encrypted backup accepted a group/other-accessible destination');
+  }
+  const archive = path.join(backupPath, 'school-database.pgdump.gpg');
+  const manifest = readFileSync(path.join(backupPath, 'manifest.txt'), 'utf8');
+  const archiveDigest = createHash('sha256').update(readFileSync(archive)).digest('hex');
+  if (!manifest.includes(`sha256=${archiveDigest}\n`) ||
+      !manifest.includes('global_role_definitions=not-included\n') ||
+      !manifest.includes('storage_object_bytes=not-included\n') ||
+      !manifest.includes('provider_environment_configuration=not-included\n')) {
+    throw new Error('Encrypted synthetic backup manifest did not describe its checksum and coverage boundary');
+  }
   checked('createdb', [
     '-h', host, '-p', String(port), '-U', 'postgres', restoreDatabase
   ], {env:psqlEnv});
-  checked('pg_restore', [
-    '--exit-on-error', '--dbname', `host=${host} port=${port} user=postgres dbname=${restoreDatabase}`,
-    archive
-  ], {env:psqlEnv});
+  checked('bash', [
+    '-o', 'pipefail', '-c',
+    'gpg --batch --homedir "$GNUPGHOME" --decrypt "$1" | pg_restore --exit-on-error --dbname "host=$PGHOST port=$PGPORT user=$PGUSER dbname=$RESTORE_DB"',
+    'encrypted synthetic restore', archive
+  ], {env:{...backupEnv,PGHOST:host,PGPORT:String(port),PGUSER:'postgres',RESTORE_DB:restoreDatabase}});
   const restoredRows = relationSnapshot(restoreDatabase);
   if (restoredRows !== sourceRows) throw new Error('Synthetic PostgreSQL restore changed application table rows or row values');
   const restoredSecurity = securitySnapshot(restoreDatabase);
@@ -479,5 +524,9 @@ try {
     if (started) checked('pg_ctl', ['-D', data, '-m', 'fast', '-w', 'stop'], {env:psqlEnv});
     rmSync(cluster, {recursive:true, force:true});
   } else if (started) run('docker', ['rm', '-f', container]);
+  const gpgHome = path.join(recoveryTemp, 'gnupg');
+  if (run('gpgconf', ['--homedir', gpgHome, '--kill', 'gpg-agent'], {env:psqlEnv}).status !== 0) {
+    // No agent is started until the encrypted backup branch runs.
+  }
   rmSync(recoveryTemp, {recursive:true, force:true});
 }
