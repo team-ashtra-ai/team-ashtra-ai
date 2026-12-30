@@ -34,3 +34,19 @@ export function notifications(data) {
   }
   return items;
 }
+
+// HQ receives the authoritative current timetable revision and school from hours_status.
+export function launchCoverage(teachers) {
+  const schools=['english','portuguese'];
+  if(!Array.isArray(teachers) || teachers.some(t=>!t ||
+    !schools.includes(t.coverage?.school) || typeof t.active!=='boolean' ||
+    typeof t.assigned!=='boolean')) return null;
+  return schools.map(school=>{
+    const roster=teachers.filter(t=>t.coverage.school===school);
+    const active=roster.filter(t=>t.active);
+    const linked=active.filter(t=>t.assigned);
+    const confirmed=linked.filter(t=>typeof t.coverage.confirmedAt==='string' &&
+      Number.isFinite(Date.parse(t.coverage.confirmedAt)));
+    return {school,positions:roster.length,active:active.length,linked:linked.length,confirmed:confirmed.length};
+  });
+}

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {workspaceViews,workspaceStart} from '../../../assets/js/school-desk.mjs';
-import {filterTeachers,notifications,schoolSummary} from '../../../assets/js/workspace-summary.mjs';
+import {filterTeachers,notifications,schoolSummary,launchCoverage} from '../../../assets/js/workspace-summary.mjs';
+import {hqLanguageURL} from '../../../assets/js/private-navigation.mjs';
 import {privateAssets,privateVersion,versionPage,versionSource} from '../../private-assets.mjs';
 
 test('Directory combines school, timetable, status and accent-insensitive search',()=>{
@@ -104,4 +105,30 @@ test('Launch review is only available to an admin in HQ',()=>{
   for(const role of ['admin','learner','staff',undefined])for(const hq of [true,false]){
     assert.equal(workspaceViews(role,hq,false).includes('launch'),hq && role==='admin');
   }
+});
+
+test('Launch coverage separates schools, active teachers, linked accounts and current confirmations',()=>{
+  const teacher=(school,active,assigned,confirmedAt)=>({active,assigned,coverage:{school,confirmedAt}});
+  const yes='2026-12-30T12:00:00Z';
+  assert.deepEqual(launchCoverage([
+    teacher('english',true,true,yes),teacher('english',false,true,yes),
+    teacher('english',true,false,yes),teacher('portuguese',true,true,null)
+  ]),[
+    {school:'english',positions:3,active:2,linked:1,confirmed:1},
+    {school:'portuguese',positions:1,active:1,linked:1,confirmed:0}
+  ]);
+  assert.deepEqual(launchCoverage([teacher('english',true,true,yes)])[1],
+    {school:'portuguese',positions:0,active:0,linked:0,confirmed:0});
+  assert.equal(launchCoverage(null),null);
+  assert.equal(launchCoverage([{assigned:true,active:true}]),null);
+  assert.equal(launchCoverage([teacher('unknown',true,true,yes)]),null);
+});
+
+test('Signed-out HQ language link keeps only allowlisted destinations, not private query parameters',()=>{
+  const en='https://ash-tra.com/school-admin/';
+  const pt='https://ash-tra.com/pt-br/school-admin/';
+  assert.equal(hqLanguageURL(pt,en+'?section=launch&order=private#fragment').href,pt+'?section=launch');
+  assert.equal(hqLanguageURL(en,pt+'?section=operations').href,en+'?section=operations');
+  assert.equal(hqLanguageURL(pt,en+'?section=not-permitted&pane=private').href,pt);
+  assert.equal(hqLanguageURL(en,pt).href,en);
 });

@@ -802,13 +802,16 @@ for(const pt of [false,true])test('Launch review is read-only and clears failed 
   await attachDesk(host,async(path,body)=>{
     calls.push([path,body]);
     if(path.endsWith('school_desk'))return {role:'admin',now,lessons:[],packages:[],liveEnabled:0,
-      teachers:[{assigned:true,coverage:{confirmedAt:now}},{assigned:true},{assigned:false}]};
+      teachers:[{active:true,assigned:true,coverage:{school:"english",confirmedAt:now}},{active:true,assigned:true,coverage:{school:"portuguese"}},{active:false,assigned:false,coverage:{school:"english"}}]};
     if(calls.length===2)return {sender:true,liveSwitch:false,liveRead:'true',other:'private value'};
     throw Error('offline');
   },pt,true);
   assert.equal(host.dataset.section,'launch');
   assert.equal(calls.length,1);
-  assert.ok(host.find(pt?'1 / 2 docentes vinculados confirmaram':'1 / 2 linked teachers confirmed'));
+  assert.ok(host.find(pt?'1 / 1 docentes ativos vinculados confirmaram':'1 / 1 active linked teachers confirmed'));
+  assert.ok(host.find(pt?'0 / 1 docentes ativos vinculados confirmaram':'0 / 1 active linked teachers confirmed'));
+  assert.ok(host.find(pt?'Escola de Inglês · Horários de aula':'English School · Teaching hours'));
+  assert.ok(host.find(pt?'Escola de Português · Horários de aula':'Portuguese School · Teaching hours'));
   assert.ok(host.find(pt?'Ofertas ativas em produção · 0':'Live offers enabled · 0'));
   assert.ok(host.find(pt?'Revisões da agenda · Indisponível':'Calendar reviews listed · Unavailable'));
   const check=host.find(pt?'Conferir configurações':'Check provider settings');

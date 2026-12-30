@@ -1,4 +1,13 @@
 // Only route identifiers belong in history. The server remains authoritative for roles.
+export const hqViews=Object.freeze(['overview','launch','lessons','hours','staff','contacts','packages','operations','insights','email','security']);
+export function hqLanguageURL(destination,current) {
+  const url=new URL(destination,current);
+  const section=readSection(current,hqViews);
+  url.search='';
+  url.hash='';
+  if(section)url.searchParams.set('section',section);
+  return url;
+}
 export function readSection(url, views) {
   const key = new URL(url).searchParams.get('section');
   return views.includes(key) ? key : undefined;

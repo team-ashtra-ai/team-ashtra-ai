@@ -1,6 +1,6 @@
-import {schoolSummary,notifications} from './workspace-summary.mjs';
+import {schoolSummary,notifications,launchCoverage} from './workspace-summary.mjs';
 import {dayKey,planner,balances,conflicts,priceOptions} from './student-planner.mjs';
-import {navigation, readSection, sectionURL} from './private-navigation.mjs';
+import {navigation, readSection, sectionURL, hqViews} from './private-navigation.mjs';
 // UI for authenticated school operations. No token or learner data in local storage.
 // The existing sign-in handlers provide a session-bound request function.
 import { lessonPreference, programmeLabel, readSchedule, getZones } from './lesson-availability.mjs';
@@ -161,7 +161,7 @@ export function verifiedReturn(order, id) {
 // order, lesson ID or personal data in navigation state.
 export function workspaceViews(role, hq, office) {
   if (hq && role!=='admin') return [];
-  if (hq) return ['overview','launch','lessons','hours','staff','contacts','packages','operations','insights','email','security'];
+  if (hq) return [...hqViews];
   const views = role === 'staff' ? ['lessons','hours','progress','settings']
     : ['lessons','packages','progress','profile','settings'];
   if (role==='learner') views.splice(1,0,'schedule');
@@ -1857,15 +1857,20 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       card.classList.add('sd-card','hq-review');
       checks.append(card);
     }
-    const teachers=Array.isArray(data.teachers)?data.teachers.filter(x=>x.assigned===true):[];
-    const confirmed=teachers.filter(x=>Number.isFinite(Date.parse(x.coverage?.confirmedAt))).length;
+    const coverage=launchCoverage(data.teachers);
     const unknown=t('Unavailable','Indisponível');
-    review(t('Teaching hours','Horários de aula'),
-      teachers.length?confirmed+' / '+teachers.length+t(' linked teachers confirmed',' docentes vinculados confirmaram'):
-        Array.isArray(data.teachers)?t('No linked teachers','Nenhum docente vinculado'):unknown,
-      t('Check both schools. Each teacher confirms their own timetable.',
-        'Confira as duas escolas. Cada docente confirma os próprios horários.'),
-      link('staff',t('Review teacher access','Conferir acesso docente')));
+    for(const school of ['english','portuguese']) {
+      const item=coverage?.find(x=>x.school===school);
+      const label=school==='english'?t('English School','Escola de Inglês'):t('Portuguese School','Escola de Português');
+      review(label+' · '+t('Teaching hours','Horários de aula'),
+        item?item.confirmed+' / '+item.linked+t(' active linked teachers confirmed',' docentes ativos vinculados confirmaram'):unknown,
+        item? t('Teacher positions: ','Vagas docentes: ')+item.positions+t(' of 3 planned · Active: ',' de 3 previstas · Ativos: ')+item.active+
+          t('. Each active teacher must be linked and confirm their own current timetable.',
+            '. Cada docente ativo deve estar vinculado e confirmar os próprios horários atuais.'):
+          t('The current roster could not be verified. Refresh before reviewing teaching coverage.',
+            'Não foi possível verificar a equipe atual. Atualize antes de revisar a cobertura docente.'),
+        link('staff',t('Review teacher access','Conferir acesso docente')));
+    }
     review(t('Calendar and classroom','Agenda e sala de aula'),
       t('Calendar reviews listed · ','Revisões da agenda · ')+(counts.review??unknown),
       t('Check calendar sync. Join the same lesson as teacher and learner on separate devices and verify audio, video and shared writing.',
