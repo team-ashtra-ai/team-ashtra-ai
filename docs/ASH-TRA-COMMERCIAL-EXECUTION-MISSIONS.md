@@ -1,12 +1,16 @@
 # ASH-TRA commercial execution missions
 
+## Release 79 · Scoped supplier disclosure preparation · 30 December 2026
+
+Both legal terms routes now contain a production-only dynamic disclosure slot. The Pages handler reads ASHTRA_SUPPLIER_SERVICE_ADDRESS, validates it, inserts only escaped text on the official custom-domain legal terms routes, and prevents caching and ordinary search indexing of the rendered response. There is no address value in source, preview, footer, classroom or other pages. Public Terms remain accessible to anyone who visits and addresses can be copied independently of search directives. Two focused tests and syntax checks passed. Setting the actual production binding requires explicit founder confirmation of this precise public disclosure, and provider configuration/readback. Do not treat the hidden or unconfigured slot as satisfying supplier disclosure. No public sales or payment activated.
+
 ## Release 78 · Classroom choice and commercial continuation · 30 December 2026
 
 Founder reports that the sandbox Google Meet link worked and the exercise went well. This is participant-reported Meet acceptance, not a native WebRTC two-device observation, lesson report, homework or payment verification. Existing sandbox reservation and calendar sync were independently verified in the previous continuation.
 
 ASH-TRA's in-Campus WebRTC classroom is now explicitly the primary action for an open, authorised lesson. A separately disclosed Google Meet alternative retrieves only the same current booking's verified provider link via a signed-in, user-scoped desk read. It rejects unrelated, closed, stale, cancelled or payment-review lessons; only a strict Meet URL is returned and sandbox reads remain in the sandbox calendar. Calendar insert and move descriptions now direct the recipient to the authenticated ASH-TRA lessons page first, with Meet described as optional. Existing events are not rewritten automatically; new or rescheduled events use the updated description. No extra conferencing platform, fee or account was introduced. Relay usage and availability remain subject to actual network conditions and existing infrastructure limits. The class's existing revision-bound access, cancellation, reminders and payment rules remain intact.
 
-Node 24: all 20 focused calendar tests passed plus school-desk syntax. Full Pages deployment and hosted Edge read-back, actual native paired classroom and feedback/homework acceptance still need verification. Meet remains available through the existing calendar and approved email paths. No live sale or charge has been made.
+Node 24: all 20 focused calendar tests passed plus school-desk syntax. Cloudflare canonical production deployment e82047bf-29dd-4440-b58e-d257a686a516 succeeded from b6d6e5b7e9214f88d33ae176959653bce0f56aa5. Hosted google-calendar v30 ACTIVE; all three deployed files match source exactly. Actual native paired classroom and feedback/homework acceptance still need verification. Meet remains available through the existing calendar and approved email paths. No live sale or charge has been made.
 
 Founder updated the supplier-address instruction: disclose the privately confirmed address only where legally necessary, not as general website content or in source. Keep the address value out of Git. Implement and verify the legally required disclosure using the approved minimal public surface and protected configuration; no address value is written here. Until actual disclosure and remaining requirements have been verified, public enrolment remains closed.
 

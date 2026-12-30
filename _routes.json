@@ -1,5 +1,14 @@
 {
   "version": 1,
-  "include": ["/api/turnstile", "/api/session", "/api/class-relay", "/api/clarity-config"],
+  "include": [
+    "/api/turnstile",
+    "/api/session",
+    "/api/class-relay",
+    "/api/clarity-config",
+    "/legal/terms",
+    "/legal/terms/",
+    "/pt-br/legal/terms",
+    "/pt-br/legal/terms/"
+  ],
   "exclude": []
 }
