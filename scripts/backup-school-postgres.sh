@@ -41,7 +41,7 @@ trap cleanup EXIT
 trap 'exit 130' HUP INT TERM
 
 archive_name='school-database.pgdump.gpg'
-pg_dump --format=custom --compress=9 \
+pg_dump --no-password --format=custom --compress=9 \
   | gpg --batch --yes --trust-model always --recipient "$BACKUP_GPG_RECIPIENT" \
       --output "$stage_dir/$archive_name" --encrypt
 
