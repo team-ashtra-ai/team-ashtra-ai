@@ -137,23 +137,23 @@ Release 74 implementation: HQ now distinguishes each school's roster, active, li
 
 ### Master launch checklist (52 gates)
 
-Status: **Complete** = production evidence satisfies the whole gate; **Unverified** = implemented but required acceptance missing; **Partial** = not all requirements implemented/verified; **Missing** = implementation absent; **Blocked** = external participant/access/decision needed. No gate is marked Complete solely from code or historical evidence. The Release 75 follow-up independently verifies two configuration/automation gates (2/52); previous verified substeps remain valid. Read alongside the [private reconstruction](ASH-TRA-PRIVATE-PLATFORM-RECONSTRUCTION.md), [lifecycle evidence](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md) and [finance operations](ASH-TRA-FINANCE-OPERATIONS.md). P0/P1 are mandatory before opening.
+Status: **Complete** = production evidence satisfies the whole gate; **Unverified** = required acceptance is missing; **Partial** = some requirements are implemented or verified; **Missing** = implementation is absent; **Blocked** = an external participant, access or decision is required. No gate is marked Complete solely from code or synthetic tests. The table below is the original Release 74/75 gate inventory; Releases 84–89 and the Release 89 production probe add current evidence and supersede its stale descriptions where noted. In particular, do not treat synthetic role/browser checks as authenticated participant acceptance. Latest verified production state: Release 89, with `npm run school:production` passing 82/82 probes; current `npm test` passes the repository check and bilingual form suite. Checkout remains closed. Read alongside the [private reconstruction](ASH-TRA-PRIVATE-PLATFORM-RECONSTRUCTION.md), [lifecycle evidence](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md) and [finance operations](ASH-TRA-FINANCE-OPERATIONS.md). P0/P1 are mandatory before opening.
 
 | Gate | Priority | Status | Affected surface / next evidence required |
 | --- | --- | --- | --- |
 | **Private frontend** | | | |
-| All authenticated routes | P1 | Unverified | Campus, portal, HQ: signed-in route walk for learner, teacher and admin. |
-| Dashboards functional | P1 | Unverified | school-desk.mjs, school-admin.mjs: founder and staff operational walkthrough with real records. |
-| Responsive layouts | P2 | Blocked | test_account.py, test_campus.py, test_school_admin.py: full 11-width matrix with Chromium and actual-device review. |
-| Accessibility | P2 | Unverified | site.css and private navigation: keyboard, screen reader and contrast across both languages. |
-| No placeholder/dead actions | P1 | Unverified | All private controls: exercise success, loading, error, denied and empty states. |
-| Bilingual parity | P1 | Unverified | EN/PT routes and templates: signed-in functional parity. |
+| All authenticated routes | P1 | Partial | Role URL families and anonymous production policy checks pass; authenticated learner, teacher and admin route walk and cross-role denial remain. |
+| Dashboards functional | P1 | Partial | Direct next-lesson and classroom actions plus synthetic Campus/HQ flows pass; staff walkthrough with real records remains. |
+| Responsive layouts | P2 | Partial | Synthetic browser matrices cover public pages and Campus/HQ flows through 320–3440 px; actual-device review remains. |
+| Accessibility | P2 | Partial | Release 89 checks 124 layouts/52 axe scans with zero violations and a conservative shared-footer contrast regression; remaining pseudo-element/gradient/photo contrast, private keyboard and screen-reader review remain open. |
+| No placeholder/dead actions | P1 | Partial | Synthetic account, Campus and HQ journeys exercise core success, failure, denied and empty states; all private controls still need authenticated operational review. |
+| Bilingual parity | P1 | Partial | English/Portuguese synthetic workflows and role switches pass; complete authenticated functional parity remains. |
 | **Authentication and security** | | | |
 | Registration and verification | P1 | Unverified | account.mjs, Campus Auth: fresh public signup/verification on independent device. Prior controlled signup passed. |
 | Login and recovery | P1 | Partial | Founder confirmed successful learner sign-in after delivered recovery mail; expired-link negative acceptance remains. |
 | Secure provisioning | P1 | Unverified | HQ staff invitations: teacher and admin acceptance; no public privilege grant. |
 | Role permissions | P0 | Unverified | Campus/HQ RPCs: authenticated cross-account and direct URL negative tests. |
-| RLS and endpoint security | P0 | Unverified | Supabase private schemas and functions: prior isolation checks; complete hosted regression. |
+| RLS and endpoint security | P0 | Partial | Catalogue/grant audit and 82 anonymous production probes show expected denials; authenticated cross-account and role-specific negative tests remain. |
 | No secrets/critical vulnerabilities | P0 | Unverified | Advisor findings above; scan source/build and review compromised-password mitigation. |
 | **Commercial operations** | | | |
 | Live Stripe configuration | P0 | Blocked | HQ provider settings: runtime key, separate signing secret and signed delivery acceptance. |
@@ -165,23 +165,23 @@ Status: **Complete** = production evidence satisfies the whole gate; **Unverifie
 | Duplicate prevention | P0 | Unverified | checkout/booking idempotency: production controlled concurrency and signed replay acceptance. |
 | **Academic operations** | | | |
 | Teacher availability | P1 | Partial | Both active linked teachers personally confirmed; planned unfilled positions remain separate from current roster. |
-| Booking lifecycle | P1 | Unverified | Both schools: prior sandbox book/move/cancel; verify actual authorised booking. |
-| Google Calendar sync | P1 | Unverified | google-calendar: one mapping, zero unfinished jobs; verify live provider event create/move/cancel. |
-| Google Meet link and delivery | P1 | Unverified | Confirm conference creation, valid link in invitation and actual recipient access; internal Campus room remains separate. |
-| Classroom access | P1 | Blocked | lesson-room.mjs: separately authenticated authorised teacher/learner on two devices/networks. |
+| Booking lifecycle | P1 | Partial | Synthetic booking, selection, cancellation and payment-return cases pass; verify an actual authorised booking. |
+| Google Calendar sync | P1 | Partial | A sandbox event mapping and Release 82 platform propagation are implemented; hosted create/move/cancel and preference update acceptance remain. |
+| Google Meet link and delivery | P1 | Partial | Existing sandbox Meet use is founder-reported and guarded link retrieval is implemented; transactional invite/reminder delivery and recipient access remain. |
+| Classroom access | P1 | Blocked | Loopback and temporary local coturn synthetic media/browser tests pass; separately authenticated teacher/learner acceptance over real networks remains. |
 | Attendance/completion | P1 | Blocked | Lesson reports: zero actual reports and paired rooms; genuine lesson and completion. |
-| Feedback/student progress | P1 | Unverified | Campus academic workflows: publication, homework/submission, privacy and progress with real lesson. |
+| Feedback/student progress | P1 | Partial | Synthetic English/Portuguese progress and teacher-note privacy checks pass; real lesson feedback, homework submission and published progress remain. |
 | **Administration** | | | |
-| Founder dashboard | P1 | Unverified | HQ: authenticated operational walkthrough. |
-| Student/teacher management | P1 | Unverified | HQ & Campus: authorised onboarding, search, edit, role boundaries. |
+| Founder dashboard | P1 | Partial | HQ sections and synthetic admin flows load and pass; authenticated founder operational walkthrough remains. |
+| Student/teacher management | P1 | Partial | Synthetic roster, schedule and profile flows pass; real authorised onboarding and role-boundary walkthrough remains. |
 | Booking/payment management | P1 | Unverified | HQ: exercise operational records, disputes and calendar recovery. |
 | Audited credit adjustments | P1 | Unverified | Service-credit restoration/extension controls: hosted guards previously tested, authorised actual use pending. |
 | Reports/accounting exports | P1 | Unverified | Finance CSV, audited references: actual accountant reconciliation. |
 | Support/recovery | P1 | Unverified | HQ support and runbook: operator exercises including outages. |
 | **Communications** | | | |
-| Branded transactional emails | P1 | Unverified | send-approved-email: controlled receipt per template and locale. |
+| Branded transactional emails | P1 | Partial | Bilingual templates and protected send path are implemented; controlled receipt per template/locale remains unverified. |
 | Email domain auth | P1 | Complete | Resend expected SPF/DKIM verified; Cloudflare matching CNAMEs, DKIM and approved DMARC configured. Received-message acceptance remains a separate gate. |
-| Booking/reminders | P1 | Blocked | Approved sender: both intended inboxes and provider events with real booking. |
+| Booking/reminders | P1 | Blocked | Approved sender path is configured; both intended inboxes and provider events still require a real booking. |
 | Cancellation/rescheduling email | P1 | Unverified | Existing templates/queue: verify genuine delivery for both recipients. |
 | Email failure recovery | P1 | Unverified | Dispatch and retry logs: controlled provider rejection/suppression/reconciliation. |
 | Newsletter consent/unsubscribe | P1 | Unverified | Public intake, consent and preferences: exercise opt-in/withdrawal and suppression. |
@@ -193,22 +193,22 @@ Status: **Complete** = production evidence satisfies the whole gate; **Unverifie
 | Manual NFS-e | P1 | Blocked | Accountant-managed workflow: confirm issuance and reconciliation on actual transaction. |
 | Bilingual commercial policy | P1 | Unverified | Terms, privacy, contracts and checkout: version/readback and actual acceptance. |
 | **Infrastructure and QA** | | | |
-| Production environment | P1 | Unverified | Pages R74 exact canonical deployment and bilingual entry verified; R75 and all live provider runtime checks pending. |
+| Production environment | P1 | Partial | Release 89 is live and all 82 anonymous production probes pass; live-provider runtime and transaction acceptance remain separate open gates. |
 | Backups and recovery | P0 | Partial | Isolated 99-table restore, 103 FK checks, RLS catalogue and 7 policy fingerprints passed; role/grant equivalence and provider recovery outstanding. |
 | Monitoring/logging | P1 | Unverified | HQ calendar/email/payment errors and incident response: operator recovery exercise. |
-| Automated tests | P1 | Complete | Release 74 full Pages CI: 175 tests, zero failures; full Release 75 deployment must also pass. Browser and production E2E are separate gates. |
+| Automated tests | P1 | Complete | Release 89 full Pages build passed 188 school tests; current `npm test` and 82/82 production probes pass. Browser and production E2E are separate gates. |
 | Production E2E | P0 | Blocked | Genuine supervised journey, no fabricated participation or unexpected charges. |
-| Repository documentation | P2 | Partial | This consolidated register is current; README/AGENTS/operations handover need reconciliation after remaining gates. |
-| Deploy/rollback | P1 | Unverified | Main deploy successful R73; R74 verification and isolated rollback/recovery evidence needed. |
+| Repository documentation | P2 | Partial | Release 89 evidence and current gates are reconciled here; README/AGENTS/operations handover still need reconciliation after remaining gates. |
+| Deploy/rollback | P1 | Partial | Release 89 deployment and canonical readback are verified; isolated rollback/recovery exercise remains. |
 | No unresolved blockers | P0 | Blocked | Close P0/P1 gates with independent evidence before public sales. |
 
 ### Order of remaining execution
 
-1. Verify Release 75 Cloudflare build/deployment and canonical routes, then finish full private responsive/accessibility acceptance (M2/M3/M6/M10).
-2. Real teacher confirmations, fresh learner verification/recovery and authorised HQ login; controlled inbox delivery and calendar invitation + Google Meet checks (M3/M5/M7).
-3. Verify runtime Stripe live access, webhook and signed delivery. Only when mandatory prerequisites pass, perform the bounded founder-authorised live acceptance; reconcile one payment, receipt, credits, booking, event, payout and bank deposit (M4/M7/M11).
-4. Run two-device academic journey through attendance, feedback, homework, progress and renewal. Resolve any observed failures and retest (M5/M10).
-5. Complete service-address and privacy/accounting evidence, isolated restore and operational handover, then independently review the 52 gates. Never enable public sales from the tracker alone (M8/M9/M11/M12).
+1. Complete authenticated learner, assigned-teacher and HQ role walks, including cross-account denials and bilingual route parity; use Release 82's direct joins and saved platform control.
+2. Run the genuine two-person classroom acceptance on separate devices/networks, covering native media, screen share, chat, writing, preparation, attendance, reconnect and the Google Meet fallback. Record actual participation and reports only after it occurs.
+3. Verify real Google Calendar create/move/cancel and platform-change updates plus approved bilingual confirmation/reminder/cancellation deliveries to the intended inboxes.
+4. Complete supervised learner/teacher lifecycle and HQ recovery exercises, then qualify retention, rights, refund, tax and supplier-disclosure decisions with the responsible business professionals.
+5. Only after every mandatory prerequisite is satisfied, run the explicitly bounded founder-authorised live payment and reconcile one signed order, grant, receipt, booking, calendar event, payout and bank deposit. Keep unrestricted public sales disabled until the founder's final opening approval.
 
 
 ## Release 68 · Campus asset versions · 29 December 2026
