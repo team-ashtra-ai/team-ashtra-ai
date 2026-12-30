@@ -51,7 +51,6 @@ export async function persist(auth) {
   } catch (error) {
     await forget();
     byId('remember-device').checked=false;
-    sentCopy();
     byId('device-label').textContent=translate('This session only','Somente nesta sessão');
     const warning = document.createElement('p');
     warning.id='session-warning';
@@ -62,6 +61,12 @@ export async function persist(auth) {
     ) + ' (' + step + (error.status ? ' ' + error.status : '') + ')';
     byId(prefix+'desk')?.prepend(warning);
   }
+}
+export async function deviceStatus() {
+  try {
+    if (!localStorage.getItem(marker))return false;
+    return (await session('check'))?.present===true;
+  } catch {return null;}
 }
 export async function resume() {
   try {

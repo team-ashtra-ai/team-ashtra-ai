@@ -24,6 +24,7 @@
         <div class="school-admin-copy">
           <p class="school-admin-kicker">Administrators only</p>
           <h1 id="admin-title">School administration</h1>
+          <p>Manage both schools, check the teaching schedule and review payments.</p>
           <p>Teachers and students, <a class="school-admin-campus" href="/campus/">sign in to Campus</a>.</p>
           <form id="admin-login" class="school-admin-form" method="post">
             <label><span>Email</span><input id="admin-email" name="email" type="email" autocomplete="username" required></label>
@@ -51,7 +52,7 @@
         <nav class="admin-shortcuts" aria-label="School areas">
           <a href="#school-workspace">Workspace</a>
           <a href="#admin-calendar">Calendar</a>
-          <a href="#teacher-list">Teachers</a>
+          <a href="#teacher-directory">Teachers</a>
         </nav>
         <div id="school-workspace" tabindex="-1"></div>
         <section class="school-admin-editor" id="admin-calendar" tabindex="-1" aria-labelledby="calendar-connection-title">
@@ -60,7 +61,27 @@
             <button id="calendar-connect" type="button">Connect calendar</button>
           </div>
         </section>
-        <div id="teacher-list" tabindex="-1" class="school-admin-teacher-list" aria-live="polite"></div>
+        <section id="teacher-directory" tabindex="-1" aria-labelledby="directory-title">
+          <p class="school-admin-kicker">People and programmes</p>
+          <h2 id="directory-title">Teaching team</h2>
+          <div class="hq-filters">
+            <label>School<select id="directory-school">
+              <option value="">Both schools</option>
+              <option value="english">English</option>
+              <option value="portuguese">Brazilian Portuguese</option>
+            </select></label>
+            <label>Teacher or programme<input type="search" autocomplete="off" id="directory-query"></label>
+            <label>Public availability<select id="directory-state">
+              <option value="">All</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="missing">No weekly hours</option>
+            </select></label>
+            <button type="button" id="directory-clear" class="school-admin-secondary">Clear filters</button>
+          </div>
+          <p id="directory-count" role="status"></p>
+          <div id="teacher-list" tabindex="-1" class="school-admin-teacher-list"></div>
+        </section>
 
         <section id="teacher-editor" class="school-admin-editor" hidden aria-labelledby="teacher-editor-title">
           <div class="school-admin-editor-heading">

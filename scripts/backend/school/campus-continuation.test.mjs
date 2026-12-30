@@ -768,3 +768,18 @@ test('two simulated classroom peers exchange writing and close without saving at
   assert.deepEqual(exits,['a','b']);
   assert.ok(!actions.includes('report'));
 });
+
+for(const pt of [false,true])test('HQ overview and device status are read-only · '+(pt?'pt':'en'),async t=>{
+  const host=fixture(t);
+  const calls=[];
+  await attachDesk(host,async path=>{
+    calls.push(path);
+    return {role:'admin',now,lessons:[],packages:[],leads:4,unassigned:1,calendarReview:[],liveEnabled:0,openSessions:0};
+  },pt,true,undefined,undefined,{deviceStatus:async()=>true});
+  assert.ok(host.find(pt?'Ambas as escolas':'Both schools'));
+  assert.equal(host.find(pt?'Suporte no Campus':'Campus support').href,'/campus/?section=office&pane=help'+(pt?'&lang=pt':''));
+  await host.find(pt?'Segurança da conta':'Account security').click();
+  assert.ok(host.find(pt?'Sua sessão está salva neste navegador. Saia para removê-la.':'Sign-in is saved on this browser. Sign out to remove it.'));
+  assert.equal(calls.length,1);
+  assert.match(calls[0],/school_desk$/);
+});

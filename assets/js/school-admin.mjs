@@ -1,3 +1,4 @@
+import {filterTeachers} from './workspace-summary.mjs';
 import * as account from './account.mjs';
 const API = 'https://girhytnjqizlklfpynkk.supabase.co';
 const PUBLISHABLE_KEY = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
@@ -29,6 +30,10 @@ function clearSession() {
   clearTimeout(expiryTimer);
   accessToken = '';
   teachers = [];
+  resetFilters();
+  el('directory-count').textContent='';
+  el('teacher-editor-title').textContent='';
+  delete el('school-workspace').dataset.section;
   currentTeacher = null;
   el('admin-gate').hidden = false;
   el('admin-desk').hidden = true;
@@ -110,18 +115,31 @@ function formatRate(teacher) {
   }
 }
 
+function resetFilters() {
+  for(const key of ['school','query','state'])el('directory-'+key).value='';
+}
+for(const key of ['school','query','state'])el('directory-'+key).addEventListener('input',renderTeachers);
+el('directory-clear').onclick=()=>{resetFilters();renderTeachers();el('directory-school').focus();};
+
 function renderTeachers() {
   const list = el('teacher-list');
   list.replaceChildren();
+  const matches=filterTeachers(teachers,el('directory-school').value,el('directory-state').value,el('directory-query').value);
+  el('directory-count').textContent=text('Teachers shown','Docentes exibidos')+' · '+matches.length+' / '+teachers.length;
+  if(teachers.length && !matches.length){
+    list.textContent=text('No matches. Change the filters or search again.','Nenhum resultado. Altere os filtros ou busque novamente.');
+    return;
+  }
   if (!teachers.length) {
     const empty = document.createElement('p');
     empty.textContent = text('No teacher records yet.', 'Ainda não há cadastros de professores.');
     list.append(empty);
     return;
   }
-  for (const teacher of teachers) {
+  for (const teacher of matches) {
     const card = document.createElement('article');
     card.className = 'school-admin-teacher-card';
+    card.dataset.school=teacher.school;
     const title = document.createElement('h2');
     title.textContent = teacher.display_name;
     const school = document.createElement('p');
@@ -146,6 +164,8 @@ function renderTeachers() {
       + String(teacher.weekly?.length ?? 0);
     const edit = document.createElement('button');
     edit.type = 'button';
+    edit.setAttribute('aria-describedby','teacher-name-'+teacher.id);
+    title.id='teacher-name-'+teacher.id;
     edit.textContent = text('Edit teacher', 'Editar professor');
     edit.addEventListener('click', () => showEditor(teacher));
     card.append(title, school, slug, status, price, programmes, windows, edit);
@@ -167,7 +187,7 @@ function addWindow(dayElement, window = {}) {
   const opens = document.createElement('input');
   opens.type = 'time';
   opens.required = true;
-  opens.value = window.opens || '08:00';
+  opens.value = window.opens ?? '08:00';
   opens.dataset.windowTime = 'opens';
   opensLabel.append(opens);
   const closesLabel = document.createElement('label');
@@ -175,7 +195,7 @@ function addWindow(dayElement, window = {}) {
   const closes = document.createElement('input');
   closes.type = 'time';
   closes.required = true;
-  closes.value = window.closes || '12:00';
+  closes.value = window.closes ?? '12:00';
   closes.dataset.windowTime = 'closes';
   closesLabel.append(closes);
   const remove = document.createElement('button');
@@ -201,7 +221,10 @@ function renderWeekly(weekly = []) {
     add.type = 'button';
     add.className = 'school-admin-secondary school-admin-day-add';
     add.textContent = text('Add time window', 'Adicionar faixa de horário');
-    add.addEventListener('click', () => addWindow(day));
+    add.addEventListener('click', () => {
+      addWindow(day,{opens:'',closes:''});
+      day.lastElementChild.querySelector('input').focus();
+    });
     day.append(heading);
     for (const item of weekly.filter((entry) => Number(entry.weekday) === weekday)) addWindow(day, item);
     day.append(add);
@@ -215,8 +238,11 @@ function collectWeekly() {
     for (const row of day.querySelectorAll('.school-admin-window-row')) {
       const opens = row.querySelector('[data-window-time="opens"]').value;
       const closes = row.querySelector('[data-window-time="closes"]').value;
-      if (!opens || !closes) throw new Error('complete each weekly time window');
-      result.push({ weekday: Number(day.dataset.weekday), opens, closes });
+      if (!opens || !closes || opens>=closes) throw new Error('complete each weekly time window');
+      const weekday=Number(day.dataset.weekday);
+      if(result.some(item=>item.weekday===weekday && opens<item.closes && closes>item.opens))
+        throw new Error('overlapping weekly windows');
+      result.push({weekday,opens,closes});
     }
   }
   return result;
@@ -225,9 +251,10 @@ function collectWeekly() {
 function showEditor(teacher) {
   currentTeacher = teacher;
   el('teacher-form').reset();
+  el('exception-form').reset();
   el('teacher-slug').dataset.edited = teacher ? 'true' : 'false';
   el('teacher-id').value = teacher?.id || '';
-  el('teacher-school').value = teacher?.school || 'english';
+  el('teacher-school').value = teacher?.school || el('directory-school').value || 'english';
   el('teacher-name').value = teacher?.display_name || '';
   el('teacher-slug').value = teacher?.slug || '';
   el('teacher-currency').value = teacher?.rate_currency || 'USD';
@@ -389,7 +416,7 @@ async function signIn(restored) {
       host.textContent = text('Loading school operations…','Carregando a gestão da escola…');
       try {
         const {attachDesk} = await import('./school-desk.mjs');
-        if (active === requestEpoch) await attachDesk(host,request,pt,true);
+        if (active === requestEpoch) await attachDesk(host,request,pt,true,undefined,undefined,account);
       } catch {
         if (active !== requestEpoch) return;
         const retry = document.createElement('button');
@@ -451,8 +478,13 @@ el('admin-sign-out').addEventListener('click', () => {
 });
 
 el('admin-add-teacher').addEventListener('click', () => showEditor(null));
-el('teacher-editor-close').addEventListener('click', () => { el('teacher-editor').hidden = true; });
-el('teacher-cancel').addEventListener('click', () => { el('teacher-editor').hidden = true; });
+function closeEditor() {
+  el('teacher-editor').hidden=true;
+  const target=currentTeacher && el('teacher-name-'+currentTeacher.id)?.closest('article')?.querySelector('button');
+  (target || el('admin-add-teacher')).focus();
+}
+el('teacher-editor-close').addEventListener('click',closeEditor);
+el('teacher-cancel').addEventListener('click',closeEditor);
 
 el('teacher-name').addEventListener('input', () => {
   if (el('teacher-id').value || el('teacher-slug').dataset.edited === 'true') return;
@@ -489,6 +521,7 @@ el('teacher-form').addEventListener('submit', async (event) => {
       weekly: collectWeekly(),
     };
     await adminRpc('save_teacher', input);
+    resetFilters();
     await refreshTeachers();
     currentTeacher = teachers.find((teacher) => teacher.id === input.id) || null;
     if (input.id) showEditor(currentTeacher);

@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WIDTHS = [320, 390, 768, 1024, 1440, 1920, 2560, 3440]
+from private_qa import WIDTHS, capture
 TEACHER_ID = "40000000-0000-4000-8000-000000000001"
 EXCEPTION_ID = "50000000-0000-4000-8000-000000000001"
 NEW_TEACHER_ID = "40000000-0000-4000-8000-000000000002"
@@ -220,6 +220,19 @@ def dispatch(route):
     raise AssertionError(f"Unexpected request: {request.method} {request.url}")
 
 
+def check_overview(page):
+    page.locator('.hq-metrics').wait_for()
+    for width in WIDTHS:
+        page.set_viewport_size({"width": width, "height": 960})
+        check_no_overflow(page, width)
+        capture(page, 'hq', width)
+    page.locator('#directory-query').fill('absent-fixture-xyz')
+    assert not page.locator('#teacher-list article').count()
+    page.locator('#directory-clear').click()
+    assert page.locator('#teacher-list article').count()
+    assert page.locator('#directory-school').evaluate('el => el === document.activeElement')
+
+
 def sign_in(page, language="en"):
     page.locator("#admin-email").fill("school-admin@example.invalid")
     page.locator("#admin-password").fill("synthetic-password")
@@ -276,7 +289,8 @@ def run():
             sign_in(page)
         except AssertionError as error:
             raise AssertionError(f"{error}; browser errors: {errors}") from error
-        page.get_by_role("button", name="Staff access").click()
+        check_overview(page)
+        page.locator('[data-view="staff"]').click()
         page.get_by_text("Synthetic Teacher · Unlinked", exact=True).click()
         page.get_by_label("Teacher email").fill("ashlyn@example.invalid")
         with page.expect_response("**/functions/v1/send-approved-email"):
@@ -316,6 +330,9 @@ def run():
         page.locator("#teacher-rate").fill("2700")
         page.locator("#teacher-programmes").fill("english-conversation, ielts-preparation")
         page.locator('.school-admin-day[data-weekday="2"] .school-admin-day-add').click()
+        extra = page.locator('.school-admin-day[data-weekday="2"] .school-admin-window-row').last
+        extra.locator('[data-window-time="opens"]').fill("18:00")
+        extra.locator('[data-window-time="closes"]').fill("19:00")
         page.locator("#teacher-form").get_by_role("button", name="Save changes").click()
         page.get_by_text("Teacher settings saved.").wait_for()
         saved = [data for action, data in calls if action == "save_teacher" and data.get("id")]
@@ -375,8 +392,10 @@ def run():
         assert not page.locator("#admin-password").input_value()
 
         deny_admin = False
-        page.goto("https://ash-tra.com/pt-br/school-admin/?view=staff", wait_until="networkidle")
+        page.goto("https://ash-tra.com/pt-br/school-admin/", wait_until="networkidle")
         sign_in(page, "pt")
+        check_overview(page)
+        page.locator('[data-view="staff"]').click()
         page.get_by_text("Synthetic Teacher · Sem vínculo", exact=True).click()
         assert not any(k=="linked" for k,_ in calls)
         verified = page.get_by_label("E-mail confirmado do convite",exact=True)
@@ -393,7 +412,7 @@ def run():
         assert sum(k=="invite_delivery" for k,_ in calls)==1
         assert not errors, errors
         browser.close()
-    print("School admin EN/PT, allowlist denial, teacher edits, exception management and eight viewport widths passed")
+    print("School admin EN/PT, allowlist denial, teacher edits, exception management and eleven viewport widths passed")
 
 
 if __name__ == "__main__":

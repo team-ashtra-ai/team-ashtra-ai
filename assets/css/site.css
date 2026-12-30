@@ -12909,3 +12909,86 @@ dialog.sd-room {
   & [role=status]:not(:empty) {padding:.65rem 0;font-weight:600;color:var(--ws-green)}
   & :focus-visible {outline:3px solid #ac6511;outline-offset:3px}
 }
+
+/* Private school operations and account controls */
+html[data-school-admin] #main {
+  & .school-admin-desk-heading {padding-block:1rem;border-bottom:1px solid var(--ws-rule)}
+  & .school-admin-actions {align-self:center}
+  & .admin-shortcuts {gap:.65rem 1.3rem}
+  & .admin-shortcuts a {display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+  & #teacher-directory {margin-top:2rem;scroll-margin-top:1rem}
+  & #teacher-directory h2 {font-size:clamp(2rem,3vw,2.65rem)}
+  & .hq-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));align-items:end;gap:.8rem;margin-top:1rem}
+  & .hq-filters label {display:grid;gap:.35rem;min-width:0;font-weight:600}
+  & #directory-count {color:var(--ws-dim);margin:.75rem 0}
+  & .school-admin-teacher-list {margin-top:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+  & .school-admin-teacher-card {display:flex;flex-direction:column;align-items:flex-start;border-top:4px solid var(--ws-green)}
+  & .school-admin-teacher-card[data-school=portuguese] {border-top-color:#286472}
+  & .school-admin-teacher-card h2 {font-size:1.85rem;color:var(--ws-ink)}
+  & .school-admin-teacher-card p {max-width:100%;margin:.35rem 0}
+  & .school-admin-teacher-card p:last-of-type {margin-bottom:1rem}
+  & .school-admin-teacher-card button {margin-top:auto}
+  & .school-admin-status {padding:.25rem .55rem;background:var(--ws-paper);border-radius:.3rem}
+  & .school-admin-status[data-active=true] {color:#114d41;background:#e0efe6}
+  & .hq-metrics,& .hq-groups,& .hq-schedule {display:grid;gap:.85rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+  & .hq-metrics {grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+  & .sd-workspace .hq-metrics button.sd-secondary {
+    display:grid;width:100%;padding:1rem;text-align:left;align-content:start;gap:.6rem;
+    border:1px solid var(--ws-rule);background:var(--ws-wash);color:var(--ws-forest);line-height:1.25;
+  }
+  & .hq-metrics strong {font:600 2.15rem/1 var(--ws-serif);font-variant-numeric:tabular-nums}
+  & .sd-workspace .hq-metrics button.sd-secondary:hover {background:var(--ws-forest);color:white;filter:none}
+  & .hq-groups .sd-card {grid-template-rows:auto 1fr auto}
+  & .hq-groups .sd-row {align-items:stretch}
+  & .hq-groups a {display:inline-flex;align-items:center;min-height:44px}
+  & .hq-schedule>.sd-stack {background:var(--ws-paper);padding:1rem;border-radius:var(--ws-corner)}
+  & [data-topic] {border-top:1px solid var(--ws-rule);padding-top:1rem;scroll-margin-top:1rem}
+  & .sd-workspace .sd-content>h3 {margin-top:.6rem}
+  & #admin-desk button.school-admin-secondary {border:1px solid var(--ws-green);color:var(--ws-green);background:var(--ws-surface)}
+  & #admin-desk .sd-tag {background:var(--ws-wash);color:var(--ws-forest);border-color:var(--ws-rule)}
+  @media(max-width:48rem) {
+    & .school-admin-actions {width:100%}
+    & .school-admin-actions button {flex:1 1 8rem}
+    & .hq-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+    & .sd-workspace .hq-metrics button.sd-secondary {font-size:.94rem;padding:.75rem;overflow-wrap:anywhere}
+    & .hq-metrics button:last-child:nth-child(odd) {grid-column:1/-1}
+  }
+}
+html[data-campus] #main .sd-workspace {
+  & .mail-options .sd-reminder {display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding:.8rem 0;border-bottom:1px solid var(--ws-rule)}
+  & .mail-options button {min-width:7rem}
+  & .learning-settings {padding:1rem;border:1px solid var(--ws-rule);background:var(--ws-paper);border-radius:var(--ws-corner)}
+  & .learning-settings form {margin-top:1rem}
+  & .learning-settings textarea {min-height:8rem}
+  & .support-filters {display:flex;align-items:end;gap:.9rem;flex-wrap:wrap;margin-block:1rem}
+  & .support-filters label {flex:1 1 14rem}
+  & #view[data-academic=help] form {margin:1rem 0;display:grid;gap:.7rem}
+  & #view[data-academic=help] textarea {min-height:7rem}
+  & .help-privacy {margin-block:1rem;padding:.9rem;border-left:3px solid var(--ws-green);background:var(--ws-paper)}
+  & .support-thread h4 {font:600 1rem var(--ws-sans)}
+  & .support-answer {border-radius:var(--ws-corner);background:var(--ws-wash);padding:.8rem 1rem;margin-top:.9rem}
+  & .support-thread p {white-space:pre-wrap;overflow-wrap:anywhere}
+  @media(min-width:68rem){
+    & .learning-settings form {grid-template-columns:repeat(2,minmax(0,1fr))}
+    & .learning-settings form>:is(label:has(textarea),button) {grid-column:1/-1}
+  }
+  @media(max-width:34rem){
+    & .mail-options .sd-reminder {grid-template-columns:minmax(0,1fr) auto}
+    & .mail-options .sd-reminder button {grid-column:1/-1;width:100%}
+  }
+}
+html[data-preferences] #guest a {display:inline-flex;align-items:center;min-height:44px;margin-top:.7rem}
+:is(html[data-campus],html[data-school-admin],html[data-preferences],html[data-lesson-room]) {
+  & .sd-workspace :is(a,summary,button),& #guest button {touch-action:manipulation}
+  & .sd-workspace summary {min-height:44px}
+  & #main .sd-workspace .sd-navigation button:focus-visible {outline:3px solid #f6d999;outline-offset:-3px}
+  & #main .sd-workspace .sd-navigation button[aria-current]:focus-visible {outline-color:var(--ws-forest)}
+  & :is(.sd-pane,#teacher-editor-title,#view,#sd-heading,[data-topic]):focus-visible {outline:3px solid #995b0f;outline-offset:3px}
+  @media(prefers-reduced-motion:reduce){
+    & *,& *::before,& *::after {scroll-behavior:auto!important;transition:none!important;animation:none!important}
+  }
+  @media(forced-colors:active){
+    & [aria-current],& button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
+    & :focus-visible {outline:3px solid Highlight!important}
+  }
+}

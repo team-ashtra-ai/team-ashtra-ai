@@ -5,7 +5,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 
 export const privateAssets = ['assets/css/site.css','assets/js/site.js',
-  ...['account','student-planner','private-navigation','school-admin','school-desk','lesson-room','lesson-availability'].map(name=>'assets/js/'+name+'.mjs')];
+  ...['account','workspace-summary','student-planner','private-navigation','school-admin','school-desk','lesson-room','lesson-availability'].map(name=>'assets/js/'+name+'.mjs')];
 
 export function privateVersion(read) {
   const hash=createHash('sha256');

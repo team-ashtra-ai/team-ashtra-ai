@@ -1,3 +1,4 @@
+import {schoolSummary,notifications} from './workspace-summary.mjs';
 import {dayKey,planner,balances,conflicts,priceOptions} from './student-planner.mjs';
 import {navigation, readSection, sectionURL} from './private-navigation.mjs';
 // UI for authenticated school operations. No token or learner data in local storage.
@@ -159,11 +160,12 @@ export function verifiedReturn(order, id) {
 // Routes choose a view only within the server-confirmed role. Never carry an
 // order, lesson ID or personal data in navigation state.
 export function workspaceViews(role, hq, office) {
-  if (hq) return ['lessons', 'hours', 'staff', 'contacts', 'packages', 'operations', 'insights', 'email'];
+  if (hq) return ['overview','lessons','hours','staff','contacts','packages','operations','insights','email','security'];
   const views = role === 'staff' ? ['lessons','hours','progress','settings']
     : ['lessons','packages','progress','profile','settings'];
   if (role==='learner') views.splice(1,0,'schedule');
   if (['staff','learner'].includes(role)) views.splice(views.indexOf('progress'),0,'materials');
+  if (['staff','learner'].includes(role)) views.push('security');
   if (office) views.push('office');
   return views;
 }
@@ -175,12 +177,13 @@ export function workspaceStart(views, path, requested, previous, payment) {
   if (/^\/(payment\/(success|failed)|checkout)\/?$/.test(path) && views.includes('packages')) return 'packages';
   if (/^\/(application|submission|enrolment)\/confirmation\/?$/.test(path) && views.includes('office')) return 'office';
   const portal = /^\/portal\/([a-z-]+)\/?$/.exec(path)?.[1];
+  if (['messages','teachers'].includes(portal) && !views.includes('office') && views.includes('settings')) return 'settings';
   const page = {
     materials:'materials', progress:'progress', payments:'packages', invoices:'packages', profile:'profile', settings:'settings',
     courses:'office', schedule:views.includes('schedule')?'schedule':'office', records:'office', attendance:'office', certificates:'office',
     documents:'office', messages:'office', teachers:'office', assessments:'office', assignments:'office',
   }[portal];
-  return views.includes(page) ? page : 'lessons';
+  return views.includes(page) ? page : views.includes('overview')?'overview':'lessons';
 }
 export function upcomingOnPage(lessons, now) {
   return lessons.filter(l => l.status === 'confirmed' && !l.outcome && !l.paymentReview &&
@@ -188,7 +191,7 @@ export function upcomingOnPage(lessons, now) {
     Number.isFinite(Date.parse(l.start)))
     .sort((a,b) => Date.parse(a.start) - Date.parse(b.start))[0];
 }
-export async function attachDesk(host, post, pt, hq = false, fileRequest, previous) {
+export async function attachDesk(host, post, pt, hq = false, fileRequest, previous, account) {
   const t = (en, br) => (pt ? br : en);
   const root = node('section', null, 'sd-workspace');
   root.hidden = true;
@@ -239,10 +242,10 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
   }
   const available = () => host.contains(root);
   let updateNavigation, pendingBack=false;
-  async function changeSection(key, push=true) {
+  async function changeSection(key, push=true, destination) {
     if (!data || !permitted(data.role).includes(key)) return;
     if (push && updateNavigation && key!==view) {
-      const pane=office?.querySelector('#tabs [aria-pressed=true]')?.dataset.pane;
+      const pane=destination || office?.querySelector('#tabs [aria-pressed=true]')?.dataset.pane;
       history.pushState(history.state,'',sectionURL(location.href,key,pane));
     }
     if (view===key && (key==='office'||content.childElementCount)) {
@@ -1170,8 +1173,112 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       box.append(offers(l));
     return box;
   }
+  function overview() {
+    const counts=schoolSummary(data);
+    const metrics=node('div',null,'hq-metrics');
+    for(const [name,label,destination] of [
+      ['contacts',t('School contacts','Contatos cadastrados'),'contacts'],
+      ['unlinked',t('Active teachers without access','Docentes ativos sem acesso'),'staff'],
+      ['review',t('Calendar reviews listed','Revisões de agenda listadas'),'operations'],
+      ['pending',t('Open checkouts','Pagamentos em aberto'),'operations'],
+      ['offers',t('Live offers enabled','Ofertas ativas em produção'),'operations'],
+    ]) {
+      const button=btn('',()=>changeSection(destination),true);
+      button.append(node('strong',String(counts[name]??'—')),node('span',label));
+      metrics.append(button);
+    }
+    const groups=node('div',null,'hq-groups');
+    const jump=(id,label)=>{
+      const link=node('a',label);link.href='#'+id;return link;
+    };
+    const campus=(pane,label)=>{
+      const link=node('a',label);
+      link.href='/campus/?section=office&pane='+pane+(pt?'&lang=pt':'');
+      return link;
+    };
+    const go=(view,label,anchor)=>btn(label,async()=>{
+      await changeSection(view);
+      if(!anchor)return;
+      const target=content.querySelector('[data-topic="'+anchor+'"]');
+      if(target){target.tabIndex=-1;target.focus();target.scrollIntoView({block:'start'});}
+    },true);
+    function group(title,copy,...links) {
+      const card=stack(node('h3',title),paragraph(copy),row(...links));
+      card.classList.add('sd-card');groups.append(card);
+    }
+    group(t('People and admissions','Pessoas e admissões'),
+      t('Review enquiries, assign staff and manage teaching programmes.','Confira contatos, vincule a equipe e gerencie programas.'),
+      go('contacts',t('Follow up enquiries','Acompanhar contatos')),go('staff',t('Manage access','Gerenciar acessos')),
+      campus('case',t('Campus admissions','Admissões no Campus')),
+      jump('teacher-directory',t('Teachers and rates','Docentes e valores')));
+    group(t('Teaching and scheduling','Aulas e horários'),
+      t('Open classrooms on this lesson page · ','Salas abertas nesta página de aulas · ')+counts.classrooms,
+      go('lessons',t('Review lessons','Conferir aulas')),jump('admin-calendar',t('Calendar connection','Conexão da agenda')),
+      go('operations',t('Calendar jobs','Tarefas da agenda')));
+    group(t('Finance and accounting','Financeiro e contabilidade'),
+      t('Credit records needing review on this page · ','Registros de crédito em análise nesta página · ')+counts.payments,
+      go('packages',t('Orders and credits','Pedidos e créditos')),go('insights',t('Reconciliation and exports','Conciliação e exportações'),'finance'));
+    group(t('Support and communications','Suporte e comunicações'),
+      t('Check replies, scheduled notices and delivery problems.','Confira respostas, avisos agendados e falhas de entrega.'),
+      go('email',t('Review deliveries','Conferir entregas')),go('insights',t('Notification rules','Regras de notificação'),'notifications'),
+      campus('help',t('Campus support','Suporte no Campus')),
+      go('contacts',t('Contact history','Histórico de contatos')));
+    group(t('Launch controls','Controles de lançamento'),
+      t('Check provider settings and review sales before making changes.','Confira os serviços e as vendas antes de fazer alterações.'),
+      go('insights',t('Provider diagnostics','Diagnóstico dos serviços'),'providers'),go('operations',t('Sales and activity','Vendas e atividades'),'sales'));
+    content.append(metrics);
+    if(Object.values(counts).includes(null))content.append(paragraph(t('A dash means the count was unavailable.','Um traço indica uma contagem indisponível.')));
+    content.append(groups);
+  }
+  function supportLink() {
+    if(office && !office.hidden)return btn(t('Messages and support','Mensagens e suporte'),async()=>{
+      await changeSection('office',true,'help');
+      office.dispatchEvent(new Event('campus-support'));
+      office.querySelector('#view')?.focus();
+    },true);
+    const link=node('a',t('Contact the school','Fale com a escola'));
+    link.href='mailto:ashtra.hq@gmail.com';
+    return link;
+  }
+  async function securityPanel(render) {
+    const device=stack(node('h3',t('This device','Este dispositivo')));
+    device.classList.add('sd-card');
+    const logout=document.getElementById(hq?'admin-sign-out':'logout');
+    const saved=await account?.deviceStatus?.();
+    if(!available() || render!==revision)return;
+    device.append(paragraph(saved===true?t('Sign-in is saved on this browser. Sign out to remove it.',
+      'Sua sessão está salva neste navegador. Saia para removê-la.'):saved===false?
+      t('This sign-in lasts for the current session.','Este acesso vale apenas para a sessão atual.'):
+      t('Saved sign-in status is unavailable.','Não foi possível consultar a sessão salva.')));
+    if(logout)device.append(btn(t('Sign out on this device','Sair neste dispositivo'),()=>logout.click(),true));
+    const recovery=stack(node('h3',t('Password recovery','Recuperação de senha')),
+      paragraph(t('Use the email linked to your account. Open the latest recovery link in this browser. Never share the link or your password.',
+      'Use o e-mail vinculado à sua conta. Abra o último link neste navegador. Nunca compartilhe o link ou sua senha.')));
+    recovery.classList.add('sd-card');
+    if(hq)recovery.append(paragraph(t('Sign out, then choose Set or reset password on the administrator sign-in page.',
+      'Saia e selecione Criar ou redefinir senha na página de acesso da administração.')));
+    else {
+      const reset=node('a',t('Open password recovery','Abrir recuperação de senha'));
+      reset.href='/portal/reset-password/'+(pt?'?lang=pt':'');
+      recovery.append(reset);
+    }
+    content.append(device,recovery,row(supportLink(),!hq?btn(t('Email preferences','Preferências de e-mail'),()=>changeSection('settings'),true):null));
+  }
+  function activityPanel() {
+    const names={open:t('Open classrooms','Salas abertas'),reports:t('Reports due','Relatórios pendentes'),
+      submissions:t('Answers to review','Respostas para revisar'),payment:t('Payments under review','Pagamentos em análise'),
+      homework:t('Homework due','Tarefas pendentes'),feedback:t('Published feedback','Feedback publicado')};
+    const panel=stack(node('h3',t('Lesson updates','Atualizações das aulas')));
+    const actions=notifications(data).map(x=>btn(names[x.name]+' · '+x.n,()=>changeSection(x.section),true));
+    if(!actions.length)panel.append(paragraph(t('No lesson updates on this page.','Nenhuma atualização de aula nesta página.')));
+    if(data.role==='staff' && (page||data.lessons.length===80))panel.append(paragraph(t('Updates reflect the current diary page.','Atualizações referentes à página atual da agenda.')));
+    panel.append(row(...actions),row(supportLink(),btn(t('Review sign-in options','Consultar opções de acesso'),()=>changeSection('security'),true)));
+    panel.classList.add('sd-card');
+    return panel;
+  }
   async function mailPreferences() {
     const panel = stack();
+    panel.classList.add('sd-card','mail-options');
     const labels = {
       day:t('24-hour reminder','Lembrete de 24 horas'),
       hour:t('One-hour reminder','Lembrete de uma hora'),
@@ -1188,6 +1295,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       if (keys.some(key => typeof values?.[key] !== 'boolean') ||
           (kind && values[kind] !== enabled)) throw Error('Invalid email preferences');
       panel.replaceChildren(
+        node('h3',t('Optional emails','E-mails opcionais')),
         paragraph(t('Choose which optional emails you want when the school offers them. Booking changes and payment records are separate.',
           'Escolha quais e-mails opcionais deseja receber quando disponíveis. Alterações de agendamento e comprovantes são independentes.')),
         ...keys.map(key=>{
@@ -1204,6 +1312,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           btn(values.language_pt?t('Use English','Usar inglês'):t('Use Brazilian Portuguese','Usar português do Brasil'),
             ()=>load('language_pt',!values.language_pt),true)));
       }
+      panel.append(paragraph(t('School news is separate. Use the subscription link in a school newsletter to manage it.',
+        'As novidades da escola são independentes. Use o link de inscrição na newsletter para gerenciá-las.')));
       if (kind==='language_pt') {
         status.textContent=t('Email language saved.','Idioma dos e-mails salvo.');
       } else if (kind) {
@@ -1229,7 +1339,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       status.textContent = t('Learning profile saved.', 'Perfil de aprendizagem salvo.');
     }));
     section.open = true;
-    return section;
+    section.classList.add('learning-settings');
+    return stack(section,row(btn(t('Manage reminders','Gerenciar lembretes'),()=>changeSection('settings'),true),supportLink()));
   }
   async function campusProgress() {
     const report = await post('/rest/v1/rpc/ashtra_campus_progress', { p_input: {} });
@@ -1685,6 +1796,11 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     }
     return stack(btn(t('Reconcile packages','Conferir pacotes'),()=>show(0),true),list);
   }
+  function topic(key,title){
+    const heading=node('h3',title);
+    heading.dataset.topic=key;
+    return heading;
+  }
   async function insights() {
     const query = (action, input = {}) =>
       post('/rest/v1/rpc/ashtra_school_metrics', { p_action: action, p_input: input });
@@ -1813,6 +1929,12 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     catch { delivery.replaceChildren(paragraph(t('Could not load email settings.','Não foi possível carregar as configurações de e-mail.'))); }
     if (!available()) return;
     const schedule = stack();
+    const school=field(t('School schedule','Agenda por escola'),'reportSchool',
+      [['',t('Both schools','Ambas as escolas')],['english',t('English','Inglês')],['portuguese',t('Portuguese','Português')]],'',false);
+    const select=school.querySelector('select');
+    const empty=paragraph(t('No lessons in this period.', 'Nenhuma aula neste período.'));
+    empty.hidden=Boolean(metrics.schedules.length);
+    schedule.classList.add('hq-schedule');
     for (const s of metrics.schedules) {
       schedule.append(
         stack(
@@ -1826,11 +1948,17 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         ),
       );
     }
-    if (!metrics.schedules.length)
-      schedule.append(paragraph(t('No lessons in this period.', 'Nenhuma aula neste período.')));
+    select.onchange=()=>{
+      let shown=0;
+      Array.from(schedule.children).forEach((card,i)=>{
+        card.hidden=Boolean(select.value && metrics.schedules[i].school!==select.value);
+        if(!card.hidden)shown++;
+      });
+      empty.hidden=Boolean(shown);
+    };
     content.replaceChildren(
       node('h3', t('30 days before and after today', '30 dias antes e depois de hoje')),
-      schedule,
+      school,schedule,empty,
       row(
         tag(metrics.lateJobs + t(' late reminders', ' lembretes atrasados')),
         tag(metrics.unspent + t(' unused credits', ' créditos disponíveis')),
@@ -1852,7 +1980,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         },
       ),
       results,
-      packageLedger(),
+      topic('finance',t('Reconciliation and accounting','Conciliação e contabilidade')),packageLedger(),
       node('h3', t('Payments needing review', 'Pagamentos em análise')),
       ...(metrics.paymentExceptions?.length
         ? metrics.paymentExceptions.map((item) => row(
@@ -1867,7 +1995,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
             node('strong', money(item.amount) + t(' · refunded ', ' · reembolso ') + money(item.refunded)),
           ))
         : [paragraph(t('No exceptions recorded.', 'Nenhuma ocorrência registrada.'))]),
-      node('h3',t('Automatic email','E-mails automáticos')),
+      topic('notifications',t('Automatic email','E-mails automáticos')),
       paragraph(t('Lesson notices go to the learner and assigned teacher. Feedback goes only to the learner.',
                   'Os avisos de aula vão para o aluno e o professor responsável. Apenas o aluno recebe o aviso de feedback.')),
       delivery,
@@ -1879,7 +2007,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
           item.test ? tag(testLabel) : null,
         ),
       ),
-      node('h3', t('Connections', 'Conexões')),
+      topic('providers', t('Connections', 'Conexões')),
       paragraph(
         t(
           'Checks whether settings are present. Run a test to verify the connection.',
@@ -1894,14 +2022,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     content.replaceChildren(
       node('h3', t('School records', 'Registros da escola')),
       paragraph(
-        data.leads +
+        (data.leads??'—') +
           t(' contacts · ', ' contatos · ') +
-          data.unassigned +
+          (data.unassigned??'—') +
           t(' active teachers without a login', ' docentes ativos sem vínculo'),
       ),
     );
     if (Number.isInteger(data.liveEnabled)) {
-      content.append(node('h3',t('Live package sales','Venda de pacotes em produção')),
+      content.append(topic('sales',t('Live package sales','Venda de pacotes em produção')),
         paragraph(t('Enabled offers · ','Ofertas ativas · ')+data.liveEnabled),
         paragraph(t('Unresolved checkout sessions · ','Sessões de pagamento pendentes · ')+data.openSessions),
         paragraph(t('Pausing stops new package purchases. Existing checkout sessions can still settle. Check outstanding payments in Stripe and keep webhooks running.',
@@ -1917,8 +2045,8 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     }
     for (const [label, counts] of [
       ['Google Calendar',data.calendarJobs || {}],
-      [t('Scheduled work', 'Tarefas agendadas'), data.jobs],
-      [t('Correspondence', 'Correspondências'), data.messages],
+      [t('Scheduled work', 'Tarefas agendadas'), data.jobs||{}],
+      [t('Correspondence', 'Correspondências'), data.messages||{}],
     ]) {
       content.append(
         node('h3', label),
@@ -1949,14 +2077,14 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       }
     }
     content.append(node('h3', t('Recent staff and account activity', 'Atividade recente')));
-    for (const event of data.audit)
+    for (const event of data.audit||[])
       content.append(
         paragraph(
           date(event.occurred) +
             ' · ' +
             (words[event.action] || event.action) +
             ' · ' +
-            event.subject.slice(0, 8),
+            String(event.subject||'').slice(0, 8),
         ),
       );
   }
@@ -2201,9 +2329,12 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     content.replaceChildren(panel);
     filter();await show();
   }
+  let revision=0;
   async function draw() {
     if (!available()) return;
+    const render=++revision;
     const names = {
+      overview:t('Overview','Visão geral'),security:t('Account security','Segurança da conta'),
       schedule: t('Calendar','Agenda'),
       lessons: t('Lessons', 'Aulas'),
       hours: t('My hours', 'Meus horários'),
@@ -2226,6 +2357,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
       ? hq ? t('Lesson overview', 'Visão geral das aulas')
         : data.role === 'staff' ? t('Teaching diary', 'Agenda docente') : t('My lessons', 'Minhas aulas')
       : ({
+          overview:t('Both schools','Ambas as escolas'),
           materials:t('Lesson library','Biblioteca de aulas'),
           schedule:t('My calendar','Minha agenda'),
           packages: hq ? t('Payments and credits','Pagamentos e créditos') : t('Credits and booking','Créditos e reservas'),
@@ -2247,12 +2379,23 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     updateNavigation?.();
     head.querySelector('button').hidden = view === 'office';
     if (view === 'office') return;
+    if (view === 'overview')return overview();
+    if (view === 'security')return securityPanel(render);
     if (view === 'profile') {
-      content.append(await learnerProfile());
+      const panel=await learnerProfile();
+      if(available() && render===revision)content.append(panel);
       return;
     }
     if (view === 'settings') {
-      content.append(await mailPreferences());
+      content.append(activityPanel());
+      try {
+        const panel=await mailPreferences();
+        if(available() && render===revision)content.append(panel);
+      } catch {
+        if(!available() || render!==revision)return;
+        content.append(paragraph(t('Email preferences unavailable. Refresh to try again.',
+          'Preferências de e-mail indisponíveis. Atualize para tentar novamente.')));
+      }
       return;
     }
     if (view === 'materials') return library();

@@ -91,7 +91,7 @@ route,language,data_layout,composition_status,responsive_status
 /book/,en,lesson-booking,"Lesson time choice with request, registration and verified credit booking paths","Chrome checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px"
 /booking/confirmation/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /calendar/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/campus/,en,,Role-based home with learner dashboard and teacher diary,Release 71. Signed-in browser matrix and paired device checks pending.
+/campus/,en,,Role dashboard with device status and lesson updates,Release 72. Authenticated browser review pending.
 /campus/room/,en,,Waiting room and classroom device controls,Release 71. Two-device media checks pending.
 /careers/,en,letter,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /case-studies/,en,steps,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -201,15 +201,15 @@ route,language,data_layout,composition_status,responsive_status
 /portal/lessons/,en,,Student home and teacher preparation with daily agenda,Release 71. Signed-in browser matrix and paired device checks pending.
 /portal/login/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /portal/materials/,en,,Academic workspace for materials,Release 71. Signed-in browser matrix and paired device checks pending.
-/portal/messages/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/messages/,en,,Support history with search and reply status,Release 72. Authenticated browser review pending.
 /portal/payments/,en,,Credit balances and purchase verification,Release 70 student workspace. Signed-in responsive acceptance pending.
-/portal/profile/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/profile/,en,,Learning profile with reminder and security links,Release 72. Authenticated browser review pending.
 /portal/progress/,en,,Academic workspace for progress,Release 71. Signed-in browser matrix and paired device checks pending.
 /portal/register/,en,,Email-first account setup and recovery with private Campus workspace,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /portal/reset-password/,en,,Email-first account setup and recovery with private Campus workspace,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
 /portal/schedule/,en,,Local calendar with school and teacher filters and verified slot selection,Release 70 student workspace. Signed-in responsive acceptance pending.
-/portal/settings/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
-/portal/teachers/,en,,Private Campus entry with role navigation and separate course records,Release 69 navigation and account styling. Full 320–3440px browser matrix pending.
+/portal/settings/,en,,Lesson updates and email preferences,Release 72. Authenticated browser review pending.
+/portal/teachers/,en,,Teacher support and conversation history,Release 72. Authenticated browser review pending.
 /portfolio/,en,studio,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/,en,street,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /portuguese/about/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -435,7 +435,7 @@ route,language,data_layout,composition_status,responsive_status
 /pt-br/reviews/,pt-BR,directory,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/schedules/,pt-BR,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/school/,pt-BR,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/pt-br/school-admin/,pt-BR,school-admin,Bilingual operations with workspace navigation and calendar and teacher shortcuts,Release 69 navigation and account styling. Full 320–3440px browser matrix pending., programmes, weekly hours and dated exceptions; authenticated admin gate,"Chrome with synthetic Auth/RPC at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow"
+/pt-br/school-admin/,pt-BR,school-admin,Both schools overview with teacher directory and operational shortcuts,Release 72. Authenticated browser review pending.
 /pt-br/school/curriculum/,pt-BR,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/school/environment/,pt-BR,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /pt-br/school/international/,pt-BR,horizon,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -478,7 +478,7 @@ route,language,data_layout,composition_status,responsive_status
 /reviews/,en,directory,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /schedules/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /school/,en,passage,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
-/school-admin/,en,school-admin,Bilingual operations with workspace navigation and calendar and teacher shortcuts,Release 69 navigation and account styling. Full 320–3440px browser matrix pending., programmes, weekly hours and dated exceptions; authenticated admin gate,"Chrome with synthetic Auth/RPC at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow"
+/school-admin/,en,school-admin,Both schools overview with teacher directory and operational shortcuts,Release 72. Authenticated browser review pending.
 /school/curriculum/,en,portrait,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /school/environment/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /school/international/,en,horizon,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
@@ -515,3 +515,4 @@ route,language,data_layout,composition_status,responsive_status
 /verify/,en,desk,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /webinars/,en,dialogue,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
 /workshops/,en,studio,Unique photo and credit applied; layout family reviewed,"Shared photo layout family checked at 320, 390, 768, 1024, 1440, 1920, 2560 and 3440px; no overflow in representative route"
+/campus/preferences/,en,,Newsletter preferences with separate lesson reminders,Release 72. Browser review pending.

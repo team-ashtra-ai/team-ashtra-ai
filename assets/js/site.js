@@ -178,7 +178,11 @@
     root.lang = pt ? 'pt-BR' : 'en';
     const status = document.querySelector('#guest p'), submit = document.querySelector('#guest button');
     document.querySelector('#guest h1').textContent = t('School news', 'Novidades da escola');
-    status.textContent = t('Open the link in your email.', 'Abra o link do seu e-mail.');
+    status.textContent = t('Use the link in a school newsletter to manage your subscription. Lesson reminders are managed separately in Campus.',
+      'Use o link da newsletter para gerenciar sua inscrição. Os lembretes de aula são configurados separadamente no Campus.');
+    const settings=document.querySelector('#guest a');
+    settings.href='/portal/settings/'+(pt?'?lang=pt':'');
+    settings.textContent=t('Lesson reminders','Lembretes de aula');
     if (!proof || !/^[a-f0-9-]{36}$/i.test(proof)) return;
     status.textContent = t('This only changes school news. Your lesson emails will continue.',
       'Esta alteração vale apenas para as novidades. Os e-mails das aulas continuam.');
@@ -2326,8 +2330,10 @@
           certificates:'Confira os certificados emitidos ou solicite uma análise de elegibilidade.',
           documents:'Consulte os documentos emitidos ou envie uma solicitação à escola.',
           progress:'Acompanhe aulas concluídas, tarefas, conquistas e comentários.',
-          profile:'Atualize seu nível, seus objetivos e o idioma de preferência.',
-          settings:'Escolha quais lembretes e avisos deseja receber por e-mail.',
+          profile:'Atualize objetivos, nível, fuso horário e idioma. Seus docentes usam essas informações para preparar as aulas.',
+          settings:'Consulte atualizações das aulas, escolha lembretes por e-mail e gerencie o acesso neste dispositivo.',
+          messages:'Fale com a escola, encontre mensagens anteriores e confira quais solicitações aguardam resposta.',
+          teachers:'Envie uma pergunta sobre seu docente ou curso e acompanhe a resposta no histórico de suporte.',
         };
         if (Object.hasOwn(intros,route)) el('intro').textContent = intros[route];
       }
@@ -2484,7 +2490,7 @@
       loading.textContent = t('Loading your workspace…', 'Carregando seu espaço…');
       host.replaceChildren(loading);
       import('/assets/js/school-desk.mjs').then(({ attachDesk }) => {
-        if (active === epoch && language === pt) return attachDesk(host, post, pt, false, materialFile, previous);
+        if (active === epoch && language === pt) return attachDesk(host, post, pt, false, materialFile, previous, account);
       }).catch(() => {
         if (active !== epoch || language !== pt) return;
         el('school-workspace')?.stopNavigation?.();
@@ -3144,24 +3150,27 @@
       let h = title(opts[tab]);
       if (tab === 'case') h += admissions();
       else if (tab === 'help') {
+        const threads=record.help||[];
+        const waiting=threads.filter(item=>!item.reply).length;
+        h+='<p class="help-privacy">'+t('Keep passwords, access codes and payment details out of messages.',
+          'Não inclua senhas, códigos de acesso ou dados de pagamento nas mensagens.')+'</p>';
         if (!record.staff)
-          h += form(
-            'support',
-            '',
-            text(t('Question for the school', 'Pergunta para a escola')),
-            t('Send to staff', 'Enviar à equipe'),
-          );
-        for (const x of record.help || [])
-          h +=
-            '<article><p>' +
-            esc(x.question) +
-            '</p>' +
-            (x.reply
-              ? '<p>' + esc(x.reply) + '</p>'
-              : record.staff
-                ? form('reply', x.id, text(t('Reply', 'Resposta')), t('Share reply', 'Responder'))
-                : t('Awaiting reply', 'Aguardando resposta')) +
-            '</article>';
+          h += form('support','',text(t('Question for the school','Pergunta para a escola')),t('Send to staff','Enviar à equipe'));
+        h+='<h3>'+t('Support history','Histórico de suporte')+'</h3>';
+        if(!threads.length)h+='<p>'+t('No messages yet.','Ainda não há mensagens.')+'</p>';
+        else h+='<div class="support-filters"><label>'+t('Search messages','Buscar mensagens')+
+          '<input id="support-search" type="search" autocomplete="off"></label><label>'+t('Status','Situação')+
+          '<select id="support-state"><option value="">'+t('All','Todas')+' · '+threads.length+
+          '</option><option value="waiting">'+t('Awaiting reply','Aguardando resposta')+' · '+waiting+
+          '</option><option value="answered">'+t('Answered','Respondidas')+' · '+(threads.length-waiting)+
+          '</option></select></label></div><p id="support-result" role="status"></p>';
+        for (const x of threads) {
+          h+='<article class="support-thread" data-status="'+(x.reply?'answered':'waiting')+'"><h4>'+
+            t('Question','Pergunta')+'</h4><p>'+esc(x.question)+'</p>'+
+            (x.reply ? '<div class="support-answer"><strong>'+t('Reply','Resposta')+'</strong><p>'+esc(x.reply)+'</p></div>'
+              :record.staff?form('reply',x.id,text(t('Reply','Resposta')),t('Share reply','Responder')):
+                '<span class="sd-tag">'+t('Awaiting reply','Aguardando resposta')+'</span>')+'</article>';
+        }
       } else {
         if (tab === 'schedule') {
           h += '<p>' + t('All times in Brasília.', 'Horário de Brasília.') + '</p>';
@@ -3218,6 +3227,23 @@
       el('view').innerHTML = h;
       for(const shortcut of el('view').querySelectorAll('[data-academic]')) {
         shortcut.onclick=()=>nav.querySelector('[data-pane="'+shortcut.dataset.academic+'"]')?.click();
+      }
+      if(tab==='help' && el('support-search')) {
+        const search=el('support-search'),state=el('support-state');
+        const threads=Array.from(el('view').querySelectorAll('.support-thread'));
+        const filter=()=>{
+          const query=search.value.trim().toLocaleLowerCase();
+          let shown=0;
+          for(const article of threads) {
+            const matches=Array.from(article.querySelectorAll('p')).some(p=>p.textContent.toLocaleLowerCase().includes(query));
+            article.hidden=Boolean((state.value && article.dataset.status!==state.value)||!matches);
+            if(!article.hidden)shown++;
+          }
+          el('support-result').textContent=shown?t('Messages shown · ','Mensagens exibidas · ')+shown:
+            t('No matches. Change your search or status.','Nenhum resultado. Altere a busca ou a situação.');
+        };
+        search.oninput=state.onchange=filter;
+        filter();
       }
       el('view').tabIndex = -1;
       if (el('billing')) billing(el('billing'), caseId);
@@ -3294,11 +3320,13 @@
       else el('enter').disabled = false;
     });
 
-    window.addEventListener('popstate',()=>{
+    function restoreCoursePane(){
       if (!token || !record) return;
       const next = coursePane();
       if (next !== tab) {tab=next; render();}
-    });
+    }
+    window.addEventListener('popstate',restoreCoursePane);
+    el('course-office').addEventListener('campus-support',restoreCoursePane);
   }
 
   /* Brand Studio. Local previews, artwork and downloads only. */

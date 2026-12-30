@@ -22,19 +22,19 @@ Scope begins at account access. Preserve public marketing, booking entry points,
 8. **Classroom.** Waiting room, device selection, audio fallback, screen sharing, teaching tools, connectivity recovery and completion. Verify two independent participants and devices.
 9. **Academic destinations.** Courses, learning resources, tasks, submissions, assessment, feedback, attendance, progress, certificates and documents. Verify the complete academic cycle and private note isolation.
 
-## Release 72 · Operations
+## Release 72 · Operations and quality
 
 10. **HQ.** Consolidate school, people, admissions, schedule, classroom, programme, finance, accounting, support, communications, diagnostics, reports and launch controls. Confirm founder can operate both schools using authorised data.
 11. **Account and communications.** Profile, security, preferences, notifications and support history with contextual links and controlled Resend delivery.
+12. **Quality.** Throughout delivery and again before launch, capture both languages and roles at 320, 390, 430, 768, 820, 1024, 1280, 1440, 1920, 2560 and 3440 px. Test keyboard and screen reader access, focus, contrast, touch, failure recovery, performance, privacy and public regressions. Run the repository suite and Pages build.
 
 ## Release 73 · Acceptance
 
-12. **Quality.** Throughout delivery and again before launch, capture both languages and roles at 320, 390, 430, 768, 820, 1024, 1280, 1440, 1920, 2560 and 3440 px. Test keyboard and screen reader access, focus, contrast, touch, failure recovery, performance, privacy and public regressions. Run the repository suite and Pages build.
 13. **Commercial verification.** Follow [commercial missions](ASH-TRA-COMMERCIAL-EXECUTION-MISSIONS.md) and [lifecycle evidence](ASH-TRA-STUDENT-LIFECYCLE-BACKLOG.md). Require real teacher confirmations, account recovery, email delivery, paired classroom, provider readiness, controlled payment, signed webhook, receipt, payout and bank reconciliation, approved service address, applicable privacy and accounting review and isolated restore. Keep sales closed until applicable gates pass.
 
 ## Evidence
 
-Release 68 verified a limited desktop learner journey. Teacher and administrator acceptance, the full browser matrix and commercial acceptance remain outstanding. The implementation sequence is 1–3, 4–6, 7–9, 10–11 and 12–13, with quality checks throughout.
+Release 68 verified a limited desktop learner journey. Teacher and administrator acceptance, the full browser matrix and commercial acceptance remain outstanding. The implementation sequence is 1–3, 4–6, 7–9, 10–12 and 13, with quality checks throughout.
 
 ### Release 69 · 30 December 2026
 
@@ -59,3 +59,10 @@ Release 68 verified a limited desktop learner journey. Teacher and administrator
 - M9 separates course summaries, coursework, assessment and feedback, attendance, documents and certificates. Learners see issued records only. Staff retain draft preparation. The searchable lesson library loads files on request and the progress view includes submission progress.
 - All 48 tests in the available school subset passed, including simulated paired classroom signalling, writing and release of tracks, device changes, filtered teaching records, private-note isolation and English and Portuguese academic rendering. Bilingual forms, module syntax and Pages policy passed. The full local check stops on missing /about/ and Chromium is absent. Live two-device media, signed-in responsive checks and individual teacher confirmations remain open. No commercial activation.
 - Production served ashtra-static-20261230-71 following commit 5bd312e0d59809cc088ae1705780162790fa61f2. The eight academic entry pages and classroom invitation-required state were verified in both languages. These checks did not use a signed-in account, join a live room or change a teacher timetable.
+
+### Release 72 · 30 December 2026
+
+- M10 brings both schools into one HQ overview. Counts link to existing authorised work areas. Finance, email rules, calendar review, provider status and sales controls retain their server checks. Admissions and support open Campus with its own permissions. Teacher search combines programme, name, school and availability. The editor rejects overlapping windows. Founder walkthrough pending.
+- M11 adds device status and recovery guidance, lesson updates, reminder choices and searchable support history. Lesson reminders remain separate from newsletter consent. A browser storage failure now leaves a temporary session usable. Delivery still uses existing approved workflows. Live inbox and recovery checks remain open.
+- M12 is in progress. The focused school suite, bilingual form and Pages policy checks passed. The new tests cover private entry indexing and cache versions, role boundaries, fallback sessions, theme contrast and compressed source budgets. The partial checkout lacks /about/ and assets/brand/downloads/ash-tra-parent.zip, so the full local suite and Pages build could not finish.
+- Run python3 scripts/test_account.py, python3 scripts/test_campus.py and python3 scripts/test_school_admin.py with Playwright Chromium in a full checkout. The latter two capture synthetic screenshots and available accessibility snapshots in a fresh temporary directory under PRIVATE_QA_DIR or the system temporary directory. Review both languages at all eleven widths. Local Chromium is missing. Signed-in visual review, real screen reader, keyboard and touch acceptance and runtime performance remain open. M13 sales gates are unchanged.

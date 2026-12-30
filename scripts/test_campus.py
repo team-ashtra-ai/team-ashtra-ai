@@ -1,4 +1,5 @@
 """Intercept all browser requests. Run from website root with Playwright."""
+from private_qa import WIDTHS, capture
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -52,10 +53,10 @@ with sync_playwright() as w:
     d={'staff':role=='staff','contact':{'status':'new','email':'test@example.invalid','goal':'<script>bad</script>'},'appointments':[{'title':'private title','start':'2099-01-08T10:00:00-03:00','end':'2099-01-08T11:00:00-03:00'}],'courses':[{'name':'Example','status':'active','minutes':240,'id':'enrolment','tasks':[{'prompt':'Practice','id':'task'}]}]}
   r.fulfill(json=d,headers=cors)
  p.route('**/*',route)
- for role in ['learner','staff']:
-  for width in [320,390,430,768,820,1024,1280,1440,1920,2560,3440]:
+ for role, language in [(r, lang) for r in ('learner','staff') for lang in ('en','pt')]:
+  for width in WIDTHS:
    p.set_viewport_size(dict(width=width,height=900))
-   p.goto('https://ash-tra.com/campus/'+('?lang=pt' if width==390 else ''))
+   p.goto('https://ash-tra.com/campus/'+('?lang=pt' if language=='pt' else ''))
    p.wait_for_selector('#enter:enabled')
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('sign in',width)
    p.fill('#email','test@example.invalid');p.fill('#password','synthetic');p.click('#enter')
@@ -65,6 +66,15 @@ with sync_playwright() as w:
     if p.locator('.sd-menu-toggle').is_visible():
      p.locator('.sd-menu-toggle').click()
      assert p.locator('#workspace-navigation').is_visible()
+   p.wait_for_selector('.sp-metrics')
+   assert p.locator('html').get_attribute('lang').startswith(language)
+   capture(p, role, width)
+   menu()
+   p.locator('[data-view=security]').press('Enter')
+   p.wait_for_selector('[data-section=security] .sd-card')
+   capture(p, role+'-security', width)
+   menu()
+   p.locator('[data-view=lessons]').press('Enter')
    p.wait_for_selector('.sp-metrics')
    if role=='staff':
     p.wait_for_selector('input[name=teaching-date]')

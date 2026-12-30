@@ -1,6 +1,7 @@
 """Intercept Auth and Campus calls. No real mail, passwords or accounts."""
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
+from private_qa import WIDTHS
 from playwright.sync_api import sync_playwright
 import mimetypes, os, base64, hashlib
 
@@ -82,7 +83,7 @@ with sync_playwright() as w:
         choice='view=credits&teacher=11111111-1111-4111-8111-111111111111&programme=celpe&start=2099-01-01T12%3A00%3A00.000Z'
         page.goto(origin+start+('?'+choice if role=='learner' else ''))
         page.wait_for_selector('#account-tools')
-        for width in [320,390,768,1024,1440,1920,2560,3440]:
+        for width in WIDTHS:
             page.set_viewport_size(dict(width=width,height=920))
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(start,width)
         if 'portal/' in start:
@@ -109,7 +110,7 @@ with sync_playwright() as w:
         page.click('.account-setup button[type=submit]')
         if role=='learner':
             page.wait_for_selector('[name=goals]')
-            for width in [320,390,768,1024,1440,1920,2560,3440]:
+            for width in WIDTHS:
                 page.set_viewport_size(dict(width=width,height=920))
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(start,width)
             page.fill('[name=goals]','Prepare for study')
@@ -145,7 +146,7 @@ with sync_playwright() as w:
         assert not page.is_visible('#login')
         assert not page.is_visible('#account-tools')
         assert page.inner_text('#code-label')==('Código de uso único' if lang else 'One-time code')
-        for width in [320,390,768,1024,1440,1920,2560,3440]:
+        for width in WIDTHS:
             page.set_viewport_size(dict(width=width,height=920))
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
         page.fill('[name=address]','learner@example.invalid')
@@ -170,4 +171,4 @@ with sync_playwright() as w:
     page.wait_for_selector('#account-tools')
     assert not page.locator('[autocomplete=one-time-code]').count()
     assert not errors,errors
-    print('Learner retry, invited staff, PKCE, email code, expiry, toggles and eight widths passed')
+    print('Learner retry, invited staff, PKCE, email code, expiry, toggles and eleven widths passed')
