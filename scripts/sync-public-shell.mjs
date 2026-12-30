@@ -50,7 +50,8 @@ function localize(markup, isPortuguese, languageLink) {
   }).join('');
 }
 
-const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '*.html'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '*.html'], { encoding: 'utf8' }).split('\0').filter(Boolean)
+  .filter((file) => !/^\.pages-dist(?:-[^/]+)?\//.test(file));
 const checkOnly = process.argv.includes('--check');
 let synced = 0;
 const outOfDate = [];
