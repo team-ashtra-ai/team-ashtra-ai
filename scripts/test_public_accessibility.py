@@ -27,6 +27,43 @@ def local_only(route):
     route.fulfill(path=path, content_type=mimetypes.guess_type(str(path))[0])
 
 
+def footer_image_contrast(page):
+    return page.evaluate("""() => {
+      const footer = document.querySelector('footer.at-foot');
+      if (!footer) return null;
+      const style = getComputedStyle(footer);
+      const opacity = Number(style.getPropertyValue('--coast-contrast-overlay').trim());
+      const photoGradient = getComputedStyle(footer,'::before').backgroundImage;
+      const alphaStops = [...photoGradient.matchAll(/rgba\\(\\s*\\d+,\\s*\\d+,\\s*\\d+,\\s*([\\d.]+)\\s*\\)/g)]
+        .map(match => Number(match[1]));
+      const canvas = document.createElement('canvas').getContext('2d');
+      canvas.fillStyle = style.getPropertyValue('--night').trim();
+      const value = canvas.fillStyle;
+      const hex = value.match(/^#([0-9a-f]{6})$/i);
+      const rgb = value.match(/^rgb\\((\\d+),\\s*(\\d+),\\s*(\\d+)\\)$/);
+      if ((!hex && !rgb) || !Number.isFinite(opacity) || !alphaStops.length) return {error:'unreadable photo overlay'};
+      const actualOpacity = Math.min(...alphaStops);
+      const night = hex ? hex[1].match(/../g).map(channel => parseInt(channel,16)) : rgb.slice(1).map(Number);
+      // Assume every photo pixel is pure white, the brightest possible image.
+      const background = night.map(channel => channel * actualOpacity + 255 * (1 - actualOpacity));
+      const luminance = rgb => {
+        const values = rgb.map(value => value / 255).map(value =>
+          value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+      };
+      const back = luminance(background);
+      const items = [...footer.querySelectorAll('h2,p,a,summary')]
+        .filter(node => node.getClientRects().length && node.textContent.trim())
+        .map(node => {
+          const values = getComputedStyle(node).color.match(/\\d+(?:\\.\\d+)?/g)?.slice(0,3).map(Number);
+          if (!values) return {text:node.textContent.trim().slice(0,60),ratio:0};
+          const fore = luminance(values);
+          return {text:node.textContent.trim().slice(0,60),ratio:(Math.max(fore,back)+0.05)/(Math.min(fore,back)+0.05)};
+        });
+      return {opacity,actualOpacity,minimum:Math.min(...items.map(item=>item.ratio)),failures:items.filter(item=>item.ratio<4.5)};
+    }""")
+
+
 def main():
     axe = os.environ.get('AXE_JS')
     pages = layouts = manual = 0
@@ -49,6 +86,9 @@ def main():
                 if page.evaluate('document.documentElement.scrollWidth > innerWidth'):
                     failures.append((route, width, 'horizontal overflow'))
                 if page.locator('html[data-public]').count():
+                    footer = footer_image_contrast(page)
+                    if footer and (footer.get('error') or footer['opacity'] < 0.75 or footer['actualOpacity'] < 0.75 or footer['minimum'] < 4.5 or footer['failures']):
+                        failures.append((route, width, 'footer image text contrast', footer))
                     language_nav=page.locator('nav.at-language-switch[aria-label="Reading language"]')
                     if language_nav.count()!=1:
                         failures.append((route,width,'named language navigation landmark'))

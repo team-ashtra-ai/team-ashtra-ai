@@ -6624,6 +6624,7 @@
     --night: #19181e;
     --gold: #ffda89;
     --rim: #c5a673;
+    --coast-contrast-overlay: 0.75;
     --coast: clamp(18rem, 26vw, 29rem);
     position: relative;
     padding-block: 0 3rem;
@@ -6636,7 +6637,7 @@
     height: var(--coast);
     z-index: -1;
     background:
-      linear-gradient(0deg, var(--night) 0%, #19181e16 72%),
+      linear-gradient(0deg, var(--night) 0%, rgba(25, 24, 30, var(--coast-contrast-overlay)) 100%),
       url(/assets/brand/coast.webp) center 48% / cover no-repeat;
   }
   .at-foot h2 {
