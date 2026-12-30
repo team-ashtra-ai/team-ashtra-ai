@@ -2310,6 +2310,10 @@
       if (notices.has(requestedView)) el('intro').textContent = notices.get(requestedView);
       if (pt && location.pathname.startsWith('/portal/')) {
         const intros = {
+          lessons:'Veja sua próxima aula, confira seus créditos e consulte as tarefas ou os comentários mais recentes do docente.',
+          schedule:'Confira suas reservas no horário local, compare os horários dos docentes e gerencie suas aulas. Escolher um horário não garante a reserva.',
+          payments:'Confira o saldo e o histórico de pagamentos antes de comprar mais aulas. Compare pacotes por docente e preço por aula.',
+          invoices:'Abra o histórico de pagamentos para salvar comprovantes e baixar os contratos disponíveis. A escola emite a nota fiscal separadamente.',
           progress:'Veja suas aulas concluídas, metas, tarefas e comentários do professor.',
           profile:'Atualize seu nível, seus objetivos e o idioma de preferência.',
           settings:'Escolha quais lembretes e avisos deseja receber por e-mail.',
