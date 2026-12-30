@@ -36,7 +36,7 @@ PHOTO_CHAPTERS = photo_chapter_routes()
 PAGES = list(dict.fromkeys(
     [prefix + route for prefix in ('', 'pt-br/') for route in BILINGUAL]
     + list(PHOTO_CHAPTERS) + ['campus/', 'campus/room/']))
-RESPONSIVE = set(CHANGED) | set(PHOTO_CHAPTERS)
+RESPONSIVE = set(CHANGED) | set(PHOTO_CHAPTERS) | {'', 'pt-br/'}
 
 
 def local_only(route):
@@ -234,6 +234,30 @@ def editorial_photo_caption_layout(page):
     })""")
 
 
+def home_cover_contrast(page):
+    return page.evaluate("""() => {
+      const cover = document.querySelector('main.home-atlas .home-cover');
+      const copy = cover?.querySelector('.home-cover-copy');
+      if (!cover || !copy) return null;
+      const image = getComputedStyle(cover, '::after').backgroundImage;
+      const gradients = image.split(/,\\s*linear-gradient/);
+      const stops = value => [...value.matchAll(/rgba\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*([\\d.]+)\\s*\\)\\s*([\\d.]+)%/g)]
+        .map(match => ({alpha:Number(match[1]),position:Number(match[2])}));
+      const horizontal = stops(gradients[0] || '');
+      const vertical = stops(gradients[1] || '');
+      const coverRect = cover.getBoundingClientRect();
+      const copyRect = copy.getBoundingClientRect();
+      const right = (copyRect.right-coverRect.left)/coverRect.width*100;
+      const topFromBottom = (coverRect.bottom-copyRect.top)/coverRect.height*100;
+      const mobile = innerWidth <= 700;
+      const sufficientHorizontal = mobile || horizontal.some(stop => stop.alpha >= .84 && stop.position >= right);
+      const sufficientVertical = mobile
+        ? horizontal.some(stop => stop.alpha >= .84 && stop.position >= topFromBottom)
+        : vertical.some(stop => stop.alpha >= .65 && stop.position >= topFromBottom);
+      return {mobile,right,topFromBottom,horizontal,vertical,sufficientHorizontal,sufficientVertical};
+    }""")
+
+
 def main():
     axe = os.environ.get('AXE_JS')
     pages = layouts = manual = 0
@@ -256,6 +280,12 @@ def main():
                 if page.evaluate('document.documentElement.scrollWidth > innerWidth'):
                     failures.append((route, width, 'horizontal overflow'))
                 if page.locator('html[data-public]').count():
+                    home_cover = home_cover_contrast(page)
+                    if home_cover and (not home_cover['sufficientHorizontal'] or not home_cover['sufficientVertical']):
+                        failures.append((route, width, 'home cover copy contrast overlay', home_cover))
+                    if route == 'about/' and width in (390, 1440):
+                        if page.locator('main .editorial-photo[aria-labelledby], main .editorial-photo[aria-describedby]').count():
+                            failures.append((route, width, 'unresolved founder photo accessible relation'))
                     cover = school_cover_contrast(page)
                     if cover:
                         if width <= 768:
