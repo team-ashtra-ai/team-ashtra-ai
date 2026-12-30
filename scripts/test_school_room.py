@@ -1,14 +1,20 @@
 """Campus teacher and guest or signed-in learner on two browser contexts with synthetic media.
-No real credentials, providers, external signalling or TURN usage. The optional
-loopback adapter substitutes a disposable PostgreSQL fixture for the RPC doubles.
+No real credentials, providers or external signalling. The default run uses
+direct loopback ICE; the optional loopback adapter substitutes a disposable
+PostgreSQL fixture for RPC doubles. ASHTRA_TEST_COTURN_SECRET enables a
+disposable loopback coturn run at 127.0.0.1:3478 with forced relay; it must
+never point at production.
 """
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib import request, error
 from urllib.parse import urlsplit
 import base64
+import hashlib
+import hmac
 import json
 import mimetypes
+import secrets
 import os
 import time
 
@@ -17,6 +23,7 @@ from playwright.sync_api import sync_playwright
 guest = '20000000-0000-4000-8000-000000000001'
 lesson = '50000000-0011-4000-8000-000000000014'
 signed_in = os.getenv('ASHTRA_ROOM_LEARNER') == '1'
+coturn_secret = os.getenv('ASHTRA_TEST_COTURN_SECRET')
 def access_token(role, sequence):
     data = base64.urlsafe_b64encode(json.dumps({'session_id':role+'-fixture'}).encode()).decode().rstrip('=')
     return 'fixture.'+data+'.'+str(sequence)
@@ -48,7 +55,13 @@ def api(route):
     url = urlsplit(route.request.url)
     if url.hostname == 'ash-tra.com' and url.path == '/api/class-relay':
         assert len(route.request.post_data_json['ticket'])==64
-        route.fulfill(status=503,json={})
+        if coturn_secret:
+            username=str(int(time.time())+1800)+':'+secrets.token_hex(8)
+            credential=base64.b64encode(hmac.new(coturn_secret.encode(),username.encode(),hashlib.sha1).digest()).decode()
+            route.fulfill(json={'servers':[{'urls':['turn:127.0.0.1:3478?transport=udp'],
+                'username':username,'credential':credential}]})
+        else:
+            route.fulfill(status=503,json={})
         return
     if url.hostname == 'ash-tra.com' and url.path == '/api/session':
         assert route.request.post_data_json == {'action':'resume','area':'campus'}
@@ -124,11 +137,12 @@ def api(route):
 
 
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN'), args=[
+    args=[
         '--allow-loopback-in-peer-connection', '--disable-features=WebRtcHideLocalIpsWithMdns',
         '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
         '--enable-usermedia-screen-capturing', '--auto-select-desktop-capture-source=Entire screen',
-    ])
+    ]
+    browser = playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN'), args=args)
     errors = []
 
     def open_page(path,remember=False):
@@ -139,13 +153,14 @@ with sync_playwright() as playwright:
         # Force loopback-only ICE, even when the runner has external connectivity.
         if remember:
             p.add_init_script("localStorage.setItem('ashtra.remember.campus','1')")
-        p.add_init_script("""const originalTimeout = window.setTimeout.bind(window);
+        p.add_init_script("""const forceRelay = """ + ('true' if coturn_secret else 'false') + """;
+          const originalTimeout = window.setTimeout.bind(window);
           window.setTimeout=(fn,delay,...args)=>{
             if(delay===1800000) window.renewLesson=fn;
             return originalTimeout(fn,delay,...args);
           };
           window.RTCPeerConnection=class extends RTCPeerConnection{
-            constructor(){ super({iceServers:[]}); window.testPeer=this; }
+            constructor(config){ super({...config, ...(forceRelay ? {iceTransportPolicy:'relay'} : {})}); window.testPeer=this; }
         };""")
         p.goto('https://ash-tra.com/campus/'+path)
         return p
@@ -213,11 +228,12 @@ with sync_playwright() as playwright:
         .getImageData(0,0,180,180).data.some(x => x !== 0)""")
     staff.get_by_text('Share screen', exact=True).click()
     staff.get_by_text('Stop sharing', exact=True).click()
-    student.get_by_text('Reconectar', exact=True).click()
-    student.wait_for_selector('dialog form input')
-    student.fill('dialog form input', 'Reconnected')
-    student.press('dialog form input', 'Enter')
-    staff.get_by_text('Partner · Reconnected', exact=True).wait_for()
+    if not coturn_secret:
+        student.get_by_text('Reconectar', exact=True).click()
+        student.wait_for_selector('dialog form input')
+        student.fill('dialog form input', 'Reconnected')
+        student.press('dialog form input', 'Enter')
+        staff.get_by_text('Partner · Reconnected', exact=True).wait_for()
     staff.on('dialog', lambda d: d.accept())
     staff.get_by_text('End for everyone', exact=True).click()
     staff.get_by_text('Room closed. Leave to record attendance and feedback.', exact=False).wait_for()
@@ -225,5 +241,5 @@ with sync_playwright() as playwright:
     staff.wait_for_selector('dialog', state='detached')
     until(student, "!document.querySelector('dialog video+video').srcObject")
     assert not errors, errors
-    print('Synthetic teacher and', 'learner' if signed_in else 'guest', 'audio/video, session refresh, controls, chat, writing, board, sharing, reconnect and end passed at eight widths')
+    print('Synthetic teacher and', 'learner' if signed_in else 'guest', 'audio/video, session refresh, controls, chat, writing, board, sharing, end and eight widths passed' + (' through local coturn' if coturn_secret else ', including reconnect'))
     browser.close()
