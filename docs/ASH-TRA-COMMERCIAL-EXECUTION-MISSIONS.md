@@ -1,5 +1,9 @@
 # ASH-TRA commercial execution missions
 
+## Release 91 follow-up · Live scheduled-operation health · 30 December 2026
+
+Read-only `cron.job` and `cron.job_run_details` checks show all six ASH-TRA jobs active. During the preceding 24 hours, `ashtra-check-accepted-mail` recorded 288 successful runs; `ashtra-close-controlled-sales`, `ashtra-credit-calendar`, `ashtra-dispatch-notices`, `ashtra-expire-lesson-holds` and `ashtra-prepare-class-notices` each recorded 1,440 successful runs. The latest recorded run for each job also succeeded. This verifies scheduler invocation health only: an invocation may have had no eligible work, so it does not prove a lesson email, calendar mutation, expiration or sales closure event occurred. No job or provider configuration was changed.
+
 ## Release 91 follow-up · Current security inventory · 30 December 2026
 
 `npm audit` and `npm audit --omit=dev` both report zero dependency vulnerabilities. A fresh warning-level Supabase issue readback returns only `auth_leaked_password_protection`: compromised-password screening is disabled on the current plan; no higher-severity item was returned. `npm run school:hosted` confirms the Pages Turnstile binding and only the names of the Stripe test key and test signing secret. It does not read values, prove runtime mode, or verify signed delivery. No subscription, secret, provider or account changed. The hosted warning and live payment acceptance remain separate launch gates.
