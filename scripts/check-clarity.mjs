@@ -50,3 +50,53 @@ for (const url of ['https://example.com/book/', origin + '/book/?email=example',
 assert.match(browser, /privateAnalyticsRoute\(clarityPath\)/);
 assert.match(browser, /!clarityEnabled \|\| clarityReady/);
 console.log('Clarity configuration, Consent V2, route privacy and anonymous tracking checks passed.');
+
+// Run the actual GA4 block in a fake browser, intercepting all external tags.
+const googleBlock = browser.slice(browser.indexOf('  // GA4 is a separate opt-in'), browser.indexOf('  // Shared, progressive validation'));
+function googleFixture({stored = null, excluded = false, hash = '', forms = [], portuguese = false, path = '/'} = {}) {
+  const tags = [], listeners = {}, store = new Map(stored ? [['ashtra.ga4.consent', stored]] : []);
+  const controls = {toggle: {checked:false}, status: {textContent:''}};
+  const win = {};
+  let reloads = 0;
+  const doc = {forms, cookie: '_ga=1; _ga_TEST=2', getElementById: id => tags.find(tag => tag.id === id),
+    querySelector: sel => sel === '[data-ga4-consent]' ? controls.toggle : sel === '[data-ga4-status]' ? controls.status :
+      {addEventListener: (_, fn) => {listeners.save = fn;}},
+    addEventListener: (type, fn) => {listeners[type] = fn;}, createElement: () => ({}),
+    head: {append: tag => tags.push(tag)}};
+  class Element { closest() {return {href: origin + (portuguese ? '/pt-br' : '') + '/book/'};} }
+  runInNewContext(googleBlock, {window: win, document: doc, localStorage: {getItem: k => store.get(k), setItem: (k,v) => store.set(k,v)},
+    location: {origin, pathname: path, hash, href: origin + path, reload: () => reloads++},
+    clarityExcluded: excluded, isPublic: true, campus: false, portuguese, Element, URL, analyticsIntent});
+  return {tags, win, store, controls, listeners, click: () => listeners.click({target:new Element()}), reloads: () => reloads};
+}
+for (const language of [false,true]) {
+  const denied = googleFixture({portuguese:language});
+  assert.equal(denied.tags.length, 0);
+  assert.equal(denied.win.dataLayer, undefined);
+  for (const options of [{excluded:true},{hash:'#token'},{forms:[{}]}]) {
+    const sensitive = googleFixture({stored:'yes', ...options, portuguese:language});
+    assert.equal(sensitive.tags.length, 0);
+    assert.equal(sensitive.win.dataLayer, undefined);
+  }
+  const allowed = googleFixture({stored:'yes', portuguese:language, path:language ? '/pt-br/' : '/'});
+  assert.equal(allowed.tags.length, 1);
+  assert.equal(allowed.tags[0].src, 'https://www.googletagmanager.com/gtag/js?id=G-SQTQKJBKFK');
+  const events = Array.from(allowed.win.dataLayer, a => Array.from(a));
+  assert.equal(events[0][2].analytics_storage, 'denied');
+  assert.equal(events[1][2].analytics_storage, 'granted');
+  assert.equal(events[1][2].ad_storage, 'denied');
+  assert.equal(events[1][2].ad_user_data, 'denied');
+  assert.equal(events[1][2].ad_personalization, 'denied');
+  assert.equal(events[3][2].send_page_view, false);
+  assert.equal(events[3][2].allow_google_signals, false);
+  assert.equal(events.filter(a => a[0] === 'event' && a[1] === 'page_view').length, 1);
+  allowed.click();
+  assert.equal(allowed.win.dataLayer.at(-1)[1], 'conversion_booking_start');
+  allowed.controls.toggle.checked = false;
+  allowed.listeners.save();
+  assert.equal(allowed.store.get('ashtra.ga4.consent'), 'no');
+  assert.equal(allowed.win['ga-disable-G-SQTQKJBKFK'], true);
+  assert.equal(allowed.reloads(), 1);
+}
+assert.match(readFileSync('_headers','utf8').split('\n')[6], /script-src[^;]*https:\/\/www\.googletagmanager\.com/);
+console.log('GA4 separate consent, advertising denial, locale, one pageview, intent, exclusions and withdrawal checks passed.');

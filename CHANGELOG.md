@@ -1,5 +1,9 @@
 # Release history
 
+## Release 100 — Separate opt-in Google Analytics
+
+- Integrates the supplied GA4 stream through a single direct Google tag, with separate bilingual consent, fixed public-page and intent events, private-route exclusion, advertising disabled and scoped CSP. Updates cookie/privacy disclosures and metadata. GTM container remains unpublished/unverified; dashboard receipt and full funnel measurement remain outstanding.
+
 See [verification status](docs/STATUS.md) for evidence and [outstanding work](docs/ROADMAP.md) for acceptance. The entries below describe changes. Earlier reports and their original permissions remain in Git at [the pre-cleanup revision](https://github.com/team-ashtra-ai/team-ashtra-ai/tree/dd1ef5c970e95c16c7b6d129fb12b0d66883f489).
 
 ## 99 · 31 December 2026

@@ -137,6 +137,84 @@
       if (eventName) window.clarity('event', eventName);
     }, {capture: true});
   }
+  // GA4 is a separate opt-in from session recording. Use one direct Google
+  // tag until the GTM container can be audited and published; never load both.
+  const googleMeasurementId = 'G-SQTQKJBKFK';
+  const googleConsentKey = 'ashtra.ga4.consent';
+  const googleToggle = document.querySelector('[data-ga4-consent]');
+  const googleStatus = document.querySelector('[data-ga4-status]');
+  const googleExcluded = clarityExcluded || !!location.hash || document.forms.length > 0;
+  let googleEnabled = false;
+  let googleReady = false;
+  const googleDenied = {analytics_storage: 'denied', ad_storage: 'denied',
+    ad_user_data: 'denied', ad_personalization: 'denied'};
+  function loadGoogleAnalytics() {
+    if (!googleEnabled || googleReady || googleExcluded || document.getElementById('ashtra-google-tag')) return;
+    window['ga-disable-' + googleMeasurementId] = false;
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag('consent', 'default', googleDenied);
+    gtag('consent', 'update', {...googleDenied, analytics_storage: 'granted'});
+    gtag('js', new Date());
+    // Prevent automatic duplicate pageviews and suppress advertising signals.
+    const pageLocation = location.origin + location.pathname;
+    gtag('config', googleMeasurementId, {
+      send_page_view: false, allow_google_signals: false,
+      allow_ad_personalization_signals: false, page_location: pageLocation,
+      page_referrer: '', cookie_flags: 'SameSite=Lax;Secure'
+    });
+    gtag('event', 'page_view', {send_to: googleMeasurementId,
+      page_location: pageLocation, page_referrer: '',
+      site_locale: portuguese ? 'pt-BR' : 'en'});
+    const tag = document.createElement('script');
+    tag.id = 'ashtra-google-tag';
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + googleMeasurementId;
+    document.head.append(tag);
+    googleReady = true;
+  }
+  function withdrawGoogleAnalytics() {
+    window['ga-disable-' + googleMeasurementId] = true;
+    if (googleReady) window.dataLayer.push((function () { return arguments; })('consent', 'update', googleDenied));
+    for (const name of document.cookie.split(';').map(part => part.trim().split('=')[0])) {
+      if (!/^_ga(?:$|_)/.test(name)) continue;
+      document.cookie = name + '=; Max-Age=0; Path=/; SameSite=Lax; Secure';
+      document.cookie = name + '=; Max-Age=0; Path=/; Domain=.ash-tra.com; SameSite=Lax; Secure';
+    }
+    location.reload();
+  }
+  if (isPublic && !campus) {
+    try { googleEnabled = localStorage.getItem(googleConsentKey) === 'yes'; }
+    catch { googleEnabled = false; }
+    if (googleToggle) googleToggle.checked = googleEnabled;
+    loadGoogleAnalytics();
+    document.querySelector('[data-save-ga4]')?.addEventListener('click', () => {
+      const next = googleToggle?.checked === true;
+      const wasEnabled = googleEnabled;
+      try { localStorage.setItem(googleConsentKey, next ? 'yes' : 'no'); }
+      catch {
+        googleStatus.textContent = portuguese ? 'Não foi possível salvar sua preferência.' : 'Your preference could not be saved.';
+        return;
+      }
+      googleEnabled = next;
+      googleStatus.textContent = next
+        ? (portuguese ? 'Preferência salva. Google Analytics está autorizado.' : 'Preference saved. Google Analytics is allowed.')
+        : (portuguese ? 'Preferência salva. Google Analytics está desativado.' : 'Preference saved. Google Analytics is disabled.');
+      if (next) loadGoogleAnalytics();
+      else if (wasEnabled) withdrawGoogleAnalytics();
+    });
+    document.addEventListener('click', event => {
+      if (!googleReady || !googleEnabled || googleExcluded || !(event.target instanceof Element)) return;
+      const link = event.target.closest('a[href]');
+      if (!link) return;
+      const intent = analyticsIntent(new URL(link.href, location.href), location.origin);
+      if (!intent) return;
+      // Intent only: no URL, form values, identity, or simulated conversions.
+      window.dataLayer.push((function () { return arguments; })('event', intent, {
+        send_to: googleMeasurementId, site_locale: portuguese ? 'pt-BR' : 'en'
+      }));
+    }, {capture: true});
+  }
   // Shared, progressive validation for standalone and dynamically rendered forms.
   // The multi-step public intake has richer step-specific feedback below.
   if (campus || isPublic) {
