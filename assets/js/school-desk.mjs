@@ -3,7 +3,7 @@ import {dayKey,planner,balances,conflicts,priceOptions} from './student-planner.
 import {navigation, readSection, sectionURL, routeSection, hqViews} from './private-navigation.mjs';
 // UI for authenticated school operations. No token or learner data in local storage.
 // The existing sign-in handlers provide a session-bound request function.
-import { lessonPreference, programmeLabel, readSchedule, getZones } from './lesson-availability.mjs';
+import { lessonPreference, programmeLabel, focusLabel, readSchedule, getZones } from './lesson-availability.mjs';
 
 const node = (tag, value, cls) => {
   const n = document.createElement(tag);
@@ -229,18 +229,24 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     run = 0;
   const entry = new URL(location.href).searchParams;
   const creditsEntry = !hq && entry.get('view') === 'credits';
-  let preferred = creditsEntry && lessonPreference(entry)
-    ? { teacher:entry.get('teacher'), programme:entry.get('programme'), start:Date.parse(entry.get('start')) } : null;
+  function readPreference(query) {
+    const clean=new URLSearchParams(lessonPreference(query));
+    if (!clean.size) return null;
+    zone=clean.get('zone') || zone;
+    return {teacher:clean.get('teacher'),programme:clean.get('programme'),
+      start:Date.parse(clean.get('start')),focus:clean.get('focus')};
+  }
+  let preferred = creditsEntry ? readPreference(entry) : null;
   // Persist only validated public timetable coordinates, never an order or a learner record.
   const choiceKey='ashtra.timetable';
   function preferenceQuery() {
     if(!preferred)return '';
     return lessonPreference(new URLSearchParams({view:'credits',teacher:preferred.teacher,
-      programme:preferred.programme,start:new Date(preferred.start).toISOString()}));
+      zone,focus:preferred.focus||'',programme:preferred.programme,start:new Date(preferred.start).toISOString()}));
   }
   function syncPreference() {
     const url=new URL(location.href);
-    for(const key of ['teacher','programme','start'])url.searchParams.delete(key);
+    for(const key of ['teacher','programme','start','focus','zone'])url.searchParams.delete(key);
     for(const [key,value] of new URLSearchParams(preferenceQuery()))url.searchParams.set(key,value);
     history.replaceState(history.state,'',url);
   }
@@ -529,7 +535,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
   function zonePicker() {
     const label=field(t('Time zone','Fuso horário'),'zone',getZones(zone).map(z=>[z,z]),zone);
     label.classList.add('sd-zone');
-    label.querySelector('select').onchange=e=>task(async()=>{zone=e.target.value;await draw();});
+    label.querySelector('select').onchange=e=>task(async()=>{zone=e.target.value;if(preferred)syncPreference();await draw();});
     return label;
   }
   function timeLabel(value) {
@@ -2261,7 +2267,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
     try {
       const params=new URLSearchParams(lessonPreference(sessionStorage.getItem(choiceKey)||''));
       sessionStorage.removeItem(choiceKey);
-      if(params.size)preferred={teacher:params.get('teacher'),programme:params.get('programme'),start:Date.parse(params.get('start'))};
+      if(params.size)preferred=readPreference(params);
     } catch { /* Private browsing can disable session storage. */ }
   }
   let checkOrder = Boolean(returned), returnOrder = null, returnTimer, attempts = 0;
@@ -2587,7 +2593,7 @@ export async function attachDesk(host, post, pt, hq = false, fileRequest, previo
         preferred=null;syncPreference();await draw();
       },true));
       if (preferred && data.role==='learner') content.append(paragraph(
-        programmeLabel(preferred.programme,locale)+' · '+date(preferred.start)+' · '+zone+
+        [programmeLabel(preferred.programme,locale),focusLabel(preferred.focus,locale)].filter(Boolean).join(' · ')+' · '+date(preferred.start)+' · '+zone+
         t(' · Preferred time only. Confirm availability before booking.',
           ' · Horário de preferência. Confira a disponibilidade antes de agendar.')));
       if (checkOrder) {

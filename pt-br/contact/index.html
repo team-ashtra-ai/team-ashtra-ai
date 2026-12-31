@@ -95,7 +95,7 @@
             </div>
             <div><b>Educação</b><a href="/pt-br/school/">Escolas</a><a href="/pt-br/school/methodology/">Metodologia</a><a href="/pt-br/school/curriculum/">Currículo</a><a href="/pt-br/school/standards/">Critérios</a><a href="/pt-br/school/environment/">Ambiente</a><a href="/pt-br/school/international/">Internacional</a>
             </div>
-            <div><b>Experiência</b><a href="/pt-br/about/benefits/">Vantagens</a><a href="/pt-br/reviews/">Avaliações</a><a href="/pt-br/testimonials/">Depoimentos</a><a href="/pt-br/success-stories/">Trajetórias</a><a href="/pt-br/case-studies/">Estudos de caso</a>
+            <div><b>Experiência</b><a href="/pt-br/about/benefits/">Vantagens</a><a href="/pt-br/reviews/">Avaliações</a><a href="/pt-br/testimonials/">Depoimentos</a><a href="/pt-br/success-stories/">Trajetórias</a><a href="/pt-br/case-studies/">Exemplos de planos de estudo</a>
             </div>
           </div>
         </details>
@@ -206,22 +206,19 @@
     <main class="wrap prospect appointment" id="main" tabindex="-1" data-layout="desk">
       <nav class="trail" aria-label="Navegação"><a href="/pt-br/">Início</a><a href="/pt-br/about/">Sobre</a><span aria-current="page">Fale com a gente</span>
       </nav>
-      <div class="study-head"><h1>Fale com a gente</h1><p>Escreva em português ou inglês. Escolha a escola com que deseja falar.</p></div>
-      <div class="study-links"><strong>Escola de inglês</strong><a href="/pt-br/portuguese/contact/?intent=contact">Escola de português brasileiro</a><a href="https://wa.me/5543991324028">WhatsApp</a><a href="mailto:ashtra.hq@gmail.com">ashtra.hq@gmail.com</a></div><div class="copy" id="details"><section id="request-desk" data-intent="contact" hidden>
-            <h2>Sua solicitação</h2>
-            <p>Revise sua solicitação antes de enviá-la à escola.</p>
+      <div class="study-head"><h1>Fale com a gente</h1></div><div class="study-links"><a href="https://wa.me/5543991324028">WhatsApp</a><a href="mailto:ashtra.hq@gmail.com">E-mail</a></div><div class="copy" id="details"><section id="request-desk" data-intent="contact" hidden>
             <p id="test-checkout-note" role="note" hidden></p>
-            <form id="study-request" method="post" autocomplete="on">
+            <template data-choices="english"><select><option value="help" data-programme="choose">Informações gerais</option><option value="help" data-programme="ielts">IELTS</option><option value="ielts-speaking">IELTS Speaking</option><option value="ielts-writing">IELTS Writing</option><option value="academic-writing">Escrita acadêmica</option><option value="interview-preparation">Entrevistas</option><option value="university-applications">Candidaturas universitárias</option><option value="advanced-communication">Conversação avançada</option><option value="help" data-programme="mock">Simulado IELTS</option></select></template><template data-choices="portuguese"><select><option value="help" data-programme="choose">Informações gerais</option><option value="study">Português intensivo</option><option value="help" data-programme="private">Aulas particulares regulares</option><option value="help" data-programme="everyday">Português cotidiano</option><option value="help" data-programme="professional">Português profissional</option><option value="help" data-programme="celpe">CELPE-Bras</option></select></template><form id="study-request" method="post" autocomplete="on">
               <fieldset>
                 <legend>Planos de estudo<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/compass.svg">
-                </legend>
+                </legend><label>Idioma de estudo<select name="school" required><option value="">Escolha o idioma</option><option value="english">Inglês</option><option value="portuguese">Português brasileiro</option></select></label>
                 <label>Como podemos ajudar?<select name="intent"><option value="contact">Tirar uma dúvida</option><option value="lesson">Planejar uma aula</option><option value="quote">Solicitar orçamento</option><option value="application">Fazer uma inscrição</option><option value="interest">Demonstrar interesse</option><option value="support">Suporte ao aluno</option></select></label>
                 <label>Área de estudo<select name="service"><option value="help" data-programme="choose">Informações gerais</option><option value="help" data-programme="ielts">IELTS</option><option value="ielts-speaking">IELTS Speaking</option><option value="ielts-writing">IELTS Writing</option><option value="academic-writing">Escrita acadêmica</option><option value="interview-preparation">Entrevistas</option><option value="university-applications">Candidaturas universitárias</option><option value="advanced-communication">Conversação avançada</option><option value="help" data-programme="mock">Simulado IELTS</option></select></label>
                 <label hidden>Horas de aula<input name="units" type="number" min="1" max="100" step="1"></label>
                 <output id="estimate" aria-live="polite"></output>
                 <label>Seus objetivos, nível atual ou dúvida<textarea rows="4" name="goal" required minlength="3" maxlength="500" aria-describedby="request-help"></textarea></label>
                 <small id="request-help">Não inclua documentos pessoais, informações médicas ou dados de pagamento.</small>
-              </fieldset>
+              <label>Vai precisar de documentos escolares?<select name="documents"><option value="unsure">Não sei</option><option value="yes">Sim</option><option value="no">Não</option></select></label></fieldset>
               <fieldset id="preferences" hidden>
                 <legend>Horário de preferência<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/clock.svg">
                 </legend>
@@ -288,7 +285,7 @@
           </details>
           <details>
             <summary><svg class="directory-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7"></path></svg><span>Educação</span></summary>
-            <a href="/pt-br/school/methodology/">Metodologia</a><a href="/pt-br/school/curriculum/">Currículo</a><a href="/pt-br/school/standards/">Critérios</a><a href="/pt-br/school/teachers/">Professores</a><a href="/pt-br/school/environment/">Ambiente</a><a href="/pt-br/school/international/">Internacional</a><a href="/pt-br/about/qualifications/">Formação</a><a href="/pt-br/testimonials/">Depoimentos</a><a href="/pt-br/success-stories/">Trajetórias</a><a href="/pt-br/case-studies/">Estudos de caso</a><a href="/pt-br/portfolio/">Portfólio</a>
+            <a href="/pt-br/school/methodology/">Metodologia</a><a href="/pt-br/school/curriculum/">Currículo</a><a href="/pt-br/school/standards/">Critérios</a><a href="/pt-br/school/teachers/">Professores</a><a href="/pt-br/school/environment/">Ambiente</a><a href="/pt-br/school/international/">Internacional</a><a href="/pt-br/about/qualifications/">Formação</a><a href="/pt-br/testimonials/">Depoimentos</a><a href="/pt-br/success-stories/">Trajetórias</a><a href="/pt-br/case-studies/">Exemplos de planos de estudo</a><a href="/pt-br/portfolio/">Portfólio</a>
           </details>
           <details>
             <summary><svg class="directory-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h15v12H9l-6 5zM7 8h7m-7 4h4"></path></svg><span>Inglês</span></summary>
@@ -354,7 +351,7 @@
       <a href="/pt-br/legal/cookie-preferences/"><svg class="directory-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4M7 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"></path></svg><span>Preferências</span></a>
       <a href="/pt-br/verify/"><svg class="directory-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 2 4 1 1 4 2 3-2 3-1 4-4 1-3 2-3-2-4-1-1-4-2-3 2-3 1-4 4-1zM8 12l3 3 5-6"></path></svg><span>Verificar</span></a>
       <a href="/pt-br/sitemap/"><svg class="directory-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16m6-14v16"></path></svg><span>Atlas do site</span></a>
-      <a href="/pt-br/report/"><svg class="directory-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V4q4-3 8 0t7 0v10q-3 3-7 0t-8 0"></path></svg><span>Report</span></a>
+      <a href="/pt-br/report/"><svg class="directory-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V4q4-3 8 0t7 0v10q-3 3-7 0t-8 0"></path></svg><span>Relatar problema</span></a>
     </div>
   </div>
 </footer>

@@ -1,6 +1,6 @@
 // Shared by School Administration and every Campus login. Only a PKCE verifier
 // and UI preferences live in web storage. Passwords go directly to Supabase.
-import { lessonPreference, programmeLabel, registrationPath } from './lesson-availability.mjs';
+import { lessonPreference, programmeLabel, registrationPath, focusLabel } from './lesson-availability.mjs';
 const api = 'https://girhytnjqizlklfpynkk.supabase.co';
 const apikey = 'sb_publishable_O7ivqw2NZAkH_tfFu-cq5g_g9cgFGB9';
 const byId = id => document.getElementById(id);
@@ -115,10 +115,10 @@ function displayPreference(choice) {
   box.id='registration-choice';
   const summary=document.createElement('p');
   const locale=translate('en-GB','pt-BR');
-  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const zone=params.get('zone') || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const when=new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:zone})
     .format(new Date(params.get('start')));
-  summary.textContent=programmeLabel(params.get('programme'),locale)+' · '+when+' · '+zone+' · '+
+  summary.textContent=[programmeLabel(params.get('programme'),locale),focusLabel(params.get('focus'),locale)].filter(Boolean).join(' · ')+' · '+when+' · '+zone+' · '+
     translate('Preferred time only. Confirm availability in Campus.','Horário de preferência. Confirme a disponibilidade no Campus.');
   const transfer=document.createElement('details');
   const title=document.createElement('summary');

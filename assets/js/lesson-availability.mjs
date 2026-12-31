@@ -14,6 +14,34 @@ const PROGRAMMES = {
   'english-conversation': ['English conversation', 'Conversação em inglês'],
 };
 
+const FOCUS = {
+  intensive:['Intensive study','Curso intensivo'],online:['Online lesson','Aula on-line'],general:['General study','Estudo geral'],
+  private:['Private tuition','Aula particular'],brazilian:['Brazilian Portuguese','Português brasileiro'],
+  interviews:['Job interview','Entrevista de emprego'], 'university-interview':['University interview','Entrevista universitária'],
+  grammar:['Grammar','Gramática'], listening:['Listening','Compreensão oral'], speaking:['Public speaking','Apresentação oral'],
+  travel:['Travel','Viagem'], writing:['Writing','Escrita'], reading:['Reading','Leitura'], vocabulary:['Vocabulary','Vocabulário'],
+  pronunciation:['Pronunciation','Pronúncia'], university:['University','Universidade'], immigration:['Immigration appointments','Atendimentos de imigração'],
+  naturalisation:['Naturalisation','Naturalização'], residency:['Life in Brazil','Vida no Brasil'], culture:['Culture','Cultura'],
+  'ielts-general':['IELTS General Training','IELTS General Training'], 'ielts-academic':['IELTS Academic','IELTS Academic'],
+  'ielts-speaking':['IELTS Speaking','IELTS Speaking'], 'ielts-writing':['IELTS Writing','IELTS Writing'],
+  'ielts-speaking-assessment':['Speaking assessment','Avaliação oral'], 'ielts-writing-assessment':['Writing assessment','Avaliação de escrita'],
+  'ielts-mocks':['IELTS mock','Simulado IELTS'], 'academic-writing':['Academic writing','Escrita acadêmica'],
+  'personal-statements':['Personal statement','Carta de motivação'], 'professional-interviews':['Job interview','Entrevista de emprego'],
+  'university-applications':['University application','Candidatura universitária'], 'university-interviews':['University interview','Entrevista universitária'],
+  conversation:['Conversation','Conversação'], foreigners:['Getting started','Primeiros passos'], 'international-students':['Study in Brazil','Estudo no Brasil'],
+};
+export function focusLabel(key,locale) {
+  return Object.hasOwn(FOCUS,key) ? FOCUS[key][locale==='pt-BR'?1:0] : '';
+}
+function copyOptions(source,target) {
+  const focus=source.get('focus'), zone=source.get('zone');
+  if (Object.hasOwn(FOCUS,focus)) target.set('focus',focus);
+  if (zone && getZones().includes(zone)) target.set('zone',zone);
+}
+function teacherName(value,pt) {
+  return /^Portuguese Teacher (\d+)$/i.test(value) && pt ? value.replace(/Portuguese Teacher/i,'Docente de português') : value;
+}
+
 // Only public schedule coordinates may survive registration. Never restore a redirect or payment state.
 export function lessonPreference(query, now = Date.now()) {
   const params = new URLSearchParams(query);
@@ -22,7 +50,9 @@ export function lessonPreference(query, now = Date.now()) {
   if (params.get('view') !== 'credits' || !Object.hasOwn(PROGRAMMES, programme) ||
       !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(teacher) ||
       !Number.isFinite(time) || time <= now || new Date(time).toISOString() !== start) return '';
-  return new URLSearchParams({view:'credits',teacher,programme,start}).toString();
+  const choice=new URLSearchParams({view:'credits',teacher,programme,start});
+  copyOptions(params,choice);
+  return choice.toString();
 }
 
 export function registrationPath(query,pt=false,now=Date.now()) {
@@ -335,7 +365,7 @@ async function init(root) {
       next.search = '';
       next.searchParams.set('school', school.value);
       next.searchParams.set('zone', zone.value);
-      for (const key of ['programme', 'teacher-id']) {
+      for (const key of ['programme', 'teacher-id','focus']) {
         if (params.get(key)) next.searchParams.set(key, params.get(key));
       }
       link.href = next.pathname + next.search;
@@ -344,7 +374,7 @@ async function init(root) {
       const next = new URL(link.href);
       next.pathname = (locale === 'pt-BR' ? '' : '/pt-br') + location.pathname.replace(/^\/pt-br\//, '/');
       next.search = '';
-      for (const key of ['school', 'programme', 'teacher-id', 'zone', 'start']) {
+      for (const key of ['school', 'programme', 'teacher-id', 'zone', 'start','focus']) {
         if (params.has(key)) next.searchParams.set(key, params.get(key));
       }
       link.href = next.href;
@@ -376,6 +406,7 @@ async function init(root) {
       url.searchParams.set('teacher-id', slot.teacher_id);
       url.searchParams.set('programme', programme.value);
       url.searchParams.set('start', slot.starts_at);
+      copyOptions(params,url.searchParams);
       url.searchParams.set('zone', zone.value);
       return url.pathname + url.search;
     }
@@ -384,16 +415,21 @@ async function init(root) {
     return url.pathname + url.search;
   }
 
+  const focusNote = document.createElement('strong');
+  focusNote.className='lesson-focus';
+  root.prepend(focusNote);
   let cursor = 0, span = 7;
   function render() {
     syncLanguageLink();
     results.replaceChildren();
     if (selected) selected.replaceChildren();
+    focusNote.textContent=focusLabel(params.get('focus'),locale);
+    focusNote.hidden=!focusNote.textContent;
     const schoolRows = all.get(school.value) || [];
     const candidates = schoolRows.filter(row => row.programme_key === programme.value);
     const teachers = new Map(candidates.map(row => [row.teacher_id, row.teacher_name]));
     const preferred = params.get('teacher-id');
-    teacher.replaceChildren(...Array.from(teachers, ([id, name]) => new Option(name, id)));
+    teacher.replaceChildren(...Array.from(teachers, ([id, name]) => new Option(teacherName(name, locale==='pt-BR'), id)));
     teacherLabel.hidden = !teachers.size;
     const ashlyn = candidates.find(row => row.teacher_slug === 'ashlyn');
     if (ashlyn) teacher.value = ashlyn.teacher_id;
@@ -449,7 +485,7 @@ async function init(root) {
         const heading = document.createElement('h3');
         heading.textContent = time.date;
         const details = document.createElement('p');
-        details.textContent = `${copy.teacher} · ${match.teacher_name} · ${time.time} · ${zone.value}`;
+        details.textContent = `${copy.teacher} · ${teacherName(match.teacher_name,locale==='pt-BR')} · ${time.time} · ${zone.value}`;
         const price = document.createElement('p');
         const amount = new Intl.NumberFormat(locale === 'pt-BR' ? 'pt-BR' : 'en-US', {
           style: 'currency', currency: match.price_currency,
@@ -462,6 +498,9 @@ async function init(root) {
         const request = document.createElement('a');
         request.className = 'button';
         request.href = enquiryUrl(match, programme.value, zone.value, locale);
+        const enquiry=new URL(request.href);
+        copyOptions(params,enquiry.searchParams);
+        request.href=enquiry.href;
         request.textContent = locale === 'pt-BR' ? 'Solicitar este horário' : 'Request this time';
         const email = document.createElement('a');
         const subject = locale === 'pt-BR' ? 'Solicitação de aula' : 'Lesson request';
@@ -486,6 +525,7 @@ async function init(root) {
         campus.className = 'destination';
         const choice = new URLSearchParams({view:'credits',teacher:match.teacher_id,
           programme:match.programme_key,start:new Date(match.starts_at).toISOString()});
+        copyOptions(params,choice);
         if (locale === 'pt-BR') choice.set('lang','pt');
         campus.href = '/campus/?' + choice;
         campus.textContent = locale === 'pt-BR' ? 'Já tenho créditos · Abrir Campus' : 'Already have credits? Open Campus';
@@ -561,6 +601,7 @@ async function init(root) {
     dateLabel.textContent = recurring ? (pt ? 'Comparar a partir de' : 'Compare from') : (pt ? 'Ir para a data' : 'Jump to date');
     const jump = document.createElement('input');
     jump.type = 'date';
+    jump.setAttribute('aria-label',dateLabel.textContent);
     const isoDay = value => new Date(value).toISOString().slice(0,10);
     jump.min = isoDay(start);
     jump.max = isoDay(last);
@@ -572,11 +613,20 @@ async function init(root) {
     };
     dateLabel.append(jump);
     toolbar.append(dateLabel);
+    range.setAttribute('aria-live','polite');
     const prev = control(pt ? 'Anterior' : 'Previous', () => { cursor -= (recurring ? 1 : span) * day; draw(); });
     toolbar.append(range);
     const next = control(pt ? 'Próximo' : 'Next', () => { cursor += (recurring ? 1 : span) * day; draw(); });
     const week = control(pt ? 'Semana' : 'Week', () => { span = 7; draw(); });
     const single = control(pt ? 'Dia' : 'Day', () => { span = 1; draw(); });
+    const today = document.createElement('button');
+    today.type='button';
+    today.textContent=pt?'Hoje':'Today';
+    today.onclick=()=>{cursor=start;draw();};
+    const jumpGroup=document.createElement('div');
+    jumpGroup.className='jump-group';
+    dateLabel.replaceWith(jumpGroup);
+    jumpGroup.append(dateLabel,today);
     if (recurring) {
       week.remove();
       single.remove();
@@ -610,7 +660,7 @@ async function init(root) {
           link.className = 'lesson-slot';
           link.href = linkFor(row);
           link.dataset.start = row.starts_at;
-          link.setAttribute('aria-label', formatted.date + ', ' + formatted.time + ' ' + zone.value + ', ' + row.teacher_name);
+          link.setAttribute('aria-label', formatted.date + ', ' + formatted.time + ' ' + zone.value + ', ' + teacherName(row.teacher_name,pt));
           const time = document.createElement('strong');
           time.textContent = formatted.time;
           link.append(time);
@@ -677,6 +727,7 @@ async function init(root) {
     params.set('school', school.value);
     params.set('zone', zone.value);
     if (resetSchool) {
+      params.delete('focus');
       params.delete('programme');
       params.delete('teacher-id');
     } else {
@@ -688,7 +739,7 @@ async function init(root) {
     else render();
   }
   school.addEventListener('change', () => changeSelection(true));
-  programme.addEventListener('change', () => { teacher.value = ''; changeSelection(false); });
+  programme.addEventListener('change', () => { params.delete('focus'); teacher.value = ''; changeSelection(false); });
   teacher.addEventListener('change', () => changeSelection(false));
   zone.addEventListener('change', () => {
     cursor = 0;
@@ -727,25 +778,38 @@ async function teachingList(root) {
   label.textContent = pt ? 'Curso ' : 'Course ';
   const select = document.createElement('select');
   select.add(new Option(pt ? 'Todos os cursos' : 'All courses', ''));
-  const links = document.createElement('div');
-  links.className = 'study-links';
+  const cards = new Map();
   for (const [key, teachers] of courses) {
     const title = programmeLabel(key, pt ? 'pt-BR' : 'en');
     select.add(new Option(title, key));
     for (const row of teachers.values()) {
+      if (!cards.has(row.teacher_id)) {
+        const card = document.createElement('section');
+        const heading = document.createElement('h3');
+        heading.textContent = teacherName(row.teacher_name,pt);
+        const actions = document.createElement('div');
+        actions.className='study-links';
+        card.append(heading,actions);
+        cards.set(row.teacher_id,card);
+      }
       const link = document.createElement('a');
-      link.textContent = row.teacher_name + ' · ' + title;
+      link.textContent = title;
       link.dataset.course = key;
       link.href = (pt ? '/pt-br' : '') + '/availability/?' +
         new URLSearchParams({school:row.school, programme:key, 'teacher-id':row.teacher_id});
-      links.append(link);
+      cards.get(row.teacher_id).lastElementChild.append(link);
     }
   }
   select.onchange = () => {
-    for (const link of links.children) link.hidden = !!select.value && link.dataset.course !== select.value;
+    for (const card of cards.values()) {
+      for (const link of card.lastElementChild.children) link.hidden = !!select.value && link.dataset.course !== select.value;
+      card.hidden=!card.querySelector('[data-course]:not([hidden])');
+    }
   };
   label.append(select);
-  status.textContent = pt ? 'Selecione um nome para ver os horários disponíveis.' : 'Select a name to see available lesson times.';
-  root.append(label, links);
+  status.textContent = pt ? 'Escolha um curso para consultar os horários do docente.' : 'Choose a course to see that teacher’s calendar.';
+  root.append(label, ...cards.values());
+  const choice=new URLSearchParams(location.search).get('programme');
+  if (courses.has(choice)) {select.value=choice;select.onchange();}
 }
 if (typeof document !== 'undefined') document.querySelectorAll('[data-teaching-list]').forEach(teachingList);

@@ -15,6 +15,12 @@ URL folders contain the rendered page, metadata and localised copy. The two home
 | Assets | [Media](../media/) includes editorial photos, responsive sources, typefaces and licences. [Brand files](../assets/brand/) include public artwork, print, film and downloads. Use [ASSETS.csv](ASSETS.csv) for references and rights. |
 | Routes | Folder HTML, [redirects and rewrites](../_redirects), [Pages API routes](../_routes.json) and [headers](../_headers) control delivery. [ROUTES.csv](ROUTES.csv) records purpose and evidence. Sitemap membership is a subset. |
 
+## Public lesson preferences
+
+Pass a supported school and programme to the calendar. The optional focus describes the study task and does not create a new programme. Only allowlisted focus and time zone values travel with the validated teacher, programme and start into registration. Campus rechecks eligibility. A preference never reserves a time or spends a credit.
+
+The application, enquiry and quotation forms switch school service lists in place. Keep the bilingual option templates aligned with the two school forms. Package estimates use the public rate and provide a quotation request. Only Campus can display an eligible offer for purchase.
+
 ## From enquiry to class
 
 1. [Public availability](../assets/js/lesson-availability.mjs) presents programme and timezone choices. The Google Calendar function checks external busy time against eligible school windows. A displayed time remains provisional until the protected booking operation rechecks eligibility and conflicts across both schools.

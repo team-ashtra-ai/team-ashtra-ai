@@ -125,3 +125,24 @@ console.log(
     indexed.size +
     ' sitemap entries checked.',
 );
+
+// Check the public action itself so that a valid but unrelated route cannot replace it.
+for (const base of ['/', '/pt-br/']) {
+  const content = slug => pages.get(base + slug + '/').match(/<main\b[\s\S]*?<\/main>/)[0];
+  for (const [slug, programme] of Object.entries({
+    interviews: 'professional-english', speaking: 'english-conversation', intensive: 'study',
+    grammar: 'english-conversation', university: 'academic-english', writing: 'academic-english',
+  })) {
+    const opening = content('courses/' + slug).split('<div class="chapters">')[0];
+    assert.ok(opening.includes('programme=' + programme + '&amp;focus=' + slug), base + slug);
+  }
+  for (const slug of ['apply', 'request-quote', 'contact', 'request-information']) {
+    const form = content(slug);
+    assert.ok(form.includes('name="school" required') && ['english','portuguese'].every(key =>
+      form.includes('data-choices="' + key + '"')), base + slug);
+  }
+  const faq = content('faq');
+  assert.equal(faq.match(/<summary>/g).length, 12);
+  assert.ok(faq.includes('questions-topic') && faq.includes('questions-filter'));
+  assert.ok(content('students/library').split('id="chapter-1"')[0].includes('/portal/materials/'));
+}

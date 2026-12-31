@@ -13172,3 +13172,91 @@ html[data-campus] #gate > figure:not(.gate-art) figcaption {
   color: #fff;
   font-size: .875rem;
 }
+
+/* Task pages keep the controls close to the heading. No override touches the home chapters. */
+html[data-public] #main:has(:is(.lesson-availability,#request-desk,.finder,#review-filters,[data-study-guide],#faq-main,.study-steps)) {
+  padding-block-start:.5rem;
+  & :is(.study-head,.study-steps,.study-links,.trail,.crumb,.email) {margin-block:.5rem; padding-block:0}
+  & > .reader, & > .copy, & .reader > .copy {margin-block:.5rem; padding-block:0}
+  & .study-head h1 {font-size:clamp(1.8rem,3.4vw,3rem);margin:0}
+  & .study-steps {display:flex;gap:.5rem;flex-wrap:wrap;font-size:.85rem}
+  & .study-steps li {padding-block:.2rem}
+  & .choose-note {color:#ffe0a6}
+}
+html[data-public] #main .lesson-availability {
+  display:block; margin:0; padding:clamp(.55rem,1.2vw,1rem); max-width:none;
+  &::before, &::after {display:none}
+  & .lesson-picker-controls {margin:0; gap:.35rem .65rem; grid-template-columns:repeat(4,minmax(0,1fr))}
+  & label {margin:0; padding:0; font-size:.84rem;line-height:1.3}
+  & :is(select,input) {box-sizing:border-box; width:100%; min-width:0; max-width:100%; height:44px; min-height:44px; padding:.35rem; margin:0; font-size:1rem; text-overflow:ellipsis}
+  & label span {margin:0 0 .15rem}
+  & .lesson-availability-meta {display:flex;gap:.5rem;margin:.4rem 0}
+  & .lesson-availability-meta p {border:none;margin:0;padding:0;font-size:.86rem}
+  & .lesson-availability-meta img {display:block;height:2.4rem;width:2.4rem}
+  & [data-lesson-refresh] {display:block; width:auto; margin:.3rem 0; padding:.3rem .7rem; font-size:.86rem; min-height:42px}
+  & [data-lesson-status]:empty {display:none}
+  & [data-lesson-results] {padding:0; margin:0}
+  & .week-nav {margin:.4rem 0;align-items:end;gap:.35rem}
+  & .jump-group {display:flex;align-items:end;gap:.35rem;max-width:100%}
+  & .jump-group label {min-width:0;gap:0}
+  & .week-nav button {min-height:42px; min-width:0; margin:0; padding:.35rem .65rem;font-size:.85rem}
+  & .week-nav strong {align-self:center; font-size:.92rem}
+  & .week-grid {margin:0; gap:.4rem}
+  & .lesson-day {margin:0;padding:.35rem 0}
+  & .lesson-day h3 {margin:0 0 .35rem}
+  & .lesson-slot-list {gap:.35rem;margin:0}
+  & .lesson-slot {margin:0;line-height:1.2}
+  & .lesson-focus {display:block;font-size:.95rem;color:#ffdda0;margin-bottom:.4rem}
+  & :is(.lesson-focus,[data-lesson-teacher-meta],[data-lesson-price-meta])[hidden] {display:none}
+}
+html[data-public] #main :is([data-study-guide],[data-package-options]) {margin:1rem 0; border-block:1px solid var(--line);padding:.8rem 0}
+html[data-public] #main [data-study-guide] {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;align-items:end;
+ & label {display:grid;gap:.3rem}
+ & select {display:block;width:100%;min-width:0;color:#fff;background:#28212c;padding:.55rem;font-size:1rem;border:1px solid #b79559;border-radius:.25rem}
+ & p {grid-column:1/-1;margin:0}
+}
+html[data-public] #main:has(#request-desk) {
+  & .reader,.copy {display:block; width:100%;max-width:48rem;margin-inline:0}
+  & #request-desk {margin:0; padding:clamp(.75rem,2vw,1.4rem)}
+  & #request-desk > h2, & .form-stage-status, & #request-desk legend {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+  }
+  & #request-desk :is(.form-progress,.form-progress ol,form,fieldset) {padding:0;margin:0;gap:.6rem}
+  & #request-desk label {margin:0;line-height:1.45}
+  & #request-desk :is(input,select,textarea) {margin-block:.15rem}
+  & #request-desk :is(.request-topic,.form-progress li[aria-current]) {color:#ffe0a6}
+  & #request-desk [hidden] {display:none!important}
+}
+html[data-public] #main [data-teaching-list] section {margin:1rem 0;border-top:1px solid var(--line);padding:1rem 0}
+html[data-public] #main [data-teaching-list] [hidden],html[data-public] #faq-main details[hidden]{display:none}
+html[data-public] #main .study-person {grid-template-columns:minmax(5rem,22%) 1fr;align-items:start}
+@media(max-width:58rem) {
+  html[data-public] #main .lesson-availability .lesson-picker-controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-public] #main .lesson-availability .week-nav strong {position:absolute; width:1px; height:1px;overflow:hidden;clip-path:inset(50%)}
+  html[data-public] #main .lesson-availability .week-nav button {font-size:.82rem;flex:1;padding:.2rem .35rem}
+  html[data-public] #main .lesson-availability .jump-group {width:100%}
+  html[data-public] #main .lesson-availability .jump-group label {flex:2}
+  html[data-public] #main .lesson-availability .lesson-availability-meta {margin-right:6.5rem;min-height:44px;gap:.15rem .45rem}
+  html[data-public] #main .lesson-availability [data-lesson-refresh] {float:right;margin:-3.15rem 0 0;max-width:6rem;line-height:1.15;padding:.15rem .25rem}
+  html[data-public] #main .lesson-availability [data-lesson-results] {clear:both}
+  html[data-public] #main :is(.finder .filters,#review-filters,.filters:has(#questions-filter)) {
+    position:static;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:.6rem;margin:0;
+    & label {margin:0;min-width:0;font-size:.85rem}
+    & :is(input,select,button) {height:44px;min-height:44px;max-width:100%;width:100%;min-width:0;margin:0;padding:.35rem}
+    & output {margin:0;padding:0}
+  }
+  html[data-public] #main :is(.finder,.results,#review-list) {margin-block:.5rem;padding-block:0}
+  html[data-public] #main:has(.lesson-availability) .trail {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  html[data-public] #main:has(.lesson-availability) .trail:focus-within {position:static;clip-path:none;width:auto;height:auto}
+  html[data-public] #main .study-steps li:not([aria-current]) {display:none}
+}
+/* A quotation and its attribution share a column at every card width. */
+html[data-public] #main #review-list {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1px;align-items:start;
+ & figure.student-review:not([hidden]) {display:flex;flex-direction:column;align-items:stretch;gap:.7rem;min-width:0;min-height:0}
+ & figure.student-review::before {content:none}
+ & :is(blockquote,figcaption) {margin:0;padding:0;max-width:100%;width:auto;overflow-wrap:anywhere}
+ & figcaption {display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+}
+html[data-public] #main [data-package-options] p:empty {display:none}

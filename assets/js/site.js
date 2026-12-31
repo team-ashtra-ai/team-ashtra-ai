@@ -503,6 +503,7 @@
       const query = new URLSearchParams(location.search);
       for (const key of [
         'intent',
+        'category',
         'service',
         'day',
         'hour',
@@ -1283,6 +1284,81 @@
       };
       update();
     }
+    const routeParams = new URLSearchParams(location.search);
+    const prefix = pt ? '/pt-br/' : '/';
+    const chosenSchool = routeParams.get('school');
+    if (['english','portuguese'].includes(chosenSchool)) {
+      const card = document.querySelector('.study-pair > section#'+chosenSchool);
+      if (card) card.parentElement.prepend(card);
+    }
+    const guide = document.querySelector('[data-study-guide]');
+    if (guide) {
+      const field = (name,options) => {
+        const label = document.createElement('label'), select = document.createElement('select');
+        label.textContent = name;
+        select.add(new Option(t('Choose','Escolha'),''));
+        for (const [key,en,br] of options) select.add(new Option(t(en,br),key));
+        label.append(select);
+        guide.append(label);
+        return select;
+      };
+      const school = field(t('Language','Idioma'),[['english','English','Inglês'],['portuguese','Brazilian Portuguese','Português brasileiro']]);
+      const level = field(t('What can you do now?','O que consegue fazer hoje?'),[
+        ['start','I’m starting from zero','Estou começando do zero'],
+        ['basic','Handle short exchanges with help','Conversar com ajuda'],
+        ['independent','Work or study independently','Trabalhar ou estudar com autonomia']]);
+      const aim = field(t('Goal','Objetivo'),[['everyday','Conversation','Conversação'],['work','Work','Trabalho'],['exam','Exam preparation','Preparação para prova']]);
+      const result=document.createElement('p');
+      result.setAttribute('role','status');
+      guide.append(result);
+      const suggest=()=>{
+        const en=school.value==='english';
+        if(!school.value||!level.value||!aim.value) {
+          result.textContent=t('Choose all three for a study suggestion. This is not a level test.','Escolha as três opções para receber uma sugestão de estudo sem classificação de nível.');
+          return;
+        }
+        const next=document.createElement('a');
+        const beginner=level.value==='start';
+        const paths=en ? {work:'english/professional-interviews/',exam:'english/ielts/',everyday:'english/conversation/'} :
+          {work:'portuguese/professional/',exam:'portuguese/celpe-bras/',everyday:'portuguese/everyday/'};
+        next.href=prefix+(beginner ? (en?'english/contact/':'portuguese/foreigners/') : paths[aim.value]);
+        result.textContent=beginner?(en?t('Ashlyn works with adults who already use some English. ','Ashlyn trabalha com adultos que já usam um pouco de inglês. '):t('Start with everyday Portuguese. ','Comece com o português do dia a dia. ')):
+          level.value==='basic'?t('Begin with a short guided task. ','Comece com uma atividade guiada curta. '):t('Bring a real example to your first lesson. ','Traga um exemplo real para a primeira aula. ');
+        next.textContent=beginner&&en?t('Ask about suitability','Consultar requisitos'):t('Explore this course','Conhecer o curso');
+        result.append(next);
+      };
+      guide.onchange=suggest;
+      suggest();
+    }
+    const packages=document.querySelector('[data-package-options]');
+    if(packages) {
+      packages.textContent=t('Checking the rate…','Consultando valores…');
+      hourlyRate().then(rate=>{
+        const group=document.createElement('div');
+        group.className='study-links';
+        const output=document.createElement('p');
+        output.setAttribute('role','status');
+        const quote=document.createElement('a');
+        quote.textContent=t('Request a written quote','Pedir orçamento');
+        for(const size of [1,5,10,15,20]) {
+          const button=document.createElement('button');
+          button.type='button';
+          button.textContent=size+' × 60 min · US$'+(rate*size).toLocaleString(document.documentElement.lang);
+          button.setAttribute('aria-pressed','false');
+          button.onclick=()=>{
+            for(const child of group.children)child.setAttribute('aria-pressed',String(child===button));
+            output.textContent=t('Standard estimate','Estimativa padrão')+' · '+button.textContent+' · ';
+            quote.href=prefix+'request-quote/?units='+size;
+            output.append(quote);
+          };
+          group.append(button);
+        }
+        packages.replaceChildren(group,output);
+        const sizes=[1,5,10,15,20];
+        const preset=sizes.indexOf(Number(routeParams.get('units')));
+        if(preset>=0) group.children[preset].click();
+      }).catch(()=>{packages.textContent=t('Unable to check the current price. Please request a quote.','Não foi possível consultar o valor. Peça um orçamento.');});
+    }
     const faq = document.getElementById('questions-filter');
     if (faq) {
       const region = document.getElementById('faq-main');
@@ -1298,7 +1374,7 @@
         'study',
         'fees',
         'fees',
-        'records',
+        'records', 'fees', 'study',
       ];
       topic.onchange = faq.oninput = () => {
         const questions = all('details', region);
@@ -1321,8 +1397,26 @@
           {
             const rateNodes = all('[data-hourly-rate]');
             let rateValue = null;
+            const quote=document.createElement('a');
+            quote.textContent=t('Request this estimate in writing','Pedir orçamento por escrito');
+            quote.hidden=true;
+            lab.append(quote);
+            const configure=(selector,qty) => {
+              for (const link of document.querySelectorAll(selector)) {
+                const path=new URL(link.href);
+                if(qty) path.searchParams.set('units',qty);
+                else path.searchParams.delete('units');
+                link.href=path.href;
+              }
+            };
             const render = () => {
               if (rateValue === null) return;
+              const count=input.value && input.validity.valid ? input.value : '';
+              quote.hidden=!count;
+              if(count) quote.href=prefix+'request-quote/?units='+count;
+              for(const button of document.querySelectorAll('[data-estimates] [data-hours]'))
+                button.setAttribute('aria-pressed',String(button.dataset.hours===count));
+              configure('main a[href*="/packages/"]',count);
               out.textContent =
                 input.validity.valid && input.value
                   ? 'US$' + (input.valueAsNumber * rateValue).toLocaleString(document.documentElement.lang)
@@ -1358,11 +1452,24 @@
           }
           break;
         case 'checklist':
-          lab.oninput = () => {
-            const n = all('input:checked', lab).length;
-            lab.querySelector('progress').value = n;
-            out.textContent = n + ' / 4';
-          };
+          {
+            const key='ashtra.checklist.'+location.pathname.replace(/^\/pt-br\//,'/');
+            const boxes=all('input[type=checkbox]',lab);
+            const render=()=>{
+              const n=boxes.filter(box=>box.checked).length;
+              lab.querySelector('progress').value=n;
+              out.textContent=n+' / '+boxes.length;
+            };
+            try {
+              const saved=sessionStorage.getItem(key);
+              if(saved?.length===boxes.length)boxes.forEach((box,i)=>{box.checked=saved[i]==='1';});
+            } catch { /* Storage is optional. */ }
+            render();
+            lab.oninput=()=>{
+              render();
+              try { sessionStorage.setItem(key,boxes.map(box=>box.checked?'1':'0').join('')); } catch { /* Keep the in-page checklist usable. */ }
+            };
+          }
           break;
       }
     }
@@ -1554,7 +1661,7 @@
   (() => {
     const desk = document.getElementById('request-desk');
     if (!desk) return;
-    const english = document.documentElement.dataset.school === 'english';
+    let english = document.documentElement.dataset.school === 'english';
     const locale = document.documentElement.lang;
     const text = (en, br) => (locale === 'en' ? en : br);
     const by = (id) => document.getElementById(id);
@@ -1649,19 +1756,96 @@
     const choose = (select, v) => {
       if ([...select.options].some((o) => o.value === v)) select.value = v;
     };
+    // Keep the school's existing service codes and switch catalogues without navigating away.
+    const shared = desk.querySelector('template[data-choices]');
+    const focus = params.get('focus');
+    const topics = {
+      grammar:['Grammar practice','Prática de gramática'],speaking:['Public speaking','Apresentação oral'],
+      listening:['Listening','Compreensão oral'],reading:['Reading','Leitura'],pronunciation:['Pronunciation','Pronúncia'],
+      travel:['Travel','Viagem'],vocabulary:['Vocabulary','Vocabulário'],writing:['Writing feedback','Revisão de escrita'],
+      'ielts-general':['IELTS General Training','IELTS General Training'],'ielts-academic':['IELTS Academic','IELTS Academic'],
+      'university-interview':['University interview','Entrevista universitária'],
+      groups: ['Group lessons', 'Aulas em grupo'], customised: ['Custom lessons','Aulas personalizadas'],
+      workshop: ['Group workshop','Oficina em grupo'], webinar: ['Online seminar','Encontro on-line'],
+      intensive: ['Intensive timetable','Horários intensivos'], instalments: ['Payment schedule','Parcelamento'],
+      certificate: ['Verify a certificate','Verificar certificado'], letter: ['Verify a school letter','Verificar carta escolar'],
+      receipt: ['Verify a receipt','Verificar recibo'], careers: ['Teaching vacancies','Vagas para docentes'],
+      press: ['Press enquiry','Imprensa'], mock: ['Mock exam','Simulado'],
+      residency: ['Portuguese for residents','Português para residentes'], immigration: ['Portuguese for immigration appointments','Português para atendimentos de imigração'],
+      naturalisation: ['Portuguese for naturalisation','Português para naturalização'],
+    };
+    const context = Object.hasOwn(topics,focus) ? text(...topics[focus]) : '';
+    if (context) {
+      const title = document.createElement('strong');
+      title.className = 'request-topic';
+      title.textContent = context;
+      stages[0].querySelector('legend').after(title);
+      goal.maxLength = 497 - context.length;
+    }
+    const groupRequest=shared && ['groups','workshop'].includes(focus);
+    if (groupRequest) {
+      const label=document.createElement('label');
+      const size=document.createElement('input');
+      size.type='number';
+      size.min='2';
+      size.max='999';
+      size.name='participants';
+      label.textContent=text('Expected participants (optional)','Participantes previstos (opcional)');
+      label.append(size);
+      goal.parentElement.before(label);
+      goal.placeholder=text('Tell us the group level, preferred days and time zone.','Informe o nível da turma, os dias de preferência e o fuso horário.');
+    }
+    if (shared) {
+      const selector=fields.school;
+      const switchSchool = () => {
+        const key = selector.value;
+        english = key === 'english';
+        const options=desk.querySelector('template[data-choices="'+key+'"]');
+        service.disabled = !options;
+        service.parentElement.hidden = !options;
+        if (options) service.replaceChildren(...options.content.querySelector('select').cloneNode(true).children);
+        if (selector.value && focus==='intensive' && !english) choose(service,'study');
+        if (fields.units && fields.units.value && fields.units.min==='12') fields.units.value='';
+        if (fields.documents) {
+          fields.documents.parentElement.hidden = fields.documents.disabled = key !== 'portuguese';
+        }
+        const language=document.querySelector('.read-language');
+        if(language) {
+          const path=new URL(language.href);
+          if (key) path.searchParams.set('school',key);
+          else path.searchParams.delete('school');
+          language.href=path.href;
+        }
+      };
+      choose(selector,params.get('school'));
+      switchSchool();
+      selector.addEventListener('change',switchSchool);
+    }
     choose(intent, desk.dataset.intent);
     choose(intent, params.get('intent'));
     if (support) {
       choose(service, support + '-' + params.get('category'));
       choose(fields.school, params.get('school'));
     } else choose(service, params.get('service'));
+    if (english && !params.has('service') && focus) {
+      const mapping = {'ielts-writing':'ielts-writing','ielts-writing-assessment':'ielts-writing',
+        'ielts-speaking':'ielts-speaking','ielts-speaking-assessment':'ielts-speaking',
+        'academic-writing':'academic-writing','conversation':'advanced-communication',
+        'professional-interviews':'interview-preparation','university-interviews':'interview-preparation',
+        'university-applications':'university-applications','personal-statements':'university-applications'};
+      if (Object.hasOwn(mapping,focus)) choose(service,mapping[focus]);
+      else if (focus.startsWith('ielts-')) {
+        const opt=service.querySelector(focus==='ielts-mocks'?'[data-programme="mock"]':'[data-programme="ielts"]');
+        if(opt) opt.selected=true;
+      }
+    }
     if (/^\d{1,3}$/.test(params.get('units'))) units.value = params.get('units');
     if (intent.value === 'lesson') {
       day.value = params.get('day') || '';
       hour.value = params.get('hour') || '';
     }
-    const requestedProgramme = support ? '' : params.get('programme') || '';
-    if (intent.value === 'lesson' && !params.has('service') && english) {
+    const requestedProgramme = support || shared ? '' : params.get('programme') || '';
+    if (intent.value === 'lesson' && !params.has('service') && english && service.selectedIndex===0) {
       const area = {
         'ielts-preparation': '[data-programme="ielts"]',
         'academic-english': '[value="academic-writing"]',
@@ -1759,7 +1943,9 @@
       units.min = intensive ? '12' : '1';
       units.max = intensive ? '50' : '750';
       estimate.textContent = '';
-      if (quote && intensive)
+      if (quote && ['groups','workshop','customised','instalments'].includes(focus)) {
+        estimate.textContent=text('The school will check the size, schedule and fee before quoting.','A escola vai conferir o tamanho da turma, os horários e o valor antes do orçamento.');
+      } else if (quote && intensive)
         estimate.textContent = text(
           'We’ll confirm the intensive timetable and the full fee with you.',
           'Vamos confirmar a carga horária do intensivo e o valor total com você.',
@@ -1861,7 +2047,7 @@
     });
     update();
     const selected = (s) => s.selectedOptions[0].textContent;
-    const school = english
+    const school = () => english
       ? text('English School', 'Escola de inglês')
       : text('Portuguese School', 'Escola de português');
 
@@ -1965,7 +2151,7 @@
         name: full.value.trim(),
         email: email.value.trim(),
         locale,
-        goal:
+        goal: (context ? context + ' · ' : '') +
           (service.value === 'help' &&
           service.selectedIndex > 0 &&
           !goal.value.trim().startsWith(selected(service) + ' —')
@@ -1983,8 +2169,9 @@
         marketing: !news.disabled && news.checked,
         accurate: accurate.required && accurate.checked,
         window: windowText,
-        detail,
-        documents: docs?.value,
+        detail: [detail,groupRequest && fields.participants.value ?
+          text('Participants · ','Participantes · ')+fields.participants.value : ''].filter(Boolean).join(' · '),
+        documents: docs?.disabled ? undefined : docs?.value,
       };
       if (data.goal.length > 500) {
         result.textContent = text(
@@ -1999,14 +2186,14 @@
         request = { ...data, id: crypto.randomUUID() };
       }
       review.querySelector('.draft').textContent = [
-        'ASH-TRA ' + (support ? selected(fields.school) : school),
+        'ASH-TRA ' + (support ? selected(fields.school) : school()),
         selected(intent) + ' · ' + selected(service),
         data.programme ? data.programme + (data.teacher ? ' · ' + data.teacher : '') : '',
         data.name,
         data.email,
-        docs ? text('School records', 'Documentos escolares') + ' · ' + selected(docs) : '',
+        docs && !docs.disabled ? text('School records', 'Documentos escolares') + ' · ' + selected(docs) : '',
         windowText,
-        detail,
+        data.detail,
         data.goal,
         privacy.parentElement.querySelector('span').firstChild.textContent,
         data.accurate ? accurate.parentElement.textContent : '',
@@ -2076,7 +2263,7 @@
           : failure;
         const emailLink = document.createElement('a');
         emailLink.textContent = text('Email the school', 'Escrever para a escola');
-        emailLink.href = 'mailto:' + config.email + '?subject=' + encodeURIComponent(school);
+        emailLink.href = 'mailto:' + config.email + '?subject=' + encodeURIComponent(school());
         result.append(' ', emailLink);
       } finally {
         review.removeAttribute('aria-busy');
@@ -3202,6 +3389,17 @@
       for(const shortcut of el('view').querySelectorAll('[data-academic]')) {
         shortcut.onclick=()=>nav.querySelector('[data-pane="'+shortcut.dataset.academic+'"]')?.click();
       }
+      if (tab==='help' && !record.staff) {
+        const subject=new URLSearchParams(location.search).get('topic');
+        const subjects={
+          'request-documents':t('School document request','Solicitação de documento escolar'),
+          'proof-of-enrolment':t('Proof of enrolment','Comprovante de matrícula'),
+          'academic-support':t('Academic support','Apoio acadêmico'),
+          'assessment-review':t('Assessment review','Revisão de avaliação'),
+        };
+        const message=el('view').querySelector('form[data-action="support"] textarea');
+        if(message && !message.value && Object.hasOwn(subjects,subject)) message.value=subjects[subject]+' — ';
+      }
       if(tab==='help' && el('support-search')) {
         const search=el('support-search'),state=el('support-state');
         const threads=Array.from(el('view').querySelectorAll('.support-thread'));
@@ -4217,7 +4415,7 @@
     career: {
       title: pt ? 'Prepare o idioma para as situações que fazem parte do seu trabalho.' : 'Prepare for the language your work asks of you.',
       copy: pt ? 'Pratique reuniões, comunicação com clientes, escrita profissional ou uma entrevista para a próxima etapa da sua carreira.' : 'Practise meetings, client communication, professional writing or an interview for the next stage of your career.',
-      links: pt ? [['Inglês profissional','/pt-br/english/academic/'],['Português profissional','/pt-br/portuguese/professional/'],['Entrevistas profissionais','/pt-br/english/professional-interviews/'],['Aulas personalizadas','/pt-br/courses/customised/']] : [['Professional English','/english/academic/'],['Professional Portuguese','/portuguese/professional/'],['Professional interviews','/english/professional-interviews/'],['Customised tuition','/courses/customised/']]
+      links: pt ? [['Inglês profissional','/pt-br/book/?school=english&programme=professional-english'],['Português profissional','/pt-br/portuguese/professional/'],['Entrevistas profissionais','/pt-br/english/professional-interviews/'],['Aulas personalizadas','/pt-br/courses/customised/']] : [['Professional English','/book/?school=english&programme=professional-english'],['Professional Portuguese','/portuguese/professional/'],['Professional interviews','/english/professional-interviews/'],['Customised tuition','/courses/customised/']]
     },
     exams: {
       title: pt ? 'Escolha a preparação adequada ao exame que você fará.' : 'Study for the examination you intend to take.',
