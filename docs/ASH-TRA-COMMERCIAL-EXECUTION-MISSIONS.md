@@ -6,7 +6,7 @@ Read-only aggregate queries against the hosted school schema found one active, l
 
 ## Release 91 follow-up · Calendar platform-sync fixture stability · 30 December 2026
 
-A full test run surfaced an intermittent 502 in the synthetic `sync-participant` calendar test. The fixture built start and end timestamps from separate wall-clock reads, so the nominal lesson could exceed the calendar helper's exact 60-minute check by a few milliseconds. The fixture now derives both from one timestamp; production Calendar code and provider state were not changed. Forty consecutive focused platform-sync runs passed, followed by `npm run test:all` with 189 school tests passing, 539 pages, 448 sitemap entries and Pages output policy. This removes a fixture timing flake; it is not production calendar delivery evidence.
+A full test run surfaced an intermittent 502 in the synthetic `sync-participant` calendar test. The fixture built start and end timestamps from separate wall-clock reads, so the nominal lesson could exceed the calendar helper's exact 60-minute check by a few milliseconds. The fixture now derives both from one timestamp; production Calendar code and provider state were not changed. Forty consecutive focused platform-sync runs passed, followed by `npm run test:all` with 189 school tests passing, 539 pages, 448 sitemap entries and Pages output policy. Commit `41143910` is active in Pages deployment `9c020397-bd82-4295-b602-0d4c1776aced`; `npm run school:production` then passed 82/82 with Release 91 and live and sandbox checkout closed. This removes a fixture timing flake; it is not production calendar delivery evidence.
 
 ## Release 91 follow-up · Stripe live webhook configuration readback · 30 December 2026
 
