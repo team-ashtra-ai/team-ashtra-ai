@@ -2,6 +2,12 @@
 
 Checked 31 December 2026, São Paulo time. Use [the roadmap](ROADMAP.md) for open work and [the changelog](../CHANGELOG.md) for historical decisions.
 
+## Commercial readiness check — 31 December 2026
+
+The ten live offer records are enabled at USD 25 per lesson for the two active teachers. All ten pass the database's protected offer-access predicate. The public offer audience is configured, while the `ASHTRA_STRIPE_LIVE_PACKAGES_ENABLED` runtime switch remains off. Live sales therefore remain closed. Both assigned teacher accounts are enabled, each has four assigned programmes and each has a current confirmation for the schedule revision. The Portuguese schedule is weekdays 07:00–17:00. The English schedule is weekdays 07:00–18:00, except Wednesday 07:00–13:00.
+
+The founder supplied the current Receita Federal CNPJ certificate on 31 December. The bilingual [business information page](../legal/notice/) now publishes the registered business identity and the certificate's exact address. The PDF remains a local founder-provided record and is not part of the site export. The Playwright MCP browser profile is still locked by another process; the founder showed an authenticated `/admin/` page in VS Code, but no live checkout or transaction was completed through that session.
+
 ## 31 December 2026 — Analytics administration
 
 Authenticated Google Analytics account confirmed property 533540496 and stream 14388431914. Canonical stream URL changed from www to https://ash-tra.com. Enhanced measurement turned off to avoid auto-collected form/link data and duplicate manual events. Email redaction remained on; 17 URL keys added and saved. Search Console verified domain linked to the canonical stream; Google returned LINK CREATED. Four event-scoped definitions (site_locale, school, destination_group, lead_kind) were saved. generate_lead was created as a key event using code, once per event, with no default value. The provider still showed no stream data detected at configuration time. These settings are observed account state, not completed traffic, conversion or purchase evidence.

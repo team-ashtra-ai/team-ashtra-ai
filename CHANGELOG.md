@@ -1,5 +1,9 @@
 # Release history
 
+## Release 102 — Approved offer catalogue and registered business details
+
+- Enables the approved USD 25 package offers for both schools while keeping the separate live checkout switch closed. Publishes the registered supplier identity and address from the current CNPJ certificate in English and Brazilian Portuguese. A real purchase and fulfilment acceptance are still required before opening general sales.
+
 ## Release 101 — Public engagement and consented campaign attribution
 
 - Adds bounded campaign classification, bilingual page groups, intent, engagement depth, resource and contact events, and a deferred accepted-enquiry signal. No private/student tracking, live gate changes or unverified purchases. Tests cover campaign sanitisation, expiry, consent and deduplication.
