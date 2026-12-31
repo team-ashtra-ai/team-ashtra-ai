@@ -1,5 +1,9 @@
 # Release history
 
+## Release 101 — Public engagement and consented campaign attribution
+
+- Adds bounded campaign classification, bilingual page groups, intent, engagement depth, resource and contact events, and a deferred accepted-enquiry signal. No private/student tracking, live gate changes or unverified purchases. Tests cover campaign sanitisation, expiry, consent and deduplication.
+
 ## Release 100 — Separate opt-in Google Analytics
 
 - Integrates the supplied GA4 stream through a single direct Google tag, with separate bilingual consent, fixed public-page and intent events, private-route exclusion, advertising disabled and scoped CSP. Updates cookie/privacy disclosures and metadata. GTM container remains unpublished/unverified; dashboard receipt and full funnel measurement remain outstanding.

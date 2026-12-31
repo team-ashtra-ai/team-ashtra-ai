@@ -2,6 +2,10 @@
 
 Checked 31 December 2026, São Paulo time. Use [the roadmap](ROADMAP.md) for open work and [the changelog](../CHANGELOG.md) for historical decisions.
 
+## 31 December 2026 — Analytics administration
+
+Authenticated Google Analytics account confirmed property 533540496 and stream 14388431914. Canonical stream URL changed from www to https://ash-tra.com. Enhanced measurement turned off to avoid auto-collected form/link data and duplicate manual events. Email redaction remained on; 17 URL keys added and saved. Search Console verified domain linked to the canonical stream; Google returned LINK CREATED. Four event-scoped definitions (site_locale, school, destination_group, lead_kind) were saved. generate_lead was created as a key event using code, once per event, with no default value. The provider still showed no stream data detected at configuration time. These settings are observed account state, not completed traffic, conversion or purchase evidence.
+
 ## Release 96 production checks
 
 On 31 December the canonical Pages deployment `aa2f4efa-46c9-4c45-b244-e333a122def3` succeeded for `1b8e784513a5eeaf978cfc947784e32c29527d32`; the live release marker matched. The full Pages build passed 190 school tests, 539 HTML checks, 446 sitemap entries, 735 route records and 1,110 asset records. The post-deployment production command passed 82 probes without failures, including both Google-checked school schedules, anonymous access denials, release asset versions, relay configuration and the intentionally closed live and sandbox sales gates. An earlier probe during deployment compared the old release against the new build; the clean second run supersedes it.

@@ -29,14 +29,16 @@
       ['/availability', 'conversion_availability_start'], ['/enrolment', 'conversion_enrolment_start'],
       ['/portal/register', 'conversion_registration_start'],
     ]);
-    return conversions.get(analyticsRoute(url.pathname));
+    const path = analyticsRoute(url.pathname);
+    return conversions.get(path) || conversions.get(path.replace(/^\/(?:english|portuguese)(?=\/)/, ''));
   }
   const clarityPath = location.pathname.replace(/\/$/, '') || '/';
-  const clarityExcluded = !isPublic || campus || root.hasAttribute('data-school-admin') ||
-    root.getAttribute('data-page') === 'form' || location.search.length > 0 ||
+  const sensitiveAnalyticsPage = !isPublic || campus || root.hasAttribute('data-school-admin') ||
+    root.getAttribute('data-page') === 'form' ||
     privateAnalyticsRoute(clarityPath) ||
     /noindex/i.test(document.querySelector('meta[name="robots"]')?.content || '') ||
     [...document.forms].some((form) => !form.querySelector('input[type="search"]'));
+  const clarityExcluded = sensitiveAnalyticsPage || location.search.length > 0;
   let clarityReady = false;
   async function loadClarity() {
     if (!clarityEnabled || clarityReady || clarityExcluded || document.getElementById('clarity-script')) return;
@@ -143,13 +145,80 @@
   const googleConsentKey = 'ashtra.ga4.consent';
   const googleToggle = document.querySelector('[data-ga4-consent]');
   const googleStatus = document.querySelector('[data-ga4-status]');
-  const googleExcluded = clarityExcluded || !!location.hash || document.forms.length > 0;
+  const googleExcluded = sensitiveAnalyticsPage || !!location.hash || document.forms.length > 0;
+  const pendingLeadKey = 'ashtra.ga4.accepted-intent';
+  let googlePathSafe = !location.search;
+  const seenGoogleEvents = new Set();
+  // Use only fixed, public campaign values. Never copy arbitrary URL text.
+  function safeCampaign(search) {
+    if (!search) return {};
+    const allowed = {
+      utm_source: ['google','bing','instagram','facebook','linkedin','youtube','tiktok','newsletter','whatsapp','partner','direct'],
+      utm_medium: ['organic','cpc','paid_social','social','email','referral','qr','messaging'],
+      utm_campaign: ['launch','english','portuguese','ielts','celpe-bras','admissions','brand','newsletter','evergreen'],
+      utm_content: ['homepage','course','pricing','teacher','blog','bio','footer','button']
+    };
+    const values = new URLSearchParams(search);
+    const campaign = {};
+    for (const [key, value] of values) {
+      if (!Object.hasOwn(allowed, key) || !allowed[key].includes(value) || values.getAll(key).length !== 1) return null;
+      campaign[key === 'utm_campaign' ? 'campaign_name' : key.replace('utm_', 'campaign_')] = value;
+    }
+    return campaign;
+  }
+  function contentGroup(pathname) {
+    const path = analyticsRoute(pathname);
+    if (path === '/') return 'home';
+    if (path === '/pricing' || path === '/payment-information') return 'pricing';
+    if (/^\/(?:book|availability|enrolment)(?:\/|$)/.test(path)) return 'admissions';
+    if (/^\/(?:english|portuguese|courses)(?:\/|$)/.test(path)) return 'courses';
+    if (/^\/(?:admissions|programmes)(?:\/|$)/.test(path)) return 'admissions';
+    if (/^\/(?:blog|journal)(?:\/|$)/.test(path)) return 'journal';
+    if (/^\/(?:school\/teachers|teachers)(?:\/|$)/.test(path)) return 'teachers';
+    if (/^\/(?:legal|policies)(?:\/|$)/.test(path)) return 'policy';
+    return 'public';
+  }
+  function googleEvent(name, params = {}, once = false) {
+    if (!googleReady || !googleEnabled || googleExcluded || !googlePathSafe) return;
+    if (once && seenGoogleEvents.has(name)) return;
+    if (once) seenGoogleEvents.add(name);
+    window.dataLayer.push((function () { return arguments; })('event', name, {
+      send_to: googleMeasurementId, site_locale: portuguese ? 'pt-BR' : 'en',
+      content_group: contentGroup(location.pathname), school: ['english','portuguese'].includes(root.dataset.school) ? root.dataset.school : 'parent', ...params
+    }));
+  }
+  // Only the confirmed, public enquiry acknowledgement can queue a lead.
+  // It carries no personal information, identifiers or form values and is
+  // emitted once on a subsequent eligible, consenting page.
+  function queueAcceptedLead(intent) {
+    if (!googleEnabled || !isPublic || campus || root.hasAttribute('data-school-admin') ||
+        !['lesson','quote','information','contact'].includes(intent)) return;
+    const path = analyticsRoute(location.pathname);
+    if (!/^\/(?:english\/|portuguese\/)?(?:contact|request-quote|request-information)$/.test(path)) return;
+    try { sessionStorage.setItem(pendingLeadKey, JSON.stringify({at: Date.now()})); } catch { /* optional */ }
+  }
+  function flushAcceptedLead() {
+    try {
+      const pending = JSON.parse(sessionStorage.getItem(pendingLeadKey) || 'null');
+      sessionStorage.removeItem(pendingLeadKey);
+      if (pending && Number.isFinite(pending.at) && Date.now() >= pending.at && Date.now() - pending.at < 1800000)
+        googleEvent('generate_lead', {lead_kind: 'accepted_enquiry'}, true);
+    } catch { /* optional */ }
+  }
   let googleEnabled = false;
   let googleReady = false;
   const googleDenied = {analytics_storage: 'denied', ad_storage: 'denied',
     ad_user_data: 'denied', ad_personalization: 'denied'};
   function loadGoogleAnalytics() {
     if (!googleEnabled || googleReady || googleExcluded || document.getElementById('ashtra-google-tag')) return;
+    const campaign = safeCampaign(location.search);
+    if (campaign === null) return;
+    if (location.search) {
+      // Remove only recognised campaign parameters before any third-party tag
+      // executes. Unknown or mixed queries are never modified or tracked.
+      try { history.replaceState(history.state, '', location.pathname); } catch { return; }
+    }
+    googlePathSafe = true;
     window['ga-disable-' + googleMeasurementId] = false;
     window.dataLayer = window.dataLayer || [];
     function gtag() { window.dataLayer.push(arguments); }
@@ -161,20 +230,41 @@
     gtag('config', googleMeasurementId, {
       send_page_view: false, allow_google_signals: false,
       allow_ad_personalization_signals: false, page_location: pageLocation,
-      page_referrer: '', cookie_flags: 'SameSite=Lax;Secure'
+      page_referrer: '', ignore_referrer: true, cookie_flags: 'SameSite=Lax;Secure',
+      ...campaign
     });
     gtag('event', 'page_view', {send_to: googleMeasurementId,
       page_location: pageLocation, page_referrer: '',
-      site_locale: portuguese ? 'pt-BR' : 'en'});
+      site_locale: portuguese ? 'pt-BR' : 'en', content_group: contentGroup(location.pathname), school: ['english','portuguese'].includes(root.dataset.school) ? root.dataset.school : 'parent', ...campaign});
     const tag = document.createElement('script');
     tag.id = 'ashtra-google-tag';
     tag.async = true;
     tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + googleMeasurementId;
     document.head.append(tag);
     googleReady = true;
+    const group = contentGroup(location.pathname);
+    const view = {courses:'view_course', pricing:'view_pricing', journal:'view_article',
+      teachers:'view_teacher', admissions:'view_admissions'}[group];
+    if (view) googleEvent(view, {}, true);
+    flushAcceptedLead();
+    if (typeof window.addEventListener === 'function') {
+      const milestones = new Set();
+      window.addEventListener('scroll', () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (max <= 0) return;
+        const reach = Math.max(0, Math.min(100, Math.round(window.scrollY / max * 100)));
+        for (const percent of [25,50,75,90]) {
+          if (reach >= percent && !milestones.has(percent)) {
+            milestones.add(percent);
+            googleEvent('scroll_depth', {percent_scrolled:percent});
+          }
+        }
+      }, {passive:true});
+    }
   }
   function withdrawGoogleAnalytics() {
     window['ga-disable-' + googleMeasurementId] = true;
+    try { sessionStorage.removeItem(pendingLeadKey); } catch { /* optional */ }
     if (googleReady) window.dataLayer.push((function () { return arguments; })('consent', 'update', googleDenied));
     for (const name of document.cookie.split(';').map(part => part.trim().split('=')[0])) {
       if (!/^_ga(?:$|_)/.test(name)) continue;
@@ -204,15 +294,22 @@
       else if (wasEnabled) withdrawGoogleAnalytics();
     });
     document.addEventListener('click', event => {
-      if (!googleReady || !googleEnabled || googleExcluded || !(event.target instanceof Element)) return;
+      if (!googleReady || !googleEnabled || googleExcluded || !googlePathSafe || !(event.target instanceof Element)) return;
       const link = event.target.closest('a[href]');
       if (!link) return;
-      const intent = analyticsIntent(new URL(link.href, location.href), location.origin);
-      if (!intent) return;
-      // Intent only: no URL, form values, identity, or simulated conversions.
-      window.dataLayer.push((function () { return arguments; })('event', intent, {
-        send_to: googleMeasurementId, site_locale: portuguese ? 'pt-BR' : 'en'
-      }));
+      const url = new URL(link.href, location.href);
+      const intent = analyticsIntent(url, location.origin);
+      if (intent) googleEvent(intent);
+      // Fixed event names; never transmit URLs, link text, teacher or slot IDs.
+      if (url.origin === location.origin && link.matches?.('.lesson-slot')) googleEvent('select_lesson_time');
+      if (url.origin === location.origin && link.matches?.('[data-reading-switch]') &&
+          /^\/(?:pt-br(?:\/|$))?/.test(url.pathname) && !url.search && !url.hash) googleEvent('switch_language');
+      if (['wa.me','api.whatsapp.com'].includes(url.hostname) && url.protocol === 'https:') googleEvent('contact_whatsapp');
+      if (url.protocol === 'mailto:') googleEvent('contact_email');
+      if (url.origin === location.origin && !url.search && !url.hash && !privateAnalyticsRoute(url.pathname) &&
+          /\.(?:pdf|zip|vcf)$/i.test(url.pathname)) googleEvent('resource_download');
+      if (url.origin === location.origin && !url.search && !url.hash && !privateAnalyticsRoute(url.pathname) &&
+          !intent && contentGroup(url.pathname) !== 'public') googleEvent('select_content', {destination_group:contentGroup(url.pathname)});
     }, {capture: true});
   }
   // Shared, progressive validation for standalone and dynamically rendered forms.
@@ -2305,6 +2402,7 @@
         const code = await submitToSchool(request.school, request, proof);
         if (code === 'checkout') return;
         if (code !== 202) throw Error();
+        queueAcceptedLead(request.intent);
         review.hidden = true;
         result.dataset.status = 'success';
         result.tabIndex = -1;
