@@ -1,5 +1,11 @@
 # ASH-TRA commercial execution missions
 
+## Release 91 follow-up · Cross-border processing disclosure · 30 December 2026
+
+Rechecked current provider state: the Supabase production project is in `us-east-1`; Resend reports `ash-tra.com` sends from `sa-east-1`. Resend's current [GDPR and data-location statement](https://resend.com/security/gdpr) says its customer data, including message content and delivery logs, is stored in the United States regardless of sending region. It says its standard DPA includes EU Standard Contractual Clauses but it does not sign Brazil-specific LGPD/ANPD standard clauses. The [ANPD's current international-transfer page](https://www.gov.br/anpd/pt-br/assuntos/assuntos-internacionais/transferencia-internacional-de-dados) describes the available LGPD mechanisms and identifies the EU as adequate under Resolution 32/2026; this does not itself resolve which mechanism is valid for ASH-TRA's provider contracts and flows.
+
+Updated the English and Brazilian Portuguese privacy pages to name the verified Supabase and Resend locations, explain that Resend's São Paulo sending region does not change US data storage, and say that provider roles and transfer safeguards are under review. Updated the notice date to 30 December 2026. A pinned Playwright 1.66.1/Chrome run checked all 560 public layouts at the required responsive widths with no overflow or other layout failure. `npm run test:all` passed on the updated pages: 189 school tests, 539 pages, 448 sitemap entries and Pages output policy. No provider configuration, account, or private address changed. A qualified reviewer must determine and document the applicable LGPD mechanism for each transfer before public sales open.
+
 ## Release 91 follow-up · Controlled inbox evidence check · 30 December 2026
 
 A read-only Gmail search for messages addressed to `ashtra.hq@gmail.com` from the `ash-tra.com` domain during the preceding 24 hours returned zero results. This is a narrow inbox observation only; it does not establish whether a message was sent, delivered to another recipient, suppressed or rejected. No email was sent and no mail configuration was changed. Actual controlled delivery to intended recipients for lesson and booking communications remains outstanding.
