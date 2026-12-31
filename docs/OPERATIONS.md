@@ -11,15 +11,24 @@ Run commands from the Git root with Node 24. Use `npm ci` to install the locked 
 | Discovery | `npm run seo:build` uses Python 3 and local HTML, excludes exact redirects and writes sitemap, robots and llms files. Check the diff, update the sitemap count in `release.json` and keep both language destinations. The separate live sync can submit URLs. |
 | School | `npm run test:school` runs Node tests with fixtures. `npm run school:pilot` starts a synthetic school on loopback port 8391. `npm run school:email-preview` serves synthetic drafts on 8401. |
 | PostgreSQL | `npm run test:school:postgres` uses a disposable Docker database. For native PostgreSQL 17 tools use `npm run test:school:postgres -- --native`. The recovery exercise also needs GnuPG, an agent socket and backup utilities. Never supply a hosted connection to this harness. |
-| Browser | Install [the test dependencies](../requirements-test.txt) in a Python virtual environment. Set `CHROMIUM_BIN` to a Chromium executable. Run the relevant `python3 scripts/test_*.py` files individually. Start the pilot before `test_school_pilot.py`. |
+| Browser | Install [the test dependencies](../requirements-test.txt) in a Python virtual environment. Set `CHROMIUM_BIN` to a Chromium executable. Run each relevant `scripts/test_*.py` file individually with `python3`. Start the pilot before `test_school_pilot.py`. |
 | Full Pages build | `npm run build:pages` includes `npm run test:all`, the SDK build and validation of the isolated export. `npm run build` alone does not stage the Pages deployment. |
 | Production | `npm run school:production` checks published assets, access denials, provider readiness and expected closed sales. It makes no purchase, booking, signup or email delivery. |
 
 For classroom coverage run `python3 scripts/test_school_room.py` and repeat with `ASHTRA_ROOM_LEARNER=1`. Keep the devices synthetic. For accessibility set `AXE_JS` to a local copy of axe-core's `axe.min.js` before `python3 scripts/test_public_accessibility.py`. Without it the script checks layout and selected styles only. Review incomplete findings manually. Optional `AXE_DETAILS_OUT` and `PRIVATE_QA_DIR` must point outside the checkout.
 
+The optional [Stripe SDK test](../scripts/backend/stripe-test/test_stripe.mjs) intercepts all provider requests. Use a temporary directory for its pinned SDK so the exercise leaves the website dependencies unchanged.
+
+```sh
+fixture="$(mktemp -d)"
+cp scripts/backend/stripe-test/index.ts scripts/backend/stripe-test/test_stripe.mjs "$fixture/"
+npm install --prefix "$fixture" --no-save --no-package-lock --ignore-scripts --no-fund --no-audit stripe@23.4.0
+node "$fixture/test_stripe.mjs"
+```
+
 ## Maintain the two inventories
 
-- [ROUTES.csv](ROUTES.csv) has one row per HTML route, compatibility rule, clean HTML address, API handler and discovery file. A redirect may mask an existing HTML file. A 200 rewrite serves a shared role shell. Wildcards and named parameters record rules, with one sample tested per rule. Historical columns retain selected earlier layout observations. The `r91` columns describe the signed-out baseline. Add new evidence with its scope and date. Do not infer usability from an HTTP status.
+- [ROUTES.csv](ROUTES.csv) has one row per HTML route, compatibility rule, clean HTML address, API handler and discovery file. A redirect may mask an existing HTML file. A 200 rewrite serves a shared role shell. Wildcards and named parameters record rules, with one sample tested per rule. Historical columns retain selected earlier layout observations. The `r91_r92` columns record matching results for releases 91 and 92. The browser and HTTP checks used signed-out sessions. Add new evidence with its scope and date. Do not infer usability from an HTTP status.
 - [ASSETS.csv](ASSETS.csv) covers media, fonts, downloads, programme sources and related brand files. Paths are relative to the Git root, except generated aliases which name exported files. The build excludes `docs/`. Size is in bytes. Dimensions are pixel or SVG viewBox dimensions where applicable. The SHA-256 column identifies identical content. The page count records direct HTML references, including metadata. For heavily shared files search the exact path. Component references include generated exports and browser-rendered Brand Studio links.
 - `review` means use is uncertain. Check public request history, external links, private data references, email, rights, downloads and offline generators before retiring a URL. Keep responsive variants and credits. `similar` records visual candidates from a 63-bit greyscale DCT comparison with at most four differing bits. Review the crops yourself. A 1 MiB size flag warrants inspection, particularly for page images. Downloads and film have different budgets.
 - For a route or media change, stage the relevant paths and edit the corresponding rows. Keep the leading key fields unquoted and one record per line. Check purpose, dimensions, references, licences and aliases. `node scripts/check-inventories.mjs --refresh` refreshes bytes and digests after review. Review the diff. `npm run test:pages` verifies paths, rules, indexing, asset hashes and export exclusions.

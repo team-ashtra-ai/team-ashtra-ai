@@ -1,4 +1,4 @@
-route,kind,language,file,rule,destination,sitemap,purpose,r91_http,r91_evidence,prior_layout,prior_review
+route,kind,language,file,rule,destination,sitemap,purpose,r91_r92_http,r91_r92_evidence,prior_layout,prior_review
 /,page,en,index.html,,,yes,Private English and Brazilian Portuguese lessons,200,browser,editorial-home,"WebKit at 320, 360, 390, 430, 720, 768, 1024, 1280, 1440, 1920, 2560 and 3440px. No horizontal overflow. Verified 211 links in order, six goals, three reviews, seven disclosures and eight chapter targets."
 /.env.example,redirect,shared,,302,/,,Compatibility → /,302,rule checked,,
 /.github/*,redirect,shared,,302,/,,Compatibility → /,302,sample rule,,
