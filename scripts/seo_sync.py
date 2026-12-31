@@ -180,6 +180,15 @@ def _last_modified(headers: dict[str, str]) -> str:
 def local_pages(source: Path, base_url: str) -> dict[str, dict[str, str]]:
     pages: dict[str, dict[str, str]] = {}
     ignored = {".git", "node_modules", "docs", "scripts", "screenshots", ".tmp", "partials", "assets"}
+    # Pages redirects win over same-path HTML. Keep the compatibility files
+    # available for local preview without advertising them as canonical pages.
+    rules = source / "_redirects"
+    redirected = set()
+    if rules.exists():
+        for line in rules.read_text(encoding="utf-8").splitlines():
+            fields = line.split()
+            if len(fields) >= 3 and fields[0].startswith("/") and fields[2].startswith("3"):
+                redirected.add(fields[0])
     for path in sorted(source.rglob("*.html")):
         # Hidden directories can hold archived deploy previews such as .pages-dist.
         # They are not public routes and must not leak into the generated sitemap.
@@ -191,6 +200,7 @@ def local_pages(source: Path, base_url: str) -> dict[str, dict[str, str]]:
         local_path = "" if local_path == "index.html" else local_path.removesuffix("index.html")
         fallback = urljoin(base_url.rstrip("/") + "/", local_path)
         canonical = normalized_url(parser.canonical, fallback) if parser.canonical else normalized_url(fallback, base_url)
+        if canonical and urlsplit(canonical).path in redirected: continue
         if not parser.noindex and canonical and urlsplit(canonical).netloc.lower() == urlsplit(base_url).netloc.lower():
             pages[canonical] = {"hash": sha256(content).hexdigest(), "title": " ".join(parser.title.split()),
                                 "description": " ".join(parser.description.split()), "lastmod": ""}

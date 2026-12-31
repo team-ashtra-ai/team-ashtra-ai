@@ -53,6 +53,8 @@ assert.ok(
 );
 for (const route of indexed) {
   assert.ok(pages.has(route), route);
+  assert.ok(!redirects.has(route), 'Sitemap entry must serve its own page: ' + route);
+  assert.ok(pages.get(route).includes(`rel="canonical" href="${origin}${route}"`), 'Canonical mismatch: ' + route);
   assert.ok(indexed.has(route.startsWith('/pt-br/') ? route.slice(6) : '/pt-br' + route), route);
 }
 for (const [path, markup] of pages) {

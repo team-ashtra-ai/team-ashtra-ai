@@ -25,7 +25,7 @@
 - [Apply for lessons · ASH-TRA](https://ash-tra.com/apply/): For English, follow the link to Ashlyn’s application form. For Brazilian Portuguese, use the form below. The school will reply about the proposed course, times and fees.
 - [Journal archive · ASH-TRA](https://ash-tra.com/articles/): Search the essays by title or subject. Use the language switch on any essay to read the other edition.
 - [Choosing an assessment · ASH-TRA](https://ash-tra.com/assessment/): Tell us what you need to decide after the appointment. Finding a starting level and judging readiness for an exam call for different kinds of evidence.
-- [Live lesson availability · ASH-TRA](https://ash-tra.com/availability/): See live English lesson times with Ashlyn. Choose a programme and display the schedule in your time zone.
+- [Lesson times · ASH-TRA](https://ash-tra.com/availability/): See live English lesson times with Ashlyn. Choose a programme and display the schedule in your time zone.
 - [Letters from Brazil · ASH-TRA](https://ash-tra.com/blog/): Articles about learning Portuguese, life in Brazil and the questions that come up when you study or move abroad.
 - [What a 15-hour week of Portuguese study involves · ASH-TRA](https://ash-tra.com/blog/15-hour-language-study-week-brazil/): Fifteen class hours a week can be demanding. Travel, meals, homework and sleep all need room in the timetable.
 - [How to ask for help when something goes wrong · ASH-TRA](https://ash-tra.com/blog/ask-for-help-solve-problems-portuguese/): A clear request in Portuguese can help when an order, booking or delivery is not what you expected.
@@ -93,7 +93,6 @@
 - [Two sample study plans · ASH-TRA](https://ash-tra.com/case-studies/): These fictional examples show how a teacher might plan for a short deadline and a longer period of study. Neither describes an actual student.
 - [Certificates of study · ASH-TRA](https://ash-tra.com/certificates/): Check whether the recipient needs attendance, course completion or an official proficiency result. The school can certify only what its records establish.
 - [Make a complaint · ASH-TRA](https://ash-tra.com/complaints/): If something has gone wrong, you can ask the school for a private review. You may request that the school leadership handle the matter if you’d prefer not to discuss it with the person involved.
-- [Contact the school · ASH-TRA](https://ash-tra.com/consultation/): Tell us what you’re deciding and when you can meet. We’ll confirm the duration and any fee in advance. If you want a teacher to assess your work, request that separately.
 - [Contact ASH-TRA · ASH-TRA](https://ash-tra.com/contact/): Choose the school you want to study with. You can write in English or Portuguese. For a general enquiry, email the school directly.
 - [English and Portuguese courses · ASH-TRA](https://ash-tra.com/courses/): Search by subject or choose a language and format. If you’re unsure of your level, describe what you’d like to do in a lesson and ask us for a recommendation.
 - [Language for academic work · ASH-TRA](https://ash-tra.com/courses/academic/): Choose the language of your course or research placement. We can work with a public reading or help you practise discussing your own ideas.
@@ -156,7 +155,7 @@
 - [Scope of our services · ASH-TRA](https://ash-tra.com/legal/disclaimer/): ASH-TRA provides language tuition and feedback. Some decisions connected with your study belong to other organisations.
 - [ASH-TRA business information · ASH-TRA](https://ash-tra.com/legal/notice/): Use our CNPJ to identify the school when requesting a quotation, checking a billing record or arranging payment through a sponsor.
 - [Privacy at ASH-TRA · ASH-TRA](https://ash-tra.com/legal/privacy/): ASH-TRA is an independent language education organisation based in Brazil, offering English and Brazilian Portuguese instruction online to adults internationally. This notice explains the personal information used for enquiries, course administration, payments and website functions.
-- [Terms and conditions · ASH-TRA](https://ash-tra.com/legal/terms/): These website terms explain how ASH-TRA information and enquiry tools may be used. A course, assessment or other paid service is governed by the written offer and terms supplied for that particular arrangement.
+- [Terms and conditions · ASH-TRA](https://ash-tra.com/legal/terms/): Terms for both schools · 29 December 2026 · school-20261229. Please read these terms before registering, buying credits or booking a lesson.
 - [Request a letter of admission · ASH-TRA](https://ash-tra.com/letters-of-admission/): A letter of admission describes an offer the school has approved. If you’ve already started and need proof of your current status, ask for proof of enrolment.
 - [Press enquiries · ASH-TRA](https://ash-tra.com/media/): ASH-TRA is based in Brazil and offers private online English and Brazilian Portuguese lessons for adults. For interviews and publication enquiries, email ashtra.hq@gmail.com.
 - [Mock exams · ASH-TRA](https://ash-tra.com/mock-exams/): Ask about an IELTS speaking interview or the assessment of a timed writing task. For other exams, share the provider’s public format so we can check what we can offer.
@@ -277,7 +276,6 @@
 - [Como se organiza um plano de estudos · ASH-TRA](https://ash-tra.com/pt-br/case-studies/): As duas situações a seguir são ilustrativas, não histórias de clientes. Elas mostram por que um plano útil começa pela tarefa e pelo tempo disponível, e não por um cronograma padrão.
 - [Certificado de estudos · ASH-TRA](https://ash-tra.com/pt-br/certificates/): A escola pode verificar quais informações do seu curso constam nos registros acadêmicos.
 - [Registre uma reclamação · ASH-TRA](https://ash-tra.com/pt-br/complaints/): Descreva o ocorrido, a data e a solução que gostaria de discutir.
-- [Fale com a escola · ASH-TRA](https://ash-tra.com/pt-br/consultation/): Escreva para a escola com suas dúvidas sobre aulas, professores ou valores. Vamos responder por e-mail.
 - [Fale com a gente · ASH-TRA](https://ash-tra.com/pt-br/contact/): Pode escrever em português ou inglês. Qual idioma quer estudar e em que situação pretende usá-lo?
 - [Cursos de inglês e português · ASH-TRA](https://ash-tra.com/pt-br/courses/): Escolha entre conversação, preparação acadêmica, comunicação profissional e acompanhamento para IELTS ou CELPE-Bras.
 - [Comunicação acadêmica · ASH-TRA](https://ash-tra.com/pt-br/courses/academic/): Na universidade, explicar uma ideia em um seminário é bem diferente de defendê-la por escrito.
@@ -319,7 +317,7 @@
 - [Candidatura a universidades · ASH-TRA](https://ash-tra.com/pt-br/english/university-applications/): Uma mesma trajetória precisa caber em formulários, cartas e entrevistas com exigências diferentes.
 - [Entrevista universitária em inglês · ASH-TRA](https://ash-tra.com/pt-br/english/university-interviews/): Falar do projeto diante de uma banca pode exigir mais concisão do que escrevê-lo.
 - [Confirmação da matrícula · ASH-TRA](https://ash-tra.com/pt-br/enrolment/): Confira o idioma, o professor, o total de horas e a data de início na proposta da escola.
-- [Antes de confirmar o curso · ASH-TRA](https://ash-tra.com/pt-br/enrolment/requirements/): Confira as datas, os fusos, o valor total e as condições para alterar uma aula.
+- [Antes de confirmar o curso · ASH-TRA](https://ash-tra.com/pt-br/enrolment/requirements/): A ASH-TRA, inscrita no CNPJ 46.304.161/0001-70 no Brasil, oferece aulas individuais on-line de inglês e português brasileiro a partir dos 18 anos. A autorização dos responsáveis não substitui esse requisito. Escreva para ashtra.hq@gmail.com para solicitar suporte, recursos de acessibilidade ou uma cópia do contrato.
 - [Eventos da escola · ASH-TRA](https://ash-tra.com/pt-br/events/): Ainda não há datas públicas confirmadas para os próximos eventos.
 - [Inscrição no exame · ASH-TRA](https://ash-tra.com/pt-br/exam-registration/): Faça a inscrição diretamente pelos canais oficiais do IELTS ou do CELPE-Bras.
 - [Preparação por habilidade · ASH-TRA](https://ash-tra.com/pt-br/exam-resources/): Você pode precisar de apoio para escrever no IELTS ou para interagir oralmente no CELPE-Bras.
@@ -340,19 +338,19 @@
 - [Limites dos serviços · ASH-TRA](https://ash-tra.com/pt-br/legal/disclaimer/): A ASH-TRA ensina idiomas e oferece preparação para o IELTS e o CELPE-Bras.
 - [Informações da empresa · ASH-TRA](https://ash-tra.com/pt-br/legal/notice/): A ASH-TRA é uma empresa educacional independente no Brasil.
 - [Privacidade na ASH-TRA · ASH-TRA](https://ash-tra.com/pt-br/legal/privacy/): A ASH-TRA é uma organização independente de ensino de idiomas sediada no Brasil, com aulas on-line de inglês e português brasileiro para adultos em vários países. Este aviso explica como usamos dados pessoais em consultas, cursos, pagamentos e funções do site.
-- [Termos e condições · ASH-TRA](https://ash-tra.com/pt-br/legal/terms/): Estas condições explicam como usar as informações e ferramentas de consulta da ASH-TRA. Um curso, avaliação ou serviço pago segue a proposta por escrito e as condições fornecidas para aquele acordo.
+- [Termos e condições · ASH-TRA](https://ash-tra.com/pt-br/legal/terms/): Termos das duas escolas · 29 de dezembro de 2026 · school-20261229. Leia antes de se cadastrar, comprar créditos ou agendar uma aula.
 - [Carta de admissão · ASH-TRA](https://ash-tra.com/pt-br/letters-of-admission/): Uma consulta inicial e uma admissão confirmada são etapas diferentes.
 - [Contato para imprensa · ASH-TRA](https://ash-tra.com/pt-br/media/): Para entrevistas e pedidos de informação, indique o veículo, a pauta e a data de publicação prevista.
 - [Simulados de prova · ASH-TRA](https://ash-tra.com/pt-br/mock-exams/): Um simulado ajuda a perceber o efeito do tempo e do formato da prova no seu desempenho.
 - [Notícias da escola · ASH-TRA](https://ash-tra.com/pt-br/news/): Quer acompanhar a abertura de horários ou saber de um próximo encontro?
 - [Leia as Cartas do Brasil · ASH-TRA](https://ash-tra.com/pt-br/newsletter/): No momento, não há inscrições para receber novidades por e-mail. Você pode ler todas as histórias no blog ou acompanhar o feed por RSS.
 - [Antes da primeira aula · ASH-TRA](https://ash-tra.com/pt-br/orientation/): Confira o horário na sua cidade e o link de acesso enviado pela escola.
-- [Planeje uma sequência de aulas · ASH-TRA](https://ash-tra.com/pt-br/packages/): Quantas vezes por semana você consegue participar de uma aula inteira?
+- [Planeje uma sequência de aulas · ASH-TRA](https://ash-tra.com/pt-br/packages/): Cada aula dura 60 minutos. Os pacotes incluem 1, 5, 10, 15 ou 20 aulas. Confira o docente, a moeda, o desconto, os tributos ou encargos aplicáveis e o total antes de aceitar os termos e pagar. Consulte a página de preços. O pagamento é único, sem renovação automática. Seu banco pode cobrar pela conversão de moeda. Comprovante de pagamento e nota fiscal são documentos distintos.
 - [Orientações de pagamento · ASH-TRA](https://ash-tra.com/pt-br/payment-information/): Confira a proposta escrita e use somente as instruções confirmadas pela escola.
 - [Condições de pagamento · ASH-TRA](https://ash-tra.com/pt-br/payment-plans/): Se você precisa dividir o pagamento, consulte a escola antes de assumir o compromisso.
 - [Por onde começar? · ASH-TRA](https://ash-tra.com/pt-br/placement/): Se não sabe seu nível, conte quando usou o idioma pela última vez e como foi a experiência.
-- [Condições de cancelamento · ASH-TRA](https://ash-tra.com/pt-br/policies/cancellation/): Consulte os prazos e condições da sua reserva antes de solicitar uma alteração.
-- [Pedido de reembolso · ASH-TRA](https://ash-tra.com/pt-br/policies/refunds/): Identifique a reserva, a data do pagamento e o motivo do pedido.
+- [Condições de cancelamento · ASH-TRA](https://ash-tra.com/pt-br/policies/cancellation/): Cancele no Campus com pelo menos 24 horas de antecedência do início para recuperar um crédito. Nesse mesmo prazo, você pode remarcar conforme a disponibilidade. Com menos antecedência, fale conosco. Cancelamentos tardios e faltas do aluno normalmente consomem a hora reservada. Atrasos não alteram o horário de término. O docente permanece disponível durante a aula, salvo se você confirmar que não comparecerá.
+- [Pedido de reembolso · ASH-TRA](https://ash-tra.com/pt-br/policies/refunds/): Para exercer o direito de arrependimento, envie uma declaração clara para ashtra.hq@gmail.com com nome, data da compra e referência do pedido. Quando aplicável, o prazo geral no Brasil para contratações a distância é de sete dias da assinatura ou do recebimento do serviço. Na Irlanda e na União Europeia, contratos de serviços on-line abrangidos pela legislação geralmente admitem 14 dias da contratação. Prevalecem as regras locais, exceções e prazos legais maiores. A aceitação destes termos, por si só, não implica renúncia ao direito nem solicitação de início antecipado.
 - [Exemplos de acompanhamento · ASH-TRA](https://ash-tra.com/pt-br/portfolio/): Uma apresentação pode exigir atenção ao texto, à fala ou às perguntas que vêm depois.
 - [Português para viver no Brasil · ASH-TRA](https://ash-tra.com/pt-br/portuguese/): Telefonar sem passar o celular para um amigo. Acompanhar uma reunião até o fim. O que você gostaria de fazer por conta própria em português?
 - [A escola de português · ASH-TRA](https://ash-tra.com/pt-br/portuguese/about/): Você pode falar com a gente em inglês enquanto ainda está aprendendo português.
@@ -402,7 +400,7 @@
 - [Comprovante de pagamento · ASH-TRA](https://ash-tra.com/pt-br/students/proof-of-payment/): Para localizar um pagamento, indique o curso e a data aproximada da operação.
 - [Solicite seu certificado · ASH-TRA](https://ash-tra.com/pt-br/students/request-certificate/): Informe o curso e o período em que estudou na ASH-TRA.
 - [Solicitação de documentos · ASH-TRA](https://ash-tra.com/pt-br/students/request-documents/): Diga qual comprovante precisa apresentar, a quem e até quando.
-- [Remarque uma aula · ASH-TRA](https://ash-tra.com/pt-br/students/reschedule/): Indique a data original, o horário e duas alternativas com seu fuso.
+- [Remarque uma aula · ASH-TRA](https://ash-tra.com/pt-br/students/reschedule/): Abra Aulas no Campus e escolha Remarcar com pelo menos 24 horas de antecedência.
 - [Atendimento ao aluno · ASH-TRA](https://ash-tra.com/pt-br/students/support/): Já estuda com a gente? Informe o curso e o tipo de ajuda de que precisa.
 - [Suporte técnico · ASH-TRA](https://ash-tra.com/pt-br/students/technical-support/): Está com dificuldade para entrar na aula ou acessar algum material?
 - [Quando estudar fica difícil · ASH-TRA](https://ash-tra.com/pt-br/students/wellbeing/): Uma mudança de rotina pode tornar inviável o horário que funcionava no início do curso.
