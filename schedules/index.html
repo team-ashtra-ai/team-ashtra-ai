@@ -6,13 +6,13 @@
     <title>Planning weekly lessons · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
     <script defer src="/assets/js/site.js"></script>
-    <meta name="description" content="Try a start date and time below. In your message, tell us how often you’d like to meet and list any weeks you’ll be away. We’ll confirm which dates are available.">
+    <meta name="description" content="Compare the same weekday across the next four weeks. Each time is booked separately.">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://ash-tra.com/schedules/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ASH-TRA">
     <meta property="og:title" content="Planning a timetable · ASH-TRA">
-    <meta property="og:description" content="Try a start date and time below. In your message, tell us how often you’d like to meet and list any weeks you’ll be away. We’ll confirm which dates are available.">
+    <meta property="og:description" content="Compare the same weekday across the next four weeks. Each time is booked separately.">
     <meta property="og:url" content="https://ash-tra.com/schedules/">
     <meta property="og:image" content="https://ash-tra.com/media/features/parent-en.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/media/edition/bodoni-moda-latin-400-normal.woff2">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://ash-tra.com/schedules/#page","@type":"WebPage","url":"https://ash-tra.com/schedules/","name":"Planning a timetable","description":"A workable timetable leaves room to prepare for the following appointment. Decide how much time you have between meetings as well as during them.","inLanguage":"en","isPartOf":{"@id":"https://ash-tra.com/#website"},"publisher":{"@id":"https://ash-tra.com/#school"},"image":"https://ash-tra.com/media/features/parent-en.jpg","breadcrumb":{"@id":"https://ash-tra.com/schedules/#breadcrumb"}},{"@type":"EducationalOrganization","@id":"https://ash-tra.com/#school","name":"ASH-TRA","url":"https://ash-tra.com/","email":"ashtra.hq@gmail.com","address":{"@type":"PostalAddress","addressCountry":"BR"}},{"@type":"WebSite","@id":"https://ash-tra.com/#website","name":"ASH-TRA","url":"https://ash-tra.com/","publisher":{"@id":"https://ash-tra.com/#school"},"inLanguage":"en"},{"@type":"BreadcrumbList","@id":"https://ash-tra.com/schedules/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ash-tra.com/"},{"@type":"ListItem","position":2,"name":"Admissions","item":"https://ash-tra.com/admissions/"},{"@type":"ListItem","position":3,"name":"Planning a timetable","item":"https://ash-tra.com/schedules/"}]}]}</script>
     <meta name="twitter:title" content="Planning a timetable · ASH-TRA">
-    <meta name="twitter:description" content="Try a start date and time below. In your message, tell us how often you’d like to meet and list any weeks you’ll be away. We’ll confirm which dates are available.">
+    <meta name="twitter:description" content="Compare the same weekday across the next four weeks. Each time is booked separately.">
     <meta name="twitter:image" content="https://ash-tra.com/media/features/parent-en.jpg">
     <meta property="og:locale" content="en_GB">
     <link rel="alternate" hreflang="en" href="https://ash-tra.com/schedules/">
@@ -37,6 +37,7 @@
     <meta property="og:image:alt" content="ASH-TRA · Private online English and Brazilian Portuguese lessons for adults.">
     <meta name="twitter:image:alt" content="ASH-TRA · Private online English and Brazilian Portuguese lessons for adults.">
     <meta property="og:locale:alternate" content="pt_BR">
+    <script type="module" src="/assets/js/lesson-availability.mjs"></script>
   </head>
   <body id="top"><a class="skip" href="#main">Skip to content</a>
     <!-- Basic links stay available if the shared navigation cannot load. -->
@@ -206,37 +207,20 @@
     <main class="wrap prospect appointment" id="main" tabindex="-1" data-layout="desk">
       <nav class="trail" aria-label="Breadcrumb"><a href="/">Home</a><a href="/admissions/">Admissions</a><span aria-current="page">Planning a timetable</span>
       </nav>
-      <div class="study-head"><h1>Planning weekly lessons</h1><p>A workable timetable leaves room to prepare for the following appointment. Decide how much time you have between meetings as well as during them.</p></div>
+      <div class="study-head"><h1>Planning weekly lessons</h1><p>Compare the same weekday across the next four weeks. Each time is booked separately.</p></div>
+      <div class="reader"><section class="lab lesson-availability" data-lesson-availability data-purpose="schedules">
 
-      <div class="reader" id="options">
-        <section class="lab" data-task="date">
-          <h2>Propose a date<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/calendar.svg">
-          </h2>
-          <label>Weekday in Brasília<input type="date"></label><label>Start time<select><option>07:00</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option></select></label><label class="lesson-zone" hidden>Time zone<select id="lesson-zone"></select></label><p class="lesson-hours">Lessons last 60 minutes. We teach weekdays from 07:00 to 18:00 and finish at 13:00 on Wednesdays. Dates follow São Paulo time. Sending a request doesn’t reserve a lesson.</p><output role="status"></output>
-        </section>
-        <div class="tool-links"><a href="/english/contact/?intent=lesson" class="planner">English enquiry</a><a href="/portuguese/contact/?intent=lesson" class="planner">Portuguese enquiry</a>
+        <div class="lesson-picker-controls">
+          <label><span>Language</span><select data-lesson-school aria-label="Language"><option value="english">English</option><option value="portuguese">Brazilian Portuguese</option></select></label>
+          <label><span>Programme</span><select data-lesson-programme disabled><option value="">Programme</option></select></label>
+          <label><span>Your time zone</span><select data-lesson-zone aria-label="Your time zone"></select></label>
         </div>
-      </div>
-      <div class="chapters">
-        <section class="chapter" id="chapter-1" data-content-id="page.129.section.1"><span class="folio" aria-hidden="true">01<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/users.svg"></span>
-          <h2>Time between lessons</h2>
-          <div class="prose">
-            <p>For a writing course, leave time to revise a draft. If your clocks change during the course, check the local start time again for the affected weeks.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-2" data-content-id="page.129.section.2"><span class="folio" aria-hidden="true">02<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/clock.svg"></span>
-          <h2>A single hour or a regular place</h2>
-          <div class="prose">
-            <p>Ask for each date to be checked if you need a series. A free hour one week may already be spoken for the following week.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-3" data-content-id="page.129.section.3"><span class="folio" aria-hidden="true">03<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/calendar.svg"></span>
-          <h2>After agreement</h2>
-          <div class="prose">
-            <p>Use your confirmed timetable for attendance. If a date becomes difficult, request a change before the notice period in your agreement expires.</p>
-          </div>
-        </section>
-      </div>
+        <div class="lesson-availability-meta"><p data-lesson-teacher-meta hidden></p><p>Length · 60 minutes</p><p data-lesson-price-meta hidden></p></div>
+
+        <button class="button" type="button" data-lesson-refresh>Refresh times</button>
+        <output role="status" aria-live="polite" data-lesson-status>Checking available times…</output>
+        <div data-lesson-selected></div><div class="lesson-slot-results" data-lesson-results aria-live="polite"></div>
+      </section></div>
       <div class="finish" data-content-id="page.129.action"><a class="destination" href="/book/">Request a time</a>
         <nav class="connections" aria-label="Related information"><a class="" href="/calendar/">Academic calendar</a><a class="" href="/students/reschedule/">Reschedule a lesson</a><a class="" href="/courses/intensive/">Intensive language study</a>
         </nav>

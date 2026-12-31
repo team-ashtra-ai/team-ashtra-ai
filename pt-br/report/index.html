@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-public lang="pt-BR" data-school="parent" data-page="edition" data-brief="228">
+<html data-public lang="pt-BR" data-school="parent" data-page="form" data-brief="228">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -200,54 +200,51 @@
     <main class="wrap prospect recovery" id="main" tabindex="-1" data-layout="desk">
       <nav class="trail" aria-label="Navegação"><a href="/pt-br/">Início</a><a href="/pt-br/help/">Central de ajuda</a><span aria-current="page">Reportar um problema no site</span>
       </nav>
-      <div class="study-head"><h1>Reportar um problema no site</h1><p>Conte à ASH-TRA sobre um problema técnico, link quebrado, barreira de acessibilidade, informação incorreta, questão de privacidade ou outro problema no site público.</p><div class="actions"><a class="invitation" href="/pt-br/students/technical-support/">Suporte técnico</a>
-          </div></div>
-
-<div class="chapters">
-        <section class="chapter" id="chapter-1" data-content-id="page.228.section.1"><span class="folio" aria-hidden="true">01<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/cookie.svg"></span>
-          <h2>O que incluir</h2>
-          <div class="prose">
-            <p>Informe o endereço da página, o que aconteceu, o aparelho e o navegador ou tecnologia assistiva usados e o horário aproximado. Não envie senhas, dados de cartão nem registros privados de alunos por uma solicitação geral.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-2" data-content-id="page.228.section.2"><span class="folio" aria-hidden="true">02<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/message-square.svg"></span>
-          <h2>Use o formulário de contato da escola</h2>
-          <div class="prose">
-            <p>Comece sua mensagem com “Relato sobre o site” e escolha o assunto disponível mais próximo. O relato será analisado como solicitação; não confirma uma reserva nem garante prazo de resposta.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-3" data-content-id="page.228.section.3"><span class="folio" aria-hidden="true">03<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/life-buoy.svg"></span>
-          <h2>Atendimento urgente a alunos</h2>
-          <div class="prose">
-            <p>Se o problema afetar uma aula em andamento, fale com a escola pelo canal de atendimento habitual. Não use o relato geral do site para emergências de proteção nem avisos jurídicos urgentes.</p>
-          </div>
-        </section>
-      </div>
-      <div class="finish" data-content-id="page.228.action"><a class="destination" href="/pt-br/students/technical-support/">Suporte técnico</a>
-        <nav class="connections" aria-label="Veja também"><a class="" href="/pt-br/support/">Fale com o suporte</a><a class="" href="/pt-br/maintenance/">Serviço em manutenção</a><a class="" href="/pt-br/contact/">Contato</a>
-        </nav>
-      </div>
-      <section id="options" class="reader">
-        <article class="copy" id="report-details">
-          <section>
-            <h2>O que você pode relatar</h2>
-            <p>Use esta página para informar que uma página não abre, um link ou controle não funciona, existe uma barreira de acessibilidade, uma informação do site está incorreta ou desatualizada, há uma possível questão de privacidade ou ocorreu outro problema no site público.</p>
+      <div class="study-head"><h1>Reportar um problema no site</h1><p>Informe o problema sem enviar senhas, documentos pessoais ou dados de pagamento.</p></div>
+      <div class="study-links"><a href="/portal/messages/?lang=pt">Suporte privado no Campus</a><a href="mailto:ashtra.hq@gmail.com">ashtra.hq@gmail.com</a></div>
+      <div class="copy" id="details"><section id="request-desk" data-intent="support" data-support="report" hidden>
+            <p id="test-checkout-note" role="note" hidden></p>
+            <form id="study-request" method="post" autocomplete="on">
+              <fieldset>
+                <legend>Problema no site</legend>
+                <label>Escola<select name="school" required><option value="">Escolha a escola</option><option value="general">Assunto geral</option><option value="english">Inglês</option><option value="portuguese">Português brasileiro</option></select></label>
+                <select hidden name="intent" aria-label="Problema no site"><option value="support">Problema no site</option></select>
+                <label>Assunto<select name="service" required><option value="">Escolha um assunto</option><option value="report-accessibility">Barreira de acessibilidade</option><option value="report-link">Link quebrado</option><option value="report-inaccuracy">Informação incorreta</option><option value="report-privacy">Privacidade</option><option value="report-technical">Falha técnica</option><option value="report-other">Outro</option></select></label>
+                <label hidden>Horas de aula<input name="units" type="number" min="1" max="100" step="1"></label>
+                <output id="estimate" aria-live="polite"></output>
+                <label>O que tentou fazer? Informe o endereço da página e o que ocorreu.<textarea rows="4" name="goal" required minlength="3" maxlength="460" aria-describedby="request-help"></textarea></label>
+                <small id="request-help">Não inclua documentos pessoais, informações médicas ou dados de pagamento.</small>
+              </fieldset>
+              <fieldset id="preferences" hidden>
+                <legend>Horário de preferência<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/clock.svg">
+                </legend>
+                <p>De segunda a sexta, das 7h às 18h (às quartas, até as 13h), horário de Brasília. A equipe verificará a agenda antes de confirmar.</p>
+                <label>Data de preferência<input type="date" name="day"></label>
+                <label>Início em Brasília<input type="time" name="hour" min="07:00" max="17:00" step="3600"></label>
+                <output id="local-time" aria-live="polite"></output>
+                <label>Outros horários e fuso horário (opcional)<input name="alternative" maxlength="120"></label>
+              </fieldset>
+              <fieldset>
+                <legend>Seus dados<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/shield.svg">
+                </legend>
+                <label>Nome completo<input name="full" autocomplete="name" minlength="2" maxlength="100" required></label>
+                <label>E-mail<input type="email" name="email" autocomplete="email" maxlength="160" required></label>
+                <label class="check"><input name="privacy" type="checkbox" required><span>Concordo com o uso dos meus dados pela escola para responder a esta solicitação. <a href="/pt-br/legal/privacy/">Aviso de privacidade</a></span></label>
+                <label class="check" hidden><input name="accurate" type="checkbox">Confirmo que os dados da inscrição estão corretos.</label>
+              </fieldset>
+              <div id="verification"></div>
+              <button type="submit">Revisar solicitação</button>
+            </form>
+            <button type="button" id="retry-verification" hidden="">Tentar verificar novamente</button>
+            <section hidden id="review-request">
+              <h3 tabindex="-1">Confira seus dados</h3>
+              <p class="draft"></p>
+              <button type="button" id="edit-request">Editar</button>
+              <button type="button" id="confirm-request"></button>
+            </section>
+            <p id="request-result" role="status"></p>
           </section>
-          <section>
-            <h2>O que incluir</h2>
-            <p>Informe o endereço da página, o que esperava que acontecesse, o que ocorreu, o aparelho e navegador ou tecnologia assistiva usados e o horário aproximado. Em uma questão de privacidade, descreva o local e o problema sem encaminhar dados de outra pessoa.</p>
-          </section>
-          <section>
-            <h2>Como enviar</h2>
-            <p>Use o formulário de contato da escola e comece a mensagem com “Relato sobre o site”. Escolha o assunto mais próximo e inclua apenas o necessário para entendermos o problema. Não envie senhas, dados de cartão, documentos de identidade ou registros privados de alunos em uma consulta geral.</p>
-          </section>
-          <section>
-            <h2>Próximos passos</h2>
-            <p>O relato é uma consulta para análise. Ele não cria uma conta, não confirma horário, não garante prazo de resposta e não substitui um canal urgente de proteção ou denúncia legal. Se o problema afetar uma aula em andamento, fale com a escola pelo canal habitual de atendimento ao aluno.</p>
-          </section>
-        </article>
-        <a class="button" href="/pt-br/contact/?intent=support">Enviar relato sobre o site</a>
-      </section>
+        </div>
     </main>
     <footer class="at at-foot">
   <div class="at-inner">

@@ -540,7 +540,8 @@ async function init(root) {
       groups.get(key).push(row);
     }
     const start = civil(Date.now());
-    const last = Math.max(...groups.keys());
+    const finalInstant = Date.parse(todayInSaoPaulo() + 'T00:00:00-03:00') + 28 * day - 1;
+    const last = Math.max(civil(finalInstant), ...groups.keys());
     const label = new Intl.DateTimeFormat(language, {timeZone:'UTC',weekday:'short',day:'numeric',month:'short'});
     const toolbar = document.createElement('div');
     toolbar.className = 'week-nav';
@@ -555,23 +556,46 @@ async function init(root) {
       toolbar.append(button);
       return button;
     }
-    const prev = control(pt ? 'Anterior' : 'Previous', () => { cursor -= span * day; draw(); });
+    const recurring = root.dataset.purpose === 'schedules';
+    const dateLabel = document.createElement('label');
+    dateLabel.textContent = recurring ? (pt ? 'Comparar a partir de' : 'Compare from') : (pt ? 'Ir para a data' : 'Jump to date');
+    const jump = document.createElement('input');
+    jump.type = 'date';
+    const isoDay = value => new Date(value).toISOString().slice(0,10);
+    jump.min = isoDay(start);
+    jump.max = isoDay(last);
+    jump.onchange = () => {
+      if (jump.value && jump.reportValidity()) {
+        cursor = jump.valueAsNumber;
+        draw();
+      }
+    };
+    dateLabel.append(jump);
+    toolbar.append(dateLabel);
+    const prev = control(pt ? 'Anterior' : 'Previous', () => { cursor -= (recurring ? 1 : span) * day; draw(); });
     toolbar.append(range);
-    const next = control(pt ? 'Próximo' : 'Next', () => { cursor += span * day; draw(); });
+    const next = control(pt ? 'Próximo' : 'Next', () => { cursor += (recurring ? 1 : span) * day; draw(); });
     const week = control(pt ? 'Semana' : 'Week', () => { span = 7; draw(); });
     const single = control(pt ? 'Dia' : 'Day', () => { span = 1; draw(); });
+    if (recurring) {
+      week.remove();
+      single.remove();
+      grid.classList.add('compare-days');
+    }
     results.append(toolbar, grid);
     function draw() {
       cursor = Math.max(start, Math.min(cursor || Math.min(...groups.keys()), last));
-      const end = Math.min(cursor + (span - 1) * day, last);
+      jump.value = isoDay(cursor);
+      const end = recurring ? cursor + Math.min(3, Math.floor((last - cursor) / (7 * day))) * 7 * day :
+        Math.min(cursor + (span - 1) * day, last);
       prev.disabled = cursor <= start;
-      next.disabled = end >= last;
+      next.disabled = (recurring ? cursor : end) >= last;
       range.textContent = label.format(cursor) + (end > cursor ? ' – ' + label.format(end) : '');
       week.setAttribute('aria-pressed', String(span === 7));
       single.setAttribute('aria-pressed', String(span === 1));
       grid.classList.toggle('single-day', span === 1);
       grid.replaceChildren();
-      for (let key = cursor; key <= end; key += day) {
+      for (let key = cursor; key <= end; key += recurring ? 7 * day : day) {
         const group = document.createElement('section');
         group.className = 'lesson-day';
         const heading = document.createElement('h3');
@@ -667,6 +691,7 @@ async function init(root) {
   programme.addEventListener('change', () => { teacher.value = ''; changeSelection(false); });
   teacher.addEventListener('change', () => changeSelection(false));
   zone.addEventListener('change', () => {
+    cursor = 0;
     params.set('zone', zone.value);
     history.replaceState(null, '', location.pathname + '?' + params);
     if (!busy && all.has(school.value)) render();

@@ -101,7 +101,7 @@ def main() -> None:
                 route.fulfill(response=response, headers=headers)
 
             page.route(
-                re.compile(re.escape(base) + r"/(?:pt-br/)?(?:availability|book|(?:english|portuguese)/contact)/"),
+                re.compile(re.escape(base) + r"/(?:pt-br/)?(?:availability|calendar|schedules|book|(?:english|portuguese)/contact)/"),
                 add_public_csp,
             )
 
@@ -314,6 +314,16 @@ def main() -> None:
                     assert dimensions["main"] <= dimensions["mainClient"] + 1, f"{path} main overflows at {width}px: {dimensions}"
                     if path == "/pt-br/availability/" and width == 320:
                         page.screenshot(path="/tmp/ashtra-availability-320.png", full_page=True)
+            for prefix in ("/","/pt-br/"):
+                for slug, count in (("calendar",7),("schedules",4)):
+                    page.goto(base + prefix + slug + "/", wait_until="networkidle")
+                    page.locator(".lesson-slot").first.wait_for()
+                    assert page.locator(".lesson-day").count() == count
+                    jump = page.locator(".week-nav input[type=date]")
+                    jump.fill(jump.get_attribute("max"))
+                    jump.dispatch_event("change")
+                    assert page.locator(".lesson-day").count() == 1
+                    assert page.locator(".lesson-slot").count() == 0
             assert expected_checkout_503["observed"] == 1, "Expected the mocked checkout 503"
             assert not browser_errors, "Browser errors: " + "; ".join(browser_errors)
             browser.close()

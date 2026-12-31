@@ -6,13 +6,13 @@
     <title>Lesson calendar · ASH-TRA</title>
     <link rel="stylesheet" href="/assets/css/site.css">
     <script defer src="/assets/js/site.js"></script>
-    <meta name="description" content="Choose a date to enquire about a lesson. For appointments the school has already confirmed, open your schedule in Campus.">
+    <meta name="description" content="Choose a date in your time zone. For lessons you’ve already booked, open your Campus schedule.">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://ash-tra.com/calendar/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ASH-TRA">
     <meta property="og:title" content="Academic calendar · ASH-TRA">
-    <meta property="og:description" content="Choose a date to enquire about a lesson. For appointments the school has already confirmed, open your schedule in Campus.">
+    <meta property="og:description" content="Choose a date in your time zone. For lessons you’ve already booked, open your Campus schedule.">
     <meta property="og:url" content="https://ash-tra.com/calendar/">
     <meta property="og:image" content="https://ash-tra.com/media/features/parent-en.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/media/edition/bodoni-moda-latin-400-normal.woff2">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://ash-tra.com/calendar/#page","@type":"WebPage","url":"https://ash-tra.com/calendar/","name":"Academic calendar","description":"Planning around a move, a holiday or an exam? Suggest a date and check it with the school before rearranging other commitments.","inLanguage":"en","isPartOf":{"@id":"https://ash-tra.com/#website"},"publisher":{"@id":"https://ash-tra.com/#school"},"image":"https://ash-tra.com/media/features/parent-en.jpg","breadcrumb":{"@id":"https://ash-tra.com/calendar/#breadcrumb"}},{"@type":"EducationalOrganization","@id":"https://ash-tra.com/#school","name":"ASH-TRA","url":"https://ash-tra.com/","email":"ashtra.hq@gmail.com","address":{"@type":"PostalAddress","addressCountry":"BR"}},{"@type":"WebSite","@id":"https://ash-tra.com/#website","name":"ASH-TRA","url":"https://ash-tra.com/","publisher":{"@id":"https://ash-tra.com/#school"},"inLanguage":"en"},{"@type":"BreadcrumbList","@id":"https://ash-tra.com/calendar/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ash-tra.com/"},{"@type":"ListItem","position":2,"name":"Admissions","item":"https://ash-tra.com/admissions/"},{"@type":"ListItem","position":3,"name":"Academic calendar","item":"https://ash-tra.com/calendar/"}]}]}</script>
     <meta name="twitter:title" content="Academic calendar · ASH-TRA">
-    <meta name="twitter:description" content="Choose a date to enquire about a lesson. For appointments the school has already confirmed, open your schedule in Campus.">
+    <meta name="twitter:description" content="Choose a date in your time zone. For lessons you’ve already booked, open your Campus schedule.">
     <meta name="twitter:image" content="https://ash-tra.com/media/features/parent-en.jpg">
     <meta property="og:locale" content="en_GB">
     <link rel="alternate" hreflang="en" href="https://ash-tra.com/calendar/">
@@ -37,6 +37,7 @@
     <meta property="og:image:alt" content="ASH-TRA · Private online English and Brazilian Portuguese lessons for adults.">
     <meta name="twitter:image:alt" content="ASH-TRA · Private online English and Brazilian Portuguese lessons for adults.">
     <meta property="og:locale:alternate" content="pt_BR">
+    <script type="module" src="/assets/js/lesson-availability.mjs"></script>
   </head>
   <body id="top"><a class="skip" href="#main">Skip to content</a>
     <!-- Basic links stay available if the shared navigation cannot load. -->
@@ -206,47 +207,20 @@
     <main class="wrap prospect appointment" id="main" tabindex="-1" data-layout="desk">
       <nav class="trail" aria-label="Breadcrumb"><a href="/">Home</a><a href="/admissions/">Admissions</a><span aria-current="page">Academic calendar</span>
       </nav>
-      <div class="study-head"><h1>Lesson calendar</h1><p>Planning around a move, a holiday or an exam? Suggest a date and check it with the school before rearranging other commitments.</p></div>
+      <div class="study-head"><h1>Lesson calendar</h1><p>Choose a date in your time zone. For lessons you’ve already booked, open your Campus schedule.</p></div>
+      <div class="reader"><section class="lab lesson-availability" data-lesson-availability data-purpose="calendar">
 
-      <div class="reader" id="options">
-        <section class="calendar" id="calendar" hidden>
-          <h2>Propose a weekday</h2>
-          <p>Choose a date in Brasília time. The calendar shows weekdays only for requests. Staff check holidays and existing bookings before agreeing a time.</p>
-          <div class="calendar-actions"><button type="button" class="previous" aria-label="Previous month">Previous</button>
-            <button type="button" class="next" aria-label="Next month">Next</button>
-            <button type="button" class="calendar-view" aria-pressed="false">List view</button>
-          </div>
-          <h3 aria-live="polite"></h3>
-          <div class="month-days"></div>
-        </section>
-        <section class="lab" data-task="date">
-          <h2>Propose a date<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/calendar.svg">
-          </h2>
-          <label>Weekday in Brasília<input type="date"></label><label>Start time<select><option>07:00</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option></select></label><label class="lesson-zone" hidden>Time zone<select id="lesson-zone"></select></label><p class="lesson-hours">Lessons last 60 minutes. We teach weekdays from 07:00 to 18:00 and finish at 13:00 on Wednesdays. Dates follow São Paulo time. Sending a request doesn’t reserve a lesson.</p><output role="status"></output>
-        </section>
-        <div class="tool-links"><a href="/english/contact/?intent=lesson" class="planner">English enquiry</a><a href="/portuguese/contact/?intent=lesson" class="planner">Portuguese enquiry</a>
+        <div class="lesson-picker-controls">
+          <label><span>Language</span><select data-lesson-school aria-label="Language"><option value="english">English</option><option value="portuguese">Brazilian Portuguese</option></select></label>
+          <label><span>Programme</span><select data-lesson-programme disabled><option value="">Programme</option></select></label>
+          <label><span>Your time zone</span><select data-lesson-zone aria-label="Your time zone"></select></label>
         </div>
-      </div>
-      <div class="chapters">
-        <section class="chapter" id="chapter-1" data-content-id="page.128.section.1"><span class="folio" aria-hidden="true">01<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/clock.svg"></span>
-          <h2>Choosing a week</h2>
-          <div class="prose">
-            <p>Use the date picker for a possible weekday. Your own schedule in Campus is the place to check agreed appointments in order.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-2" data-content-id="page.128.section.2"><span class="folio" aria-hidden="true">02<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/compass.svg"></span>
-          <h2>Holidays and deadlines</h2>
-          <div class="prose">
-            <p>An ordinary weekday may still be a holiday where you or your teacher lives. Tell us about fixed deadlines, including any time needed for feedback.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-3" data-content-id="page.128.section.3"><span class="folio" aria-hidden="true">03<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/calendar.svg"></span>
-          <h2>Public events</h2>
-          <div class="prose">
-            <p>A talk or workshop has its own participation arrangements. Attending one does not change the dates agreed for your private course.</p>
-          </div>
-        </section>
-      </div>
+        <div class="lesson-availability-meta"><p data-lesson-teacher-meta hidden></p><p>Length · 60 minutes</p><p data-lesson-price-meta hidden></p></div>
+
+        <button class="button" type="button" data-lesson-refresh>Refresh times</button>
+        <output role="status" aria-live="polite" data-lesson-status>Checking available times…</output>
+        <div data-lesson-selected></div><div class="lesson-slot-results" data-lesson-results aria-live="polite"></div>
+      </section></div>
       <div class="finish" data-content-id="page.128.action"><a class="destination" href="/portal/schedule/">View your schedule</a>
         <nav class="connections" aria-label="Related information"><a class="" href="/events/">Public events</a><a class="" href="/schedules/">Planning a timetable</a><a class="" href="/availability/">Lesson availability</a>
         </nav>

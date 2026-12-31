@@ -13145,3 +13145,30 @@ html[data-public] #journal-opt .check input { display: inline-block; margin-inli
     gap: 1rem;
   }
 }
+
+/* Contrast and link affordances inside secondary pages. */
+html[data-public] main.revamp-page .revamp-sequence-heading > .revamp-kicker,
+html[data-public] main[data-art-direction="accessibility-statement"] :is(.access-overview-heading,.access-close) .home-kicker { color: #685027; }
+html[data-public] main[data-art-direction="site-directory"] .sitemap-search,
+html[data-public] main[data-art-direction="site-directory"] .sitemap-search output { background: #e7c68a; color: #241e25; }
+html[data-public] main[data-art-direction="site-directory"] .sitemap-search input { color: #fff; background: #201b24; }
+html[data-public] #main .crumb a,
+html[data-public] #main:has(.study-head) :is(p,.check) a {
+  text-decoration-line: underline !important;
+  text-underline-offset: .21em;
+}
+html[data-public] .week-nav label { display: grid; gap: .35rem; max-width: 100%; }
+html[data-public] .week-nav input { min-width: 0; max-width: 100%; color-scheme: dark; }
+@media (min-width: 65rem) {
+  .week-grid.compare-days { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+html[data-campus] #gate [hidden] { display: none; }
+html[data-campus] #gate > figure:not(.gate-art) figcaption {
+  position: absolute;
+  inset: auto .75rem .75rem;
+  justify-self: start;
+  padding: .35rem .6rem;
+  background: #17141c;
+  color: #fff;
+  font-size: .875rem;
+}

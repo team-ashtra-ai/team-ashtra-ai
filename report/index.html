@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-public lang="en" data-school="parent" data-page="edition" data-brief="228">
+<html data-public lang="en" data-school="parent" data-page="form" data-brief="228">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -200,54 +200,51 @@
     <main class="wrap prospect recovery" id="main" tabindex="-1" data-layout="desk">
       <nav class="trail" aria-label="Breadcrumb"><a href="/">Home</a><a href="/help/">Help centre</a><span aria-current="page">Report a website issue</span>
       </nav>
-      <div class="study-head"><h1>Report a website problem</h1><p>Tell ASH-TRA about a technical problem, broken link, accessibility barrier, content inaccuracy, privacy concern or another issue with the public website.</p><div class="actions"><a class="invitation" href="/students/technical-support/">Report a service problem</a>
-          </div></div>
-
-      <div class="chapters">
-        <section class="chapter" id="chapter-1" data-content-id="page.228.section.1"><span class="folio" aria-hidden="true">01<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/cookie.svg"></span>
-          <h2>What to include</h2>
-          <div class="prose">
-            <p>Include the page address, what happened, the device and browser or assistive technology involved, and the approximate time. Do not send passwords, payment-card details or private student records through a general enquiry.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-2" data-content-id="page.228.section.2"><span class="folio" aria-hidden="true">02<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/message-square.svg"></span>
-          <h2>Use the school contact form</h2>
-          <div class="prose">
-            <p>Start your message with “Website report” and choose the closest available topic. A report is an enquiry for review; it does not confirm a booking or guarantee a response time.</p>
-          </div>
-        </section>
-        <section class="chapter" id="chapter-3" data-content-id="page.228.section.3"><span class="folio" aria-hidden="true">03<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/life-buoy.svg"></span>
-          <h2>Urgent student support</h2>
-          <div class="prose">
-            <p>If an issue affects an active lesson, contact the school through your usual student support channel. Do not use a general website report for safeguarding emergencies or time-critical legal notices.</p>
-          </div>
-        </section>
-      </div>
-      <div class="finish" data-content-id="page.228.action"><a class="destination" href="/students/technical-support/">Report a service problem</a>
-        <nav class="connections" aria-label="Related information"><a class="" href="/support/">Contact student support</a><a class="" href="/maintenance/">During a service interruption</a><a class="" href="/contact/">Talk to us</a>
-        </nav>
-      </div>
-      <section id="options" class="reader">
-        <article class="copy" id="report-details">
-          <section>
-            <h2>Details that help</h2>
-            <p>Include the page address, what you tried to do, what happened, the approximate time and your device, browser or assistive technology. If you need a different format, tell us which one.</p>
+      <div class="study-head"><h1>Report a website problem</h1><p>Report a problem without sending passwords, identity documents or payment details.</p></div>
+      <div class="study-links"><a href="/portal/messages/">Private Campus support</a><a href="mailto:ashtra.hq@gmail.com">ashtra.hq@gmail.com</a></div>
+      <div class="copy" id="details"><section id="request-desk" data-intent="support" data-support="report" hidden>
+            <p id="test-checkout-note" role="note" hidden></p>
+            <form id="study-request" method="post" autocomplete="on">
+              <fieldset>
+                <legend>Website issue</legend>
+                <label>School<select name="school" required><option value="">Choose a school</option><option value="general">General school enquiry</option><option value="english">English</option><option value="portuguese">Brazilian Portuguese</option></select></label>
+                <select hidden name="intent" aria-label="Website issue"><option value="support">Website issue</option></select>
+                <label>Subject<select name="service" required><option value="">Choose a subject</option><option value="report-accessibility">Accessibility barrier</option><option value="report-link">Broken link</option><option value="report-inaccuracy">Incorrect information</option><option value="report-privacy">Privacy concern</option><option value="report-technical">Technical fault</option><option value="report-other">Other</option></select></label>
+                <label hidden>Teaching hours<input name="units" type="number" min="1" max="100" step="1"></label>
+                <output id="estimate" aria-live="polite"></output>
+                <label>What did you try to do? Include the page address and what happened.<textarea rows="4" name="goal" required minlength="3" maxlength="460" aria-describedby="request-help"></textarea></label>
+                <small id="request-help">Please leave out personal documents, medical information and payment details.</small>
+              </fieldset>
+              <fieldset id="preferences" hidden>
+                <legend>Preferred time<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/clock.svg">
+                </legend>
+                <p>Monday to Friday, 07:00–18:00 (Wednesday 07:00–13:00) Brasília time. Staff will check the calendar before confirming.</p>
+                <label>Preferred date<input type="date" name="day"></label>
+                <label>Start time in Brasília<input type="time" name="hour" min="07:00" max="17:00" step="3600"></label>
+                <output id="local-time" aria-live="polite"></output>
+                <label>Alternative times and time zone (optional)<input name="alternative" maxlength="120"></label>
+              </fieldset>
+              <fieldset>
+                <legend>Your details<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/compass.svg">
+                </legend>
+                <label>Full name<input name="full" autocomplete="name" minlength="2" maxlength="100" required></label>
+                <label>Email<input type="email" name="email" autocomplete="email" maxlength="160" required></label>
+                <label class="check"><input name="privacy" type="checkbox" required><span>I agree to the school using my details to respond to this request. <a href="/legal/privacy/">Privacy notice</a></span></label>
+                <label class="check" hidden><input name="accurate" type="checkbox">I confirm that the application details are accurate.</label>
+              </fieldset>
+              <div id="verification"></div>
+              <button type="submit">Review request</button>
+            </form>
+            <button type="button" id="retry-verification" hidden="">Retry verification</button>
+            <section hidden id="review-request">
+              <h3 tabindex="-1">Check your details</h3>
+              <p class="draft"></p>
+              <button type="button" id="edit-request">Edit</button>
+              <button type="button" id="confirm-request"></button>
+            </section>
+            <p id="request-result" role="status"></p>
           </section>
-          <section>
-            <h2>Privacy and urgent matters</h2>
-            <p>Describe a privacy concern without copying the information. Leave passwords, identity documents, card details and student records out of the report. For a current lesson use private support. Reports are reviewed without a guaranteed response time and cannot replace urgent safeguarding or legal notices.</p>
-          </section>
-          <section>
-            <h2>Send your report</h2>
-            <p>Use the school contact form and begin your message with “Website report”. Choose the closest topic and include only information needed to understand the issue. Do not send passwords, payment-card data, identity documents or private student records through a general enquiry.</p>
-          </section>
-          <section>
-            <h2>What happens next</h2>
-            <p>A report is an enquiry for review. It does not create an account, confirm a booking, guarantee a response time or replace an urgent safeguarding or legal reporting route. If the issue concerns an active lesson, contact the school directly through your usual student support channel.</p>
-          </section>
-        </article>
-        <a class="button" href="/contact/?intent=support">Send a website report</a>
-      </section>
+        </div>
     </main>
     <footer class="at at-foot">
   <div class="at-inner">

@@ -96,3 +96,30 @@ with sync_playwright() as browser:
     fields=p.locator('#study-request input:visible').evaluate_all('xs=>xs.map(x=>{const r=x.getBoundingClientRect();return {left:r.left,right:r.right}})')
     assert all(x['left']>=0 and x['right']<=width for x in fields),(locale,school,width,fields)
  print('32 responsive staged-form layouts passed across eight widths',errors)
+ p.set_viewport_size({'width':390,'height':880})
+ for locale in ('','pt-br/'):
+  for route in ('report','feedback','complaints','support'):
+   p.goto(f'https://ash-tra.com/{locale}{route}/?category=accessibility')
+   p.wait_for_selector('#study-request')
+   p.click('#study-request .form-next')
+   assert p.locator('[name=school]:invalid').count()==1
+   p.select_option('[name=school]','general' if route=='report' else 'portuguese')
+   if route=='report':
+    assert p.input_value('[name=service]')=='report-accessibility'
+   else:
+    p.select_option('[name=service]',index=1)
+   p.fill('[name=goal]','Synthetic support message')
+   p.click('#study-request .form-next')
+   p.fill('[name=full]','Sample Student')
+   p.fill('[name=email]','sample@example.org')
+   p.check('[name=privacy]')
+   assert not p.locator('[name=school-news]').is_visible()
+   p.click('#study-request [type=submit]')
+   p.click('#confirm-request')
+   p.wait_for_selector('.intake-receipt')
+   item=received[-1]
+   assert item['source']=='contact' and item['fields']['topic']=='support'
+   assert item['fields']['programme'].startswith(('ashtra/' if route=='report' else 'ashtra_portuguese/')+route+'-')
+   assert 'consent-marketing' not in item['fields']
+ assert not errors,errors
+ print('Bilingual protected support, reporting, complaints and feedback passed')

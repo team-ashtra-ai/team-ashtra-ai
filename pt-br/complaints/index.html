@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-public lang="pt-BR" data-school="parent" data-page="edition" data-brief="174">
+<html data-public lang="pt-BR" data-school="parent" data-page="form" data-brief="174">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -207,12 +207,51 @@
     <main class="wrap prospect reference" id="main" tabindex="-1" data-layout="letter">
       <nav class="trail" aria-label="Navegação"><a href="/pt-br/">Início</a><a href="/pt-br/help/">Central de ajuda</a><span aria-current="page">Registre uma reclamação</span>
       </nav>
-      <div class="study-head"><h1>Registre uma reclamação</h1><p>Descreva o ocorrido, a data e a solução que gostaria de discutir.</p><div class="actions"><a class="invitation" href="/portal/messages/?lang=pt">Acessar o Campus</a>
-          </div></div>
-
-      <nav class="pathways" aria-label="Fale com uma escola"><a href="/pt-br/english/contact/?intent=support">Falar com a Ashlyn</a><a href="/pt-br/portuguese/contact/?intent=support">Falar com a escola de português</a>
-      </nav>
-<div class="chapters">
+      <div class="study-head"><h1>Registre uma reclamação</h1><p>Descreva o ocorrido, a data e a solução que gostaria de discutir.</p></div>
+      <div class="study-links"><a href="/portal/messages/?lang=pt">Suporte privado no Campus</a><a href="mailto:ashtra.hq@gmail.com">ashtra.hq@gmail.com</a></div>
+      <div class="copy" id="details"><section id="request-desk" data-intent="support" data-support="complaints" hidden>
+            <p id="test-checkout-note" role="note" hidden></p>
+            <form id="study-request" method="post" autocomplete="on">
+              <fieldset>
+                <legend>Reclamação</legend>
+                <label>Escola<select name="school" required><option value="">Escolha a escola</option><option value="general">Assunto geral</option><option value="english">Inglês</option><option value="portuguese">Português brasileiro</option></select></label>
+                <select hidden name="intent" aria-label="Reclamação"><option value="support">Reclamação</option></select>
+                <label>Assunto<select name="service" required><option value="">Escolha um assunto</option><option value="complaints-course">Ensino e curso</option><option value="complaints-service">Atendimento</option><option value="complaints-billing">Cobrança</option><option value="complaints-conduct">Conduta</option><option value="complaints-other">Outro</option></select></label>
+                <label hidden>Horas de aula<input name="units" type="number" min="1" max="100" step="1"></label>
+                <output id="estimate" aria-live="polite"></output>
+                <label>O que aconteceu, quando e qual solução você gostaria de obter?<textarea rows="4" name="goal" required minlength="3" maxlength="460" aria-describedby="request-help"></textarea></label>
+                <small id="request-help">Não inclua documentos pessoais, informações médicas ou dados de pagamento.</small>
+              </fieldset>
+              <fieldset id="preferences" hidden>
+                <legend>Horário de preferência<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/clock.svg">
+                </legend>
+                <p>De segunda a sexta, das 7h às 18h (às quartas, até as 13h), horário de Brasília. A equipe verificará a agenda antes de confirmar.</p>
+                <label>Data de preferência<input type="date" name="day"></label>
+                <label>Início em Brasília<input type="time" name="hour" min="07:00" max="17:00" step="3600"></label>
+                <output id="local-time" aria-live="polite"></output>
+                <label>Outros horários e fuso horário (opcional)<input name="alternative" maxlength="120"></label>
+              </fieldset>
+              <fieldset>
+                <legend>Seus dados<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/shield.svg">
+                </legend>
+                <label>Nome completo<input name="full" autocomplete="name" minlength="2" maxlength="100" required></label>
+                <label>E-mail<input type="email" name="email" autocomplete="email" maxlength="160" required></label>
+                <label class="check"><input name="privacy" type="checkbox" required><span>Concordo com o uso dos meus dados pela escola para responder a esta solicitação. <a href="/pt-br/legal/privacy/">Aviso de privacidade</a></span></label>
+                <label class="check" hidden><input name="accurate" type="checkbox">Confirmo que os dados da inscrição estão corretos.</label>
+              </fieldset>
+              <div id="verification"></div>
+              <button type="submit">Revisar solicitação</button>
+            </form>
+            <button type="button" id="retry-verification" hidden="">Tentar verificar novamente</button>
+            <section hidden id="review-request">
+              <h3 tabindex="-1">Confira seus dados</h3>
+              <p class="draft"></p>
+              <button type="button" id="edit-request">Editar</button>
+              <button type="button" id="confirm-request"></button>
+            </section>
+            <p id="request-result" role="status"></p>
+          </section>
+        </div><div class="chapters">
         <section class="chapter" id="chapter-1" data-content-id="page.174.section.1"><span class="folio" aria-hidden="true">01<img class="chapter-sign" width="25" height="25" alt="" loading="lazy" src="/assets/icons/compass.svg"></span>
           <h2>Quem deve analisar?</h2>
           <div class="prose">

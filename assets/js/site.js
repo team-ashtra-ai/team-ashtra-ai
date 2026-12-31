@@ -218,6 +218,16 @@
       if (/^#(?:claim|join|confirm|unsubscribe)=/.test(location.hash)) location.reload();
     });
   }
+  // Use the existing confirmation screen, without changing a preference on page load.
+  if (['subscription', 'unsubscribe'].includes(root.dataset.entry)) {
+    const key = root.dataset.entry === 'subscription' ? 'confirm' : 'unsubscribe';
+    const proof = new URLSearchParams(location.hash.slice(1)).get(key);
+    if (proof && /^[a-f0-9-]{36}$/i.test(proof)) {
+      const lang = new URLSearchParams(location.search).get('lang') === 'pt' ? '?lang=pt' : '';
+      location.replace('/campus/preferences/' + lang + '#' + key + '=' + proof);
+      return;
+    }
+  }
   if (root.hasAttribute('data-preferences')) {
     const hash = new URLSearchParams(location.hash.slice(1));
     history.replaceState(null, '', location.pathname + location.search);
@@ -1340,58 +1350,11 @@
             out.textContent = n + ' / 4';
           };
           break;
-        case 'date': {
-          const time = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
-          const zones = lab.querySelector('#lesson-zone');
-          const local = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
-          const available = new Set([local, 'America/Sao_Paulo', 'UTC', ...(Intl.supportedValuesOf?.('timeZone') || [])]);
-          if (zones) {
-            zones.replaceChildren(...Array.from(available, z => new Option(z.replaceAll('_', ' '), z)));
-            const selected = new URLSearchParams(location.search).get('zone');
-            if (available.has(selected)) zones.value = selected;
-            zones.parentElement.hidden = false;
-          }
-          const starts = Array.from({ length: 11 }, (_, i) => String(7 + i).padStart(2, '0') + ':00');
-          lab.oninput = () => {
-            const zone = zones?.value || local;
-            const day = new Date(input.value + 'T12:00Z').getUTCDay();
-            const at = h => new Date(input.value + 'T' + h + ':00-03:00');
-            const fmt = new Intl.DateTimeFormat(document.documentElement.lang, {
-              timeZone: zone, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-            });
-            const previous = time.value;
-            const times = starts.filter(h => ![0, 6].includes(day) && (day !== 3 || h <= '12:00') && at(h) > new Date());
-            time.replaceChildren(...times.map(h => new Option(fmt.format(at(h)), h)));
-            time.disabled = !times.length;
-            if (times.includes(previous)) time.value = previous;
-            const ok = times.length > 0;
-            out.textContent = ok
-              ? fmt.format(at(time.value)) + ' · ' + zone + ' / ' + time.value + ' · São Paulo' +
-                t(' · Subject to confirmation', ' · Sujeito à confirmação')
-              : t('Choose a future weekday.', 'Escolha um dia útil futuro.');
-            all('.planner').forEach((a) => {
-              const u = new URL(a.href);
-              for (const [key, value] of [
-                ['zone', zone],
-                ['day', input.value],
-                ['hour', time.value],
-              ])
-                ok ? u.searchParams.set(key, value) : u.searchParams.delete(key);
-              a.href = u.href;
-            });
-          };
-          if (!lab.querySelector('#booking-school')) lab.oninput();
-          break;
-        }
       }
     }
   })();
 
-  /* Lesson preferences and calendar. A preference is not a confirmed booking. */
-  // English page tools. Keep preferences local until the visitor chooses an enquiry.
   (() => {
-    const br = document.documentElement.lang === 'pt-BR';
-
     const picker = document.querySelector('[data-review-category]');
     if (picker) {
       picker.hidden = false;
@@ -1401,186 +1364,6 @@
           (item, i) => (item.hidden = Boolean(e.target.value && e.target.value !== String(i + 1))),
         );
       };
-    }
-    const lab = document.querySelector('[data-task="date"]');
-    if (!lab) return;
-    const field = lab.querySelector('input[type=date]'),
-      hour = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
-    const pad = (v) => String(v).padStart(2, '0');
-    const today = new Date(Date.now() - 3 * 3600000);
-    const todayISO = today.toISOString().slice(0, 10);
-    field.min = todayISO;
-    if (!document.querySelector('#calendar')) return;
-    const calendar = document.querySelector('#calendar');
-    calendar.hidden = false;
-    const grid = calendar.querySelector('.month-days');
-    const mode = calendar.querySelector('.calendar-view');
-    const previous = calendar.querySelector('.previous');
-    const month = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
-    const format = (date, options) =>
-      date.toLocaleDateString(br ? 'pt-BR' : 'en-GB', { ...options, timeZone: 'UTC' });
-    function draw() {
-      const m = month.getUTCMonth(),
-        y = month.getUTCFullYear();
-      previous.disabled = m === today.getUTCMonth() && y === today.getUTCFullYear();
-      calendar.querySelector('h3').textContent = format(month, { year: 'numeric', month: 'long' });
-      const list = mode.getAttribute('aria-pressed') === 'true';
-      grid.classList.toggle('listing', list);
-      grid.replaceChildren();
-      if (!list) {
-        for (const day of br
-          ? ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
-          : ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']) {
-          const label = document.createElement('strong');
-          label.textContent = day;
-          grid.append(label);
-        }
-        for (let i = 0; i < (month.getUTCDay() + 6) % 7; i++) grid.append(document.createElement('span'));
-      }
-      const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-      for (let day = 1; day <= last; day++) {
-        const date = new Date(Date.UTC(y, m, day)),
-          iso = y + '-' + pad(m + 1) + '-' + pad(day);
-        const exclude = iso < todayISO || [0, 6].includes(date.getUTCDay());
-        if (list && exclude) continue;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const label = format(date, { dateStyle: 'full' });
-        btn.textContent = list ? label : day;
-        btn.setAttribute('aria-label', label);
-        btn.setAttribute('aria-pressed', String(field.value === iso));
-        btn.disabled = exclude;
-        btn.onclick = () => {
-          field.value = iso;
-          field.dispatchEvent(new Event('input', { bubbles: true }));
-          hour.focus();
-        };
-        grid.append(btn);
-      }
-      if (list && !grid.children.length)
-        grid.textContent = br
-          ? 'Não há mais dias úteis neste mês.'
-          : 'There are no remaining weekdays this month.';
-    }
-    previous.onclick = () => {
-      month.setUTCMonth(month.getUTCMonth() - 1);
-      draw();
-    };
-    calendar.querySelector('.next').onclick = () => {
-      month.setUTCMonth(month.getUTCMonth() + 1);
-      draw();
-    };
-    mode.onclick = () => {
-      mode.setAttribute('aria-pressed', String(mode.getAttribute('aria-pressed') !== 'true'));
-      draw();
-    };
-    field.addEventListener('input', () => {
-      if (field.value && field.value >= todayISO) {
-        const d = new Date(field.value + 'T12:00Z');
-        month.setUTCFullYear(d.getUTCFullYear(), d.getUTCMonth(), 1);
-      }
-      draw();
-    });
-    draw();
-  })();
-
-  // Keep the selected lesson and programme when switching reading language.
-  (() => {
-    const br = document.documentElement.lang === 'pt-BR';
-    const text = (en, pt) => (br ? pt : en);
-    const route = document.querySelector('#booking-school');
-    if (route) {
-      const focus = document.querySelector('#booking-focus');
-      const next = document.querySelector('.planner');
-      const teacher = document.querySelector('#booking-teacher');
-      const programmes = br
-        ? {
-            english: [
-              'IELTS',
-              'Universidade e escrita acadêmica',
-              'Entrevistas e trabalho',
-              'Conversação',
-            ],
-            portuguese: [
-              'Português cotidiano',
-              'Português profissional',
-              'CELPE-Bras',
-              'Curso intensivo',
-            ],
-          }
-        : {
-            english: [
-              'IELTS',
-              'University and academic writing',
-              'Interviews and work',
-              'Conversation',
-            ],
-            portuguese: [
-              'Everyday Portuguese',
-              'Professional Portuguese',
-              'CELPE-Bras',
-              'Intensive study',
-            ],
-          };
-      const keys = {
-        english: ['ielts', 'academic-writing', 'interview-preparation', 'advanced-communication'],
-        portuguese: ['everyday', 'professional', 'celpe', 'study'],
-      };
-      function carry() {
-        const url = new URL(next.href);
-        url.pathname = (br ? '/pt-br/' : '/') + route.value + '/contact/';
-        url.searchParams.set('programme', keys[route.value][focus.selectedIndex] || keys[route.value][0]);
-        url.searchParams.delete('focus');
-        next.href = url.href;
-        next.textContent = text('Request this time', 'Solicitar este horário');
-        const lab = route.closest('[data-task]');
-        const date = lab.querySelector('input[type=date]');
-        const time = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
-        for (const link of document.querySelectorAll('.read-language')) {
-          const target = new URL(link.href);
-          target.searchParams.set('school', route.value);
-          target.searchParams.set('zone', lab.querySelector('#lesson-zone').value);
-          target.searchParams.set('programme', focus.selectedIndex);
-          target.searchParams.set('day', date.value);
-          target.searchParams.set('hour', time.value);
-          link.href = target.href;
-        }
-      }
-      function choose() {
-        teacher.textContent =
-          route.value === 'english'
-            ? text('Teacher · Ashlyn', 'Professora · Ashlyn')
-            : text(
-                'The Portuguese School will confirm your teacher before you book.',
-                'A escola confirma o professor de português antes da reserva.',
-              );
-        focus.replaceChildren(...programmes[route.value].map((v) => new Option(v, v)));
-        carry();
-      }
-      route.onchange = choose;
-      focus.onchange = carry;
-      const params = new URLSearchParams(location.search);
-      if (params.get('school') === 'portuguese') route.value = 'portuguese';
-      choose();
-      const lab = route.closest('[data-task]');
-      const day = lab.querySelector('input[type=date]');
-      const hour = lab.querySelector('select:not(#booking-school):not(#booking-focus)');
-      if (/^[0-3]$/.test(params.get('programme'))) focus.selectedIndex = Number(params.get('programme'));
-      if (params.has('day')) day.value = params.get('day');
-      if ([...hour.options].some((o) => o.value === params.get('hour'))) hour.value = params.get('hour');
-      day.dispatchEvent(new Event('input', { bubbles: true }));
-      lab.addEventListener('input', carry);
-      // A select emits input before change. Refresh programmes before deriving keys.
-      route.addEventListener('input', choose);
-      next.addEventListener('click', (e) => {
-        if (!new URL(next.href).searchParams.has('day')) {
-          e.preventDefault();
-          day.setCustomValidity(text('Choose a future weekday.', 'Escolha um dia útil futuro.'));
-          day.reportValidity();
-          day.setCustomValidity('');
-        }
-      });
-      carry();
     }
   })();
 
@@ -1665,9 +1448,9 @@
 
   /* Protected school intake. A receipt requires both HTTP 202 and an affirmative response. */
   async function submitToSchool(school, data, proof) {
-    const programmes = { english: 'english_with_ashlyn', portuguese: 'ashtra_portuguese' };
+    const programmes = { english: 'english_with_ashlyn', portuguese: 'ashtra_portuguese', general: 'ashtra' };
     if (
-      !['english', 'portuguese'].includes(school) ||
+      !(['english', 'portuguese'].includes(school) || (school === 'general' && data.intent === 'support')) ||
       !data.privacy ||
       (data.intent === 'application' && !data.accurate) ||
       !proof
@@ -1764,10 +1547,12 @@
     const form = by('study-request'),
       review = by('review-request'),
       fields = form.elements;
+    const support = desk.dataset.support;
     const stages = [...form.querySelectorAll(':scope > fieldset')];
     const stageNames = locale === 'en'
       ? ['Your plans', 'Preferred time', 'Your details']
       : ['Seus planos', 'Horário preferido', 'Seus dados'];
+    if (support) stageNames[0] = text('Your message','Sua mensagem');
     const progress = document.createElement('nav');
     progress.className = 'form-progress';
     progress.setAttribute('aria-label', text('Request progress', 'Etapas da solicitação'));
@@ -1852,13 +1637,16 @@
     };
     choose(intent, desk.dataset.intent);
     choose(intent, params.get('intent'));
-    choose(service, params.get('service'));
+    if (support) {
+      choose(service, support + '-' + params.get('category'));
+      choose(fields.school, params.get('school'));
+    } else choose(service, params.get('service'));
     if (/^\d{1,3}$/.test(params.get('units'))) units.value = params.get('units');
     if (intent.value === 'lesson') {
       day.value = params.get('day') || '';
       hour.value = params.get('hour') || '';
     }
-    const requestedProgramme = params.get('programme') || '';
+    const requestedProgramme = support ? '' : params.get('programme') || '';
     if (intent.value === 'lesson' && !params.has('service') && english) {
       const area = {
         'ielts-preparation': '[data-programme="ielts"]',
@@ -1975,7 +1763,7 @@
       }
       accurate.parentElement.hidden = accurate.disabled = intent.value !== 'application';
       accurate.required = !accurate.disabled;
-      newsLabel.hidden = news.disabled = intent.value === 'lesson';
+      newsLabel.hidden = news.disabled = !!support || intent.value === 'lesson';
       full.setCustomValidity(
         full.value && full.value.trim().length < 2 ? text('Enter your name.', 'Informe seu nome.') : '',
       );
@@ -2171,6 +1959,7 @@
             : '') + goal.value.trim(),
         service: service.value,
         intent: intent.value,
+        school: support ? fields.school.value : english ? 'english' : 'portuguese',
         programme: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedProgramme) ? requestedProgramme : '',
         teacher: requestedTeacher === 'ashlyn' ? 'Ashlyn' : '',
         teacherId: requestedTeacherId,
@@ -2196,7 +1985,7 @@
         request = { ...data, id: crypto.randomUUID() };
       }
       review.querySelector('.draft').textContent = [
-        'ASH-TRA ' + school,
+        'ASH-TRA ' + (support ? selected(fields.school) : school),
         selected(intent) + ' · ' + selected(service),
         data.programme ? data.programme + (data.teacher ? ' · ' + data.teacher : '') : '',
         data.name,
@@ -2234,7 +2023,7 @@
       delete result.dataset.status;
       result.textContent = text('Submitting…', 'Enviando…');
       try {
-        const code = await submitToSchool(english ? 'english' : 'portuguese', request, proof);
+        const code = await submitToSchool(request.school, request, proof);
         if (code === 'checkout') return;
         if (code !== 202) throw Error();
         review.hidden = true;
@@ -2286,7 +2075,7 @@
   // Resolve the programme carried over from booking after the form is ready.
   (() => {
     const form = document.querySelector('#study-request');
-    if (form) {
+    if (form && !form.closest('[data-support]')) {
       const params = new URLSearchParams(location.search);
       const service = form.elements.service;
       const programme = params.get('programme');
@@ -2395,8 +2184,8 @@
         [
           'subscription',
           t(
-            'No subscription has been confirmed. There is no active newsletter sign-up.',
-            'Nenhuma assinatura foi confirmada. O cadastro de novidades não está ativo.',
+            'Use your personal confirmation link.',
+            'Use seu link pessoal de confirmação.',
           ),
         ],
         [
@@ -2489,8 +2278,35 @@
         el('title').textContent = entryText.title;
         el('intro').textContent = entryText.intro;
       }
-      if (['subscription', 'unsubscribe'].includes(requestedView))
-        el('lost').parentElement.open = true;
+      const guidance = {
+        '/checkout/': ['Check prices and credits','Confira valores e créditos','Sign in to review your balance and available offers. Only a verified payment adds credits.','Entre para consultar seu saldo e as ofertas disponíveis. Só um pagamento verificado gera créditos.'],
+        '/payment/success/': ['Check your payment','Confira o pagamento','Sign in with your purchase email to check the payment status and credits before paying again.','Use o e-mail da compra para conferir a situação do pagamento e os créditos antes de pagar novamente.'],
+        '/payment/failed/': ['Check an interrupted payment','Confira um pagamento interrompido','Check your order in Campus before trying again. This page cannot tell you whether a charge went through.','Confira o pedido no Campus antes de tentar de novo. Esta página não confirma se houve cobrança.'],
+        '/booking/confirmation/': ['Check your booking','Confira seu agendamento','Sign in to view confirmed lessons, local times and classroom links. Selecting a time alone does not reserve it.','Entre para ver aulas confirmadas, horários locais e links da sala. A escolha do horário por si só não reserva a aula.'],
+        '/enrolment/confirmation/': ['Check your enrolment','Consulte sua matrícula','Sign in to see your course records and first confirmed lesson.','Entre para consultar os dados do curso e a primeira aula confirmada.'],
+        '/application/confirmation/': ['Check your application','Consulte sua inscrição','Check your acknowledgement email. If you have a Campus account, sign in to ask about your application privately.','Confira o e-mail de recebimento. Se tiver uma conta no Campus, entre para consultar sua inscrição em particular.'],
+        '/submission/confirmation/': ['Check a request','Consulte uma solicitação','Check your receipt before resubmitting. Use the reference number when contacting support.','Confira o protocolo antes de reenviar. Informe o número ao falar com o suporte.'],
+        '/newsletter/confirmation/': ['Confirm email updates','Confirme o recebimento de novidades','Use your personal confirmation link to confirm your choice. Opening this page alone changes nothing.','Use o link de confirmação enviado a você. Abrir esta página não altera sua preferência.'],
+        '/newsletter/unsubscribe/': ['Stop school news','Cancele o recebimento de novidades','Use the unsubscribe link in your email or contact the school from the receiving address. Lesson reminders are separate.','Use o link de cancelamento no e-mail ou escreva à escola pelo endereço cadastrado. Os lembretes de aula são separados.'],
+      };
+      const guide = guidance[location.pathname];
+      if (guide) {
+        el('title').textContent = t(guide[0], guide[1]);
+        el('intro').textContent = t(guide[2], guide[3]);
+        document.title = el('title').textContent + ' · ASH-TRA';
+      }
+      if (['subscription','unsubscribe'].includes(entry)) {
+        el('login').hidden = true;
+        el('lost').parentElement.hidden = true;
+        let contact = el('news-contact');
+        if (!contact) {
+          contact = document.createElement('a');
+          contact.id = 'news-contact';
+          el('intro').after(contact);
+        }
+        contact.href = pt ? '/pt-br/contact/?intent=support' : '/contact/?intent=support';
+        contact.textContent = t('Contact the school','Falar com a escola');
+      }
       const home = document.querySelector('header .at-logo, header .campus-home');
       if (home) home.href = pt ? '/pt-br/' : '/';
       document.dispatchEvent(new Event('campus-language'));
@@ -3457,6 +3273,7 @@
     };
     translate();
     el('gate').firstElementChild.append(el('notice'));
+    if (['subscription','unsubscribe'].includes(entry)) return;
     account.mount(Boolean(claim));
     if (claim) el('enter').disabled = false;
     else account.resume().then(session => {

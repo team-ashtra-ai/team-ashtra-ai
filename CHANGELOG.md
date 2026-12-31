@@ -2,6 +2,10 @@
 
 See [verification status](docs/STATUS.md) for evidence and [outstanding work](docs/ROADMAP.md) for acceptance. The entries below describe changes. Earlier reports and their original permissions remain in Git at [the pre-cleanup revision](https://github.com/team-ashtra-ai/team-ashtra-ai/tree/dd1ef5c970e95c16c7b6d129fb12b0d66883f489).
 
+## 95 · 31 December 2026
+
+Connected the calendar and weekly planner to the shared scheduling service, added protected support and feedback forms and linked lesson management to Campus. Updated bilingual account guidance, newsletter preference links, handbook access and secondary-page contrast. Checks in the route register describe local browser observations before workspace recovery. The recovered source requires independent deployment verification.
+
 ## 94 · 30 December 2026
 
 Updated course selection, teacher and newsletter titles and descriptions in both languages, including search, help, site directories and llms.txt. Removed duplicate search and timetable actions.
