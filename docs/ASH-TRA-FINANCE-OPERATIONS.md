@@ -1,4 +1,4 @@
-# Mission 2 — Finance operations and accountant handoff
+# Finance operations and accountant handoff
 
 **30 December 2026 · Founder address decision.** Founder privately confirmed the full business address and expressly withheld permission to publish it. Do not store the address in the repository, website, public documents or build artefacts. This resolves founder confirmation of the internal address only; the public supplier-contact disclosure requirement remains open pending an approved alternative business/service address or a qualified determination of the applicable disclosure obligations. Do not claim that city/state alone satisfies the requirement.
 
@@ -13,7 +13,7 @@ The founder confirms that the registered activities cover both English and Brazi
 ## Business identity
 Founder supplied: Ashlyn A Merrigan Cursos (ME), nome fantasia Native Ielts, CNPJ 46.304.161/0001-70 (already used on this website), active registration, opened 07/05/2022, Londrina/PR, Brazil. ASH-TRA is the teaching brand. Stripe live account independently agrees on the legal name and municipality; provider verification is not a Receita Federal certificate. Public terms now include the supplier identity separately from the frozen accepted policy. Confirm the approved service address and municipal registration before unrestricted sales. Do not publish a guessed residential address.
 
-## Provider and application evidence
+## Provider and application evidence from 29 December 2026
 - Stripe live account in Brazil: business details submitted, charges and payouts enabled, default balance currency BRL, no currently-due requirements returned. Enabled live endpoint targets lesson-checkout?mode=live with checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired, charge.refunded, charge.dispute.created. Provider account read proves account access; not the restricted Edge runtime key or successful signed delivery. No live balance transaction in the inspected feed; no payment or bank receipt proven. Dedicated sandbox was not selectable in the connector; existing authorisation through the hosted audit was used instead.
 - New migration 20261229173049_protected_processor_finance_evidence.sql adds protected processor evidence to the existing purchase check. Anonymous/authenticated direct reads/writes denied, evidence RPC service-role only; HQ purchase/ledger reads retain admin authorization. The function never grants credits or alters reservations.
 - lesson-checkout v53 is deployed and source read-back matches. It verifies paid session/order/mode/amount, payment intent and charge, reads the linked original charge balance transaction and records currency, gross, fee, net, FX, balance availability, refund presentment amount, dispute flag, processor IDs and evidence timestamp. Missing or mismatched evidence remains unverified. Refund-adjustment ledger and payout are separate. Existing signed webhook and gates unchanged.
@@ -33,17 +33,8 @@ Londrina's official municipal portal states NFS-e issuance moved to the national
 
 Minimal factual handoff to accountant: confirm municipal registration and applicable service code; package prepayment vs lesson service competence and NFS-e timing; domestic versus foreign student/recipient and applicable export treatment; fiscal BRL conversion source/date; 2027 CBS/IBS treatment and required fields; cancellation/substitution and retention. Keep credentials and tax records private. No fiscal integration is enabled until confirmed; manual national issuer is sufficient initial operating workflow once accounting configuration is established.
 
-## Remaining acceptance gates
-- HQ protected provider settings: actual runtime live key read must pass; verify live key belongs to intended account and signed live webhook delivery during controlled purchase. Stripe dashboard connector read is not this test.
-- Actual controlled payment, signed settlement, receipt delivery and bank payout reconciliation follow participant and safety prerequisites in Mission 7. No public sales yet.
-- Confirm the business service address; obtain qualified accountant confirmation where needed. Internal review does not impersonate an accountant.
-- Finance export covers original charge; refunds, disputes and final payouts use provider exports and bank statement. This is deliberately a small operational workflow rather than automatic fiscal or payout system. Actual end-to-end production settlement remains unverified.
-
-## Build verification
-Cloudflare canonical production deployment 9493c8c8-fa2c-4082-9341-8e9852675ecd at 1b14485b completed successfully (125 school tests passed, zero failed; 493 pages checked, 1,620 public files prepared). This deployment includes the finance code and tests; later bilingual supplier page and documentation changes are committed and queued. Actual authenticated UI, final supplier-page rollout, live signed payment and bank payout remain unverified.
-
-## Release 62 · Manual reconciliation
+## Manual reconciliation
 
 In School Administration open Reconcile packages and expand Accounting references for a paid live order. Match the external record to the order before entering its internal reference, document date and allocated amount. Use only the order share of a combined payout or bank deposit. Use BRL for NFS-e. Keep documents and personal details outside Campus. Add a correction under a new reference if needed. Export references for each page and join to the finance CSV by order ID. Count the original charge only once. The payout status remains unverified by the system. These entries cannot issue a fiscal document, refund a charge, change credits or certify settlement.
 
-Migration 20261229181852 passed an isolated SQL branch test on temporary records covering admin denial, fiscal currency, sandbox rejection, replay and conflicting retries. Hosted read-back found zero evidence rows and no direct authenticated access. Actual bank reconciliation remains pending.
+Record reconciliation evidence privately. Follow the [commercial acceptance steps](ROADMAP.md) before any real financial operation. See [current verification](STATUS.md) for the last read-only check.

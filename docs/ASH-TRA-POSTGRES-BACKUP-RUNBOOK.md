@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-This runbook and `scripts/backup-school-postgres.sh` provide an operator-run encrypted database backup path. The script has been exercised only against the synthetic disposable PostgreSQL 17 database in `npm run test:school:postgres`. No production backup destination, service profile, key fingerprint, timer or recovery project is configured. Do not treat this as recurring or production recovery acceptance.
+This runbook and `scripts/backup-school-postgres.sh` provide an operator-run encrypted database backup path. The script has been exercised only against the synthetic disposable PostgreSQL 17 database in `npm run test:school:postgres`. A current production destination, service profile, key custody, cadence and recovery target require separate verification. Do not treat this as recurring or production recovery acceptance.
 
 The script streams `pg_dump` custom-format output into GPG encryption and writes a checksum manifest in a new mode-0700 directory. It refuses to write inside the repository, to a symlink destination, or to a destination not owned by the current operator with group/other permissions removed. The archive contains the selected database's schema and data as visible to the configured database role. It does **not** include global PostgreSQL role definitions, object-store file bytes, provider environment settings, or an export/reconciliation of provider events after restore. The role-permission and restore checks in the acceptance harness are synthetic regression evidence; they do not prove managed production role or grant recovery.
 
@@ -52,4 +52,4 @@ Run `scripts/backend/school/verify-isolated-recovery.sql` against the isolated t
 - Choose and document the owner-managed destination, cadence, encryption-key custody, retention, and recovery-point/recovery-time objectives.
 - Run a fresh backup against the intended production project using protected credentials; verify checksum and decryption with the separate private key.
 - Restore into the isolated project with provider delivery disabled. Prove managed role/grant equivalence, row and ledger consistency, storage objects/bytes, auth and reservation links, provider configuration and event reconciliation.
-- Record the real restore evidence and operator decision in the commercial execution register. Synthetic testing cannot satisfy these items.
+- Keep the full evidence and operator decision in protected storage. Update [status](STATUS.md) with a redacted result and [open work](ROADMAP.md) with unresolved gaps.

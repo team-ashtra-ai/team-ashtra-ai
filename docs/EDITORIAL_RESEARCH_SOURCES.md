@@ -1,6 +1,6 @@
 # Editorial research sources
 
-The 50 articles are original website copy. Stable factual statements were checked against authoritative sources. Article pages intentionally remain clean and reader-focused; this file records the research basis for maintenance.
+This bibliography records sources used for the original 50 journal articles. Check the relevant official publication again before updating a time-sensitive claim.
 
 - Brazilian Ministry of Foreign Affairs, Study/VITEM IV guidance: https://www.gov.br/mre/pt-br/embaixada-liubliana/servicos-consulares-1/vistos-vizumi-visas-1/study-vitem-iv
 - Brazilian Ministry of Foreign Affairs, language-course documentation guidance: https://www.gov.br/mre/pt-br/embaixada-helsinque/consular-services/student-visa-vitem-iv
