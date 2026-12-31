@@ -174,24 +174,18 @@
         if (event.target.matches?.('input, select, textarea') && !event.target.disabled && event.target.type !== 'hidden')
           noteFor(event.target);
       });
-      form.addEventListener('focusout', (event) => {
-        if (!event.target.matches?.('input, select, textarea')) return;
-        touched.add(event.target);
-        paint(event.target);
-      });
+      const validateField = ({ target }) => {
+        if (!target.matches?.('input, select, textarea')) return;
+        touched.add(target);
+        paint(target);
+      };
+      form.addEventListener('focusout', validateField);
       form.addEventListener('input', (event) => {
         if (event.target.matches?.('input, select, textarea') && touched.has(event.target)) paint(event.target);
       });
-      form.addEventListener('change', (event) => {
-        if (!event.target.matches?.('input, select, textarea')) return;
-        touched.add(event.target);
-        paint(event.target);
-      });
-      form.addEventListener('invalid', (event) => {
-        if (!event.target.matches?.('input, select, textarea')) return;
-        touched.add(event.target);
-        paint(event.target);
-      }, true);
+      form.addEventListener('change', validateField);
+      // Native invalid events do not bubble.
+      form.addEventListener('invalid', validateField, true);
       form.addEventListener('submit', () => {
         form.querySelectorAll('input, select, textarea').forEach((field) => {
           touched.add(field);
