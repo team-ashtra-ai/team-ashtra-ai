@@ -1,5 +1,9 @@
 # ASH-TRA commercial execution missions
 
+## Release 91 follow-up · Current production activity readback · 30 December 2026
+
+Read-only aggregate checks of the live project found zero enabled live offers, live package orders, and confirmed live lessons. There are two confirmed test-only sandbox lessons, both saved as `ashtra_classroom`, with two Google Calendar mappings and three synced calendar jobs. The persistent room-activity table has no paired learner/teacher record, so these rows do not prove that anyone joined a room or accepted media. The approved-email ledger still has provider-observed delivery for one English learner setup, one teacher setup and one campus welcome message, plus one unobserved campus welcome draft; no lesson/booking delivery is established. These counts use production metadata without exposing recipient or participant details. Nothing was changed, and live/sandbox checkout remains closed.
+
 ## Release 91 follow-up · Cross-border processing disclosure · 30 December 2026
 
 Rechecked current provider state: the Supabase production project is in `us-east-1`; Resend reports `ash-tra.com` sends from `sa-east-1`. Resend's current [GDPR and data-location statement](https://resend.com/security/gdpr) says its customer data, including message content and delivery logs, is stored in the United States regardless of sending region. It says its standard DPA includes EU Standard Contractual Clauses but it does not sign Brazil-specific LGPD/ANPD standard clauses. The [ANPD's current international-transfer page](https://www.gov.br/anpd/pt-br/assuntos/assuntos-internacionais/transferencia-internacional-de-dados) describes the available LGPD mechanisms and identifies the EU as adequate under Resolution 32/2026; this does not itself resolve which mechanism is valid for ASH-TRA's provider contracts and flows.
