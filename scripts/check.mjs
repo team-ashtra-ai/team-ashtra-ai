@@ -146,3 +146,11 @@ for (const base of ['/', '/pt-br/']) {
   assert.ok(faq.includes('questions-topic') && faq.includes('questions-filter'));
   assert.ok(content('students/library').split('id="chapter-1"')[0].includes('/portal/materials/'));
 }
+for (const base of ['/', '/pt-br/']) {
+  for (const slug of ['celpe-bras','everyday','professional','residency','naturalisation','immigration']) {
+    const course = pages.get(base + 'portuguese/' + slug + '/');
+    const key = slug === 'celpe-bras' ? 'celpe' : slug === 'professional' ? slug : 'everyday';
+    assert.ok(course.includes(base + 'portuguese/contact/?intent=contact&amp;programme=' + key + '&amp;focus=' + slug));
+    assert.ok(course.includes(base + 'book/?school=portuguese&amp;programme=' + key + '&amp;focus=' + slug));
+  }
+}

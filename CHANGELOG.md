@@ -2,6 +2,10 @@
 
 See [verification status](docs/STATUS.md) for evidence and [outstanding work](docs/ROADMAP.md) for acceptance. The entries below describe changes. Earlier reports and their original permissions remain in Git at [the pre-cleanup revision](https://github.com/team-ashtra-ai/team-ashtra-ai/tree/dd1ef5c970e95c16c7b6d129fb12b0d66883f489).
 
+## 99 · 31 December 2026
+
+Restored explicit contact intent on the bilingual Portuguese enquiry links while retaining the lesson programme and topic. Release 98 passed the live scheduling journeys but six production checks flagged the missing intent.
+
 ## 98 · 31 December 2026
 
 Reworked the bilingual timetable, teacher directory, course choices and protected enquiries. Lesson preferences carry the programme, teacher, selected time, display zone and recognised study focus through registration. Added a starting-point questionnaire, package estimates from the central rate, a shared application experience and language parity for FAQ search. Updated admissions, resource, payment and support actions. Public quotations remain estimates. No sales, permissions or payment settings changed.
