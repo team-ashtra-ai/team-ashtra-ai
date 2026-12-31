@@ -19,7 +19,10 @@ if(process.argv.includes('--self-test')){
     if (!paths.includes(file)) paths.push(file);
   }
   for(const p of [...downloads,'index.html','pt-br/index.html','book/index.html','campus/index.html','_headers','_redirects','assets/js/site.js','release.json','b9c9784671d52eafa2bb617973eef1bc.txt'])assert(paths.includes(p),p);
-  const out=process.env.PAGES_DIST || '.pages-dist', marker=join(out,'.ashtra-output');
+  // Keep generated Pages output separate from the legacy review archive at .pages-dist.
+  const out=process.env.PAGES_DIST || '.pages-dist-current', marker=join(out,'.ashtra-output');
+  // Keep the canonical destination on the checkout filesystem so promotion is atomic.
+  assert(!out.startsWith('/') && !out.split(/[\\/]/).includes('..'), 'PAGES_DIST must be a safe path inside the checkout');
   if(existsSync(out)){
     assert(lstatSync(out).isDirectory() && existsSync(marker) && readFileSync(marker,'utf8')==='generated','Refusing to replace unmanaged directory');
   }
