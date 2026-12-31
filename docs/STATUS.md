@@ -2,6 +2,10 @@
 
 Checked 30 December 2026, São Paulo time. Use [the roadmap](ROADMAP.md) for open work and [the changelog](../CHANGELOG.md) for historical decisions.
 
+## Release 93 production checks
+
+The release marker matched commit `22d19ba` and all 82 read-only production probes passed. Live English and Portuguese browser journeys opened the course chooser, selected CELPE-Bras, loaded calendar times, opened the selected lesson summary and found the protected contact form. No live signup, booking, email or financial transaction was made. The accessibility suite reported no violations across 52 scans with 57 incomplete rule results (contrast, arrow labels and silent films). See [route observations](ROUTES.csv) for the scope of local checks.
+
 ## Release 92 in production
 
 Cloudflare Pages first published release 92 from `fa4483b`. The production marker and canonical deployment agreed. Release 91 at `dd1ef5c` was the comparison point. All 82 read-only production probes passed on each release. Live sales remain closed.

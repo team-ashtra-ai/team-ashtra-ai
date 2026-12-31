@@ -2,6 +2,10 @@
 
 See [verification status](docs/STATUS.md) for evidence and [outstanding work](docs/ROADMAP.md) for acceptance. The entries below describe changes. Earlier reports and their original permissions remain in Git at [the pre-cleanup revision](https://github.com/team-ashtra-ai/team-ashtra-ai/tree/dd1ef5c970e95c16c7b6d129fb12b0d66883f489).
 
+## 94 · 30 December 2026
+
+Updated course selection, teacher and newsletter titles and descriptions in both languages, including search, help, site directories and llms.txt. Removed duplicate search and timetable actions.
+
 ## 93 · 30 December 2026
 
 Get started opens the bilingual programme chooser. The timetable groups calendar results by teacher and local date. The teacher directory uses published schedules. Enquiries and newsletter requests use protected intake. Pricing presets use the central rate. Search includes descriptions and categories. Public openings prioritise the task and journal covers use Brazilian photographs. Homepage HTML changes are limited to announcements.

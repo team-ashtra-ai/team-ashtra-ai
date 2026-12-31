@@ -133,7 +133,7 @@
 - [Job interviews in English · ASH-TRA](https://ash-tra.com/english/professional-interviews/): Rehearse a job interview with Ashlyn. She’ll ask about your experience, listen for the details a hiring panel might miss and help you give a clearer account of your work.
 - [Applying to university in English · ASH-TRA](https://ash-tra.com/english/university-applications/): Work through the language of an application with Ashlyn, from understanding the instructions to checking that each answer addresses the question asked.
 - [University interviews in English · ASH-TRA](https://ash-tra.com/english/university-interviews/): Ashlyn can help you talk through your choice of course, the reading that led you to it and the questions you hope to investigate.
-- [Confirming your enrolment · ASH-TRA](https://ash-tra.com/enrolment/): Once you have a written offer, check the details before you accept it. Ask the school about anything that differs from your conversation.
+- [Choose your course · ASH-TRA](https://ash-tra.com/enrolment/): Choose English or Brazilian Portuguese, find a teacher and a lesson time, then create an account or sign in to Campus.
 - [Enrolment checklist · ASH-TRA](https://ash-tra.com/enrolment/requirements/): Use this list alongside your offer. Ticking an item here is a reminder for you. The school confirms your enrolment separately.
 - [Public events · ASH-TRA](https://ash-tra.com/events/): There are no confirmed public talks or workshops at present. If you’d like to arrange a session for a group, tell us the subject, number of people and possible dates.
 - [Registering for an exam · ASH-TRA](https://ash-tra.com/exam-registration/): Book the exam through its official provider or an authorised centre. Booking lessons at ASH-TRA does not reserve an exam place.
@@ -160,7 +160,7 @@
 - [Press enquiries · ASH-TRA](https://ash-tra.com/media/): ASH-TRA is based in Brazil and offers private online English and Brazilian Portuguese lessons for adults. For interviews and publication enquiries, email ashtra.hq@gmail.com.
 - [Mock exams · ASH-TRA](https://ash-tra.com/mock-exams/): Ask about an IELTS speaking interview or the assessment of a timed writing task. For other exams, share the provider’s public format so we can check what we can offer.
 - [School news · ASH-TRA](https://ash-tra.com/news/): The ASH-TRA Journal is now available in English and Brazilian Portuguese. You can read the full collection without a student account.
-- [Follow the journal · ASH-TRA](https://ash-tra.com/newsletter/): Email subscriptions are currently closed. Read online or use our RSS feed to follow essays in your preferred language without sharing an email address.
+- [Follow the journal · ASH-TRA](https://ash-tra.com/newsletter/): Request occasional school and journal updates by email or use the public feed to follow Letters from Brazil.
 - [Before your first lesson · ASH-TRA](https://ash-tra.com/orientation/): Check your confirmation for the meeting link and the start time in your city. Open any agreed material and make a note of one question you’d like to discuss.
 - [Booking several lessons · ASH-TRA](https://ash-tra.com/packages/): Choose the number of appointments and how far apart to space them. Two meetings allow for a first attempt and a review. Four weekly hours might take you through a month.
 - [How to pay · ASH-TRA](https://ash-tra.com/payment-information/): Use the payment instructions in your confirmed offer. Check the payer, amount, currency and due date. If the instructions change unexpectedly, verify them with the school at ashtra.hq@gmail.com.
@@ -316,7 +316,7 @@
 - [Entrevista de emprego em inglês · ASH-TRA](https://ash-tra.com/pt-br/english/professional-interviews/): Você conhece seu trabalho. Explicar em inglês o que fez e por que tomou uma decisão pode ser mais difícil sob pressão.
 - [Candidatura a universidades · ASH-TRA](https://ash-tra.com/pt-br/english/university-applications/): Uma mesma trajetória precisa caber em formulários, cartas e entrevistas com exigências diferentes.
 - [Entrevista universitária em inglês · ASH-TRA](https://ash-tra.com/pt-br/english/university-interviews/): Falar do projeto diante de uma banca pode exigir mais concisão do que escrevê-lo.
-- [Confirmação da matrícula · ASH-TRA](https://ash-tra.com/pt-br/enrolment/): Confira o idioma, o professor, o total de horas e a data de início na proposta da escola.
+- [Escolha seu curso · ASH-TRA](https://ash-tra.com/pt-br/enrolment/): Escolha inglês ou português brasileiro, confira os horários dos professores e crie uma conta ou entre no Campus.
 - [Antes de confirmar o curso · ASH-TRA](https://ash-tra.com/pt-br/enrolment/requirements/): A ASH-TRA, inscrita no CNPJ 46.304.161/0001-70 no Brasil, oferece aulas individuais on-line de inglês e português brasileiro a partir dos 18 anos. A autorização dos responsáveis não substitui esse requisito. Escreva para ashtra.hq@gmail.com para solicitar suporte, recursos de acessibilidade ou uma cópia do contrato.
 - [Eventos da escola · ASH-TRA](https://ash-tra.com/pt-br/events/): Ainda não há datas públicas confirmadas para os próximos eventos.
 - [Inscrição no exame · ASH-TRA](https://ash-tra.com/pt-br/exam-registration/): Faça a inscrição diretamente pelos canais oficiais do IELTS ou do CELPE-Bras.
@@ -343,7 +343,7 @@
 - [Contato para imprensa · ASH-TRA](https://ash-tra.com/pt-br/media/): Para entrevistas e pedidos de informação, indique o veículo, a pauta e a data de publicação prevista.
 - [Simulados de prova · ASH-TRA](https://ash-tra.com/pt-br/mock-exams/): Um simulado ajuda a perceber o efeito do tempo e do formato da prova no seu desempenho.
 - [Notícias da escola · ASH-TRA](https://ash-tra.com/pt-br/news/): Quer acompanhar a abertura de horários ou saber de um próximo encontro?
-- [Leia as Cartas do Brasil · ASH-TRA](https://ash-tra.com/pt-br/newsletter/): No momento, não há inscrições para receber novidades por e-mail. Você pode ler todas as histórias no blog ou acompanhar o feed por RSS.
+- [Acompanhe o diário · ASH-TRA](https://ash-tra.com/pt-br/newsletter/): Solicite novidades da escola e do diário por e-mail ou acompanhe as Cartas do Brasil pelo feed público.
 - [Antes da primeira aula · ASH-TRA](https://ash-tra.com/pt-br/orientation/): Confira o horário na sua cidade e o link de acesso enviado pela escola.
 - [Planeje uma sequência de aulas · ASH-TRA](https://ash-tra.com/pt-br/packages/): Cada aula dura 60 minutos. Os pacotes incluem 1, 5, 10, 15 ou 20 aulas. Confira o docente, a moeda, o desconto, os tributos ou encargos aplicáveis e o total antes de aceitar os termos e pagar. Consulte a página de preços. O pagamento é único, sem renovação automática. Seu banco pode cobrar pela conversão de moeda. Comprovante de pagamento e nota fiscal são documentos distintos.
 - [Orientações de pagamento · ASH-TRA](https://ash-tra.com/pt-br/payment-information/): Confira a proposta escrita e use somente as instruções confirmadas pela escola.
@@ -382,7 +382,7 @@
 - [Estude a partir do exterior · ASH-TRA](https://ash-tra.com/pt-br/school/international/): Você pode organizar aulas on-line antes de uma mudança, enquanto aguarda uma decisão acadêmica ou depois de chegar ao Brasil. Comece pela tarefa mais importante.
 - [Como são tomadas as decisões de ensino · ASH-TRA](https://ash-tra.com/pt-br/school/methodology/): Um nível descreve seu idioma de forma geral. Um plano útil também pergunta o que você precisa fazer e em que momento a conversa costuma ficar difícil.
 - [Critérios acadêmicos · ASH-TRA](https://ash-tra.com/pt-br/school/standards/): Você deve poder perguntar por que um curso foi recomendado, quem vai ensinar e quais evidências apoiam o feedback do professor.
-- [Professores · ASH-TRA](https://ash-tra.com/pt-br/school/teachers/): Conheça Ashlyn, professora irlandesa de inglês que vive no Brasil, e saiba como consultar a disponibilidade de aulas de português brasileiro.
+- [Conheça nossos professores · ASH-TRA](https://ash-tra.com/pt-br/school/teachers/): Conheça a Ashlyn e consulte os horários de inglês e português brasileiro por curso e professor.
 - [Busca na ASH-TRA · ASH-TRA](https://ash-tra.com/pt-br/search/): Procure cursos, serviços e crônicas por título ou assunto.
 - [Como podemos ajudar? · ASH-TRA](https://ash-tra.com/pt-br/services/): Para uma entrevista próxima, talvez você precise de um encontro pontual. Para se adaptar a outro país, pode preferir um horário semanal.
 - [Mapa do site · ASH-TRA](https://ash-tra.com/pt-br/sitemap/): Procure um assunto ou filtre os destinos por escola e seção.
@@ -422,7 +422,7 @@
 - [Taking lessons from abroad · ASH-TRA](https://ash-tra.com/school/international/): You can start online before moving to Brazil or continue English lessons after moving away. The first thing to check is whether the hours work in both places.
 - [How feedback works · ASH-TRA](https://ash-tra.com/school/methodology/): Imagine you’re explaining a delay to a customer in Portuguese. You know why the order is late. The customer wants to know whether to stay home tomorrow.
 - [Academic standards · ASH-TRA](https://ash-tra.com/school/standards/): Before agreeing to a review, ask what your teacher will read or listen to, which criteria apply and how you’ll receive the comments.
-- [Meet Ashlyn · ASH-TRA](https://ash-tra.com/school/teachers/): Originally from Ireland, Ashlyn has taught English since 2012. She lives in Brazil, where she founded ASH-TRA and teaches adults online.
+- [Meet our teachers · ASH-TRA](https://ash-tra.com/school/teachers/): Meet our teachers and filter the English and Brazilian Portuguese teaching calendars by course to find a lesson time.
 - [Search ASH-TRA · ASH-TRA](https://ash-tra.com/search/): Search for a course, a journal essay or a school service. Try a subject such as pronunciation, IELTS or attendance.
 - [Lessons and assessments · ASH-TRA](https://ash-tra.com/services/): If you’d like a teacher to work alongside you, book a lesson. To find out how you’re doing on your own, ask for an assessment.
 - [Site directory · ASH-TRA](https://ash-tra.com/sitemap/): Browse the school pages by subject or search for a page title. Campus links take you to sign-in.
