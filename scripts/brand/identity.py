@@ -2,6 +2,7 @@
 import json, math
 from html import escape
 from pathlib import Path
+from catalog import BRAND
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -9,7 +10,6 @@ from fontTools.pens.transformPen import TransformPen
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 BASE=ROOT/'assets/brand'
-BRAND=json.loads((HERE/'communications_brand.json').read_text())
 DISPLAY=TTFont(ROOT/'media/edition/bodoni-moda-latin-400-normal.woff2')
 BODY=TTFont(ROOT/'media/edition/source-sans-3-latin-600-normal.woff2')
 def put(file,data):

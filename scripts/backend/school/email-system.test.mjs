@@ -2,13 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalogue,families} from '../../../supabase/functions/send-approved-email/catalogue.mjs';
 import brand from '../../../supabase/functions/send-approved-email/brand.json' with {type:'json'};
-import kit from '../../brand/communications_brand.json' with {type:'json'};
 import {sample,compose,forDelivery} from '../../../supabase/functions/send-approved-email/template.mjs';
 import {readFileSync} from 'node:fs';
 import {authTemplates} from './auth-email.mjs';
 
+test('offline exports and the six published contact cards use the sender identity', () => {
+  const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const catalog = read('../../brand/catalog.py');
+  assert.ok(catalog.includes('parents[2] / "supabase/functions/send-approved-email"'));
+  assert.ok(catalog.includes('SOURCE / "brand.json"'));
+  assert.match(read('../../brand/identity.py'), /from catalog import BRAND/);
+  for (const [school, config] of Object.entries(brand.schools)) {
+    for (const locale of ['en', 'pt-BR']) {
+      const lines = read(`../../../assets/brand/cards/${school}-${locale}.vcf`).trim().split(/\r?\n/);
+      const name = config.name[locale];
+      const url = brand.site + (locale === 'en' ? '' : '/pt-br') + config.route;
+      assert.deepEqual(lines, ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + name, 'ORG:' + name,
+        'EMAIL;TYPE=INTERNET:' + brand.email, 'TEL;TYPE=WORK,VOICE:' + brand.whatsapp.replace(/[ -]/g, ''),
+        'URL:' + url, 'END:VCARD']);
+    }
+  }
+});
+
 test('every brand, language and subject produces a bounded HTML and text pair',()=>{
-  assert.deepEqual(brand,kit);
   assert.ok(catalogue.size>=251);
   for(const [id,record] of catalogue){
     assert.ok(Object.hasOwn(families,record.family));

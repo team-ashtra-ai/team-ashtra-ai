@@ -2,7 +2,8 @@
 import json
 from pathlib import Path
 
-BRAND = json.loads(Path(__file__).with_name('communications_brand.json').read_text())
+SOURCE = Path(__file__).resolve().parents[2] / "supabase/functions/send-approved-email"
+BRAND = json.loads((SOURCE / "brand.json").read_text(encoding="utf8"))
 INBOX = BRAND['email']
 PROVIDER = f"{BRAND['name']} · CNPJ {BRAND['cnpj']} · Brasil"
 ORIGIN = BRAND['site']
