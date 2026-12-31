@@ -2,6 +2,10 @@
 
 See [verification status](docs/STATUS.md) for evidence and [outstanding work](docs/ROADMAP.md) for acceptance. The entries below describe changes. Earlier reports and their original permissions remain in Git at [the pre-cleanup revision](https://github.com/team-ashtra-ai/team-ashtra-ai/tree/dd1ef5c970e95c16c7b6d129fb12b0d66883f489).
 
+## 96 · 31 December 2026
+
+Normalised both language paths before checking Clarity exclusions and conversion intent. Excluded search and noindex pages, query-bearing or external conversion destinations, and prevented consent withdrawal races before recorder initialisation. Added regression checks for bilingual privacy and fixed-event intent, canonical HTTPS sitemap membership, exact language alternates and unique titles/descriptions. Improved the Portuguese homepage search and share title without changing its design; corrected both booking descriptions to cover both schools and removed the duplicated static rate from search snippets; regenerated discovery files. No payment or access switches changed.
+
 ## 95 · 31 December 2026
 
 Connected the calendar and weekly planner to the shared scheduling service, added protected support and feedback forms and linked lesson management to Campus. Updated bilingual account guidance, newsletter preference links, handbook access and secondary-page contrast. Checks in the route register describe local browser observations before workspace recovery. The recovered source requires independent deployment verification.

@@ -39,9 +39,16 @@ function verify(source, ref) {
   )
     failures.add(source + ' → ' + path + url.hash);
 }
-const indexed = new Set(
-  [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname),
-);
+const sitemapUrls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+const indexed = new Set(sitemapUrls.map(url => new URL(url).pathname));
+assert.equal(indexed.size, sitemapUrls.length, 'Sitemap must not contain duplicate URLs');
+for (const url of sitemapUrls) {
+  assert.equal(new URL(url).origin, origin, 'Sitemap must use the canonical HTTPS host');
+  assert.equal(new URL(url).search + new URL(url).hash, '', 'Sitemap must not contain query strings or fragments');
+}
+assert.ok(read('robots.txt').split(/\r?\n/).includes('Sitemap: ' + origin + '/sitemap.xml'));
+const seoTitles = new Map();
+const seoDescriptions = new Map();
 const release = JSON.parse(read('release.json'));
 assert.equal(indexed.size, release.routes);
 const price = JSON.parse(read('assets/data/pricing.json'));
@@ -76,7 +83,24 @@ for (const [path, markup] of pages) {
       assert.ok(!markup.includes('content="noindex'), path);
       assert.match(markup.slice(0, markup.indexOf('</head>')), /<title>[^<]{8,}<\/title>/, path + ' needs a descriptive title');
       assert.match(markup.slice(0, markup.indexOf('</head>')), /<meta name="description" content="[^\"]{40,}"/, path + ' needs a useful description');
-      assert.match(markup, /<html\b[^>]*\blang="(?:en|pt-BR)"/, path + ' needs a supported document language');
+      const head = markup.slice(0, markup.indexOf('</head>'));
+      const en = path.startsWith('/pt-br/') ? path.slice(6) : path;
+      const pt = '/pt-br' + en;
+      const expectedLang = path.startsWith('/pt-br/') ? 'pt-BR' : 'en';
+      assert.match(head, new RegExp('<html\\b[^>]*\\blang="' + expectedLang + '"'), path + ' document language must match route');
+      for (const [locale, target] of [['en', en], ['pt-BR', pt], ['x-default', en]]) {
+        assert.ok(head.includes('hreflang="' + locale + '" href="' + origin + target + '"'), path + ' incorrect ' + locale + ' alternate');
+      }
+      assert.equal((head.match(/hreflang="/g) || []).length, 3, path + ' duplicate or missing hreflang');
+      assert.equal((head.match(/rel="canonical"/g) || []).length, 1, path + ' duplicate or missing canonical');
+      for (const [value, seen, label] of [
+        [head.match(/<title>([^<]+)<\/title>/)[1], seoTitles, 'title'],
+        [head.match(/<meta name="description" content="([^"]+)"/)[1], seoDescriptions, 'description'],
+      ]) {
+        const key = value.trim();
+        assert.ok(!seen.has(key), path + ' duplicate ' + label + ' from ' + seen.get(key));
+        seen.set(key, path);
+      }
       assert.ok(markup.includes('property="og:url" content="' + origin + path + '"'), path + ' social URL must match canonical');
     }
     if (/^\/(pt-br\/)?pricing\/$/.test(path))

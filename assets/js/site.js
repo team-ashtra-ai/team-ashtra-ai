@@ -13,25 +13,44 @@
   const clarityToggle = document.querySelector('[data-clarity-consent]');
   const clarityStatus = document.querySelector('[data-clarity-status]');
   let clarityEnabled = false;
+  // Remove only the locale segment, not a similarly named path. Keep the
+  // original path for aggregate locale-specific reporting.
+  function analyticsRoute(pathname) {
+    return pathname.replace(/^\/pt-br(?=\/|$)/i, '').replace(/\/+$/, '') || '/';
+  }
+  function privateAnalyticsRoute(pathname) {
+    return /^\/(?:campus|portal|school-admin|admin|learner|teacher|application|booking|checkout|payment|email|submission|newsletter\/unsubscribe|students|report|complaints|legal\/cookie-preferences|search)(?:\/|$)/i.test(analyticsRoute(pathname));
+  }
+  function analyticsIntent(url, origin) {
+    if (url.origin !== origin || url.search || url.hash) return undefined;
+    const conversions = new Map([
+      ['/book', 'conversion_booking_start'], ['/request-quote', 'conversion_quote_start'],
+      ['/request-information', 'conversion_information_start'], ['/contact', 'conversion_contact_start'],
+      ['/availability', 'conversion_availability_start'], ['/enrolment', 'conversion_enrolment_start'],
+      ['/portal/register', 'conversion_registration_start'],
+    ]);
+    return conversions.get(analyticsRoute(url.pathname));
+  }
   const clarityPath = location.pathname.replace(/\/$/, '') || '/';
   const clarityExcluded = !isPublic || campus || root.hasAttribute('data-school-admin') ||
     root.getAttribute('data-page') === 'form' || location.search.length > 0 ||
-    /^\/(?:campus|portal|school-admin|application|booking|checkout|payment|email|submission|newsletter\/unsubscribe|students|report|complaints|legal\/cookie-preferences)(?:\/|$)/i.test(clarityPath) ||
+    privateAnalyticsRoute(clarityPath) ||
+    /noindex/i.test(document.querySelector('meta[name="robots"]')?.content || '') ||
     [...document.forms].some((form) => !form.querySelector('input[type="search"]'));
   let clarityReady = false;
   async function loadClarity() {
-    if (clarityReady || clarityExcluded || document.getElementById('clarity-script')) return;
+    if (!clarityEnabled || clarityReady || clarityExcluded || document.getElementById('clarity-script')) return;
     try {
       const response = await fetch('/api/clarity-config', {credentials: 'same-origin', cache: 'no-store'});
       if (!response.ok) throw new Error('Clarity configuration request failed.');
       const config = await response.json();
-      if (!config.enabled || !/^[a-z0-9]{8,32}$/i.test(config.projectId || '')) return;
+      if (!clarityEnabled || !config.enabled || !/^[a-z0-9]{8,32}$/i.test(config.projectId || '') || document.getElementById('clarity-script')) return;
       const sdk = document.createElement('script');
       sdk.src = '/assets/js/clarity-sdk.js';
       sdk.async = true;
       sdk.addEventListener('load', () => {
         const Clarity = window.AshtraClaritySDK;
-        if (!Clarity) return;
+        if (!Clarity || !clarityEnabled) return;
         window.clarity = window.clarity || function (...args) {
           (window.clarity.q = window.clarity.q || []).push(args);
         };
@@ -114,12 +133,7 @@
       if (clarityExcluded || !clarityEnabled || !clarityReady || !(event.target instanceof Element)) return;
       const link = event.target.closest('a[href]');
       if (!link) return;
-      const path = new URL(link.href, location.href).pathname.replace(/\/$/, '') || '/';
-      const conversions = new Map([
-        ['/book', 'conversion_booking_start'], ['/request-quote', 'conversion_quote_start'],
-        ['/request-information', 'conversion_information_start'], ['/contact', 'conversion_contact_start'],
-      ]);
-      const eventName = conversions.get(path);
+      const eventName = analyticsIntent(new URL(link.href, location.href), location.origin);
       if (eventName) window.clarity('event', eventName);
     }, {capture: true});
   }

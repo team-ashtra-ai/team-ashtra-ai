@@ -87,8 +87,8 @@
 - [Studying and living in Londrina · ASH-TRA](https://ash-tra.com/blog/why-study-live-londrina-brazil/): If you are considering Londrina, compare housing, transport and access to the services you will use during an ordinary week.
 - [Learning Portuguese while living in Brazil · ASH-TRA](https://ash-tra.com/blog/why-study-portuguese-in-brazil/): Living in Brazil gives you regular chances to use Portuguese, while lessons help you understand and practise what you encounter.
 - [Keeping notes during a year in Brazil · ASH-TRA](https://ash-tra.com/blog/year-in-brazil-worldview/): A year abroad makes a good story. Coming home means finding time to hear what happened in your absence.
-- [Book a private lesson · ASH-TRA](https://ash-tra.com/book/): Choose an English programme and a live available time with Ashlyn. A one-hour first lesson is US$25.
-- [Lesson calendar · ASH-TRA](https://ash-tra.com/calendar/): Choose a date to enquire about a lesson. For appointments the school has already confirmed, open your schedule in Campus.
+- [Book a private lesson · ASH-TRA](https://ash-tra.com/book/): Choose an English or Brazilian Portuguese course, check available lesson times in your time zone and request a private online lesson.
+- [Lesson calendar · ASH-TRA](https://ash-tra.com/calendar/): Choose a date in your time zone. For lessons you’ve already booked, open your Campus schedule.
 - [Teaching at ASH-TRA · ASH-TRA](https://ash-tra.com/careers/): There are no advertised vacancies at present. If you teach adults online and would like to introduce yourself, a short email is enough.
 - [Two sample study plans · ASH-TRA](https://ash-tra.com/case-studies/): These fictional examples show how a teacher might plan for a short deadline and a longer period of study. Neither describes an actual student.
 - [Certificates of study · ASH-TRA](https://ash-tra.com/certificates/): Check whether the recipient needs attendance, course completion or an official proficiency result. The school can certify only what its records establish.
@@ -187,7 +187,7 @@
 - [Portuguese for residents in Brazil · ASH-TRA](https://ash-tra.com/portuguese/residency/): If you’ve settled in Brazil but still rely on someone else to handle certain calls, choose one you’d like to manage yourself.
 - [Private lesson fees · ASH-TRA](https://ash-tra.com/pricing/): US$25 for 60 minutes of individual online tuition in English or Brazilian Portuguese. Enter the total number of hours to estimate your fee.
 - [Describing your proficiency · ASH-TRA](https://ash-tra.com/proficiency/): You might be able to chair a meeting and still need help writing the minutes. It’s worth describing your speaking, listening, reading and writing separately.
-- [ASH-TRA · Educação, Cultura e Descoberta](https://ash-tra.com/pt-br/): Prepare-se para o IELTS, pratique para uma entrevista ou aprenda o português do dia a dia no Brasil. Escolha um horário que funcione para você.
+- [Aulas particulares de inglês e português on-line · ASH-TRA](https://ash-tra.com/pt-br/): Prepare-se para o IELTS, pratique para uma entrevista ou aprenda o português do dia a dia no Brasil. Escolha um horário que funcione para você.
 - [Sobre a ASH-TRA · ASH-TRA](https://ash-tra.com/pt-br/about/): A ASH-TRA nasceu de uma pergunta que Ashlyn ouvia no trabalho com educação: quando uma mensagem importante chega em outro idioma, com quem você pode conversar para entender o que vem depois?
 - [Como funcionam as aulas · ASH-TRA](https://ash-tra.com/pt-br/about/approach/): Você não precisa de um plano para seis meses para começar uma conversa. Traga uma situação que gostaria de enfrentar com mais tranquilidade e uma ideia de quando ela pode acontecer.
 - [Por que estudar individualmente? · ASH-TRA](https://ash-tra.com/pt-br/about/benefits/): A aula individual é útil quando você precisa de espaço para seguir uma dúvida até onde ela levar. É uma opção; a escolha certa depende do objetivo, do tempo e do orçamento.
@@ -270,8 +270,8 @@
 - [Morar e estudar em Londrina · ASH-TRA](https://ash-tra.com/pt-br/blog/why-study-live-londrina-brazil/): Ao comparar lugares para morar em Londrina, confira deslocamentos, moradia, serviços e atividades que pretende usar toda semana. Visite os bairros em horários diferentes antes de decidir.
 - [Estudar português morando no Brasil · ASH-TRA](https://ash-tra.com/pt-br/blog/why-study-portuguese-in-brazil/): Morar no Brasil oferece oportunidades frequentes de usar português, mas a exposição diária não substitui o estudo estruturado. Combine aulas com tarefas práticas, conversas e tempo para revisar o idioma.
 - [Como registrar experiências durante um ano no Brasil · ASH-TRA](https://ash-tra.com/pt-br/blog/year-in-brazil-worldview/): Anote lugares, rotinas e dúvidas durante seu período no Brasil. Essas notas ajudam a rever mudanças e preparar temas específicos para uma conversa ou reflexão posterior.
-- [Agende uma aula particular · ASH-TRA](https://ash-tra.com/pt-br/book/): Escolha um programa de inglês e um horário disponível com Ashlyn. A primeira aula de uma hora custa US$ 25.
-- [Calendário escolar · ASH-TRA](https://ash-tra.com/pt-br/calendar/): Escolha um dia útil no horário de Brasília para propor um encontro.
+- [Agende uma aula particular · ASH-TRA](https://ash-tra.com/pt-br/book/): Escolha um curso de inglês ou português brasileiro, consulte os horários disponíveis no seu fuso e solicite uma aula particular on-line.
+- [Calendário escolar · ASH-TRA](https://ash-tra.com/pt-br/calendar/): Escolha uma data no seu fuso horário. Para consultar aulas já agendadas, abra sua agenda no Campus.
 - [Trabalhe conosco · ASH-TRA](https://ash-tra.com/pt-br/careers/): Tem experiência no ensino de idiomas para adultos? Consulte a escola sobre vagas antes de enviar seu currículo.
 - [Como se organiza um plano de estudos · ASH-TRA](https://ash-tra.com/pt-br/case-studies/): As duas situações a seguir são ilustrativas, não histórias de clientes. Elas mostram por que um plano útil começa pela tarefa e pelo tempo disponível, e não por um cronograma padrão.
 - [Certificado de estudos · ASH-TRA](https://ash-tra.com/pt-br/certificates/): A escola pode verificar quais informações do seu curso constam nos registros acadêmicos.
@@ -375,7 +375,7 @@
 - [Solicite um orçamento · ASH-TRA](https://ash-tra.com/pt-br/request-quote/): Para receber uma proposta, informe o idioma, a carga horária prevista e o período.
 - [Leituras e informações da escola · ASH-TRA](https://ash-tra.com/pt-br/resources/): Para conhecer o cotidiano brasileiro, visite Cartas do Brasil. Para organizar o curso, consulte o manual do aluno.
 - [Avaliações de inglês com Ashlyn · ASH-TRA](https://ash-tra.com/pt-br/reviews/): Leia comentários que os alunos autorizaram a compartilhar, nos idiomas e com os nomes escolhidos por eles. Use a busca e os filtros para encontrar experiências relevantes.
-- [Organize seus horários · ASH-TRA](https://ash-tra.com/pt-br/schedules/): Além do horário da aula, considere o deslocamento até um lugar tranquilo e o tempo entre compromissos.
+- [Organize seus horários · ASH-TRA](https://ash-tra.com/pt-br/schedules/): Compare o mesmo dia da semana nas próximas quatro semanas. Cada horário é agendado separadamente.
 - [Duas escolas, um ponto de partida · ASH-TRA](https://ash-tra.com/pt-br/school/): Escolha o idioma pela conversa que quer ter. A ASH-TRA oferece aulas individuais on-line de inglês e português brasileiro para adultos.
 - [O currículo · ASH-TRA](https://ash-tra.com/pt-br/school/curriculum/): Um curso pode aprofundar uma habilidade ou conectar várias partes da sua vida profissional e acadêmica. O conteúdo acompanha as responsabilidades que você quer assumir.
 - [Onde nos encontramos · ASH-TRA](https://ash-tra.com/pt-br/school/environment/): As aulas on-line funcionam melhor quando você consegue ouvir a conversa e ver o material a que o professor se refere. Algumas escolhas simples podem facilitar o encontro.
@@ -415,7 +415,7 @@
 - [Request a written quote · ASH-TRA](https://ash-tra.com/request-quote/): Include the language, number of students, approximate dates and hours. For a writing review, add the word count and deadline. Select the quote option on the school’s form.
 - [Reading and study resources · ASH-TRA](https://ash-tra.com/resources/): Our journal and student handbook are open to everyone. For a reading your teacher assigned, sign in to Campus with your course account.
 - [Reviews of English lessons with Ashlyn · ASH-TRA](https://ash-tra.com/reviews/): Students chose the names and languages shown here and authorised us to share their comments. Search by keyword or filter by language and subject.
-- [Planning weekly lessons · ASH-TRA](https://ash-tra.com/schedules/): Try a start date and time below. In your message, tell us how often you’d like to meet and list any weeks you’ll be away. We’ll confirm which dates are available.
+- [Planning weekly lessons · ASH-TRA](https://ash-tra.com/schedules/): Compare the same weekday across the next four weeks. Each time is booked separately.
 - [Our language schools · ASH-TRA](https://ash-tra.com/school/): Adults study online with us from Brazil and abroad. Choose the language you want to learn. You can read about either school in English or Portuguese.
 - [What you’ll study · ASH-TRA](https://ash-tra.com/school/curriculum/): A useful course plan names the work you’ll be able to show your teacher. Here are three examples of what a few weeks of study might include.
 - [Getting comfortable online · ASH-TRA](https://ash-tra.com/school/environment/): Find a place where you can speak at your normal volume. If you share a room, headphones and a time when you’re less likely to be interrupted can make a big difference.
