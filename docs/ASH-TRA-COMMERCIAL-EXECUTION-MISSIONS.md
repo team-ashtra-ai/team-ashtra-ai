@@ -1,5 +1,9 @@
 # ASH-TRA commercial execution missions
 
+## Release 91 follow-up · Stripe live webhook configuration readback · 30 December 2026
+
+Read-only Stripe API inspection of the ASH-TRA live account returned one enabled live webhook endpoint targeting the production `lesson-checkout` function. Its configured events are `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded` and `charge.dispute.created`, matching the integration's current event requirements. The endpoint URL's query value was not exposed or recorded. This verifies endpoint configuration only; it does not prove the protected runtime live key/signing secret pair, a signed delivery, an actual charge, receipt, refund or payout. No Stripe setting or payment was changed; live and sandbox checkout remain closed.
+
 ## Release 91 follow-up · Live scheduled-operation health · 30 December 2026
 
 Read-only `cron.job` and `cron.job_run_details` checks show all six ASH-TRA jobs active. During the preceding 24 hours, `ashtra-check-accepted-mail` recorded 288 successful runs; `ashtra-close-controlled-sales`, `ashtra-credit-calendar`, `ashtra-dispatch-notices`, `ashtra-expire-lesson-holds` and `ashtra-prepare-class-notices` each recorded 1,440 successful runs. The latest recorded run for each job also succeeded. This verifies scheduler invocation health only: an invocation may have had no eligible work, so it does not prove a lesson email, calendar mutation, expiration or sales closure event occurred. No job or provider configuration was changed.
