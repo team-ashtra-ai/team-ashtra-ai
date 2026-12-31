@@ -1,5 +1,9 @@
 # ASH-TRA commercial execution missions
 
+## Release 91 follow-up · Current security inventory · 30 December 2026
+
+`npm audit` and `npm audit --omit=dev` both report zero dependency vulnerabilities. A fresh warning-level Supabase issue readback returns only `auth_leaked_password_protection`: compromised-password screening is disabled on the current plan; no higher-severity item was returned. `npm run school:hosted` confirms the Pages Turnstile binding and only the names of the Stripe test key and test signing secret. It does not read values, prove runtime mode, or verify signed delivery. No subscription, secret, provider or account changed. The hosted warning and live payment acceptance remain separate launch gates.
+
 ## Release 91 follow-up · Current production activity readback · 30 December 2026
 
 Read-only aggregate checks of the live project found zero enabled live offers, live package orders, and confirmed live lessons. There are two confirmed test-only sandbox lessons, both saved as `ashtra_classroom`, with two Google Calendar mappings and three synced calendar jobs. The persistent room-activity table has no paired learner/teacher record, so these rows do not prove that anyone joined a room or accepted media. The approved-email ledger still has provider-observed delivery for one English learner setup, one teacher setup and one campus welcome message, plus one unobserved campus welcome draft; no lesson/booking delivery is established. These counts use production metadata without exposing recipient or participant details. Nothing was changed, and live/sandbox checkout remains closed.
