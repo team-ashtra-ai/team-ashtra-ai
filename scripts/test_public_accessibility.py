@@ -278,22 +278,44 @@ def home_cover_contrast(page):
       const cover = document.querySelector('main.home-atlas .home-cover');
       const copy = cover?.querySelector('.home-cover-copy');
       if (!cover || !copy) return null;
-      const image = getComputedStyle(cover, '::after').backgroundImage;
-      const gradients = image.split(/,\\s*linear-gradient/);
-      const stops = value => [...value.matchAll(/rgba\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*([\\d.]+)\\s*\\)\\s*([\\d.]+)%/g)]
-        .map(match => ({alpha:Number(match[1]),position:Number(match[2])}));
-      const horizontal = stops(gradients[0] || '');
-      const vertical = stops(gradients[1] || '');
-      const coverRect = cover.getBoundingClientRect();
-      const copyRect = copy.getBoundingClientRect();
-      const right = (copyRect.right-coverRect.left)/coverRect.width*100;
-      const topFromBottom = (coverRect.bottom-copyRect.top)/coverRect.height*100;
-      const mobile = innerWidth <= 700;
-      const sufficientHorizontal = mobile || horizontal.some(stop => stop.alpha >= .84 && stop.position >= right);
-      const sufficientVertical = mobile
-        ? horizontal.some(stop => stop.alpha >= .84 && stop.position >= topFromBottom)
-        : vertical.some(stop => stop.alpha >= .65 && stop.position >= topFromBottom);
-      return {mobile,right,topFromBottom,horizontal,vertical,sufficientHorizontal,sufficientVertical};
+      const image = cover.querySelector('.plate');
+      const overlay = getComputedStyle(cover, '::after').backgroundImage;
+      const scrimAlphas = [...overlay.matchAll(/rgba\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*([\\d.]+)\\s*\\)/g)]
+        .map(match => Number(match[1]));
+      const panel = getComputedStyle(copy);
+      const panelChannels = panel.backgroundColor.match(/[\\d.]+/g)?.map(Number);
+      const panelAlpha = panelChannels?.[3] ?? 1;
+      const rgb = panelChannels?.slice(0,3);
+      const luminance = channels => {
+        const values = channels.map(value => value / 255).map(value =>
+          value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+        return .2126 * values[0] + .7152 * values[1] + .0722 * values[2];
+      };
+      const worstBackground = rgb?.map(value => value * panelAlpha + 255 * (1-panelAlpha));
+      const back = worstBackground ? luminance(worstBackground) : null;
+      const text = [...copy.querySelectorAll('h1,p,a')].filter(node => node.getClientRects().length);
+      const ratios = text.map(node => {
+        const channels = getComputedStyle(node).color.match(/[\\d.]+/g)?.map(Number);
+        if (!channels || !back) return 0;
+        const fore = luminance(channels.slice(0,3));
+        const ownBackground = getComputedStyle(node).backgroundColor.match(/[\\d.]+/g)?.map(Number);
+        const background = ownBackground?.length >= 3
+          ? luminance(ownBackground.slice(0,3).map((value,index) =>
+              value * (ownBackground[3] ?? 1) + worstBackground[index] * (1-(ownBackground[3] ?? 1))))
+          : back;
+        return (Math.max(fore,background)+.05)/(Math.min(fore,background)+.05);
+      });
+      const minimumTextContrast = ratios.length ? Math.min(...ratios) : 0;
+      const maximumImageScrim = scrimAlphas.length ? Math.max(...scrimAlphas) : 1;
+      const imageVisible = !!image && image.complete && image.naturalWidth > 0 &&
+        getComputedStyle(image).opacity === '1' && image.getBoundingClientRect().width > 0;
+      return {
+        imageVisible,
+        panelAlpha,
+        minimumTextContrast,
+        maximumImageScrim,
+        valid: imageVisible && panelAlpha >= .9 && minimumTextContrast >= 4.5 && maximumImageScrim <= .35,
+      };
     }""")
 
 
@@ -321,8 +343,8 @@ def main():
                     failures.append((route, width, 'horizontal overflow'))
                 if page.locator('html[data-public]').count():
                     home_cover = home_cover_contrast(page)
-                    if home_cover and (not home_cover['sufficientHorizontal'] or not home_cover['sufficientVertical']):
-                        failures.append((route, width, 'home cover copy contrast overlay', home_cover))
+                    if home_cover and not home_cover['valid']:
+                        failures.append((route, width, 'home cover image visibility and copy contrast', home_cover))
                     if route == 'about/' and width in (390, 1440):
                         if page.locator('main .editorial-photo[aria-labelledby], main .editorial-photo[aria-describedby]').count():
                             failures.append((route, width, 'unresolved founder photo accessible relation'))

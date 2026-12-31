@@ -6561,7 +6561,15 @@
     .home-cover:after {
       background: linear-gradient(0deg, rgba(23, 20, 28, 0.2) 0%, transparent 58%);
     }
-    .home-cover-copy { padding: 1rem; }
+    .home-cover-copy {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      padding: 1rem;
+    }
+    main.home-atlas[data-layout="editorial-home"] .home-cover h1 {
+      font-size: clamp(1.8rem, 11.5vw, 3rem);
+    }
   }
   .at
     :is(
