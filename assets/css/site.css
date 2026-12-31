@@ -6490,8 +6490,8 @@
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(90deg, #17141ccc 0%, #17141c52 58%, #17141c14 100%),
-      linear-gradient(0deg, rgba(23, 20, 28, 0.62) 0%, transparent 76%);
+      linear-gradient(90deg, rgba(23, 20, 28, 0.16) 0%, rgba(23, 20, 28, 0.04) 72%),
+      linear-gradient(0deg, rgba(23, 20, 28, 0.18) 0%, transparent 58%);
   }
   .home-cover > picture {
     position: absolute;
@@ -6512,6 +6512,8 @@
   .home-cover-copy {
     position: relative;
     z-index: 2;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    background: rgba(23, 20, 28, 0.92);
     max-width: min(48rem, calc(100% - var(--tool-margin, 0px)));
   }
   .home-cover .home-cover-kicker {
@@ -6557,8 +6559,9 @@
       padding-right: max(1.5rem, var(--tool-margin, 0px));
     }
     .home-cover:after {
-      background: linear-gradient(0deg, #17141cf0 0%, #17141c29 90%);
+      background: linear-gradient(0deg, rgba(23, 20, 28, 0.2) 0%, transparent 58%);
     }
+    .home-cover-copy { padding: 1rem; }
   }
   .at
     :is(
