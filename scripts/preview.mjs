@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { extname } from 'node:path';
+import { publishable, mediaAliases } from './public-files.mjs';
 
 const { values } = parseArgs({
   options: { port: { type: 'string', default: '8081' }, host: { type: 'string', default: '127.0.0.1' } },
@@ -19,6 +20,7 @@ const types = {
   svg: 'image/svg+xml',
   png: 'image/png',
   jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
   webp: 'image/webp',
   avif: 'image/avif',
   pdf: 'application/pdf',
@@ -37,14 +39,15 @@ createServer(async (req, res) => {
     if (
       path.includes('//') ||
       !/^\/[\w./-]*$/.test(path) ||
-      path.includes('/.') ||
-      /^\/(?:scripts|docs|node_modules|package(?:-lock)?\.json)\b/.test(path)
+      path.includes('/.')
     )
       throw Error();
     let file = path.slice(1);
     if (!file || file.endsWith('/')) file += 'index.html';
     else if (!extname(file))
       return res.writeHead(308, { Location: path + '/' + new URL(req.url, 'http://localhost').search }).end();
+    if (!publishable(file)) throw Error();
+    file = mediaAliases.get(file) ?? file;
     const mime = types[extname(file).slice(1)];
     if (!mime) throw Error();
     const data = await readFile(file);

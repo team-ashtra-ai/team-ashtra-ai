@@ -7,6 +7,7 @@ __pycache__/
 .pages-dist/
 .pages-dist-*/
 /assets/js/clarity-sdk.js
+/assets/js/clarity-sdk.mjs
 .seo-state.json
 seo-sync.log
 screenshots/
