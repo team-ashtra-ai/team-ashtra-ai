@@ -862,6 +862,10 @@
     const launcher = tools.querySelector('.astra-edbot');
     const topProgress = topButton.querySelector('.astra-top-progress-value');
     const footer = document.querySelector('.at-foot');
+    if (footer && document.querySelector('main .study-head, main #study-request')) {
+      tools.classList.add('study-tools');
+      footer.before(tools);
+    }
     const exploreHeading = document.querySelector('.at-foot .at-explore-heading');
     const footerContacts = document.querySelector('.at-foot .at-contact');
     const desktopFooterBehavior = window.matchMedia('(min-width: 48rem)');
@@ -1300,6 +1304,13 @@
                   ? 'US$' + (input.valueAsNumber * rateValue).toLocaleString(document.documentElement.lang)
                   : t('Enter 1–750 whole hours.', 'Informe de 1 a 750 horas inteiras.');
             };
+            for (const preset of document.querySelectorAll('[data-estimates] [data-hours]')) {
+              preset.onclick = () => {
+                input.value = preset.dataset.hours;
+                input.dispatchEvent(new Event('input', {bubbles:true}));
+                input.focus();
+              };
+            }
             input.oninput = render;
             hourlyRate()
               .then((rate) => {
@@ -1572,6 +1583,85 @@
       carry();
     }
   })();
+
+  // Interest intake records consent for staff review. A receipt does not
+  // attest to delivery or disclose whether this address is already on file.
+  const journal = document.querySelector('#journal-opt');
+  if (journal) {
+    const t = (en, pt) => portuguese ? pt : en;
+    const send = journal.querySelector('[type=submit]');
+    const retry = journal.querySelector('[type=button]');
+    const message = journal.querySelector('[role=status]');
+    let token, widget, previous, submission, busy = false;
+    journal.hidden = false;
+    journal.querySelectorAll('input').forEach(input => {
+      const feedback = document.createElement("small");
+      feedback.className = "field-feedback";
+      feedback.id = 'journal-' + input.name + '-feedback';
+      input.setAttribute('aria-describedby', feedback.id);
+      feedback.setAttribute('aria-live', 'polite');
+      input.after(feedback);
+    });
+    function unavailable() {
+      token = '';
+      send.disabled = true;
+      if (busy) return;
+      retry.hidden = false;
+      message.textContent = t('Please retry verification.', 'Tente verificar novamente.');
+    }
+    function verify() {
+      retry.hidden = true;
+      if (widget !== undefined) return window.turnstile.reset(widget);
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.onerror = unavailable;
+      script.onload = () => {
+        try {
+          widget = window.turnstile.render('#journal-proof', {
+            sitekey: config.sitekey, action: 'student_intake', theme: 'dark',
+            size: journal.clientWidth < 360 ? 'compact' : 'flexible', language: root.lang,
+            callback(value) {
+              token = value;
+              send.disabled = busy;
+              retry.hidden = true;
+              if (!busy) message.textContent = '';
+            },
+            'error-callback': unavailable, 'expired-callback': unavailable, 'timeout-callback': unavailable,
+          });
+        } catch { unavailable(); }
+      };
+      document.head.append(script);
+    }
+    retry.onclick = verify;
+    journal.onsubmit = async event => {
+      event.preventDefault();
+      if (!token || busy || !journal.reportValidity()) return;
+      const email = journal.elements.email.value.trim().toLowerCase();
+      if (previous !== email) submission = crypto.randomUUID();
+      previous = email;
+      send.disabled = busy = true;
+      journal.querySelectorAll('input:not([type=hidden])').forEach(input => input.disabled = true);
+      message.textContent = t('Sending…', 'Enviando…');
+      try {
+        const response = await fetch(config.api + '/functions/v1/intake', {
+          method: 'POST', credentials:'omit', redirect:'error', signal:AbortSignal.timeout(20000),
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({submission_id:submission, source:'interest', turnstile_token:token,
+            fields:{email, consent:'Yes', 'consent-marketing':'Yes', topic:'journal', 'meeting-language':root.lang}}),
+        });
+        if (response.status !== 202 || (await response.json()).ok !== true) throw Error('No receipt');
+        journal.replaceChildren(message);
+        message.textContent = t('Your request has been recorded. You only need to submit it once.',
+          'Registramos seu pedido. Não é necessário enviá-lo novamente.');
+      } catch {
+        busy = false;
+        journal.querySelectorAll('input').forEach(input => input.disabled = false);
+        unavailable();
+        message.textContent = t('No confirmation received. Verify again to retry.', 'Sem confirmação. Verifique novamente para reenviar.');
+      }
+    };
+    verify();
+  }
 
   /* Protected school intake. A receipt requires both HTTP 202 and an affirmative response. */
   async function submitToSchool(school, data, proof) {

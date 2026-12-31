@@ -13031,3 +13031,117 @@ html[data-preferences] #guest a {display:inline-flex;align-items:center;min-heig
     & :focus-visible {outline:3px solid Highlight!important}
   }
 }
+
+/* Study tools sit inside the reading column, independent of the homepage. */
+html[data-public] main:has(> .study-head) {
+  display: block;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-block: 1rem 4rem;
+}
+html[data-public] main .study-head {
+  margin: clamp(1rem, 3vw, 2rem) 0 1.25rem;
+  max-width: 64rem;
+}
+html[data-public] main .study-head h1 {
+  font-size: clamp(2.15rem, 4vw, 3.85rem);
+  line-height: 1.08;
+  margin: 0 0 .6rem;
+  max-width: 30ch;
+}
+.study-head p, .study-pair p { max-width: 67ch; line-height: 1.6; }
+html[data-public] main:has(> .study-head) > .reader { margin-block: 1rem 2rem; }
+html[data-public] main.appointment > .reader { display: block; max-width: none; width: 100%; }
+.study-links, .week-nav {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  flex-wrap: wrap;
+  margin-block: 1rem;
+}
+html[data-public] :is(.study-links,.week-nav) :is(a,button), html[data-public] .lesson-selected-card button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: .55rem .9rem;
+  border-radius: .35rem;
+  border: 1px solid #b79559;
+  color: #ffe1a3;
+  background: #1b2022;
+  font: inherit;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+html[data-public] :is(.study-links,.week-nav) :is(a:hover,button:hover,[aria-pressed=true]) {
+  background: #f4d491;
+  color: #141719;
+}
+.week-nav button:disabled { opacity: .6; cursor: default; }
+.study-pair, .study-person, .study-feature {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(1rem, 3vw, 3rem);
+  margin-block: 1.5rem;
+}
+.study-pair section { border-top: 1px solid #b79559; padding-block: 1.25rem; }
+.study-pair h2, .study-person h2 { font-size: clamp(1.85rem,3vw,2.6rem); margin: 0; }
+.study-person, .study-feature { grid-template-columns: minmax(10rem, 28%) 1fr; align-items: center; }
+.study-feature strong { font-size: clamp(1.35rem, 2.4vw, 2.25rem); line-height: 1.25; max-width: 26ch; }
+.study-photo { margin: 0; }
+.study-photo img { display: block; width: 100%; height: auto; border-radius: .35rem; }
+.study-photo figcaption { margin-top: .35rem; font-size: .88rem; }
+.study-steps {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: decimal inside;
+  gap: .5rem 1.25rem;
+  padding: 0;
+  margin-block: 1rem;
+}
+.study-steps li { padding-block: .45rem; border-bottom: 2px solid var(--line); }
+.study-steps li[aria-current] { border-color: #e4ba6c; color: #ffe1a3; }
+html[data-public] main.appointment .lesson-availability { padding: clamp(.7rem, 2vw, 1.5rem); }
+.lesson-availability-meta { align-items: center; }
+html[data-public] .lesson-availability-meta [data-lesson-teacher-meta] { border: 0; padding: 0; }
+[data-lesson-teacher-meta] img { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: 50%; }
+html[data-public] [data-lesson-results] { display: block; }
+.week-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .6rem; }
+.week-grid.single-day { grid-template-columns: 1fr; }
+html[data-public] .week-grid .lesson-day h3 { font: inherit; font-weight: 600; line-height: 1.45; }
+html[data-public] .week-grid .lesson-slot-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,5rem),1fr)); }
+html[data-public] .week-grid .lesson-slot { justify-content: center; min-height: 44px; padding: .4rem; }
+html[data-public] main:has(.study-head) > .copy { max-width: 45rem; }
+@media (max-width: 65rem) {
+  .week-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 44rem) {
+  .study-pair,.study-person,.study-feature,.week-grid { grid-template-columns: minmax(0,1fr); }
+  .study-person img { max-width: 12rem; }
+  .week-nav strong { order: -1; flex-basis: 100%; }
+}
+html[data-public] .study-links [hidden], html[data-public] #journal-opt[hidden] { display: none; }
+#journal-opt { max-width: 40rem; display: grid; gap: 1rem; }
+#journal-opt .check { display: block; }
+#journal-opt input[type=checkbox] { width: 1.25rem; height: 1.25rem; vertical-align: middle; }
+#journal-opt input[type=email], [data-teaching-list] select { width: 100%; max-width: 32rem; display: block; margin-top: .5rem; }
+html[data-public] .results a[data-area] span { display: block; margin-top: .5rem; line-height: 1.5; }
+#journal-opt .field-feedback { display: block; min-height: 1.5rem; margin: 0; }
+#journal-opt .field-feedback:is(:empty,[data-state=valid]) { display: none; }
+html[data-public] #journal-opt > label { display: block; line-height: 1.55; }
+html[data-public] #journal-opt .check input { display: inline-block; margin-inline-end: .45rem; }
+@media (max-width: 44rem) {
+  html[data-public] .at-head .at-story > span > span { white-space: normal; line-height: 1.22; overflow-wrap: anywhere; }
+  html[data-public] .at-head .at-story[aria-hidden="false"] { height: auto; min-height: 3.5rem; }
+}
+@media (max-width: 48rem) {
+  html[data-public] body > .ashtra-tools.study-tools {
+    display: flex;
+    position: static;
+    transform: none;
+    width: fit-content;
+    margin: 1rem auto;
+    gap: 1rem;
+  }
+}

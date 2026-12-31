@@ -384,6 +384,7 @@ async function init(root) {
     return url.pathname + url.search;
   }
 
+  let cursor = 0, span = 7;
   function render() {
     syncLanguageLink();
     results.replaceChildren();
@@ -393,13 +394,25 @@ async function init(root) {
     const teachers = new Map(candidates.map(row => [row.teacher_id, row.teacher_name]));
     const preferred = params.get('teacher-id');
     teacher.replaceChildren(...Array.from(teachers, ([id, name]) => new Option(name, id)));
-    teacherLabel.hidden = teachers.size < 2;
+    teacherLabel.hidden = !teachers.size;
+    const ashlyn = candidates.find(row => row.teacher_slug === 'ashlyn');
+    if (ashlyn) teacher.value = ashlyn.teacher_id;
     if (teachers.has(preferred)) teacher.value = preferred;
+    if (preferred && !teachers.has(preferred) && !params.has('start')) {
+      teacher.prepend(new Option(copy.teacher, ''));
+      teacher.value = '';
+    }
     const rows = candidates.filter(row => row.teacher_id === teacher.value);
     const first = rows[0];
     if (teacherMeta) {
       teacherMeta.hidden = !first;
-      teacherMeta.textContent = first ? copy.teacher + ' · ' + first.teacher_name : '';
+      teacherMeta.replaceChildren();
+      if (first?.teacher_slug === 'ashlyn') {
+        const portrait = document.createElement('img');
+        portrait.src = '/media/features/ashlyn-teaching-m.webp';
+        portrait.alt = 'Ashlyn';
+        teacherMeta.append(portrait);
+      } else teacherMeta.hidden = true;
     }
     if (priceMeta) {
       priceMeta.hidden = !first;
@@ -409,6 +422,13 @@ async function init(root) {
         }).format(first.price_cents / 100);
         priceMeta.textContent = copy.price + ' · ' + amount;
       }
+    }
+    if (first && !params.has('start')) {
+      params.set('programme', programme.value);
+      params.set('teacher-id', teacher.value);
+      params.set('school', school.value);
+      params.set('zone', zone.value);
+      syncLanguageLink();
     }
     const picked = params.get('start');
     if (picked && root.dataset.purpose === 'book') {
@@ -473,7 +493,16 @@ async function init(root) {
         register.className = 'destination';
         register.href = '/portal/register/?' + choice;
         register.textContent = locale === 'pt-BR' ? 'Criar conta de aluno' : 'Create a student account';
-        card.append(heading, details, price, request, help, campus, register, email);
+        const course = document.createElement('p');
+        course.textContent = programmeLabel(match.programme_key, locale) + ' · 60 min';
+        const change = document.createElement('button');
+        change.type = 'button';
+        change.textContent = locale === 'pt-BR' ? 'Alterar horário' : 'Change time';
+        change.onclick = () => { changeSelection(false); results.querySelector('.lesson-slot')?.focus(); };
+        help.textContent = locale === 'pt-BR'
+          ? 'O horário só fica reservado após a confirmação no Campus. Sem créditos? Consulte a escola sobre o pagamento.'
+          : 'Your time is only reserved after confirmation in Campus. If you need credits, ask the school about payment.';
+        card.append(heading, course, details, price, register, campus, change, help, request, email);
         if (calendarChecked && params.get('checkout') === 'test') testCheckoutAvailable().then(enabled => {
           if (enabled && card.isConnected) card.append(sandbox);
         });
@@ -495,35 +524,79 @@ async function init(root) {
       offerEnquiry();
       return;
     }
+    // Use civil days in the visitor's zone. UTC arithmetic here is only for
+    // adjacent date labels, so a daylight saving change cannot skip a day.
+    const pt = locale === 'pt-BR';
+    const language = pt ? 'pt-BR' : 'en-GB';
+    const dateFormat = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: zone.value, year:'numeric', month:'2-digit', day:'2-digit',
+    });
+    const civil = instant => Date.parse(dateFormat.format(instant) + 'T00:00:00Z');
+    const day = 86400000;
     const groups = new Map();
     for (const row of rows) {
-      const formatted = formatSlot(row, zone.value, locale);
-      if (!groups.has(formatted.key)) groups.set(formatted.key, []);
-      groups.get(formatted.key).push({ row, formatted });
+      const key = civil(Date.parse(row.starts_at));
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
     }
-    for (const [day, slots] of groups) {
-      const group = document.createElement('section');
-      group.className = 'lesson-day';
-      const heading = document.createElement('h3');
-      heading.textContent = day;
-      const list = document.createElement('div');
-      list.className = 'lesson-slot-list';
-      for (const { row, formatted } of slots) {
-        const link = document.createElement('a');
-        link.className = 'lesson-slot';
-        link.href = linkFor(row);
-        link.dataset.start = row.starts_at;
-        link.setAttribute('aria-label', `${formatted.date}, ${formatted.time} ${zone.value}, ${row.teacher_name}`);
-        const time = document.createElement('strong');
-        time.textContent = formatted.time;
-        const teacher = document.createElement('span');
-        teacher.textContent = row.teacher_name;
-        link.append(time, teacher);
-        list.append(link);
+    const start = civil(Date.now());
+    const last = Math.max(...groups.keys());
+    const label = new Intl.DateTimeFormat(language, {timeZone:'UTC',weekday:'short',day:'numeric',month:'short'});
+    const toolbar = document.createElement('div');
+    toolbar.className = 'week-nav';
+    const range = document.createElement('strong');
+    const grid = document.createElement('div');
+    grid.className = 'week-grid';
+    function control(title, act) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = title;
+      button.onclick = act;
+      toolbar.append(button);
+      return button;
+    }
+    const prev = control(pt ? 'Anterior' : 'Previous', () => { cursor -= span * day; draw(); });
+    toolbar.append(range);
+    const next = control(pt ? 'Próximo' : 'Next', () => { cursor += span * day; draw(); });
+    const week = control(pt ? 'Semana' : 'Week', () => { span = 7; draw(); });
+    const single = control(pt ? 'Dia' : 'Day', () => { span = 1; draw(); });
+    results.append(toolbar, grid);
+    function draw() {
+      cursor = Math.max(start, Math.min(cursor || Math.min(...groups.keys()), last));
+      const end = Math.min(cursor + (span - 1) * day, last);
+      prev.disabled = cursor <= start;
+      next.disabled = end >= last;
+      range.textContent = label.format(cursor) + (end > cursor ? ' – ' + label.format(end) : '');
+      week.setAttribute('aria-pressed', String(span === 7));
+      single.setAttribute('aria-pressed', String(span === 1));
+      grid.classList.toggle('single-day', span === 1);
+      grid.replaceChildren();
+      for (let key = cursor; key <= end; key += day) {
+        const group = document.createElement('section');
+        group.className = 'lesson-day';
+        const heading = document.createElement('h3');
+        heading.textContent = label.format(key);
+        const list = document.createElement('div');
+        list.className = 'lesson-slot-list';
+        const slots = groups.get(key) || [];
+        if (!slots.length) list.textContent = pt ? 'Sem horários' : 'No times';
+        for (const row of slots.sort((a,b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))) {
+          const formatted = formatSlot(row, zone.value, locale);
+          const link = document.createElement('a');
+          link.className = 'lesson-slot';
+          link.href = linkFor(row);
+          link.dataset.start = row.starts_at;
+          link.setAttribute('aria-label', formatted.date + ', ' + formatted.time + ' ' + zone.value + ', ' + row.teacher_name);
+          const time = document.createElement('strong');
+          time.textContent = formatted.time;
+          link.append(time);
+          list.append(link);
+        }
+        group.append(heading, list);
+        grid.append(group);
       }
-      group.append(heading, list);
-      results.append(group);
     }
+    draw();
     status.textContent = calendarChecked ? '' : copy.preference;
     if (calendarChecked) delete status.dataset.state;
     else status.dataset.state = 'warning';
@@ -552,7 +625,9 @@ async function init(root) {
       if (keys.length) {
         selectedProgramme();
         // A linked programme without times must never become an unrelated course.
-        if (!params.get('programme')) programme.value = keys[0];
+        if (!params.get('programme')) {
+          programme.value = all.get(school.value).find(row => row.teacher_slug === 'ashlyn')?.programme_key || keys[0];
+        }
       }
       render();
     } catch {
@@ -573,6 +648,7 @@ async function init(root) {
   if (await showPaymentReturn()) return;
 
   function changeSelection(resetSchool) {
+    cursor = 0;
     params.delete('start');
     params.set('school', school.value);
     params.set('zone', zone.value);
@@ -588,7 +664,7 @@ async function init(root) {
     else render();
   }
   school.addEventListener('change', () => changeSelection(true));
-  programme.addEventListener('change', () => changeSelection(false));
+  programme.addEventListener('change', () => { teacher.value = ''; changeSelection(false); });
   teacher.addEventListener('change', () => changeSelection(false));
   zone.addEventListener('change', () => {
     params.set('zone', zone.value);
@@ -602,3 +678,49 @@ async function init(root) {
 if (typeof document !== 'undefined') {
   document.querySelectorAll('[data-lesson-availability]').forEach(init);
 }
+
+// Only show named teaching assignments returned by the public calendar.
+async function teachingList(root) {
+  const pt = document.documentElement.lang === 'pt-BR';
+  const status = root.querySelector('p');
+  const schedules = await Promise.allSettled(['english', 'portuguese'].map(key => readSchedule(key)));
+  const courses = new Map();
+  for (const schedule of schedules) {
+    if (schedule.status !== 'fulfilled' || !schedule.value.checked) continue;
+    for (const row of schedule.value.slots) {
+      if (!Object.hasOwn(PROGRAMMES, row.programme_key) || Date.parse(row.starts_at) <= Date.now()) continue;
+      if (!courses.has(row.programme_key)) courses.set(row.programme_key, new Map());
+      courses.get(row.programme_key).set(row.teacher_id, row);
+    }
+  }
+  if (!courses.size) {
+    status.textContent = pt ? 'Nenhum horário confirmado pelo calendário. Consulte as escolas acima.' :
+      'No calendar-checked times to display. Use the school links above to check again.';
+    return;
+  }
+  const label = document.createElement('label');
+  label.textContent = pt ? 'Curso ' : 'Course ';
+  const select = document.createElement('select');
+  select.add(new Option(pt ? 'Todos os cursos' : 'All courses', ''));
+  const links = document.createElement('div');
+  links.className = 'study-links';
+  for (const [key, teachers] of courses) {
+    const title = programmeLabel(key, pt ? 'pt-BR' : 'en');
+    select.add(new Option(title, key));
+    for (const row of teachers.values()) {
+      const link = document.createElement('a');
+      link.textContent = row.teacher_name + ' · ' + title;
+      link.dataset.course = key;
+      link.href = (pt ? '/pt-br' : '') + '/availability/?' +
+        new URLSearchParams({school:row.school, programme:key, 'teacher-id':row.teacher_id});
+      links.append(link);
+    }
+  }
+  select.onchange = () => {
+    for (const link of links.children) link.hidden = !!select.value && link.dataset.course !== select.value;
+  };
+  label.append(select);
+  status.textContent = pt ? 'Selecione um nome para ver os horários disponíveis.' : 'Select a name to see available lesson times.';
+  root.append(label, links);
+}
+if (typeof document !== 'undefined') document.querySelectorAll('[data-teaching-list]').forEach(teachingList);

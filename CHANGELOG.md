@@ -2,6 +2,12 @@
 
 See [verification status](docs/STATUS.md) for evidence and [outstanding work](docs/ROADMAP.md) for acceptance. The entries below describe changes. Earlier reports and their original permissions remain in Git at [the pre-cleanup revision](https://github.com/team-ashtra-ai/team-ashtra-ai/tree/dd1ef5c970e95c16c7b6d129fb12b0d66883f489).
 
+## 93 · 30 December 2026
+
+Get started opens the bilingual programme chooser. The timetable groups calendar results by teacher and local date. The teacher directory uses published schedules. Enquiries and newsletter requests use protected intake. Pricing presets use the central rate. Search includes descriptions and categories. Public openings prioritise the task and journal covers use Brazilian photographs. Homepage HTML changes are limited to announcements.
+
+See the release 93 columns in [the route register](docs/ROUTES.csv) for local observations and remaining review. Eight-width measurements cover 474 rendered entries. Auth, form and booking fixtures do not establish provider delivery or a real transaction. Sales settings are unchanged.
+
 ## 92 · 30 December 2026
 
 Removed the tracked release 28 export and obsolete review material. Unified browser preview and publication file rules, generated six compatibility copies and both Clarity formats, and shared the sender identity with offline exports. Consolidated repeated layout declarations and form validation. Updated discovery to exclude the two consultation redirects. Added checked route and asset inventories.

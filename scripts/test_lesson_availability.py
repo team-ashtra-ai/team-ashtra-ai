@@ -146,6 +146,10 @@ def main() -> None:
             page.locator("[data-lesson-results] .lesson-slot").first.wait_for()
             assert page.locator("[data-lesson-results] .lesson-slot").count() == 2
             assert page.locator("[data-lesson-programme] option").count() == 5
+            page.get_by_role("button", name="Day", exact=True).click()
+            assert page.locator(".week-grid .lesson-day").count() == 1
+            page.get_by_role("button", name="Week", exact=True).click()
+            assert page.locator(".week-grid .lesson-slot").count() == 2
             page.locator("[data-lesson-zone]").select_option("Pacific/Kiritimati")
             assert "00:" in page.locator("[data-lesson-results] .lesson-slot strong").first.inner_text()
             page.screenshot(path="/tmp/ashtra-availability-1440.png", full_page=True)
