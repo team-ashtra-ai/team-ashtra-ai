@@ -1,0 +1,19 @@
+# Release history
+
+See [verification status](docs/STATUS.md) for evidence and [outstanding work](docs/ROADMAP.md) for acceptance. The entries below describe changes. Earlier reports and their original permissions remain in Git at [the pre-cleanup revision](https://github.com/team-ashtra-ai/team-ashtra-ai/tree/dd1ef5c970e95c16c7b6d129fb12b0d66883f489).
+
+## 92 · 30 December 2026
+
+Removed the tracked release 28 export and obsolete review material. Unified browser preview and publication file rules, generated six compatibility copies and both Clarity formats, and shared the sender identity with offline exports. Consolidated repeated layout declarations and form validation. Updated discovery to exclude the two consultation redirects. Added checked route and asset inventories.
+
+## 81–91 · 30 December 2026
+
+Added learner, teacher and administration routes, bilingual compatibility redirects, direct classroom access and saved platform choice. Improved public landmark, focus, label and contrast handling. Prior records document confirmations from both teachers, production sign-ins and a supervised Portuguese sandbox reservation. These observations predate the current review.
+
+## 61–80 · 29–30 December 2026
+
+Added contract snapshots, expiry and withdrawal handling, finance records, protected account recovery, progress, homework, role navigation and classroom support. The founder approved [school terms](docs/COMMERCIAL-POLICY-20261229.md), confirmed manual accountant issuance and withheld publication of the private address. Earlier isolated restore evidence covered database rows only. The commercial decision remains separate.
+
+## Earlier releases
+
+Established the bilingual site, Brand Studio, protected intake, Campus, isolated sandbox checkout, calendar reconciliation and approved email delivery. The original release records are available through Git history.
