@@ -1,6 +1,6 @@
 // The preview and Pages export must agree on which paths are public.
 const root = new Set(['index.html','404.html','_redirects','_headers','_routes.json','release.json','robots.txt',
-  'sitemap.xml','site.webmanifest','llms.txt','BingSiteAuth.xml','favicon.ico','blog/feed.xml','pt-br/blog/feed.xml']);
+  'sitemap.xml','site.webmanifest','llms.txt','BingSiteAuth.xml','b9c9784671d52eafa2bb617973eef1bc.txt','favicon.ico','blog/feed.xml','pt-br/blog/feed.xml']);
 // These nine downloads are constructed by Brand Studio at runtime. Keep archives
 // and contact cards restricted to their reviewed paths.
 export const downloads = ['parent', 'english', 'portuguese'].flatMap(school => [

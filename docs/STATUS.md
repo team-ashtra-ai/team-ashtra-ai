@@ -1,6 +1,14 @@
 # Verification status
 
-Checked 30 December 2026, São Paulo time. Use [the roadmap](ROADMAP.md) for open work and [the changelog](../CHANGELOG.md) for historical decisions.
+Checked 31 December 2026, São Paulo time. Use [the roadmap](ROADMAP.md) for open work and [the changelog](../CHANGELOG.md) for historical decisions.
+
+## Release 96 production checks
+
+On 31 December the canonical Pages deployment `aa2f4efa-46c9-4c45-b244-e333a122def3` succeeded for `1b8e784513a5eeaf978cfc947784e32c29527d32`; the live release marker matched. The full Pages build passed 190 school tests, 539 HTML checks, 446 sitemap entries, 735 route records and 1,110 asset records. The post-deployment production command passed 82 probes without failures, including both Google-checked school schedules, anonymous access denials, release asset versions, relay configuration and the intentionally closed live and sandbox sales gates. An earlier probe during deployment compared the old release against the new build; the clean second run supersedes it.
+
+A read-only crawl of all 446 published sitemap URLs on release 95 found 446 successful canonical responses with no duplicate titles or descriptions, incorrect language attributes, missing descriptions or H1 counts other than one. All had language alternates and social images; 444 provided parseable JSON-LD, and the two report forms had none. The release 96 build additionally checks exact reciprocal language alternates, duplicate canonicals and metadata, and canonical sitemap URLs. Live browser checks confirmed the updated Portuguese homepage title and both booking pages' bilingual options and pricing links; the English planner populated weekdays. Sampled learner entry pages returned `noindex, nofollow` and private/no-store caching. No new account, reservation, email, completed conversion or financial transaction was made. The local multi-width Chromium run could not start because its browser executable was unavailable.
+
+The Cloudflare project has active `ash-tra.com` and `www.ash-tra.com` domains; www redirects to the apex. The unhyphenated domain is not in this account and served a separate landing page; do not use it in marketing. Google site-verification TXT and the public Bing verification file exist. Clarity configuration responds as enabled. The OpenSEO connection requires reauthentication; dashboard receipt, search-engine sitemap acceptance, indexing, GA4/GTM IDs, Core Web Vitals and authenticated end-to-end commercial acceptance remain unverified. The public recorder privacy and bilingual intent regressions are locally tested, not observed third-party event delivery.
 
 ## Release 93 production checks
 

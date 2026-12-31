@@ -47,6 +47,7 @@ for (const url of sitemapUrls) {
   assert.equal(new URL(url).search + new URL(url).hash, '', 'Sitemap must not contain query strings or fragments');
 }
 assert.ok(read('robots.txt').split(/\r?\n/).includes('Sitemap: ' + origin + '/sitemap.xml'));
+assert.equal(read('b9c9784671d52eafa2bb617973eef1bc.txt').trim(), 'b9c9784671d52eafa2bb617973eef1bc', 'IndexNow public verification file must match its filename');
 const seoTitles = new Map();
 const seoDescriptions = new Map();
 const release = JSON.parse(read('release.json'));

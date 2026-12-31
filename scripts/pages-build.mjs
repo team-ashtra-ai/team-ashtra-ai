@@ -9,8 +9,8 @@ import {publishSocialMetadata} from './pages-social.mjs';
 import {publishable, downloads, mediaAliases, clarityScripts} from './public-files.mjs';
 
 if(process.argv.includes('--self-test')){
-  for(const name of ['.env','assets/.env','functions/api/turnstile.js','supabase/functions/send-approved-email/brand.json','.pages-dist-release28-review/index.html','functions/api/index.html','scripts/private.js','supabase/functions/a/index.html','docs/index.html','node_modules/a/index.html','assets/test.sql','assets/test.zip','assets/private.vcf','assets/brand/downloads/backup.zip','assets/../private.js','storage/index.html','package.json'])assert(!publishable(name),name);
-  for(const name of [...downloads,'index.html','pt-br/book/index.html','assets/js/site.js','assets/js/school-admin.mjs','media/world/photo.avif','_headers'])assert(publishable(name),name);
+  for(const name of ['.env','assets/.env','functions/api/turnstile.js','supabase/functions/send-approved-email/brand.json','.pages-dist-release28-review/index.html','functions/api/index.html','scripts/private.js','supabase/functions/a/index.html','docs/index.html','node_modules/a/index.html','assets/test.sql','assets/test.zip','assets/private.vcf','assets/brand/downloads/backup.zip','assets/../private.js','unreviewed-key.txt','storage/index.html','package.json'])assert(!publishable(name),name);
+  for(const name of [...downloads,'index.html','pt-br/book/index.html','assets/js/site.js','assets/js/school-admin.mjs','media/world/photo.avif','_headers','b9c9784671d52eafa2bb617973eef1bc.txt'])assert(publishable(name),name);
   console.log('Public output policy checks passed.');
 } else {
   const paths=execFileSync('git',['ls-files','-z'],{encoding:'utf8',maxBuffer:32000000}).split('\0').filter(publishable);
@@ -18,7 +18,7 @@ if(process.argv.includes('--self-test')){
     assert(existsSync(file), 'Run npm run clarity:build before exporting');
     if (!paths.includes(file)) paths.push(file);
   }
-  for(const p of [...downloads,'index.html','pt-br/index.html','book/index.html','campus/index.html','_headers','_redirects','assets/js/site.js','release.json'])assert(paths.includes(p),p);
+  for(const p of [...downloads,'index.html','pt-br/index.html','book/index.html','campus/index.html','_headers','_redirects','assets/js/site.js','release.json','b9c9784671d52eafa2bb617973eef1bc.txt'])assert(paths.includes(p),p);
   const out=process.env.PAGES_DIST || '.pages-dist', marker=join(out,'.ashtra-output');
   if(existsSync(out)){
     assert(lstatSync(out).isDirectory() && existsSync(marker) && readFileSync(marker,'utf8')==='generated','Refusing to replace unmanaged directory');
