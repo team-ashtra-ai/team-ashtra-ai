@@ -6,6 +6,7 @@ __pycache__/
 .wrangler/
 .pages-dist/
 .pages-dist-*/
+/assets/js/clarity-sdk.js
 .seo-state.json
 seo-sync.log
 screenshots/
