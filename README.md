@@ -17,7 +17,7 @@ Run `npm test` before publishing. Cloudflare Pages publishes the repository root
 | Styles for the schools, Campus and Brand Studio | `assets/css/site.css` |
 | Page interactions, forms, sign-in, calendar and downloads | `assets/js/site.js` |
 | Live lesson schedule and timezone display | `assets/js/lesson-availability.mjs` |
-| Protected lesson intake and test checkout | `supabase/functions/intake/`, `supabase/functions/lesson-checkout/` |
+| Protected lesson intake and separately gated test/live checkout | `supabase/functions/intake/`, `supabase/functions/lesson-checkout/` |
 | Hourly rate | `assets/data/pricing.json` |
 | Logos, artwork and downloads | `assets/brand/` |
 | Photographs, fonts and credits | `media/` |

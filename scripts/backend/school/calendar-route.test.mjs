@@ -399,8 +399,9 @@ test('Meet fallback requires the current authorised open lesson; sandbox stays i
 
 test('participant platform sync is revision-bound, role-scoped and writes only the test calendar for sandbox lessons',async t=>{
   const id='b59cf157-0c4a-4ec9-a678-26900b2d9ca9';
-  const starts_at=new Date(Date.now()+3600000).toISOString();
-  const ends_at=new Date(Date.now()+7200000).toISOString();
+  const startsAtMs=Date.now()+3600000;
+  const starts_at=new Date(startsAtMs).toISOString();
+  const ends_at=new Date(startsAtMs+3600000).toISOString();
   let row={id,revision:2,status:'confirmed',own:false,teaching:true};
   let eventBody,finishedJob=0;
   const request=await calendarFixture(t,async(url,opts)=>{

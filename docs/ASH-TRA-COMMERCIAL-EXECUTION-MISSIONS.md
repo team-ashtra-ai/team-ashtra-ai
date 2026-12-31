@@ -1,5 +1,13 @@
 # ASH-TRA commercial execution missions
 
+## Release 91 follow-up · Current teacher coverage readback · 30 December 2026
+
+Read-only aggregate queries against the hosted school schema found one active, linked teacher in each school, each with a valid current-revision hours confirmation, four assigned programmes and five weekly availability windows. The active English windows are 07:00–18:00 Monday, Tuesday, Thursday and Friday, and 07:00–13:00 Wednesday. The active Portuguese windows are 07:00–17:00 Monday–Friday, in `America/Sao_Paulo`. No names, account identifiers or student rows were read. This reconciles the integration guide's stale statement that the Portuguese teacher remained inactive. It verifies current roster/schedule metadata, not a specific bookable opening, a fresh learner booking, Calendar delivery or an authenticated route walk. No schedule or provider state changed.
+
+## Release 91 follow-up · Calendar platform-sync fixture stability · 30 December 2026
+
+A full test run surfaced an intermittent 502 in the synthetic `sync-participant` calendar test. The fixture built start and end timestamps from separate wall-clock reads, so the nominal lesson could exceed the calendar helper's exact 60-minute check by a few milliseconds. The fixture now derives both from one timestamp; production Calendar code and provider state were not changed. Forty consecutive focused platform-sync runs passed, followed by `npm run test:all` with 189 school tests passing, 539 pages, 448 sitemap entries and Pages output policy. This removes a fixture timing flake; it is not production calendar delivery evidence.
+
 ## Release 91 follow-up · Stripe live webhook configuration readback · 30 December 2026
 
 Read-only Stripe API inspection of the ASH-TRA live account returned one enabled live webhook endpoint targeting the production `lesson-checkout` function. Its configured events are `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded` and `charge.dispute.created`, matching the integration's current event requirements. The endpoint URL's query value was not exposed or recorded. This verifies endpoint configuration only; it does not prove the protected runtime live key/signing secret pair, a signed delivery, an actual charge, receipt, refund or payout. No Stripe setting or payment was changed; live and sandbox checkout remain closed.
