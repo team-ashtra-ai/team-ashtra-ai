@@ -22,7 +22,7 @@
     "school:check": "node scripts/school-readiness.mjs",
     "school:hosted": "node scripts/school-readiness.mjs --hosted",
     "school:production": "node scripts/school-production.mjs",
-    "test:pages": "node scripts/pages-build.mjs --self-test",
+    "test:pages": "node scripts/pages-build.mjs --self-test && node scripts/check-inventories.mjs",
     "test:all": "npm test && npm run test:school && npm run test:pages",
     "build:pages": "npm run test:all && npm run clarity:build && node scripts/pages-build.mjs",
     "clarity:build": "node scripts/build-clarity.mjs"
