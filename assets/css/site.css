@@ -6511,7 +6511,8 @@
     position: relative;
     z-index: 2;
     padding: clamp(1rem, 2vw, 1.5rem);
-    background: rgba(23, 20, 28, 0.92);
+    background: rgba(23, 20, 28, 0.60);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     max-width: min(48rem, calc(100% - var(--tool-margin, 0px)));
   }
   .home-cover .home-cover-kicker {
@@ -11288,6 +11289,7 @@ html[data-public] main .photo-interlude--collage .photo-interlude__credit { text
   margin-top: 1.3rem;
 }
 .home-cover-copy .home-lesson-actions > a:first-child {
+  text-shadow: none;
   padding: .68rem 1.15rem;
   background: #efd198;
   color: #102d2b;
