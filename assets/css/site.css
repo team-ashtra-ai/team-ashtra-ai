@@ -12883,7 +12883,14 @@ html[data-public] #main.ed-page {
   & .ed-notes {display:block;width:100%;max-width:25rem;margin:auto;color:var(--ed-text)}
   & .ed-sign input::placeholder, & .ed-filter input::placeholder {color:#685968;opacity:1}
   & .ed-sign :is(input,button,a) {text-underline-offset:.2rem}
-  & .ed-sign a.ed-inline {text-decoration:underline}
+  & .ed-paper .ed-filter {color:var(--ed-text)}
+  & .ed-full header {display:block;position:static;background:none;color:inherit;padding:0;border-color:var(--ed-edge)}
+  & .ed-reading .study-links a {background:var(--ed-text);color:var(--ed-paper)}
+  /* Permanent cues distinguish inline links even when the site suppresses hover decoration. */
+  & .study-pair section > a, & .ed-sign a.ed-inline, & .ed-reading a, & .ed-full a,
+  & :is(p,.check,dd,li) a:not(.ed-button,.ed-link,.ed-title) {
+    text-decoration-line:underline!important;text-underline-offset:.18em
+  }
   & .ed-quote {width:min(100%,58rem);margin:auto;padding-left:clamp(1.1rem,4vw,4rem);border-inline-start:2px solid var(--ed-gold)}
   & .ed-quote blockquote {font:500 clamp(1.65rem,2.45vw,2.55rem)/1.26 var(--ed-serif);color:var(--ed-paper);margin:0 0 1.2rem;padding:0;text-wrap:pretty}
   & .ed-quote figcaption {color:var(--ed-glow);font-size:1.05rem}

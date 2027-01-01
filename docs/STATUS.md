@@ -2,6 +2,12 @@
 
 Checked 1 January 2027, São Paulo time. Use [the roadmap](ROADMAP.md) for open work and [the changelog](../CHANGELOG.md) for historical decisions.
 
+## Public content checks — 1 January 2027
+
+All 191 entries reached their intended destinations on release 104. The 174 different destinations each returned HTTP 200. Across 455 public and account paths, 331 page bodies matched the local main content after accounting for Cloudflare email formatting. The remaining 124 returned the expected redirect codes and targets.
+
+The automated main-content accessibility review covered 332 screens with axe-core. A follow-up at 390 and 1440 CSS pixels on 24 screens found no remaining rule failures in the checked components after the release 105 changes to contrast and inline links. This scope excludes the shared shell and does not certify accessibility or assistive-technology support.
+
 ## Production follow-up — 1 January 2027
 
 Release 103 served the expected site scripts and both school calendars returned checked times. Some short URLs below the first parameterised redirect returned 404. Release 104 groups exact matches above all parameterised rules and checks their order during validation.

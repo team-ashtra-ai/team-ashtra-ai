@@ -1,5 +1,9 @@
 # Release history
 
+## Release 105 — Clearer links and reading contrast
+
+- Restores contrast for the document filter, download links and the Portuguese mission heading. Gives links within paragraphs, agreements and programme choices a persistent visual cue. Aligns public search, journal summaries and the student handbook with private study access in both languages. Leaves the student quotations unchanged.
+
 ## Release 104 — Keep short links reachable
 
 - Places all exact Cloudflare redirects ahead of wildcard rules. Adds an export check for the order after several later aliases returned 404 in production. Keeps the destinations and HTTP statuses unchanged.
