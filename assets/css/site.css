@@ -12511,7 +12511,7 @@ html[data-public] #journal-opt .check input { display: inline-block; margin-inli
     position: static;
     transform: none;
     width: fit-content;
-    margin: 1rem auto;
+    margin: 1rem max(var(--edge), env(safe-area-inset-right)) 1rem auto;
     gap: 1rem;
   }
 }
