@@ -9,6 +9,12 @@ const redirects = new Map(
     .filter((s) => s.startsWith('/'))
     .map((s) => s.split(' ')),
 );
+// On Pages each rule after the first wildcard consumes the dynamic rule budget.
+let dynamic = false;
+for (const source of redirects.keys()) {
+  if (/[:*]/.test(source)) dynamic = true;
+  else assert.ok(!dynamic, 'Move exact redirect before wildcard rules: ' + source);
+}
 const pages = new Map();
 const skip = new Set(['node_modules', 'docs', 'scripts', 'screenshots']);
 function walk(dir = '') {

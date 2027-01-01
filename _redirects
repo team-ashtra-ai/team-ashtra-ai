@@ -193,19 +193,6 @@
 /pt-br/cookies/ /pt-br/legal/cookies/ 301
 /pt-br/accessibility/ /pt-br/legal/accessibility/ 301
 /pt-br/school/teachers/ashlyn-merrigan/ /pt-br/school/teachers/ 301
-/services/:item /portuguese/ 301
-/examples/* /pricing/ 301
-/invest/* /pricing/ 301
-/launch/* /apply/ 301
-/discovery/* /apply/ 301
-/schedule/* /availability/ 301
-/pt-br/schedule/* /pt-br/availability/ 301
-/pay-consultation/* /book/ 301
-/pt-br/pay-consultation/* /pt-br/book/ 301
-/project002/* / 302
-/docs/* / 302
-/scripts/* / 302
-/.tmp/* / 302
 /courses/professional/ /courses/ 301
 /courses/specialist/ /courses/ 301
 /courses/employment/ /courses/ 301
@@ -218,8 +205,6 @@
 /pt-br/cefr/ /pt-br/proficiency/ 301
 /trial/ /availability/ 301
 /pt-br/trial/ /pt-br/availability/ 301
-/supabase/* / 302
-/.github/* / 302
 /.env.example / 302
 /.gitignore / 302
 /.nvmrc / 302
@@ -343,3 +328,20 @@
 /pt-br/preferences/ /pt-br/legal/cookie-preferences/ 301
 /site-atlas/ /sitemap/ 301
 /pt-br/site-atlas/ /pt-br/sitemap/ 301
+
+# Keep wildcard and parameter rules after every exact match.
+/services/:item /portuguese/ 301
+/examples/* /pricing/ 301
+/invest/* /pricing/ 301
+/launch/* /apply/ 301
+/discovery/* /apply/ 301
+/schedule/* /availability/ 301
+/pt-br/schedule/* /pt-br/availability/ 301
+/pay-consultation/* /book/ 301
+/pt-br/pay-consultation/* /pt-br/book/ 301
+/project002/* / 302
+/docs/* / 302
+/scripts/* / 302
+/.tmp/* / 302
+/supabase/* / 302
+/.github/* / 302

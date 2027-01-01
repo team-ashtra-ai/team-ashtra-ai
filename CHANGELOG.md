@@ -1,5 +1,9 @@
 # Release history
 
+## Release 104 — Keep short links reachable
+
+- Places all exact Cloudflare redirects ahead of wildcard rules. Adds an export check for the order after several later aliases returned 404 in production. Keeps the destinations and HTTP statuses unchanged.
+
 ## Release 103 — Choosing, booking and returning to class
 
 - Gives Get Started, the document directory and record checks their own pages in both languages. Restores missing short addresses and updates the announcements, route register and sitemap.

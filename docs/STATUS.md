@@ -2,6 +2,12 @@
 
 Checked 1 January 2027, São Paulo time. Use [the roadmap](ROADMAP.md) for open work and [the changelog](../CHANGELOG.md) for historical decisions.
 
+## Production follow-up — 1 January 2027
+
+Release 103 served the expected site scripts and both school calendars returned checked times. Some short URLs below the first parameterised redirect returned 404. Release 104 groups exact matches above all parameterised rules and checks their order during validation.
+
+The default production check reported 82 passes out of 83. The live package availability endpoint reported enabled while the default probe expected closed. Neither website release changed payment configuration. The response does not demonstrate an actual sale or settlement. Verify the intended setting with the owner before a financial test.
+
 ## Page content and journeys — 1 January 2027
 
 The 191 supplied entries contain 175 distinct addresses. They reach 174 destinations because /login/ also opens /campus/. The revised main content covers 164 pairs of public pages and four shared account screens, including the separate portal login. The route register records current scope separately from previous HTTP observations. Six new public files and 118 compatibility rules include reading-language equivalents.
