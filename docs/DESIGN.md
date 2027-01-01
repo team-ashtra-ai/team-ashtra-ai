@@ -8,6 +8,16 @@ The homepage keeps the Long Room cover and eight chapters. Preserve the sequence
 
 Change shared announcements, utility links, school navigation, language switch, footer and directory in the shared partial. Check each announcement destination. Keep mobile contact and booking actions reachable without obscuring content. Maintain keyboard operation, visible focus, disclosure state, return focus, skip links, meaningful headings, error associations and motion preferences. Aim for WCAG 2.2 AA. Review images behind text, zoom, orientation and long Portuguese labels by hand.
 
+## Page coverage
+
+Use the final column of [the route register](ROUTES.csv) to find the milestone, composition and page heading. Follow aliases to the destination before editing. Each illustrated page pairs a single message or tool with at most one other focal point. In narrow layouts keep them in reading order. Use the shared line illustrations with their parent, English or Portuguese tokens and keep meaningful labels in the HTML. A decorative drawing must never stand in for a real input, navigation link or status.
+
+1. **Enrolment, availability and accounts.** Let visitors check fees and times first. Preserve the selected school, and distinguish a requested time, paid credit and a confirmed class. Put sign-up at both ends of Get Started.
+2. **Schools, tuition and exams.** Relate the learner’s goal to the service, explain its scope and give a specific way to check times or ask. Keep official exam information distinct from ASH-TRA services.
+3. **Students, records and assistance.** Connect the public explanation to the authorised account, records request or help route. Keep personal material inside the account.
+4. **Help, forms and policy.** Lead with the applicable condition or task. Preserve notices, protected intake, consent and the route for correcting a problem.
+5. **Organisation, discovery and home.** Retain the homepage cover and chapter order, attribution, approved quotations and source links. Make each route useful on its own.
+
 ## Language and sources
 
 - Write for adults. Use natural Irish or British English and idiomatic Brazilian Portuguese. Translate the intent, preserve conditions and check local dates, time zones and currency labels.

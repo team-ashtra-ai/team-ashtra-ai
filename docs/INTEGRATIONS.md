@@ -4,6 +4,10 @@ This guide describes code and ownership. [Status](STATUS.md) records what has ac
 
 ## Public website
 
+The optional [public interactions](../assets/js/edition.mjs) load for enrolment, record filtering and printing. Both Get Started forms synchronise the school, email and consent in the current page only. The normal registration link remains available if scripts fail. Account email requests reuse the Campus verification flow. The public policy allows the specific Auth OTP endpoint. A failed resend restores the prior pending attempt. The browser keeps the verifier and a study-language hint independent of reading language. It does not store the email in that pending record or put it in a URL. Campus still verifies the email, account and access rights. The hint does not hold a slot, award credit or authorise a purchase.
+
+Use `python3 scripts/test_get_started.py` for the intercepted bilingual flow. Set `CHECK_OUTPUT=.pages-dist-current` to test the versioned local export. Keep the public module in the cache-key list because it imports the shared account module.
+
 URL folders contain the rendered page, metadata and localised copy. The two homepages, schools, programme pages, teacher directory, journal, search, support and transactional pages share the browser entry point. The public header and footer are copied into HTML by `scripts/sync-public-shell.mjs`. [The shell](../partials/site/index.html) owns the announcement rotation content, links and directory. [Shared translations](../assets/data/pt-br.json) supply Portuguese labels. Keep translated page content in its own URL folder. The reading language may change while the learner stays in the same school.
 
 | Subject | Authority and boundary |

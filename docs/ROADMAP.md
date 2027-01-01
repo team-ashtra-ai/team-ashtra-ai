@@ -18,5 +18,5 @@ Use [status](STATUS.md) for evidence and [operations](OPERATIONS.md) for checks.
 
 ## Site review
 
-- [ ] Start with the shared banner destinations. Audit each [route](ROUTES.csv) in both languages for visitor intent, reading order, actual task completion, accessibility, keyboard and responsive behaviour. Review the open axe findings by hand.
+- [ ] Follow up the bilingual [page review](ROUTES.csv) with assistive technology and supervised account testing. Check the two enrolment forms, time selection, protected account transitions, article archives and policy links on real devices. Review open axe findings by hand.
 - [ ] For the [assets marked review](ASSETS.csv), check traffic, external consumers, prior placements and rights before retirement. Prioritise large page images over intentional downloads. Confirm consent and actual analytics delivery before relying on marketing metrics. Verify the ASH-TRA-owned Search Console and Bing properties, sitemap acceptance, IndexNow key reachability and receipt of changed URLs. Confirm real Clarity event receipt and, only with an authenticated ASH-TRA GA4/GTM property, integrate non-identifying consent-aware events. Do not equate search submission with indexing or intent with sales.

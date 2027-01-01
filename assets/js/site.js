@@ -19,7 +19,7 @@
     return pathname.replace(/^\/pt-br(?=\/|$)/i, '').replace(/\/+$/, '') || '/';
   }
   function privateAnalyticsRoute(pathname) {
-    return /^\/(?:campus|portal|school-admin|admin|learner|teacher|application|booking|checkout|payment|email|submission|newsletter\/unsubscribe|students|report|complaints|legal\/cookie-preferences|search)(?:\/|$)/i.test(analyticsRoute(pathname));
+    return /^\/(?:get-started|campus|portal|school-admin|admin|learner|teacher|application|booking|checkout|payment|email|submission|newsletter\/unsubscribe|students|report|complaints|legal\/cookie-preferences|search)(?:\/|$)/i.test(analyticsRoute(pathname));
   }
   function analyticsIntent(url, origin) {
     if (url.origin !== origin || url.search || url.hash) return undefined;
@@ -347,7 +347,7 @@
     const paint = (field) => {
       if (!field.matches('input, select, textarea') || field.disabled || field.type === 'hidden') return;
       const form = field.form;
-      if (!form || form.id === 'study-request') return;
+      if (!form || form.id === 'study-request' || form.hasAttribute('data-enrol')) return;
       const note = noteFor(field);
       const valid = field.validity.valid;
       const value = field.type === 'checkbox' || field.type === 'radio' ? field.checked : !!String(field.value).trim();
@@ -357,7 +357,7 @@
       note.textContent = valid ? (value && !campus ? (portuguese ? 'Tudo certo.' : 'Looks good.') : '') : messageFor(field);
     };
     const setup = (form) => {
-      if (seen.has(form) || form.matches('#login, .account-setup, #study-request')) return;
+      if (seen.has(form) || form.matches('#login, .account-setup, #study-request, [data-enrol]')) return;
       seen.add(form);
       form.addEventListener('focusin', (event) => {
         if (event.target.matches?.('input, select, textarea') && !event.target.disabled && event.target.type !== 'hidden')
@@ -534,6 +534,11 @@
   if (isPublic && !campus) initNavigation();
   if (campus) runCampus(await import('/assets/js/account.mjs'));
   if (!isPublic) return;
+  if (document.querySelector('form[data-enrol],.ed-print,[data-ed-filter]')) {
+    import('/assets/js/edition.mjs').catch(() => {
+      document.querySelectorAll('[data-enrol]').forEach(form => form.hidden = true);
+    });
+  }
 
   // One shared signature marks editorial sections and individual reading cards.
   function initGoldDividers() {
@@ -553,7 +558,7 @@
     }
     const sections = [...targets].filter((section) => {
       if (section.matches('.front, script, style, nav, form, [hidden], [aria-hidden="true"]')) return false;
-      if (section.matches('main[data-art-direction="lesson-dialogue"] .chapter, main[data-layout="steps"] .chapter')) return false;
+      if (section.matches('main[data-layout="steps"] .chapter')) return false;
       // A structural section that only groups independently headed chapters
       // should not add another rule immediately above those chapters.
       if (section.matches('section, article') && !section.matches('.chapter, .finish')) {
@@ -605,7 +610,7 @@
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     revealTargets.forEach((section) => observer.observe(section));
   }
-  initGoldDividers();
+  if (!document.querySelector('main.ed-page')) initGoldDividers();
 
   // The calculator and enquiry estimates must agree. Never quote a stale rate on error.
   let tuition;
@@ -1062,7 +1067,7 @@
     const launcher = tools.querySelector('.astra-edbot');
     const topProgress = topButton.querySelector('.astra-top-progress-value');
     const footer = document.querySelector('.at-foot');
-    if (footer && document.querySelector('main .study-head, main #study-request')) {
+    if (footer && document.querySelector('main.ed-page, main .study-head, main #study-request')) {
       tools.classList.add('study-tools');
       footer.before(tools);
     }

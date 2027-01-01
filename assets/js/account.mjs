@@ -133,21 +133,26 @@ function displayPreference(choice) {
   box.append(summary,transfer);
   form.before(box);
 }
-async function send(register) {
-  if (!email.reportValidity()) return;
+// Public registration and the account gate use the same verifier, retry and expiry rules.
+// The optional study language is a local profile hint. It grants no booking or account rights.
+export async function requestEnrolment(address,school) {
+  if (admin || !['english','portuguese'].includes(school)) throw Error('school');
+  return requestAccountLink(true,address,school);
+}
+async function requestAccountLink(register,address,school) {
   const verifier = base64(crypto.getRandomValues(new Uint8Array(32)));
   const challenge = base64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
   const destination = 'https://ash-tra.com'+(admin ? location.pathname : '/campus/');
   const key = pending+area;
   // A failed resend must not invalidate the last working verification link.
   const earlier=localStorage.getItem(key);
-  const choice=admin ? '' : lessonPreference(selected);
-  const binding=choice ? await mailboxBinding(verifier,email.value) : '';
-  const attempt=JSON.stringify({verifier,register,at:Date.now(),lang:document.documentElement.lang,choice,binding});
+  const choice=admin || school ? '' : lessonPreference(selected);
+  const binding=choice ? await mailboxBinding(verifier,address) : '';
+  const attempt=JSON.stringify({verifier,register,at:Date.now(),lang:document.documentElement.lang,choice,binding,...(school ? {school} : {})});
   localStorage.setItem(key,attempt);
   try {
     await auth('/auth/v1/'+(register?'otp':'recover')+'?redirect_to='+encodeURIComponent(destination),{
-      email:email.value.trim(),code_challenge:challenge,code_challenge_method:'s256',
+      email:address,code_challenge:challenge,code_challenge_method:'s256',
       ...(register ? {create_user:true,data:{locale:document.documentElement.lang.startsWith('pt')?'pt-BR':'en'}} : {}),
     });
   } catch (error) {
@@ -157,6 +162,10 @@ async function send(register) {
     }
     throw error;
   }
+}
+async function send(register) {
+  if (!email.reportValidity()) return;
+  await requestAccountLink(register,email.value.trim());
   notice(translate('If eligible, open the latest email link in this browser. Check spam too.',
     'Se elegível, abra o link mais recente neste navegador. Verifique também o spam.'));
 }
@@ -365,7 +374,16 @@ function showSetup(result,state) {
         history.replaceState(null,'','/campus/?'+choice+t('','&lang=pt'));
       if (!profileInput) {
         const {learningFields, learningInput} = await import('./school-desk.mjs');
+        const study = state.school==='portuguese' ? t('Portuguese','Português') :
+          state.school==='english' ? t('English','Inglês') : '';
         const fields = learningFields({},tZone,document.documentElement.lang==='pt-BR');
+        if (study) {
+          const goals=fields.flatMap(block=>[...block.querySelectorAll('[name=goals]')])[0];
+          if (goals) {
+            goals.placeholder=t('What would you like to do in ','O que você gostaria de fazer em ')+study+'?';
+            goals.parentElement.firstChild.textContent=t('Learning goals • ','Objetivos de aprendizagem • ')+study;
+          }
+        }
         button.textContent=t('Save learning profile','Salvar perfil de aprendizagem');
         stageCopy(true);
         setup.replaceChildren(...fields,button);
@@ -393,6 +411,14 @@ function showSetup(result,state) {
   };
 }
 export function mount(claim = false) {
+  const translateGate = () => {
+    document.querySelectorAll('[data-gate-en]').forEach(label => {
+      label.textContent = document.documentElement.lang.startsWith('pt') ? label.dataset.gatePt : label.dataset.gateEn;
+    });
+  };
+  translateGate();
+  document.addEventListener('campus-language', translateGate);
+
   email.name='username';
   email.autocapitalize='none';
   email.spellcheck=false;

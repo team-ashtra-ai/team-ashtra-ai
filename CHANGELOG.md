@@ -1,5 +1,12 @@
 # Release history
 
+## Release 103 — Choosing, booking and returning to class
+
+- Gives Get Started, the document directory and record checks their own pages in both languages. Restores missing short addresses and updates the announcements, route register and sitemap.
+- Pairs bilingual course copy with original diagrams, teacher and schedule links, accessible document filters and printable policies. Keeps account access, payment, booking and the classroom in their existing services.
+- Both Get Started forms share an email-link request and a study language. A failed retry retains the prior verification attempt. No payment gate, calendar rule or role has changed.
+- Keeps the registered identity and city public. Excludes the private street address and certificate from the public pages. Records the restricted PDF in the asset inventory and aligns the Cloudflare build with the configured output folder.
+
 ## Release 102 — Approved offer catalogue and registered business details
 
 - Enables the approved USD 25 package offers for both schools while keeping the separate live checkout switch closed. Publishes the registered supplier identity and address from the current CNPJ certificate in English and Brazilian Portuguese. A real purchase and fulfilment acceptance are still required before opening general sales.
