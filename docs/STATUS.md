@@ -1,6 +1,10 @@
 # Verification status
 
-Checked 1 January 2027, São Paulo time. Use [the roadmap](ROADMAP.md) for open work and [the changelog](../CHANGELOG.md) for historical decisions.
+Checked 2 January 2027, São Paulo time. Use [the roadmap](ROADMAP.md) for open work and [the changelog](../CHANGELOG.md) for historical decisions.
+
+## Public content scope — 2 January 2027
+
+Release 106 covers the 191-entry list, including repeated links and redirects. Its 175 distinct source paths map to 174 destinations. Changes cover 164 pairs of English and Portuguese pages and four account screens. The review includes public information, document filtering, choosing a time and the handoff to Campus. No change to payment settings, classroom permissions or calendar availability.
 
 ## Public content checks — 1 January 2027
 

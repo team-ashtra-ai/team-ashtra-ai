@@ -12,10 +12,19 @@
     const items = [...box.querySelectorAll('li')];
     const status = box.querySelector('[role=status]');
     const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    const keywords = new Map([
+      ['proof-of-enrolment','enrollment enrolment registration dates course matrícula inscrição curso datas'],
+      ['request-certificate','attendance completion certificate presença frequência participação conclusão certificado'],
+      ['proof-of-payment','receipt payment invoice reference recibo pagamento fatura comprovante referência']
+    ]);
+    const records = items.map(item => {
+      const slug = item.querySelector('a')?.pathname.split('/').filter(Boolean).pop();
+      return norm(item.textContent + ' ' + (keywords.get(slug) || ''));
+    });
     field.oninput = () => {
       const term = norm(field.value);
-      const count = items.reduce((total,item) => {
-        item.hidden = !norm(item.textContent).includes(term);
+      const count = items.reduce((total,item,index) => {
+        item.hidden = !records[index].includes(term);
         return total + Number(!item.hidden);
       },0);
       status.hidden = !term;

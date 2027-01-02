@@ -15,6 +15,8 @@ const PROGRAMMES = {
 };
 
 const FOCUS = {
+  academic:['Academic study','Estudos acadêmicos'], 'celpe-bras':['Celpe-Bras','Celpe-Bras'],
+  everyday:['Everyday life','Dia a dia'], professional:['Work','Trabalho'],
   intensive:['Intensive study','Curso intensivo'],online:['Online lesson','Aula on-line'],general:['General study','Estudo geral'],
   private:['Private tuition','Aula particular'],brazilian:['Brazilian Portuguese','Português brasileiro'],
   interviews:['Job interview','Entrevista de emprego'], 'university-interview':['University interview','Entrevista universitária'],
@@ -393,6 +395,7 @@ async function init(root) {
     next.searchParams.set('zone', zone.value);
     const subject = params.get('programme');
     if (subject && Object.hasOwn(PROGRAMMES, subject)) next.searchParams.set('programme', subject);
+    copyOptions(params,next.searchParams);
     link.className = 'destination';
     link.href = next.pathname + next.search;
     link.textContent = copy.contact;
@@ -528,7 +531,7 @@ async function init(root) {
         copyOptions(params,choice);
         if (locale === 'pt-BR') choice.set('lang','pt');
         campus.href = '/campus/?' + choice;
-        campus.textContent = locale === 'pt-BR' ? 'Já tenho créditos · Abrir Campus' : 'Already have credits? Open Campus';
+        campus.textContent = locale === 'pt-BR' ? 'Já tem cadastro? Abra o Campus' : 'Already registered? Open Campus';
         const register = document.createElement('a');
         register.className = 'destination';
         register.href = '/portal/register/?' + choice;
@@ -632,7 +635,16 @@ async function init(root) {
       single.remove();
       grid.classList.add('compare-days');
     }
-    results.append(toolbar, grid);
+    const summary = document.createElement('div');
+    summary.className = 'time-summary';
+    const count = document.createElement('span');
+    count.setAttribute('role','status');
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    const dates = [...groups.keys()].sort((a,b) => a-b);
+    const peak = Math.max(1,...dates.map(key => groups.get(key).length));
+    summary.append(count, skip);
+    results.append(toolbar, summary, grid);
     function draw() {
       cursor = Math.max(start, Math.min(cursor || Math.min(...groups.keys()), last));
       jump.value = isoDay(cursor);
@@ -666,8 +678,27 @@ async function init(root) {
           link.append(time);
           list.append(link);
         }
-        group.append(heading, list);
+        const measure = document.createElement('progress');
+        measure.className = 'time-measure';
+        measure.setAttribute('aria-hidden','true');
+        measure.max = peak;
+        measure.value = slots.length;
+        group.append(heading, measure, list);
         grid.append(group);
+      }
+      const total = grid.querySelectorAll('.lesson-slot').length;
+      count.textContent = pt
+        ? (total === 1 ? '1 horário nesta seleção' : total + ' horários nesta seleção')
+        : (total === 1 ? '1 time shown' : total + ' times shown');
+      const later = dates.find(key => key > end && (!recurring || (key-cursor) % (7*day) === 0));
+      skip.hidden = total > 0 || later === undefined;
+      if (!skip.hidden) {
+        skip.textContent = (pt ? 'Próxima data · ' : 'Next date · ') + label.format(later);
+        skip.onclick = () => {
+          cursor = later;
+          draw();
+          grid.querySelector('.lesson-slot')?.focus();
+        };
       }
     }
     draw();

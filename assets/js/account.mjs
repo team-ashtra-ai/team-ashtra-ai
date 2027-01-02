@@ -485,7 +485,7 @@ export function mount(claim = false) {
     if (admin) return;
     displayPreference(selected);
     byId('register-account').textContent=translate('Register or resend verification','Cadastrar ou reenviar verificação');
-    byId('assist').textContent=translate('Use the latest link on this device. Never forward it.','Use o último link neste dispositivo. Não o encaminhe.');
+    if (!byId('assist').hasAttribute('data-gate-en')) byId('assist').textContent=translate('Use the latest link on this device. Never forward it.','Use o último link neste dispositivo. Não o encaminhe.');
     if (!requestMode) return;
     form.querySelector('.account-field').hidden = password.disabled = requesting;
     byId('enter').hidden = remember.hidden = requesting;

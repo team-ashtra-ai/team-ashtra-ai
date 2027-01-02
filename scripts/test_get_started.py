@@ -77,6 +77,12 @@ with sync_playwright() as pw:
         result = field.locator('xpath=ancestor::div[contains(@class,"ed-box")][1]')
         expect(result.locator('li:visible')).to_have_count(0)
         expect(result.locator('[role=status]')).to_be_visible()
+        for en, pt, route in [('receipt','recibo','proof-of-payment'),
+                              ('attendance','frequência','request-certificate'),
+                              ('enrollment','matricula','proof-of-enrolment')]:
+            field.fill(en if lang == 'en' else pt)
+            expect(result.locator('li:visible')).to_have_count(1)
+            assert result.locator('li:visible a').first.get_attribute('href').endswith('/'+route+'/')
         field.fill('')
         expect(result.locator('li').first).to_be_visible()
         page.goto(origin + prefix + 'legal/privacy/')

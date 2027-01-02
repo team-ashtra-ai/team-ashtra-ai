@@ -148,6 +148,13 @@ def main() -> None:
             assert page.locator("[data-lesson-programme] option").count() == 5
             page.get_by_role("button", name="Day", exact=True).click()
             assert page.locator(".week-grid .lesson-day").count() == 1
+            assert page.locator(".time-summary [role=status]").inner_text() == "2 times shown"
+            assert page.locator(".time-measure").evaluate("el => el.value === el.max")
+            page.get_by_role("button", name="Today", exact=True).click()
+            assert page.locator(".time-summary [role=status]").inner_text() == "0 times shown"
+            page.locator(".time-summary button").click()
+            assert page.locator(".lesson-slot").first.evaluate("el => el === document.activeElement")
+            assert not page.locator(".time-summary button").is_visible()
             page.get_by_role("button", name="Week", exact=True).click()
             assert page.locator(".week-grid .lesson-slot").count() == 2
             page.locator("[data-lesson-zone]").select_option("Pacific/Kiritimati")

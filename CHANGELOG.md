@@ -1,5 +1,10 @@
 # Release history
 
+## Release 106 — A clearer path from choosing a class to returning
+
+- Adds page-specific guidance and paired destinations across both reading languages, section indexes for longer pages and 44 topic diagrams per language. Keeps the existing homepage styling and course, account and payment services.
+- Shows appointment counts, compares days and lets students skip empty periods. Preserves the selected topic for enquiries. Adds record search terms and account recovery guidance.
+
 ## Release 105 — Clearer links and reading contrast
 
 - Restores contrast for the document filter, download links and the Portuguese mission heading. Gives links within paragraphs, agreements and programme choices a persistent visual cue. Aligns public search, journal summaries and the student handbook with private study access in both languages. Leaves the student quotations unchanged.
